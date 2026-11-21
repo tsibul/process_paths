@@ -14,10 +14,13 @@ def test_workflow_exists():
     assert WORKFLOW.is_file()
 
 
-def test_manual_trigger_only():
+def test_manual_trigger_stays():
+    assert "workflow_dispatch:" in _text()
+
+
+def test_push_only_to_its_branch():
     text = _text()
-    assert "workflow_dispatch:" in text
-    assert "push:" not in text
+    assert "  push:\n    branches:\n      - windows-build-ci\n" in text
     assert "pull_request:" not in text
 
 

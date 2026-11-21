@@ -1,9 +1,13 @@
 # Builds Measure Twice for Windows: the tests, then packaging/build.py, then the .zip as an
-# artifact. Started by hand only.
+# artifact. Started by hand, or by a push to the branch windows-build-ci.
 
 name: Windows build
 
 on:
+  push:
+    branches:
+      - windows-build-ci
+
   workflow_dispatch:
     inputs:
       ref:
@@ -23,6 +27,7 @@ jobs:
       - name: Check out
         uses: actions/checkout@v5
         with:
+          # Empty on a push and by default: then the commit that started the run.
           ref: ${{ inputs.ref }}
 
       - name: Install uv
