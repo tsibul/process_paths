@@ -39,6 +39,9 @@ jobs:
       - name: Run the tests
         env:
           QT_QPA_PLATFORM: offscreen
+          # The offscreen plugin finds no fonts on Windows by itself and draws every letter
+          # as a box: then the text widths, the wrapping and the PDF text are all wrong.
+          QT_QPA_FONTDIR: C:\Windows\Fonts
         run: uv run python -m pytest -q -p no:cacheprovider
 
       - name: Build the program and its archive
