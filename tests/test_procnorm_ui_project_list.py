@@ -4,7 +4,6 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -13,6 +12,7 @@ from PySide6.QtWidgets import QApplication, QLabel
 
 from measure_twice import store as store_module
 from measure_twice.store import Store
+from measure_twice.ui import tables
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.tables import NOTE_ROLE, NoteDelegate, project_note
 
@@ -58,14 +58,21 @@ def app():
     return QApplication.instance() or QApplication([])
 
 
+class _MoscowTime(datetime):
+    """``datetime`` whose local zone is UTC+3, whatever zone the machine has."""
+
+    @classmethod
+    def now(cls, tz=None):
+        return super().now(tz or PLUS_3)
+
+    def astimezone(self, tz=None):
+        return super().astimezone(tz or PLUS_3)
+
+
 @pytest.fixture
 def moscow(monkeypatch):
-    """Local time UTC+3 without summer time."""
-    monkeypatch.setenv("TZ", "Europe/Moscow")
-    time.tzset()
-    yield
-    monkeypatch.undo()
-    time.tzset()
+    """Local time UTC+3 without summer time, set with no ``time.tzset``: Windows has none."""
+    monkeypatch.setattr(tables, "datetime", _MoscowTime)
 
 
 @pytest.fixture
