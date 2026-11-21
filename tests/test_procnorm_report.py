@@ -144,7 +144,10 @@ def test_wrap_splits_long_text(app):
         assert report.text_width(line, font) <= 60
 
 
-def test_long_names_wrap_in_answer(app, big):
+def test_long_names_wrap_in_answer(app, big, monkeypatch):
+    # The table only squeezes columns that do not fit; with Arial metrics (Windows) the big
+    # example just fits 770 pt, so a narrower page makes the wrap independent of the font.
+    monkeypatch.setattr(report, "CONTENT_WIDTH", report.CONTENT_WIDTH * 0.85)
     answer = report.pages(big)[0]
     texts = [t.text for t in answer.texts]
     names = [f"Labour · {x}" for x in EXECUTORS] + [v.title for v in big.model.variants]
