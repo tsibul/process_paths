@@ -135,6 +135,8 @@ def test_fonts_draw_every_greek_letter(app) -> None:
     for name, f in fonts.items():
         raw = QRawFont.fromFont(f, QFontDatabase.WritingSystem.Greek)
         assert raw.isValid(), name
+        # No family: Qt found no font file and draws boxes, which "support" every letter.
+        assert raw.familyName(), (name, "Qt has no fonts: the platform plugin found none")
         missing = sorted(c for c in letters if not raw.supportsCharacter(ord(c)))
         assert missing == [], (name, raw.familyName())
 
