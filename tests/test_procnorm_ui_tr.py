@@ -110,8 +110,15 @@ def leaves(value) -> list[str]:
     return []
 
 
-# What is not translated although it is Latin: the name of the program, the language switch.
-FIXED = ["Measure Twice", "English", *i18n.LANGUAGES, *[c.upper() for c in i18n.LANGUAGES]]
+# What is not translated although it is Latin: the name of the program, the language switch,
+# the short label of the AI button, shown in a cramped row.
+FIXED = [
+    "Measure Twice",
+    "English",
+    *i18n.LANGUAGES,
+    *[c.upper() for c in i18n.LANGUAGES],
+    app_module.AI_SHORT,
+]
 
 
 def lupdate() -> str | None:
