@@ -64,8 +64,12 @@ def _run_spec(qm_dir: Path, icon: Path | None = None) -> dict[str, list]:
     """Execute the spec with the PyInstaller classes replaced; the calls by class name.
 
     :param qm_dir: the folder of the `.qm` files.
-    :param icon: the `.ico` file; a missing one when absent.
+    :param icon: the `.ico` file; when absent, a made-up one in ``qm_dir``, as
+        ``packaging/build.py`` gives it before the spec runs.
     """
+    if icon is None:
+        icon = qm_dir / "measure_twice.ico"
+        icon.write_bytes(b"ico")
     _Recorder.calls = {}
     names = ("Analysis", "PYZ", "EXE", "COLLECT")
     spec_globals = {name: _Recorder(name) for name in names}
@@ -73,7 +77,7 @@ def _run_spec(qm_dir: Path, icon: Path | None = None) -> dict[str, list]:
     spec_globals["__file__"] = str(SPEC)
     env = {
         "MEASURE_TWICE_QM": str(qm_dir),
-        "MEASURE_TWICE_ICO": str(icon or qm_dir / "missing.ico"),
+        "MEASURE_TWICE_ICO": str(icon),
     }
     old = {key: os.environ.get(key) for key in env}
     os.environ.update(env)
@@ -140,7 +144,7 @@ def test_spec_gives_the_ico_to_the_windows_program(qm_dir, tmp_path, monkeypatch
 def test_spec_on_windows_needs_the_ico(qm_dir, monkeypatch):
     monkeypatch.setattr(sys, "platform", "win32")
     with pytest.raises(SystemExit):
-        _run_spec(qm_dir)
+        _run_spec(qm_dir, qm_dir / "missing.ico")
 
 
 def test_spec_on_linux_needs_no_ico(qm_dir, monkeypatch):
