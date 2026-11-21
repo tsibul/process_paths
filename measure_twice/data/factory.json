@@ -1,0 +1,799 @@
+{
+  "format": 1,
+  "name": "Set up the warehouse or write an import?",
+  "description": "Set up the warehouse or write an import? The warehouse in the accounting system, or an import from the CSV of the old system. A manufacturing company, about 3000 items with specifications. Way A: the warehouse in a separate base of the accounting system, a new accounting scheme, specifications moved by hand and half a year of parallel accounting. Way B: the old system stays, an import loads its CSV reports every day. The weight is per item; the data are invented.",
+  "existence_axis": {
+    "name": "existence",
+    "absent": "none"
+  },
+  "entities": [
+    {
+      "name": "Warehouse",
+      "axes": [
+        {
+          "name": "existence",
+          "values": [
+            "none",
+            "running"
+          ]
+        },
+        {
+          "name": "accounting scheme",
+          "values": [
+            "old",
+            "new"
+          ]
+        },
+        {
+          "name": "exchange of exports",
+          "values": [
+            "not set up",
+            "set up"
+          ]
+        },
+        {
+          "name": "staff",
+          "values": [
+            "not trained",
+            "trained"
+          ]
+        },
+        {
+          "name": "parallel accounting",
+          "values": [
+            "not running",
+            "running",
+            "finished"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Old system",
+      "axes": [
+        {
+          "name": "export at the software vendor",
+          "values": [
+            "not ready",
+            "ready"
+          ]
+        },
+        {
+          "name": "CSV reports",
+          "values": [
+            "none",
+            "exported"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Import",
+      "axes": [
+        {
+          "name": "existence",
+          "values": [
+            "none",
+            "written"
+          ]
+        },
+        {
+          "name": "sample check",
+          "values": [
+            "not checked",
+            "checked"
+          ]
+        },
+        {
+          "name": "trial run",
+          "values": [
+            "not done",
+            "done"
+          ]
+        },
+        {
+          "name": "work over the year",
+          "values": [
+            "not done",
+            "done"
+          ]
+        },
+        {
+          "name": "error review over the year",
+          "values": [
+            "not done",
+            "done"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Item list",
+      "axes": [
+        {
+          "name": "card",
+          "values": [
+            "none",
+            "loaded"
+          ]
+        },
+        {
+          "name": "stock",
+          "values": [
+            "not reconciled",
+            "reconciled"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Specification",
+      "axes": [
+        {
+          "name": "existence",
+          "values": [
+            "none",
+            "loaded"
+          ]
+        },
+        {
+          "name": "contents",
+          "values": [
+            "not reconciled",
+            "reconciled"
+          ]
+        }
+      ]
+    }
+  ],
+  "kinds": [
+    {
+      "name": "Set up the warehouse in a separate base",
+      "entity": "Warehouse",
+      "axis": "existence",
+      "from": "none",
+      "to": "running"
+    },
+    {
+      "name": "Build a new accounting scheme",
+      "entity": "Warehouse",
+      "axis": "accounting scheme",
+      "from": "old",
+      "to": "new"
+    },
+    {
+      "name": "Load the item list",
+      "entity": "Item list",
+      "axis": "card",
+      "from": "none",
+      "to": "loaded"
+    },
+    {
+      "name": "Load the specifications",
+      "entity": "Specification",
+      "axis": "existence",
+      "from": "none",
+      "to": "loaded",
+      "requires": [
+        [
+          "Item list",
+          "card",
+          "loaded"
+        ]
+      ]
+    },
+    {
+      "name": "Set up the exchange of exports",
+      "entity": "Warehouse",
+      "axis": "exchange of exports",
+      "from": "not set up",
+      "to": "set up"
+    },
+    {
+      "name": "Train the storekeepers",
+      "entity": "Warehouse",
+      "axis": "staff",
+      "from": "not trained",
+      "to": "trained"
+    },
+    {
+      "name": "Keep parallel accounting",
+      "entity": "Warehouse",
+      "axis": "parallel accounting",
+      "from": "not running",
+      "to": "running",
+      "requires": [
+        [
+          "Warehouse",
+          "exchange of exports",
+          "set up"
+        ]
+      ]
+    },
+    {
+      "name": "Wait for parallel accounting to end",
+      "entity": "Warehouse",
+      "axis": "parallel accounting",
+      "from": "running",
+      "to": "finished",
+      "waiting": 180,
+      "waiting_unit": "days"
+    },
+    {
+      "name": "Wait for the export from the software vendor",
+      "entity": "Old system",
+      "axis": "export at the software vendor",
+      "from": "not ready",
+      "to": "ready",
+      "waiting": 5,
+      "waiting_unit": "days"
+    },
+    {
+      "name": "Export reports from the old system",
+      "entity": "Old system",
+      "axis": "CSV reports",
+      "from": "none",
+      "to": "exported",
+      "requires": [
+        [
+          "Old system",
+          "export at the software vendor",
+          "ready"
+        ]
+      ]
+    },
+    {
+      "name": "Write the CSV import",
+      "entity": "Import",
+      "axis": "existence",
+      "from": "none",
+      "to": "written",
+      "requires": [
+        [
+          "Old system",
+          "CSV reports",
+          "exported"
+        ]
+      ]
+    },
+    {
+      "name": "Check the import on a sample",
+      "entity": "Import",
+      "axis": "sample check",
+      "from": "not checked",
+      "to": "checked",
+      "check": true
+    },
+    {
+      "name": "Trial run of the import",
+      "entity": "Import",
+      "axis": "trial run",
+      "from": "not done",
+      "to": "done",
+      "waiting": 7,
+      "waiting_unit": "days"
+    },
+    {
+      "name": "Export reports and run the import, a year",
+      "entity": "Import",
+      "axis": "work over the year",
+      "from": "not done",
+      "to": "done",
+      "requires": [
+        [
+          "Import",
+          "trial run",
+          "done"
+        ]
+      ]
+    },
+    {
+      "name": "Sort out import errors, a year",
+      "entity": "Import",
+      "axis": "error review over the year",
+      "from": "not done",
+      "to": "done",
+      "requires": [
+        [
+          "Import",
+          "work over the year",
+          "done"
+        ]
+      ]
+    },
+    {
+      "name": "Reconcile stock on a sample",
+      "entity": "Item list",
+      "axis": "stock",
+      "from": "not reconciled",
+      "to": "reconciled",
+      "check": true
+    },
+    {
+      "name": "Reconcile the contents of specifications",
+      "entity": "Specification",
+      "axis": "contents",
+      "from": "not reconciled",
+      "to": "reconciled",
+      "check": true
+    }
+  ],
+  "executors": [
+    "Programmer",
+    "Analyst",
+    "Process engineer",
+    "Storekeeper",
+    "Program"
+  ],
+  "instruments": [
+    "accounting system",
+    "standard load from a table",
+    "CSV import script",
+    "old system"
+  ],
+  "scopes": [
+    "per item",
+    "whole list"
+  ],
+  "batch_scope": "whole list",
+  "variants": [
+    {
+      "code": "B1",
+      "title": "B. The old system stays, its CSV is imported",
+      "side": "own",
+      "task": "Have the warehouse in the accounting system: stock, movements and specifications",
+      "calls": [
+        [
+          "Wait for the export from the software vendor",
+          "Storekeeper",
+          "old system",
+          "whole list"
+        ],
+        [
+          "Export reports from the old system",
+          "Storekeeper",
+          "old system",
+          "whole list"
+        ],
+        [
+          "Write the CSV import",
+          "Programmer",
+          "CSV import script",
+          "whole list"
+        ],
+        [
+          "Check the import on a sample",
+          "Analyst",
+          "CSV import script",
+          "whole list"
+        ],
+        [
+          "Load the item list",
+          "Program",
+          "CSV import script",
+          "whole list"
+        ],
+        [
+          "Load the specifications",
+          "Program",
+          "CSV import script",
+          "whole list"
+        ],
+        [
+          "Trial run of the import",
+          "Program",
+          "CSV import script",
+          "whole list"
+        ],
+        [
+          "Export reports and run the import, a year",
+          "Storekeeper",
+          "CSV import script",
+          "whole list"
+        ],
+        [
+          "Sort out import errors, a year",
+          "Analyst",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Reconcile stock on a sample",
+          "Storekeeper",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Reconcile the contents of specifications",
+          "Process engineer",
+          "accounting system",
+          "whole list"
+        ]
+      ],
+      "steps": [
+        {
+          "text": "Export the reports, wait 5 days",
+          "calls": 2
+        },
+        {
+          "text": "Write the import",
+          "calls": 1
+        },
+        {
+          "text": "Check the import on a sample",
+          "calls": 1
+        },
+        {
+          "text": "Load the item list and specifications by script",
+          "calls": 2
+        },
+        {
+          "text": "Trial run, wait 7 days",
+          "calls": 1
+        },
+        {
+          "text": "A year of daily export and import",
+          "calls": 1
+        },
+        {
+          "text": "Sort out import errors, a year",
+          "calls": 1
+        },
+        {
+          "text": "Reconcile stock",
+          "calls": 1
+        },
+        {
+          "text": "Reconcile the contents",
+          "calls": 1
+        }
+      ]
+    },
+    {
+      "code": "B2",
+      "title": "B without the import check",
+      "side": "own",
+      "task": "Have the warehouse in the accounting system: stock, movements and specifications",
+      "calls": [
+        [
+          "Wait for the export from the software vendor",
+          "Storekeeper",
+          "old system",
+          "whole list"
+        ],
+        [
+          "Export reports from the old system",
+          "Storekeeper",
+          "old system",
+          "whole list"
+        ],
+        [
+          "Write the CSV import",
+          "Programmer",
+          "CSV import script",
+          "whole list"
+        ],
+        [
+          "Load the item list",
+          "Program",
+          "CSV import script",
+          "whole list"
+        ],
+        [
+          "Load the specifications",
+          "Program",
+          "CSV import script",
+          "whole list"
+        ],
+        [
+          "Trial run of the import",
+          "Program",
+          "CSV import script",
+          "whole list"
+        ],
+        [
+          "Export reports and run the import, a year",
+          "Storekeeper",
+          "CSV import script",
+          "whole list"
+        ],
+        [
+          "Sort out import errors, a year",
+          "Analyst",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Reconcile stock on a sample",
+          "Storekeeper",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Reconcile the contents of specifications",
+          "Process engineer",
+          "accounting system",
+          "whole list"
+        ]
+      ],
+      "steps": [
+        {
+          "text": "Export the reports, wait 5 days",
+          "calls": 2
+        },
+        {
+          "text": "Write the import",
+          "calls": 1
+        },
+        {
+          "text": "Load the item list and specifications by script",
+          "calls": 2
+        },
+        {
+          "text": "Trial run, wait 7 days",
+          "calls": 1
+        },
+        {
+          "text": "A year of daily export and import",
+          "calls": 1
+        },
+        {
+          "text": "Sort out import errors, a year",
+          "calls": 1
+        },
+        {
+          "text": "Reconcile stock",
+          "calls": 1
+        },
+        {
+          "text": "Reconcile the contents",
+          "calls": 1
+        }
+      ]
+    },
+    {
+      "code": "A1",
+      "title": "A. Warehouse in a separate base, exchange of exports",
+      "side": "other",
+      "task": "Have the warehouse in the accounting system: stock, movements and specifications",
+      "calls": [
+        [
+          "Set up the warehouse in a separate base",
+          "Programmer",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Build a new accounting scheme",
+          "Analyst",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Load the item list",
+          "Analyst",
+          "standard load from a table",
+          "whole list"
+        ],
+        [
+          "Load the specifications",
+          "Process engineer",
+          "accounting system",
+          "per item"
+        ],
+        [
+          "Set up the exchange of exports",
+          "Programmer",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Train the storekeepers",
+          "Analyst",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Keep parallel accounting",
+          "Storekeeper",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Wait for parallel accounting to end",
+          "Storekeeper",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Reconcile stock on a sample",
+          "Storekeeper",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Reconcile the contents of specifications",
+          "Process engineer",
+          "accounting system",
+          "whole list"
+        ]
+      ],
+      "steps": [
+        {
+          "text": "Set up the warehouse in a separate base",
+          "calls": 1
+        },
+        {
+          "text": "Build a new accounting scheme",
+          "calls": 1
+        },
+        {
+          "text": "Load the item list",
+          "calls": 1
+        },
+        {
+          "text": "Move the specifications by hand",
+          "calls": 1
+        },
+        {
+          "text": "Set up the exchange of exports",
+          "calls": 1
+        },
+        {
+          "text": "Train the storekeepers",
+          "calls": 1
+        },
+        {
+          "text": "Keep parallel accounting and wait for its end, 180 days",
+          "calls": 2
+        },
+        {
+          "text": "Reconcile stock",
+          "calls": 1
+        },
+        {
+          "text": "Reconcile the contents",
+          "calls": 1
+        }
+      ]
+    },
+    {
+      "code": "A2",
+      "title": "A without the stock reconciliation",
+      "side": "other",
+      "task": "Have the warehouse in the accounting system: stock, movements and specifications",
+      "calls": [
+        [
+          "Set up the warehouse in a separate base",
+          "Programmer",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Build a new accounting scheme",
+          "Analyst",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Load the item list",
+          "Analyst",
+          "standard load from a table",
+          "whole list"
+        ],
+        [
+          "Load the specifications",
+          "Process engineer",
+          "accounting system",
+          "per item"
+        ],
+        [
+          "Set up the exchange of exports",
+          "Programmer",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Train the storekeepers",
+          "Analyst",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Keep parallel accounting",
+          "Storekeeper",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Wait for parallel accounting to end",
+          "Storekeeper",
+          "accounting system",
+          "whole list"
+        ],
+        [
+          "Reconcile the contents of specifications",
+          "Process engineer",
+          "accounting system",
+          "whole list"
+        ]
+      ],
+      "steps": [
+        {
+          "text": "Set up the warehouse in a separate base",
+          "calls": 1
+        },
+        {
+          "text": "Build a new accounting scheme",
+          "calls": 1
+        },
+        {
+          "text": "Load the item list",
+          "calls": 1
+        },
+        {
+          "text": "Move the specifications by hand",
+          "calls": 1
+        },
+        {
+          "text": "Set up the exchange of exports",
+          "calls": 1
+        },
+        {
+          "text": "Train the storekeepers",
+          "calls": 1
+        },
+        {
+          "text": "Keep parallel accounting and wait for its end, 180 days",
+          "calls": 2
+        },
+        {
+          "text": "Reconcile the contents",
+          "calls": 1
+        }
+      ]
+    }
+  ],
+  "normalization": {
+    "batch_size": 3000,
+    "kind_costs": {
+      "Set up the warehouse in a separate base": 1000,
+      "Build a new accounting scheme": 6000,
+      "Load the item list": 20,
+      "Load the specifications": 6,
+      "Set up the exchange of exports": 200,
+      "Train the storekeepers": 160,
+      "Keep parallel accounting": 3000,
+      "Export reports from the old system": 30,
+      "Write the CSV import": 600,
+      "Check the import on a sample": 40,
+      "Export reports and run the import, a year": 500,
+      "Sort out import errors, a year": 750,
+      "Reconcile stock on a sample": 300,
+      "Reconcile the contents of specifications": 240
+    },
+    "executor_coefficients": {
+      "Programmer": 1,
+      "Analyst": 1,
+      "Process engineer": 1,
+      "Storekeeper": 1.5,
+      "Program": 0
+    },
+    "scope_coefficients": {
+      "per item": 1,
+      "whole list": 0.00033
+    },
+    "axis_skip_prices": {
+      "Import": {
+        "sample check": 0.8
+      },
+      "Item list": {
+        "stock": 1.0
+      },
+      "Specification": {
+        "contents": 1.5
+      }
+    },
+    "labour_per_waiting_hour": 0.001
+  }
+}

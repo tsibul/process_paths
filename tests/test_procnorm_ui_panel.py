@@ -16,7 +16,7 @@ from measure_twice.ui import app as app_module
 from measure_twice.ui.app import MainWindow
 from tests.test_procnorm_edit_delete import with_spares
 
-NEW_ITEMS = ["Paste AI answer…", "From file…", "Empty", "Example"]
+NEW_ITEMS = ["Paste AI answer…", "From file…", "Empty", "Example", "Example: production"]
 MORE_ITEMS = ["Export to file…", "Duplicate", "Replace from file…", "Delete…",
               "Theme", "User guide"]
 HINT = "The program keeps your projects by itself. This makes a file to send or archive."

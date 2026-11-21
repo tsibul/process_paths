@@ -20,7 +20,14 @@ from PySide6.QtWidgets import (QAbstractItemDelegate, QAbstractItemView, QApplic
 from measure_twice.calc import empty_steps, project_empty_steps
 from measure_twice import edit, i18n, report
 from measure_twice.ai import extract_json
-from measure_twice.example import add_example, example_name, find_example, first_run
+from measure_twice.example import (
+    FACTORY,
+    TAP,
+    add_example,
+    example_name,
+    find_example,
+    first_run,
+)
 from measure_twice.edit import (
     add_call,
     copy_code,
@@ -386,6 +393,10 @@ class MainWindow(QMainWindow):
         self.example_action = self._item(self.new_menu, self.tr("Example"), self.show_example)
         tip = self.tr("Add the {name} example").format(name=example_name(i18n.current()))
         self.example_action.setToolTip(tip)
+        self.factory_action = self._item(self.new_menu, self.tr("Example: production"),
+                                         lambda: self.show_example(FACTORY))
+        tip = self.tr("Add the {name} example")
+        self.factory_action.setToolTip(tip.format(name=example_name(i18n.current(), FACTORY)))
         self.new_menu_button = self._menu_button(bar, self.tr("+ New ▾"), self.new_menu)
 
         self.more_menu = WindowMenu(self)
@@ -1023,13 +1034,16 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(message)
         return True, message
 
-    def show_example(self) -> None:
-        """Add the example unless it is in the list, select it and open the Comparison tab."""
+    def show_example(self, which: str = TAP) -> None:
+        """Add an example unless it is in the list, select it and open the Comparison tab.
+
+        :param which: the example: the tap or the manufacturing company.
+        """
         lang = i18n.current()
-        present = find_example(self.store, lang)
+        present = find_example(self.store, lang, which)
         if present is None:
-            self.refresh(add_example(self.store, lang))
-            message = self.tr("Added {name}").format(name=example_name(lang))
+            self.refresh(add_example(self.store, lang, which))
+            message = self.tr("Added {name}").format(name=example_name(lang, which))
         else:
             self.refresh(present)
             message = self.tr("Example is already in the list")

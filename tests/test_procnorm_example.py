@@ -12,8 +12,10 @@ from PySide6.QtWidgets import QApplication
 from measure_twice.example import (
     EXAMPLE_FILE,
     EXAMPLE_NAME,
+    FACTORY_NAME,
     SEEDED,
     add_example,
+    find_example,
     first_run,
     load_example,
 )
@@ -52,13 +54,14 @@ def test_example_file_loads_strictly():
 
 def test_first_run_seeds_empty_store(store, settings):
     pid = first_run(store, settings)
-    assert names(store) == [EXAMPLE_NAME]
-    assert pid == store.list()[0].id
+    assert sorted(names(store)) == sorted([EXAMPLE_NAME, FACTORY_NAME])
+    assert pid == find_example(store)
 
 
 def test_deleted_example_does_not_return(store, settings):
-    pid = first_run(store, settings)
-    store.delete(pid)
+    first_run(store, settings)
+    for info in store.list():
+        store.delete(info.id)
     assert first_run(store, settings) is None
     assert store.list() == []
 
@@ -83,7 +86,7 @@ def test_window_opens_on_example_comparison(app, store, settings):
     pid = first_run(store, settings)
     window = build_window(store, settings, pid)
     assert window.current_id == pid
-    assert window.project_names() == [EXAMPLE_NAME]
+    assert sorted(window.project_names()) == sorted([EXAMPLE_NAME, FACTORY_NAME])
     assert window.tabs.currentWidget() is window.comparison
     window.close()
 

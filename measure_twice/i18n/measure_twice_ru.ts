@@ -2051,6 +2051,10 @@
         <translation>Добавить пример «{name}»</translation>
     </message>
     <message>
+        <source>Example: production</source>
+        <translation>Пример: производство</translation>
+    </message>
+    <message>
         <location filename="../ui/app.py" line="275"/>
         <source>+ New ▾</source>
         <translatorcomment>Меню: с AI, вставка ответа, из файла, пустой, пример.</translatorcomment>

@@ -2072,6 +2072,10 @@
         <translation>Προσθήκη του παραδείγματος «{name}»</translation>
     </message>
     <message>
+        <source>Example: production</source>
+        <translation>Παράδειγμα: παραγωγή</translation>
+    </message>
+    <message>
         <location filename="../ui/app.py" line="280"/>
         <source>+ New ▾</source>
         <translatorcomment>Средний род — по слову «έργο» (проект). Меню: с AI, вставка ответа, из файла, пустой, пример.</translatorcomment>
