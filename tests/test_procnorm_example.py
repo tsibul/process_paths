@@ -106,7 +106,7 @@ def test_example_item_adds_example(app, store, settings):
     assert sorted(names(store)) == sorted(["Mine", EXAMPLE_NAME])
     assert window.projects.currentText() == EXAMPLE_NAME
     assert window.tabs.currentWidget() is window.comparison
-    assert window.statusBar().currentMessage() == "Added Fix a leaking tap"
+    assert window.statusBar().currentMessage() == "Added Example: Fix a leaking tap"
     window.close()
 
 

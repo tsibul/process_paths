@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Set up the warehouse or write an import?",
+  "name": "Example: Set up the warehouse or write an import?",
   "description": "Set up the warehouse or write an import? The warehouse in the accounting system, or an import from the CSV of the old system. A manufacturing company, about 3000 items with specifications. Way A: the warehouse in a separate base of the accounting system, a new accounting scheme, specifications moved by hand and half a year of parallel accounting. Way B: the old system stays, an import loads its CSV reports every day. The weight is per item; the data are invented.",
   "existence_axis": {
     "name": "existence",
