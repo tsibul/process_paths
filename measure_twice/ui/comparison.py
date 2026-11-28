@@ -702,7 +702,7 @@ class ChartPair(QWidget):
         box = QVBoxLayout(self)
         box.setContentsMargins(0, 12, 0, 0)
         box.setSpacing(4)
-        self.title = QLabel(_task_title(group))
+        self.title = ElidedLabel(_task_title(group))
         self.title.setObjectName("groupTitle")
         box.addWidget(self.title)
         # the lines of this task only, as the rows of the table
