@@ -6,12 +6,12 @@ folder, its archive.
 
 Run with the Python of the project's ``.venv``::
 
-    .venv/bin/python packaging/build.py          # Linux
-    .venv\\Scripts\\python packaging\\build.py     # Windows
+    .venv/bin/python packaging/build.py          # Linux .venv\\Scripts\\python
+    packaging\\build.py     # Windows
 
 The result is ``dist/measure_twice`` and next to it
-``measure_twice-<version>-<system>-<machine>``
-as ``.tar.gz`` on Linux or ``.zip`` on Windows.
+``measure_twice-<version>-<system>-<machine>`` as ``.tar.gz`` on Linux or
+``.zip`` on Windows.
 """
 
 from __future__ import annotations
@@ -81,9 +81,8 @@ def make_ico(
     """Draw the SVG icon at every size and write them as one `.ico` file.
 
     Each picture is kept in the `.ico` as PNG. Qt draws and encodes them; the
-    `.ico` directory
-    is written here, since the `ico` writer of Qt keeps only one picture per
-    file.
+    `.ico` directory is written here, since the `ico` writer of Qt keeps only
+    one picture per file.
 
     :param svg: the icon.
     :param out: the `.ico` file; its folder is made when absent.

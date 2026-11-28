@@ -4,11 +4,9 @@
 """Export of the comparison to Markdown and CSV.
 
 The texts are English; ``tr`` (the window gives its translation,
-``measure_twice.i18n.shown``)
-turns each heading and cell into the language shown, a number with the decimal
-separator of
-that language (a :class:`~measure_twice.message.Number`). The numbers of the
-CSV keep the point.
+``measure_twice.i18n.shown``) turns each heading and cell into the language
+shown, a number with the decimal separator of that language (a
+:class:`~measure_twice.message.Number`). The numbers of the CSV keep the point.
 """
 
 from __future__ import annotations
@@ -58,8 +56,7 @@ def number(d: Decimal | None, form=money) -> str:
 
 def waiting_headers(cmp: Comparison) -> list[str]:
     """The waiting columns after the labour total: ``Waiting``, and ``Labour +
-    waiting`` when
-    ``labour_per_waiting_hour`` is above 0.
+    waiting`` when ``labour_per_waiting_hour`` is above 0.
 
     :param cmp: the table.
     :return: the column names.

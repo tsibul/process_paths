@@ -35,6 +35,7 @@ from measure_twice.ui.app import MainWindow
 from measure_twice.ui.guide import GuideDialog
 from measure_twice.ui.paste import PasteDialog
 from measure_twice.ui.report_dialog import ReportDialog
+from tests.ui_helpers import alphas
 
 UI = Path(style.__file__).parent
 LEAST = 4.5
@@ -91,22 +92,6 @@ def luminance(c: QColor) -> float:
 def contrast(a, b) -> float:
     x, y = sorted((luminance(QColor(a)), luminance(QColor(b))), reverse=True)
     return (x + 0.05) / (y + 0.05)
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def system(app):
-    """Puts back the palette, the language and the light tokens after a
-    test."""
-    palette = QPalette(app.palette())
-    yield app
-    app.setPalette(palette)
-    i18n.apply_language(app, "en")
-    style.use(False)
 
 
 @pytest.fixture
@@ -466,11 +451,7 @@ def test_menus_opaque_and_framed(system, store, tmp_path, theme, sys_kind):
     try:
         for m in _menus(w):
             img = _shown(m).grab().toImage()
-            alpha = {
-                img.pixelColor(x, y).alpha()
-                for y in range(0, img.height(), 2)
-                for x in range(0, img.width(), 2)
-            }
+            alpha = alphas(img)
             assert alpha == {255}, m
             assert (
                 img.pixelColor(0, img.height() // 2).name()
@@ -655,8 +636,7 @@ class _Hints(QObject):
     """Style hints of a system that knows its colour scheme, as Windows does.
 
     A scheme the application sets takes effect at once and signals, before
-    ``setColorScheme``
-    returns; so does a return to the system scheme.
+    ``setColorScheme`` returns; so does a return to the system scheme.
     """
 
     colorSchemeChanged = Signal(Qt.ColorScheme)  # noqa: N815 (Qt name)

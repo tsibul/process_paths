@@ -16,6 +16,7 @@ from measure_twice.example import add_example
 from measure_twice.store import Store
 from measure_twice.ui import style
 from measure_twice.ui.app import MainWindow
+from tests.ui_helpers import alphas
 
 # The system palette of GNOME with a dark theme (Yaru-dark), as Qt reads it.
 DARK = {
@@ -45,21 +46,6 @@ def dark_palette() -> QPalette:
     for role, colour in DARK.items():
         p.setColor(role, QColor(colour))
     return p
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def system(app):
-    """Puts the app back as it was: palette, language."""
-    palette = QPalette(app.palette())
-    yield app
-    app.setPalette(palette)
-    i18n.apply_language(app, "en")
-    style.use(False)
 
 
 @pytest.fixture
@@ -135,11 +121,7 @@ def test_menus_and_lists_opaque(system, store, tmp_path):
             if isinstance(p, QMenu):
                 _shown(p)
             img = p.grab().toImage()
-            alpha = {
-                img.pixelColor(x, y).alpha()
-                for y in range(0, img.height(), 2)
-                for x in range(0, img.width(), 2)
-            }
+            alpha = alphas(img)
             assert alpha == {255}, p
     finally:
         w.close()
@@ -187,9 +169,8 @@ def test_every_popup_tinted(system, store, tmp_path, dark):
                 == style.POPUP_BG.lower()
             ), m
         boxes = w.findChildren(QComboBox)
-        assert (
-            len(boxes) >= 4
-        )  # the projects, the input row and a dictionary form
+        # the projects, the input row and a dictionary form
+        assert len(boxes) >= 4
         for c in boxes:
             c.showPopup()
             QApplication.processEvents()
@@ -265,8 +246,7 @@ def test_export_hint_wraps_to_menu(system, store, tmp_path, lang):
         ]
         widest = max(menu.fontMetrics().horizontalAdvance(t) for t in items)
         assert hint.width() <= widest + 80
-        assert (
-            hint.height() > hint.fontMetrics().height() * 1.5
-        )  # two lines at least
+        # two lines at least
+        assert hint.height() > hint.fontMetrics().height() * 1.5
     finally:
         w.close()

@@ -2,14 +2,14 @@
 
 Two views, same four columns (number, English, translation, comment):
 
-* a Qt `.ts` file: one row per message in file order, the comment is taken
-  from the `translatorcomment` element;
-* two text files (English and translated) split into paragraphs by blank
-  lines; an optional third file with comments is split the same way and
-  its paragraphs are matched to the rows by position.
+* a Qt `.ts` file: one row per message in file order, the comment is taken from
+  the `translatorcomment` element;
+* two text files (English and translated) split into paragraphs by blank lines;
+  an optional third file with comments is split the same way and its paragraphs
+  are matched to the rows by position.
 
-Standard library only. The page has no external files, wraps long text
-and is readable on a phone (width 375).
+Standard library only. The page has no external files, wraps long text and is
+readable on a phone (width 375).
 """
 
 import argparse

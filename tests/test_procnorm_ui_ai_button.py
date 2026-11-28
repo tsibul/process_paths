@@ -16,7 +16,6 @@ from PySide6.QtWidgets import (
 )
 
 from measure_twice import i18n
-from measure_twice.store import Store
 from measure_twice.ui import app as app_module
 from measure_twice.ui.app import MainWindow
 
@@ -35,28 +34,6 @@ LONG = {
     "el": "Επισκευή σταγόνας βρύσης κουζίνας στο διαμέρισμα του τέταρτου "
     "ορόφου πριν τους καλεσμένους",
 }
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def lang(app, tmp_path, request):
-    """The language of the test, its `.qm` built from the sources; English
-    again after."""
-    i18n.build_qm(out=tmp_path)
-    i18n.apply_language(app, request.param, tmp_path)
-    yield request.param
-    i18n.apply_language(app, "en", tmp_path)
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "p.db")
-    yield s
-    s.close()
 
 
 def _window(
@@ -179,9 +156,8 @@ def test_short_label_only_when_cramped(app, lang, store, tmp_path, width):
             wider = w.ai_button.fontMetrics().horizontalAdvance(
                 FULL[lang]
             ) - w.ai_button.fontMetrics().horizontalAdvance(SHORT)
-            assert (
-                w.projects.width() - wider < LEAST
-            )  # the full one would not fit
+            # the full one would not fit
+            assert w.projects.width() - wider < LEAST
     finally:
         w.close()
 

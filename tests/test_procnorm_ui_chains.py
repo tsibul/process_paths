@@ -10,11 +10,9 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QApplication
 
 from measure_twice.calc import compare, groups
 from measure_twice.project import load_file, read_project
-from measure_twice.store import Store
 from measure_twice.ui import style
 from measure_twice.ui.app import MainWindow
 
@@ -27,18 +25,6 @@ STEPS_A = [
     ("Развесить и убрать", 3),
 ]
 STEPS_V = [("Запустить машину", 3), ("Сушить и убрать", 3)]
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
 
 
 @pytest.fixture

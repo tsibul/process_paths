@@ -9,23 +9,10 @@ from pathlib import Path
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.line_charts import ChartView
 
 EXAMPLE = Path(__file__).parent / "data" / "laundry.json"
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
 
 
 @pytest.fixture

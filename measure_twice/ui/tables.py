@@ -46,9 +46,8 @@ class CheckButton(QPushButton):
     """A button wide enough for its text in bold when it is checkable.
 
     The style sheet draws a checked button in bold (``QPushButton:checked``),
-    while the size of
-    a button is reckoned from its normal font: the bold text would be cut at
-    the sides.
+    while the size of a button is reckoned from its normal font: the bold text
+    would be cut at the sides.
     """
 
     def sizeHint(self) -> QSize:  # noqa: N802 (Qt name)
@@ -236,10 +235,9 @@ class Table(QTableWidget):
         """Take every widget out of its cell and hide it at once.
 
         Qt deletes a removed or replaced cell widget later, from the event
-        loop. Until then the
-        widget stays shown, and one made before the table was first laid out
-        sits at the top left
-        of the viewport, over the first cell.
+        loop. Until then the widget stays shown, and one made before the table
+        was first laid out sits at the top left of the viewport, over the first
+        cell.
         """
         for r in range(self.rowCount()):
             for c in range(self.columnCount()):

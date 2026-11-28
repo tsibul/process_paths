@@ -1,15 +1,12 @@
 """Test of the remarks and the export in the window language (piece 27).
 
 The core does not know Qt: a remark keeps its English template and its
-substitutions, and the
-window translates it when it shows it. A test translation puts every source
-string of the
-program in guillemets, so a translated template is seen with its substitutions
-filled in. The
-command line stays in English; the Markdown and CSV export and the PDF report
-follow the window,
-and the numbers of the CSV keep the point under a language with a decimal
-comma.
+substitutions, and the window translates it when it shows it. A test
+translation puts every source string of the program in guillemets, so a
+translated template is seen with its substitutions filled in. The command line
+stays in English; the Markdown and CSV export and the PDF report follow the
+window, and the numbers of the CSV keep the point under a language with a
+decimal comma.
 """
 
 import os
@@ -30,7 +27,6 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QLocale, QSettings
-from PySide6.QtWidgets import QApplication
 
 from measure_twice import edit, export, i18n, report
 from measure_twice.calc import compare
@@ -39,6 +35,7 @@ from measure_twice.project import read_project
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.remarks import RemarksPanel
+from tests.ui_helpers import mark_translations
 
 ROOT = Path(__file__).parent.parent
 PACKAGE = ROOT / "measure_twice"
@@ -76,11 +73,6 @@ def laundry() -> dict:
 
 
 @pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture(scope="module")
 def marked(tmp_path_factory) -> Path:
     """The folder with the `.qm` where every source string is translated to
     «string»."""
@@ -89,31 +81,7 @@ def marked(tmp_path_factory) -> Path:
     folder = tmp_path_factory.mktemp("marked")
     ts = folder / "measure_twice_ru.ts"
     tree = extract(SOURCES, ts)
-    for message in tree.iter("message"):
-        source = message.find("source").text or ""
-        translation = message.find("translation")
-        translation.attrib.pop("type", None)
-        if message.get("numerus") == "yes":
-            for form in list(translation):
-                translation.remove(form)
-            for _ in range(3):
-                ET.SubElement(translation, "numerusform").text = (
-                    MARK + source + "»"
-                )
-        else:
-            translation.text = MARK + source + "»"
-    tree.write(ts, encoding="utf-8", xml_declaration=True)
-    i18n.build_qm(folder, folder)
-    return folder
-
-
-@pytest.fixture
-def russian(app, marked):
-    old = QLocale()
-    i18n.apply_language(app, "ru", marked)
-    yield
-    i18n.apply_language(app, "en", marked)
-    QLocale.setDefault(old)
+    return mark_translations(tree, ts, folder)
 
 
 def remarks_of(data: dict) -> list:

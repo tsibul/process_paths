@@ -4,16 +4,13 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-import copy
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication
 
 from measure_twice import edit
-from measure_twice.store import Store
-from measure_twice.ui.app import MainWindow
 from measure_twice.ui.comparison import OUT
+from tests.ui_helpers import open_window, settle, stored
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 A, B, V = "А", "Б", "В"  # А: 7 calls, its first step has none; В: 6 calls
@@ -21,33 +18,11 @@ ICONS = ["↑", "↓", "✕", "+"]
 TIPS = ["Move up", "Move down", "Remove", "Add transition below"]
 
 
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
-
-
 @pytest.fixture
 def win(app, store):
-    w = MainWindow(store)
-    assert w.load_path(LAUNDRY)
-    w.resize(1200, 900)
-    w.show()
-    w.tabs.setCurrentWidget(w.chains)
-    QApplication.processEvents()
+    w = open_window(store, LAUNDRY, "chains")
     yield w
     w.close()
-
-
-def _settle():
-    for _ in range(3):
-        QApplication.processEvents()
 
 
 def _page(win, code):
@@ -59,10 +34,6 @@ def _calls(page):
     return [r for r in page.rows() if r[0] == "call"]
 
 
-def _data(store, pid):
-    return copy.deepcopy(store.get(pid).data)
-
-
 def _variant(data, code):
     return next(v for v in data["variants"] if v["code"] == code)
 
@@ -70,7 +41,7 @@ def _variant(data, code):
 def _click(button):
     assert button.isEnabled()
     button.click()
-    _settle()
+    settle()
 
 
 # ---------- buttons ----------
@@ -109,7 +80,7 @@ def test_up_off_on_first_down_off_on_last(win):
 
 def test_path_with_empty_steps_only_has_plus(win, store):
     pid = win.current_id
-    data = _data(store, pid)
+    data = stored(store, pid)
     for _ in range(5):
         data, _ = edit.remove_call(data, B, 1)
     store.save(pid, data)
@@ -132,13 +103,11 @@ def test_plus_opens_input_row_with_defaults_of_row_above(win, store):
     inp = t.input
     above = _calls(page)[2][2:]
     assert inp.values()[1:] == list(above)[1:]
-    assert (
-        inp.values()[0] == inp.allowed()[0]
-    )  # the kind above is not allowed again
+    # the kind above is not allowed again
+    assert inp.values()[0] == inp.allowed()[0]
     kinds = [k["name"] for k in store.get(win.current_id).data["kinds"]]
-    assert sorted(inp.choices("kind")) == sorted(
-        kinds
-    )  # every kind of the dictionary
+    # every kind of the dictionary
+    assert sorted(inp.choices("kind")) == sorted(kinds)
     assert (
         inp.add_button.text() == "Add" and inp.cancel_button.text() == "Cancel"
     )
@@ -164,7 +133,7 @@ def test_cancel_closes_input_row(win, store):
 
 def test_add_changes_database_and_chain(win, store):
     pid = win.current_id
-    old = _data(store, pid)
+    old = stored(store, pid)
     page = _page(win, V)
     t = page.table
     _click(t.buttons_at(t.call_row(6)).add)
@@ -181,7 +150,7 @@ def test_add_changes_database_and_chain(win, store):
 
 def test_add_into_empty_step(win, store):
     pid = win.current_id
-    old = _data(store, pid)
+    old = stored(store, pid)
     t = _page(win, A).table
     r = t.kinds.index("none")
     _click(t.buttons_at(r).add)
@@ -198,7 +167,7 @@ def test_add_into_empty_step(win, store):
 
 def test_down_moves_and_crosses_step(win, store):
     pid = win.current_id
-    old = _data(store, pid)
+    old = stored(store, pid)
     t = _page(win, V).table
     _click(t.buttons_at(t.call_row(1)).down)
     expected, _ = edit.move_call(old, V, 1, 1)
@@ -207,7 +176,7 @@ def test_down_moves_and_crosses_step(win, store):
 
 def test_remove_changes_database_and_chain(win, store):
     pid = win.current_id
-    old = _data(store, pid)
+    old = stored(store, pid)
     page = _page(win, V)
     _click(page.table.buttons_at(page.table.call_row(6)).remove)
     expected, _ = edit.remove_call(old, V, 6)
@@ -246,9 +215,8 @@ def test_refused_edit_shows_red_line_and_keeps_database(win, store):
     before = store.text(pid)
     page = _page(win, V)
     assert page.refusal.isHidden()
-    assert (
-        win.edit_chain("move", (V, 1, -1)) is False
-    )  # the first transition of the first step
+    # the first transition of the first step
+    assert win.edit_chain("move", (V, 1, -1)) is False
     assert store.text(pid) == before
     assert (
         not page.refusal.isHidden() and "cannot move up" in page.refusal.text()

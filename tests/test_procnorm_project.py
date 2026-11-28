@@ -647,9 +647,8 @@ def _add_kind(d, name, src, dst, cost=1, **kw):
 
 def test_variant_run_failure():
     d = base()
-    del variant(d, "Б")["calls"][
-        0
-    ]  # no wash cycle: the washing has no required condition
+    # no wash cycle: the washing has no required condition
+    del variant(d, "Б")["calls"][0]
     r = remarks_of(d)
     assert r and all(x.where == "" for x in r)
 

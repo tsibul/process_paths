@@ -2,16 +2,13 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """The colours of the window in one place: a light and a dark set of tokens,
-the Qt stylesheet
-and the palette made of them, the stored theme.
+the Qt stylesheet and the palette made of them, the stored theme.
 
 Every colour of the window is a token here; a change of the look is a change of
-values in
-``LIGHT`` and ``DARK``. The module names of the tokens (``style.TEXT`` and so
-on) hold the set in
-use; :func:`use` switches them. Code reads them when it draws, so it takes
-``style.TEXT``, never a
-copy made at import.
+values in ``LIGHT`` and ``DARK``. The module names of the tokens
+(``style.TEXT`` and so on) hold the set in use; :func:`use` switches them. Code
+reads them when it draws, so it takes ``style.TEXT``, never a copy made at
+import.
 """
 
 from __future__ import annotations
@@ -59,8 +56,7 @@ LIGHT = {
     "POPUP_BG": "#F5F6FF",
     "POPUP_BORDER": "#C7CBF5",
     # Labour scale: (fill, text) of a step by the executor's place in the
-    # dictionary; status
-    # strip; grid.
+    # dictionary; status strip; grid.
     "SCALE_STEPS": (
         ("#6366F1", "#FFFFFF"),
         ("#A5B4FC", "#18181B"),
@@ -85,9 +81,8 @@ LIGHT = {
 }
 
 # The dark set: the mockup ``dark_theme.html`` of pp-marketing, a neutral dark
-# blue. Window,
-# fields and menus differ in steps of lightness, so a menu stands out of a
-# table without a shadow.
+# blue. Window, fields and menus differ in steps of lightness, so a menu stands
+# out of a table without a shadow.
 DARK = {
     "BG": "#14161F",
     "FIELD": "#1B1E2B",
@@ -214,8 +209,7 @@ def system_dark(app: QGuiApplication) -> bool:
     """Whether the system shows a dark theme.
 
     The colour scheme of the system when Qt knows it, else the system palette:
-    dark when its
-    window is darker than its text.
+    dark when its window is darker than its text.
     """
     scheme = app.styleHints().colorScheme()
     if scheme == Qt.ColorScheme.Dark:
@@ -304,8 +298,7 @@ def side_name(side: str) -> str:
 
 def side_word(side: str) -> str:
     """The stored word ``own`` or ``other`` as the Variants table shows it, in
-    the language of the
-    window; an unknown side as it is."""
+    the language of the window; an unknown side as it is."""
     if side == "own":
         return QCoreApplication.translate("Side", "own")
     if side == "other":

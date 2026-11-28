@@ -9,27 +9,11 @@ import pytest
 from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication, QDialogButtonBox, QMessageBox
 
-from measure_twice import i18n
 from measure_twice.example import add_example
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
 ARROW = 16  # room the arrow of a closed list takes at its right
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def lang(app, tmp_path, request):
-    """The language of the test, its `.qm` built from the sources; English
-    again after."""
-    i18n.build_qm(out=tmp_path)
-    i18n.apply_language(app, request.param, tmp_path)
-    yield request.param
-    i18n.apply_language(app, "en", tmp_path)
 
 
 def _text_room(box) -> int:
@@ -108,9 +92,8 @@ def test_input_lists_by_longest_item_buttons_whole(app, lang, width, tmp_path):
         row = table.input
         for field_, box in row.lists.items():
             assert box.width() >= _text_room(box), field_
-            assert box.geometry().right() <= row.width(), (
-                field_
-            )  # inside the row, not cut
+            # inside the row, not cut
+            assert box.geometry().right() <= row.width(), field_
             box.showPopup()
             QApplication.processEvents()
             assert box.view().sizeHintForColumn(0) <= box.view().width(), (
@@ -124,9 +107,8 @@ def test_input_lists_by_longest_item_buttons_whole(app, lang, width, tmp_path):
                 <= table.viewport().width()
             ), b.text()
         r = table.kinds.index("input")
-        assert table.rowHeight(r) >= row.heightForWidth(
-            row.width()
-        )  # wrapped lines not cut
+        # wrapped lines not cut
+        assert table.rowHeight(r) >= row.heightForWidth(row.width())
     finally:
         w.close()
         store.close()

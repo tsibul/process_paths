@@ -13,7 +13,6 @@ import re
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication
 
 from measure_twice import report
 from measure_twice.calc import compare
@@ -24,11 +23,6 @@ LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 STAGES = 22
 WAYS = 11
 EXECUTORS = ["Старший специалист отдела", "Помощник руководителя группы"]
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture
@@ -140,13 +134,14 @@ def _all_text(page) -> str:
 
 def test_laundry_pages(app, laundry):
     pages = report.pages(laundry)
+    # charts: 2nd
     assert _kinds(pages) == [
         "answer",
         "answer",
         "steps",
         "steps",
         "assumptions",
-    ]  # charts: 2nd
+    ]
     answer = _all_text(pages[0])
     for word in (
         "Code",
@@ -216,9 +211,8 @@ def test_wrap_splits_long_text(app):
 
 def test_long_names_wrap_in_answer(app, big, monkeypatch):
     # The table only squeezes columns that do not fit; with Arial metrics
-    # (Windows) the big
-    # example just fits 770 pt, so a narrower page makes the wrap independent
-    # of the font.
+    # (Windows) the big example just fits 770 pt, so a narrower page makes the
+    # wrap independent of the font.
     monkeypatch.setattr(report, "CONTENT_WIDTH", report.CONTENT_WIDTH * 0.85)
     answer = report.pages(big)[0]
     texts = [t.text for t in answer.texts]

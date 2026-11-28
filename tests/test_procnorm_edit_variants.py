@@ -64,9 +64,8 @@ def test_laundry_steps_are_as_assumed():
 def test_add_call_equals_file_and_joins_step_of_row_above():
     d = base()
     before = copy.deepcopy(d)
-    call = list(
-        variant(d)["calls"][1]
-    )  # a copy of call 2, harmless in the run
+    # a copy of call 2, harmless in the run
+    call = list(variant(d)["calls"][1])
     new = ok(add_call(d, A, 2, call))
     assert d == before  # the argument is not changed
     expected = base()
@@ -128,9 +127,8 @@ def test_add_call_unknown_kind_refused():
 
 
 def test_add_call_that_breaks_the_run_is_accepted_with_error_number():
-    new = ok(
-        add_call(base(), A, 2, list(variant(base())["calls"][3]))
-    )  # wash before the machine
+    # wash before the machine
+    new = ok(add_call(base(), A, 2, list(variant(base())["calls"][3])))
     project, _ = read_project(new, strict=False)
     assert list(project.errors) == [A] and project.errors[A][0] == 3
 
@@ -180,16 +178,14 @@ def test_move_within_step_swaps_calls_keeps_counts():
 
 def test_move_up_first_call_of_step_goes_to_previous_step():
     new = ok(move_call(base(), A, 2, -1))  # first and only call of step 2
-    assert (
-        variant(new)["calls"] == variant(base())["calls"]
-    )  # the order is the same
+    # the order is the same
+    assert variant(new)["calls"] == variant(base())["calls"]
     assert counts(new) == [0, 2, 0, 2, 1, 1, 1]
 
 
 def test_move_up_into_empty_previous_step_is_the_same_rule():
-    new = ok(
-        move_call(base(), A, 1, -1)
-    )  # call 1 is in step 1, step 0 is empty
+    # call 1 is in step 1, step 0 is empty
+    new = ok(move_call(base(), A, 1, -1))
     assert counts(new) == [1, 0, 1, 2, 1, 1, 1]
 
 

@@ -1,10 +1,8 @@
 """Test of the Russian translation of the window (piece 29).
 
 `lrelease` finds no unfinished or untranslated string in
-``measure_twice_ru.ts``; every
-translation keeps the placeholders of its source; every message with a number
-has the three
-Russian plural forms.
+``measure_twice_ru.ts``; every translation keeps the placeholders of its
+source; every message with a number has the three Russian plural forms.
 """
 
 import re

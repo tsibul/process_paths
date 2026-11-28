@@ -8,24 +8,18 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication, QLabel, QTableWidget
+from PySide6.QtWidgets import QLabel, QTableWidget
 
 from measure_twice import report
-from dataclasses import replace
-
 from measure_twice.calc import _missing
 from measure_twice.project import load_file
 from measure_twice.ui.pages import NormPage
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture

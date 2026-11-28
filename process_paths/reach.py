@@ -45,10 +45,8 @@ class Reach:
     :ivar cost: cost per document of the stretch, or ``None`` if a number is
         missing.
     :ivar shifted: ``{(entity, axis): value}`` that differ in the goal slice
-        from the reference
-        (the initial slice value, or the first axis value for an entity created
-        on the stretch),
-        except the goal axes.
+        from the reference (the initial slice value, or the first axis value
+        for an entity created on the stretch), except the goal axes.
     :ivar rest: calls after the goal slice.
     """
 

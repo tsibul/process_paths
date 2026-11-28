@@ -6,11 +6,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
 from PySide6.QtCore import QLocale, QSettings, Qt
-from PySide6.QtWidgets import QApplication, QPushButton
+from PySide6.QtWidgets import QPushButton
 
 from measure_twice import i18n
 from measure_twice.example import add_example
-from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
 TEST_TS = """<?xml version="1.0" encoding="utf-8"?>
@@ -27,11 +26,6 @@ TEST_TS = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
 @pytest.fixture(autouse=True)
 def english_after(app, tmp_path):
     old = QLocale()
@@ -43,13 +37,6 @@ def english_after(app, tmp_path):
 @pytest.fixture
 def settings(tmp_path):
     return QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
 
 
 @pytest.fixture

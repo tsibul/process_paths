@@ -94,14 +94,19 @@ def test_skips_detail_b(project):
     }
 
 
-def test_out_of_comparison_excluded():
-    d = base()
-    next(v for v in d["variants"] if v["code"] == "Б")["out_of_comparison"] = (
-        "не сравнивать"
-    )
+def _compare_without_b(d):
+    """Mark Б out of comparison; it leaves the rows, with its reason."""
+    b = next(v for v in d["variants"] if v["code"] == "Б")
+    b["out_of_comparison"] = "не сравнивать"
     c = compare(project_of(d))
     assert [r.code for r in c.rows] == ["А", "В"]
     assert c.excluded == [("Б", "Быстрая стирка", "не сравнивать")]
+    return c
+
+
+def test_out_of_comparison_excluded():
+    d = base()
+    _compare_without_b(d)
 
 
 def test_unreached_named_slice():
@@ -186,9 +191,8 @@ def grouped_project():
     cloned."""
     d = base()
     for v in d["variants"]:
-        v.pop(
-            "task", None
-        )  # a project from the database may lack tasks: read leniently
+        # a project from the database may lack tasks: read leniently
+        v.pop("task", None)
     clone(d, "А", "а2", "own", "Мыть")  # 8.4
     clone(d, "Б", "б2", "other", "Мыть")  # 3.4
     clone(d, "В", "в2", "other", "Мыть")  # 5.4
@@ -217,12 +221,7 @@ def test_row_task_from_file():
 
 def test_excluded_rows_have_numbers_and_reason():
     d = base()
-    next(v for v in d["variants"] if v["code"] == "Б")["out_of_comparison"] = (
-        "не сравнивать"
-    )
-    c = compare(project_of(d))
-    assert [r.code for r in c.rows] == ["А", "В"]
-    assert c.excluded == [("Б", "Быстрая стирка", "не сравнивать")]
+    c = _compare_without_b(d)
     assert [r.code for r in c.excluded_rows] == ["Б"]
     b = c.excluded_rows[0]
     assert b.reason == "не сравнивать" and b.side == "other"

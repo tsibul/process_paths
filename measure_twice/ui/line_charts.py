@@ -205,8 +205,7 @@ def _view(title: str, y_title: str) -> ChartView:
     chart.legend().setLabelColor(QColor(style.TEXT))
     chart.legend().setMarkerShape(QLegend.MarkerShapeFromSeries)
     # The labels take the decimal separator of the window language; a localized
-    # label takes
-    # neither "%d" nor "%g" without a precision.
+    # label takes neither "%d" nor "%g" without a precision.
     chart.setLocale(i18n.locale())
     chart.setLocalizeNumbers(True)
     step = QCoreApplication.translate("LineCharts", "Step")
@@ -231,17 +230,13 @@ def _view(title: str, y_title: str) -> ChartView:
 
 class LineCharts(QWidget):
     """``Labour by step`` above ``Checks done by step``; one line per given
-    variant. When the
-    project sets ``labour_per_waiting_hour`` above 0, ``Labour + waiting by
-    step`` goes between
-    them.
+    variant. When the project sets ``labour_per_waiting_hour`` above 0,
+    ``Labour + waiting by step`` goes between them.
 
     A line goes from point 0 (the initial slice) to the last step of its path.
-    Own variants
-    are drawn solid, other variants dashed; the colour of a line is fixed by
-    the place of its
-    variant in the project; a line is named by the variant code and side, as
-    ``T1 · Ours``.
+    Own variants are drawn solid, other variants dashed; the colour of a line
+    is fixed by the place of its variant in the project; a line is named by the
+    variant code and side, as ``T1 · Ours``.
     """
 
     copied = Signal(str)  # a chart was copied; the status text

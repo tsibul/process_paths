@@ -2,13 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Tests of the input row of a new transition on the Step chains tab: the list
-``Kind`` offers the
-kinds allowed at that place first, then under ``Not allowed here`` the others
-in grey with their
-reason; ``State here`` under the input row shows the slice at that place; after
-``Add`` the input
-row moves under the new transition with the list and the state of the next
-place."""
+``Kind`` offers the kinds allowed at that place first, then under ``Not allowed
+here`` the others in grey with their reason; ``State here`` under the input row
+shows the slice at that place; after ``Add`` the input row moves under the new
+transition with the list and the state of the next place."""
 
 import os
 
@@ -28,10 +25,9 @@ from measure_twice.calc import (
     slice_at,
 )
 from measure_twice.project import read_project
-from measure_twice.store import Store
-from measure_twice.ui.app import MainWindow
 from measure_twice.ui.chains import obstacle_text
 from measure_twice.ui.tables import mono
+from tests.ui_helpers import click, open_window
 
 # Made-up project: K1 and K2 run, K3 has no transitions; a test breaks K2 at
 # its first transition.
@@ -117,36 +113,13 @@ KINDS = ["Wash", "Dry", "Boil"]
 NOT_ALLOWED = "Not allowed here"
 
 
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "k.db")
-    yield s
-    s.close()
-
-
 @pytest.fixture
 def win(app, store, tmp_path):
     path = tmp_path / "kitchen.json"
     path.write_text(json.dumps(KITCHEN), "utf-8")
-    w = MainWindow(store)
-    assert w.load_path(path)
-    w.resize(1200, 900)
-    w.show()
-    w.tabs.setCurrentWidget(w.chains)
-    QApplication.processEvents()
+    w = open_window(store, path, "chains")
     yield w
     w.close()
-
-
-def _click(button):
-    assert button.isEnabled()
-    button.click()
-    QApplication.processEvents()
 
 
 def _project(store, pid):
@@ -163,13 +136,13 @@ def _page(win, code):
 
 def _open_under_call(win, code, number):
     t = _page(win, code).table
-    _click(t.buttons_at(t.call_row(number)).add)
+    click(t.buttons_at(t.call_row(number)).add)
     return t
 
 
 def _open_in_empty(win, code):
     t = _page(win, code).table
-    _click(t.buttons_at(t.kinds.index("none")).add)
+    click(t.buttons_at(t.kinds.index("none")).add)
     return t
 
 
@@ -209,10 +182,11 @@ def test_kind_list_equals_allowed_kinds_under_a_call(win, store, number):
 def test_kind_list_equals_allowed_kinds_in_an_empty_variant(win, store):
     t = _open_in_empty(win, "K3")
     _check_place(win, store, t, "K3", 0)
+    # entities come with the transitions
     assert t.input.allowed() == [
         "Wash",
         "Boil",
-    ]  # entities come with the transitions
+    ]
 
 
 def test_allowed_come_first_then_separator_then_grey(win):
@@ -290,7 +264,7 @@ def test_state_here_only_while_the_input_row_is_open(win):
     assert "state" not in page.table.kinds
     t = _open_under_call(win, "K1", 2)
     assert "state" in t.kinds
-    _click(t.input.cancel_button)
+    click(t.input.cancel_button)
     assert "state" not in t.kinds
 
 
@@ -309,7 +283,7 @@ def test_add_moves_the_input_under_the_new_transition_and_recomputes(
 ):
     t = _open_under_call(win, "K1", 1)
     t.input.set_value("kind", "Dry")
-    _click(t.input.add_button)
+    click(t.input.add_button)
     page = win.chains
     t = page.table
     assert page.current_code() == "K1"
@@ -327,7 +301,7 @@ def test_add_moves_the_input_under_the_new_transition_and_recomputes(
 def test_add_into_an_empty_variant_opens_the_next_place(win, store):
     t = _open_in_empty(win, "K3")
     t.input.set_value("kind", "Boil")
-    _click(t.input.add_button)
+    click(t.input.add_button)
     t = win.chains.table
     assert t.kinds.count("input") == 1
     _check_place(win, store, t, "K3", 1)
@@ -336,7 +310,7 @@ def test_add_into_an_empty_variant_opens_the_next_place(win, store):
 
 def test_other_path_does_not_keep_the_input_open(win):
     t = _open_under_call(win, "K1", 1)
-    _click(t.input.add_button)
+    click(t.input.add_button)
     assert "input" in win.chains.table.kinds
     page = _page(win, "K2")
     assert "input" not in page.table.kinds

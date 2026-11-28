@@ -1,12 +1,10 @@
 """Test of the Greek translation of the window (piece 32).
 
 `lrelease` finds no unfinished or untranslated string in
-``measure_twice_el.ts``; every
-translation keeps the placeholders of its source; every message with a number
-has the two
-Greek plural forms; the fonts of the window and of the PDF report draw every
-Greek letter of
-the translation, and the report written in Greek holds the Greek text.
+``measure_twice_el.ts``; every translation keeps the placeholders of its
+source; every message with a number has the two Greek plural forms; the fonts
+of the window and of the PDF report draw every Greek letter of the translation,
+and the report written in Greek holds the Greek text.
 """
 
 import os
@@ -63,11 +61,6 @@ def _greek_letters() -> set[str]:
         for form in _forms(m)
         for c in GREEK.findall(form)
     }
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture

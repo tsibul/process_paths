@@ -1,11 +1,9 @@
 """Test of the decimal separator of the window language (procnorm-118).
 
 Russian and Greek show a decimal comma: the comparison table, the cells of the
-normalization,
-the charts, the labour scale, the steps of a way and the PDF report. English
-keeps the point.
-The CSV keeps the point under every language; a typed number takes a point or a
-comma.
+normalization, the charts, the labour scale, the steps of a way and the PDF
+report. English keeps the point. The CSV keeps the point under every language;
+a typed number takes a point or a comma.
 """
 
 import os
@@ -47,11 +45,6 @@ def project(change=None):
     found, remarks = read_project(d)
     assert found is not None, remarks
     return found
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture(params=["ru", "el", "en"])
@@ -103,9 +96,8 @@ def test_norm_cells(win, lang):
     item = win.norm.number_item("scope_coefficients", "вся загрузка")
     shown = "0.1" if lang == "en" else "0,1"
     assert item.text() == shown
-    assert (
-        item.data(edit_role()) == shown
-    )  # the editor starts from the number as shown
+    # the editor starts from the number as shown
+    assert item.data(edit_role()) == shown
 
 
 def edit_role():

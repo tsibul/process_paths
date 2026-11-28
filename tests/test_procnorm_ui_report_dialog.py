@@ -12,7 +12,6 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QPushButton
 
 from measure_twice import report
-from measure_twice.store import Store
 from measure_twice.ui import app as app_module
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.report_dialog import ReportDialog
@@ -20,18 +19,6 @@ from measure_twice.ui.report_dialog import ReportDialog
 EXAMPLE = Path(__file__).parent / "data" / "laundry.json"
 KEPT = "Аккуратная стирка"
 DROPPED = "Быстрая стирка"
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
 
 
 @pytest.fixture
@@ -42,22 +29,6 @@ def win(app, store):
     QApplication.processEvents()
     yield w
     w.close()
-
-
-@pytest.fixture
-def opened(monkeypatch):
-    """Replace the modal exec by a stub that records the window and runs a
-    given action."""
-    log = {"dialogs": [], "act": None}
-
-    def exec_(dialog):
-        log["dialogs"].append(dialog)
-        if log["act"] is not None:
-            log["act"](dialog)
-        return dialog.result()
-
-    monkeypatch.setattr(QDialog, "exec", exec_)
-    return log
 
 
 @pytest.fixture

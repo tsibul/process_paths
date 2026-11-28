@@ -2,9 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Tests of adding a variant and changing its header: a variant made by edits
-equals the same
-variant read from a file without steps, the refusals are the refusals of the
-read."""
+equals the same variant read from a file without steps, the refusals are the
+refusals of the read."""
 
 import copy
 import json

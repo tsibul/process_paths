@@ -4,53 +4,24 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-import copy
 from pathlib import Path
 
 import pytest
 from PySide6.QtWidgets import QApplication
 
 from measure_twice import edit
-from measure_twice.store import Store
-from measure_twice.ui.app import MainWindow
 from measure_twice.ui.comparison import OUT
+from tests.ui_helpers import click, open_window, stored
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 A, B, V = "А", "Б", "В"  # one group "Постирать бельё"; А is ours
 
 
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
-
-
 @pytest.fixture
 def win(app, store):
-    w = MainWindow(store)
-    assert w.load_path(LAUNDRY)
-    w.resize(1200, 900)
-    w.show()
-    w.tabs.setCurrentWidget(w.chains)
-    QApplication.processEvents()
+    w = open_window(store, LAUNDRY, "chains")
     yield w
     w.close()
-
-
-def _click(button):
-    assert button.isEnabled()
-    button.click()
-    QApplication.processEvents()
-
-
-def _data(store, pid):
-    return copy.deepcopy(store.get(pid).data)
 
 
 def _group_of(page, code):
@@ -79,10 +50,10 @@ def test_header_has_copy_and_delete(win):
 
 def test_copy_lands_in_same_group_and_is_selected(win, store):
     pid = win.current_id
-    old = _data(store, pid)
+    old = stored(store, pid)
     page = win.chains
     page.select_path(B)
-    _click(page.copy_button)
+    click(page.copy_button)
     expected, _ = edit.copy_variant(old, B)
     assert store.get(pid).data == expected
     twin = "Б (copy)"
@@ -95,10 +66,10 @@ def test_second_copy_refused_with_red_line(win, store):
     pid = win.current_id
     page = win.chains
     page.select_path(B)
-    _click(page.copy_button)
+    click(page.copy_button)
     page.select_path(B)
     before = store.text(pid)
-    _click(page.copy_button)
+    click(page.copy_button)
     assert store.text(pid) == before
     assert (
         not page.refusal.isHidden()
@@ -118,7 +89,7 @@ def test_delete_after_confirmation_selects_neighbour(win, store, monkeypatch):
         win, "confirm", lambda text: asked.append(text) or True
     )
     page.select_path(B)
-    _click(page.delete_button)
+    click(page.delete_button)
     assert asked == [f"Delete {B}?"]
     assert B not in [v["code"] for v in store.get(pid).data["variants"]]
     assert B not in page.codes() and page.current_code() == neighbour
@@ -129,13 +100,13 @@ def test_delete_declined_changes_nothing(win, store, monkeypatch):
     before = store.text(pid)
     monkeypatch.setattr(win, "confirm", lambda text: False)
     win.chains.select_path(B)
-    _click(win.chains.delete_button)
+    click(win.chains.delete_button)
     assert store.text(pid) == before and win.chains.current_code() == B
 
 
 def test_rename_code_and_title(win, store):
     pid = win.current_id
-    old = _data(store, pid)
+    old = stored(store, pid)
     page = win.chains
     page.select_path(B)
     _rename(page, "Б2", "Новое название")
@@ -162,7 +133,7 @@ def test_error_mark_in_path_list(win):
     page = win.chains
     assert page.path(A).error_text() is None
     t = page.table
-    _click(t.buttons_at(t.call_row(4)).up)  # breaks the run of А
+    click(t.buttons_at(t.call_row(4)).up)  # breaks the run of А
     assert page.path(A).error_text() == "error"
     assert page.path(B).error_text() is None
     assert A in next(c for title, _, c in page.groups() if title == OUT)

@@ -15,7 +15,6 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication
 
 from measure_twice.calc import compare, series, start_point
 from measure_twice.project import read_project
@@ -23,11 +22,6 @@ from measure_twice.ui import style
 from measure_twice.ui.line_charts import LineCharts
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
 
 
 def project_of(d):

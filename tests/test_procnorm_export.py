@@ -3,7 +3,6 @@
 
 """Tests of the export."""
 
-import copy
 import csv
 import io
 import json
@@ -15,6 +14,7 @@ import pytest
 from measure_twice import export
 from measure_twice.calc import compare, groups, money
 from measure_twice.project import load_file, read_project
+from tests.test_procnorm_calc import clone
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 
@@ -31,27 +31,16 @@ def grouped_project():
     out-of-comparison variant."""
     d = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     for v in d["variants"]:
-        v.pop(
-            "task", None
-        )  # a project from the database may lack tasks: read leniently
+        # a project from the database may lack tasks: read leniently
+        v.pop("task", None)
 
-    def clone(src, code, side, task=None, out=None):
-        v = copy.deepcopy(next(x for x in d["variants"] if x["code"] == src))
-        v["code"], v["title"], v["side"] = code, "T" + code, side
-        for key, val in (("task", task), ("out_of_comparison", out)):
-            if val is not None:
-                v[key] = val
-            else:
-                v.pop(key, None)
-        d["variants"].append(v)
-
-    clone("А", "а2", "own", "Мыть")
-    clone("Б", "б2", "other", "Мыть")
-    clone("В", "в2", "other", "Мыть")
-    clone("А", "а3", "own", "Сушить")
-    clone("В", "в3", "other", "Сушить")
-    clone("Б", "б4", "own", "Одна")
-    clone("А", "а4", "other", "Вне", out="не | сравнивать")
+    clone(d, "А", "а2", "own", "Мыть")
+    clone(d, "Б", "б2", "other", "Мыть")
+    clone(d, "В", "в2", "other", "Мыть")
+    clone(d, "А", "а3", "own", "Сушить")
+    clone(d, "В", "в3", "other", "Сушить")
+    clone(d, "Б", "б4", "own", "Одна")
+    clone(d, "А", "а4", "other", "Вне", out="не | сравнивать")
     p, remarks = read_project(d, strict=False)
     assert p is not None and remarks == []
     return p

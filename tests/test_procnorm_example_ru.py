@@ -1,10 +1,8 @@
 """Tests of the tap example in the window language (procnorm-119).
 
 The tap is one: the Russian file has the same structure and numbers as the
-English one, only
-its texts differ. `New ▾ → Example` adds the tap in the window language; an
-example already in
-the store stays as it is.
+English one, only its texts differ. `New ▾ → Example` adds the tap in the
+window language; an example already in the store stays as it is.
 """
 
 import os
@@ -14,9 +12,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import json
 import re
 
-import pytest
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QApplication
 
 from measure_twice import calc, i18n
 from measure_twice.example import (
@@ -29,7 +25,6 @@ from measure_twice.example import (
     load_example,
 )
 from measure_twice.project import load_file
-from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
 CYRILLIC = re.compile(r"[А-Яа-яЁё]")
@@ -78,18 +73,6 @@ FORMAT_KEYS = {
 }
 # Texts that are values of the format, not names: they stay as they are.
 FIXED = {"own", "other", "days", "T1", "T2", "T3", "T4"}
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
 
 
 def _same_skeleton(en, ru, where="") -> None:

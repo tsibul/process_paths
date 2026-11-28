@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Tabs Dictionary (words added, renamed, reordered and deleted in place), and
-Normalization with
-variants (numbers edited in place)."""
+Normalization with variants (numbers edited in place)."""
 
 from __future__ import annotations
 
@@ -55,9 +54,8 @@ SAVED_NOTE = QT_TRANSLATE_NOOP(
     "DictionaryPage",
     "Changes are saved at once. To keep the old numbers, copy the project.",
 )
-RAW = (
-    Qt.ItemDataRole.UserRole
-)  # the number as typed into the editor; "" when not set
+# the number as typed into the editor; "" when not set
+RAW = Qt.ItemDataRole.UserRole
 KEY = Qt.ItemDataRole.UserRole + 1  # name, or (entity, axis) for a skip price
 
 
@@ -130,10 +128,11 @@ NAME_HINTS = {
 }
 # refusal key of the row with the existence axis and the batch scope
 SPECIAL = "special"
+# words added and changed in a form under their row
 FORM_WORDS = (
     "kind",
     "named_slice",
-)  # words added and changed in a form under their row
+)
 EDIT = "✎"
 # the name field of a parameter is this much wider: an executor list stands
 # beside it
@@ -172,9 +171,8 @@ ROW_NOTE = QT_TRANSLATE_NOOP(
     "(parameter, executor).",
 )
 GROUP_HINT = QT_TRANSLATE_NOOP("DictionaryPage", "all rows must hold")
-ROW_SORT = (
-    Qt.ItemDataRole.UserRole + 4
-)  # STATE or PARAM of an item of a slice row's first list
+# STATE or PARAM of an item of a slice row's first list
+ROW_SORT = Qt.ItemDataRole.UserRole + 4
 STATE, PARAM = "state", "param"
 
 
@@ -216,8 +214,7 @@ class AddRow:
         else ``()``.
     :param col: the column of the ``+ Add …`` text.
     :param executors: for a variant parameter of a project with variants: the
-        executors to
-        choose from; else ``None``.
+        executors to choose from; else ``None``.
     """
 
     what: str
@@ -251,8 +248,8 @@ class WideField(QLineEdit):
 
 class AddEditor(QWidget):
     """The input of a new word: its name (and the first value of an axis, or
-    the executor of a
-    parameter), ``Add`` and ``Esc``. Enter submits, Esc cancels."""
+    the executor of a parameter), ``Add`` and ``Esc``. Enter submits, Esc
+    cancels."""
 
     submitted = Signal()
     cancelled = Signal()
@@ -307,8 +304,7 @@ class AddEditor(QWidget):
 
     def values(self) -> tuple[str, str | None, str | None]:
         """The typed name, the first value (``None`` when not an axis) and the
-        chosen executor
-        (``None`` when not asked)."""
+        chosen executor (``None`` when not asked)."""
         first = None
         if self.first is not None:
             first = self.first.text()
@@ -349,6 +345,61 @@ def _form_label(text: str) -> QLabel:
     return w
 
 
+def _refill_axes(row) -> None:
+    """Refill ``row.axis`` with the axes of the chosen entity, then its
+    values."""
+    _refill(row.axis, row.words.axes_of(row.entity.currentText()))
+    row._axis_changed()
+
+
+def _chosen_values(row) -> list[str]:
+    """The values of the axis chosen in ``row.entity`` and ``row.axis``."""
+    entity = row.entity.currentText()
+    return row.words.values_of(entity, row.axis.currentText())
+
+
+def _form_grid(form: QWidget) -> QGridLayout:
+    """The grid of a word form: label column and a stretching field column."""
+    grid = QGridLayout(form)
+    grid.setContentsMargins(12, 10, 12, 10)
+    grid.setHorizontalSpacing(10)
+    grid.setVerticalSpacing(6)
+    grid.setColumnStretch(1, 1)
+    return grid
+
+
+def _name_field(placeholder: str, submitted) -> QLineEdit:
+    """The name field of a word form; Enter submits the form."""
+    field = QLineEdit()
+    field.setObjectName("addField")
+    field.setPlaceholderText(placeholder)
+    field.setMinimumWidth(150)
+    field.returnPressed.connect(submitted)
+    return field
+
+
+def _form_buttons(
+    submit: str, cancel: str, submitted, cancelled
+) -> tuple[QPushButton, QPushButton]:
+    """The submit and cancel buttons of a word form.
+
+    :param submit: the text of the submit button.
+    :param cancel: the text of the cancel button.
+    :param submitted: the signal or slot the submit button calls.
+    :param cancelled: the signal or slot the cancel button calls.
+    :return: ``(submit button, cancel button)``.
+    :rtype: tuple[QPushButton, QPushButton]
+    """
+    submit_button = QPushButton(submit)
+    submit_button.setObjectName("small")
+    submit_button.setProperty("primary", True)
+    submit_button.clicked.connect(submitted)
+    cancel_button = QPushButton(cancel)
+    cancel_button.setObjectName("small")
+    cancel_button.clicked.connect(cancelled)
+    return submit_button, cancel_button
+
+
 class _Words:
     """Entities, their axes and the values of an axis, as the lists of a form
     take them."""
@@ -375,8 +426,7 @@ class _Words:
 
 class ConditionRow(QWidget):
     """A row of a kind's condition: entity, axis and value lists, and ``✕``.
-    The axis list
-    follows the entity, the value list follows the axis."""
+    The axis list follows the entity, the value list follows the axis."""
 
     removed = Signal()
 
@@ -408,13 +458,10 @@ class ConditionRow(QWidget):
             _choose(self.value, value)
 
     def _entity_changed(self) -> None:
-        _refill(self.axis, self.words.axes_of(self.entity.currentText()))
-        self._axis_changed()
+        _refill_axes(self)
 
     def _axis_changed(self) -> None:
-        values = self.words.values_of(
-            self.entity.currentText(), self.axis.currentText()
-        )
+        values = _chosen_values(self)
         _refill(self.value, values)
 
     def values(self) -> tuple[str, str, str]:
@@ -428,14 +475,11 @@ class ConditionRow(QWidget):
 
 class KindForm(QFrame):
     """The form of a transition kind: name; entity, axis, "from" and "to"
-    lists, each filled by
-    the one before; condition rows; ``Check``; ``Zero weight`` with its note;
-    ``Waiting`` (a
-    number and a unit; when set, ``Check`` and ``Zero weight`` are not
-    offered); ``Add`` (a new
-    kind) or ``Apply`` (a changed kind) and ``Cancel``. Enter in the name
-    submits, Esc cancels;
-    ``resized`` is emitted when a condition row comes or goes.
+    lists, each filled by the one before; condition rows; ``Check``; ``Zero
+    weight`` with its note; ``Waiting`` (a number and a unit; when set,
+    ``Check`` and ``Zero weight`` are not offered); ``Add`` (a new kind) or
+    ``Apply`` (a changed kind) and ``Cancel``. Enter in the name submits, Esc
+    cancels; ``resized`` is emitted when a condition row comes or goes.
 
     :param model: the dictionary the lists are filled from.
     :param kind: the kind to change; ``None`` for a new kind.
@@ -455,17 +499,9 @@ class KindForm(QFrame):
         self.words = _Words(model)
         self.adding = kind is None
         self._rows: list[ConditionRow] = []
-        grid = QGridLayout(self)
-        grid.setContentsMargins(12, 10, 12, 10)
-        grid.setHorizontalSpacing(10)
-        grid.setVerticalSpacing(6)
-        grid.setColumnStretch(1, 1)
+        grid = _form_grid(self)
 
-        self.name = QLineEdit()
-        self.name.setObjectName("addField")
-        self.name.setPlaceholderText(self.tr("kind name"))
-        self.name.setMinimumWidth(150)
-        self.name.returnPressed.connect(self.submitted)
+        self.name = _name_field(self.tr("kind name"), self.submitted)
         grid.addWidget(_form_label(self.tr("Name")), 0, 0)
         grid.addLayout(self._line([self.name]), 0, 1)
 
@@ -531,15 +567,12 @@ class KindForm(QFrame):
         grid.addWidget(self.waiting_note, 8, 1)
         self.waiting.textChanged.connect(self._waiting_changed)
 
-        self.submit_button = QPushButton(
-            self.tr("Add") if self.adding else self.tr("Apply")
+        self.submit_button, self.cancel_button = _form_buttons(
+            self.tr("Add") if self.adding else self.tr("Apply"),
+            self.tr("Cancel"),
+            self.submitted,
+            self.cancelled,
         )
-        self.submit_button.setObjectName("small")
-        self.submit_button.setProperty("primary", True)
-        self.submit_button.clicked.connect(self.submitted)
-        self.cancel_button = QPushButton(self.tr("Cancel"))
-        self.cancel_button.setObjectName("small")
-        self.cancel_button.clicked.connect(self.cancelled)
         grid.addLayout(
             self._line([self.submit_button, self.cancel_button]), 9, 0, 1, 2
         )
@@ -589,13 +622,10 @@ class KindForm(QFrame):
         self.note.setText(kind.zero_weight_note or "")
 
     def _entity_changed(self) -> None:
-        _refill(self.axis, self.words.axes_of(self.entity.currentText()))
-        self._axis_changed()
+        _refill_axes(self)
 
     def _axis_changed(self) -> None:
-        values = self.words.values_of(
-            self.entity.currentText(), self.axis.currentText()
-        )
+        values = _chosen_values(self)
         _refill(self.source, values)
         _refill(self.target, values)
         if len(values) > 1:
@@ -650,10 +680,8 @@ class KindForm(QFrame):
 
     def structure(self) -> dict:
         """Everything but the name, in the shape ``edit.add_kind`` takes; the
-        note only with
-        ``Zero weight``; a waiting kind has the waiting and its unit, and no
-        check or zero
-        weight."""
+        note only with ``Zero weight``; a waiting kind has the waiting and its
+        unit, and no check or zero weight."""
         waiting = self.is_waiting()
         structure = {
             "entity": self.entity.currentText(),
@@ -688,11 +716,9 @@ class _SliceWords(_Words):
 
 class SliceRow(QWidget):
     """A row of a slice group: a state (entity, axis and value lists) or a
-    parameter (parameter
-    and executor lists), and ``✕``. The first list holds the entities, then the
-    variant
-    parameters; a parameter chosen in it makes the row a pair, the axis list
-    goes."""
+    parameter (parameter and executor lists), and ``✕``. The first list holds
+    the entities, then the variant parameters; a parameter chosen in it makes
+    the row a pair, the axis list goes."""
 
     removed = Signal()
 
@@ -787,8 +813,7 @@ class SliceRow(QWidget):
 
 class SliceGroupBox(QWidget):
     """A group of a slice form: ``or`` above it (but above the first), a frame
-    with the title,
-    ``✕`` of the group, its rows and ``+ Add row``."""
+    with the title, ``✕`` of the group, its rows and ``+ Add row``."""
 
     removed = Signal()
     resized = Signal()
@@ -866,12 +891,10 @@ class SliceGroupBox(QWidget):
 
 class SliceForm(QFrame):
     """The form of a named slice: name; groups "or", each with rows "and"; ``+
-    Add group``;
-    ``Add`` (a new slice) or ``Apply`` (a changed slice) and ``Cancel``. A new
-    slice starts with
-    one group of one row. Enter in the name submits, Esc cancels; ``resized``
-    is emitted when a
-    group or a row comes or goes.
+    Add group``; ``Add`` (a new slice) or ``Apply`` (a changed slice) and
+    ``Cancel``. A new slice starts with one group of one row. Enter in the name
+    submits, Esc cancels; ``resized`` is emitted when a group or a row comes or
+    goes.
 
     :param model: the dictionary the lists are filled from.
     :param named: the named slice to change; ``None`` for a new slice.
@@ -887,17 +910,9 @@ class SliceForm(QFrame):
         self.words = _SliceWords(model)
         self.adding = named is None
         self._boxes: list[SliceGroupBox] = []
-        grid = QGridLayout(self)
-        grid.setContentsMargins(12, 10, 12, 10)
-        grid.setHorizontalSpacing(10)
-        grid.setVerticalSpacing(6)
-        grid.setColumnStretch(1, 1)
+        grid = _form_grid(self)
 
-        self.name = QLineEdit()
-        self.name.setObjectName("addField")
-        self.name.setPlaceholderText(self.tr("slice name"))
-        self.name.setMinimumWidth(150)
-        self.name.returnPressed.connect(self.submitted)
+        self.name = _name_field(self.tr("slice name"), self.submitted)
         grid.addWidget(_form_label(self.tr("Name")), 0, 0)
         grid.addLayout(KindForm._line([self.name]), 0, 1)
 
@@ -913,15 +928,12 @@ class SliceForm(QFrame):
         self.row_note = label(translate("DictionaryPage", ROW_NOTE), "note")
         grid.addWidget(self.row_note, 3, 0, 1, 2)
 
-        self.submit_button = QPushButton(
-            self.tr("Add") if self.adding else self.tr("Apply")
+        self.submit_button, self.cancel_button = _form_buttons(
+            self.tr("Add") if self.adding else self.tr("Apply"),
+            self.tr("Cancel"),
+            self.submitted,
+            self.cancelled,
         )
-        self.submit_button.setObjectName("small")
-        self.submit_button.setProperty("primary", True)
-        self.submit_button.clicked.connect(self.submitted)
-        self.cancel_button = QPushButton(self.tr("Cancel"))
-        self.cancel_button.setObjectName("small")
-        self.cancel_button.clicked.connect(self.cancelled)
         buttons = KindForm._line([self.submit_button, self.cancel_button])
         grid.addLayout(buttons, 4, 0, 1, 2)
 
@@ -987,8 +999,7 @@ class SliceForm(QFrame):
 
 class FormCell(QWidget):
     """The cell that holds a form across a whole table row. Its width does not
-    count when the
-    table sizes its columns; its height is the form's."""
+    count when the table sizes its columns; its height is the form's."""
 
     def __init__(self, form: QWidget) -> None:
         super().__init__()
@@ -1007,8 +1018,7 @@ class FormCell(QWidget):
 
 class WordDelegate(QStyledItemDelegate):
     """Editor of a word's name: a changed name is handed to the table, the cell
-    itself is not
-    written (the page refills it after the edit)."""
+    itself is not written (the page refills it after the edit)."""
 
     def __init__(self, table: WordTable) -> None:
         super().__init__(table)
@@ -1032,20 +1042,17 @@ class WordDelegate(QStyledItemDelegate):
 
 class WordTable(Table):
     """A dictionary table whose word cells are renamed by a double click; each
-    word row ends with
-    ``↑ ↓``, which move the word in its list, and ``✕``, which deletes the
-    word. A click on an add
-    row opens the input of a new word in that row. A word of ``FORM_WORDS`` is
-    added and changed
-    in a form under its row instead: its add row and its ``✎`` emit
-    ``form_requested(what, old)``, ``old`` is ``None`` for a new word."""
+    word row ends with ``↑ ↓``, which move the word in its list, and ``✕``,
+    which deletes the word. A click on an add row opens the input of a new word
+    in that row. A word of ``FORM_WORDS`` is added and changed in a form under
+    its row instead: its add row and its ``✎`` emit ``form_requested(what,
+    old)``, ``old`` is ``None`` for a new word."""
 
     edited = Signal(str, object, str)
     removed = Signal(str, object)
     moved = Signal(str, object, int)
-    added = Signal(
-        str, object, str, object, object
-    )  # what, owner, name, first value, executor
+    # what, owner, name, first value, executor
+    added = Signal(str, object, str, object, object)
     add_opened = Signal()
     add_closed = Signal()
     form_requested = Signal(str, object)
@@ -1080,9 +1087,8 @@ class WordTable(Table):
         width = super().sizeHintForColumn(column)
         if self._names_in(column):
             return min(width, NAME_WIDTH)
-        editor = getattr(
-            self, "_editor", None
-        )  # the table fits itself before ``__init__`` ends
+        # the table fits itself before ``__init__`` ends
+        editor = getattr(self, "_editor", None)
         if editor is not None:
             width = max(width, editor.sizeHint().width() + 2 * CELL_PAD)
         return width
@@ -1383,20 +1389,15 @@ class DictionaryPage(Page):
     named slices.
 
     A word is renamed by a double click in its cell and deleted by ``✕`` of its
-    row:
-    ``word_edited(what, old, name)`` and ``word_removed(what, old)`` are
-    emitted, the window applies
-    the edit and refills the page. A word is added in the last row of its list
-    (``word_added(what, name, first value, executor)``) and moved by ``↑ ↓`` of
-    its row
-    (``word_moved(what, old, delta)``). The row above the tables sets the
-    existence axis
+    row: ``word_edited(what, old, name)`` and ``word_removed(what, old)`` are
+    emitted, the window applies the edit and refills the page. A word is added
+    in the last row of its list (``word_added(what, name, first value,
+    executor)``) and moved by ``↑ ↓`` of its row (``word_moved(what, old,
+    delta)``). The row above the tables sets the existence axis
     (``existence_set(name, absent)``) and the batch scope
-    (``batch_set(scope)``). A kind is added
-    and changed in a form under its row (``kind_added(name, structure)``,
-    ``kind_set(name, structure)``), and so is a named slice
-    (``slice_added(name, groups)``,
-    ``slice_set(name, groups)``).
+    (``batch_set(scope)``). A kind is added and changed in a form under its row
+    (``kind_added(name, structure)``, ``kind_set(name, structure)``), and so is
+    a named slice (``slice_added(name, groups)``, ``slice_set(name, groups)``).
     """
 
     word_edited = Signal(str, object, str)
@@ -1474,8 +1475,7 @@ class DictionaryPage(Page):
 
     def _special_row(self) -> None:
         """The row with the existence axis, its absent value and the batch
-        scope, and its red
-        line."""
+        scope, and its red line."""
         self.special = QFrame()
         self.special.setObjectName("special")
         lay = QHBoxLayout(self.special)
@@ -1656,8 +1656,7 @@ class DictionaryPage(Page):
 
     def _open_form(self, table: WordTable, what: str, old: object) -> None:
         """Open the form of a new kind or named slice (``old`` is ``None``) or
-        of an existing
-        one."""
+        of an existing one."""
         if what == "kind":
             form = self._kind_form(old)
         elif what == "named_slice":
@@ -2025,9 +2024,8 @@ class DictionaryPage(Page):
 
 class NumberDelegate(QStyledItemDelegate):
     """Editor of a number cell: starts from the number itself (empty when not
-    set); a commit is
-    handed to the page, the cell itself is not written (the page refills it
-    after the edit)."""
+    set); a commit is handed to the page, the cell itself is not written (the
+    page refills it after the edit)."""
 
     def __init__(self, table: NumberTable) -> None:
         super().__init__(table)
@@ -2060,8 +2058,8 @@ class NumberTable(Table):
     """A table of names and one number column that is edited in place.
 
     :param name: the normalization table: ``kind_costs``,
-        ``executor_coefficients``,
-        ``scope_coefficients`` or ``axis_skip_prices``.
+        ``executor_coefficients``, ``scope_coefficients`` or
+        ``axis_skip_prices``.
     """
 
     committed = Signal(object, str)
@@ -2128,8 +2126,8 @@ class NormPage(Page):
     their calls.
 
     ``number_edited(table, key, text)`` is emitted when a number cell is
-    committed (Enter or leaving
-    the cell); the window applies it and refills the page.
+    committed (Enter or leaving the cell); the window applies it and refills
+    the page.
     """
 
     number_edited = Signal(str, object, str)

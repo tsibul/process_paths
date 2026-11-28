@@ -191,9 +191,8 @@ class ProjectBox(QComboBox):
     def event(self, e) -> bool:
         done = super().event(e)
         if e.type() == QEvent.Type.Polish:
-            self.setMinimumWidth(
-                LEAST_PROJECTS
-            )  # in place of the stylesheet's ``min-width``
+            # in place of the stylesheet's ``min-width``
+            self.setMinimumWidth(LEAST_PROJECTS)
         return done
 
     def initStyleOption(self, option) -> None:  # noqa: N802 (Qt name)
@@ -271,9 +270,8 @@ class OfferTabs(QTabWidget):
 
     def event(self, event) -> bool:
         # The tab widget lays its pages out again on its own (a tab icon or
-        # text changed, the
-        # style, the font): the pages then start right under the tab bar, under
-        # the strip.
+        # text changed, the style, the font): the pages then start right under
+        # the tab bar, under the strip.
         done = super().event(event)
         if event.type() in RELAYOUT:
             self.place()
@@ -624,9 +622,8 @@ class MainWindow(QMainWindow):
         self._finish_typing()
         was = style.is_dark()
         # The scheme set or unset while the theme is applied signals a change
-        # at once on some
-        # systems (Windows); this window is not to follow it on its own, it is
-        # rebuilt below.
+        # at once on some systems (Windows); this window is not to follow it on
+        # its own, it is rebuilt below.
         self._choosing = True
         try:
             dark = style.apply(QApplication.instance(), theme)
@@ -678,9 +675,8 @@ class MainWindow(QMainWindow):
         """Keep the chosen language and show the window in it at once.
 
         The window is built anew over the same store, in place of this one: the
-        same project,
-        tab, size and place. Edits are already in the database, nothing waits
-        to be saved.
+        same project, tab, size and place. Edits are already in the database,
+        nothing waits to be saved.
 
         :param code: the language code.
         :return: the window shown now: this one when the language is the
@@ -698,9 +694,8 @@ class MainWindow(QMainWindow):
 
     def _rebuild(self) -> "MainWindow":
         """Build the window anew over the same store, in place of this one: the
-        same project,
-        tab, size and place. Edits are already in the database, nothing waits
-        to be saved.
+        same project, tab, size and place. Edits are already in the database,
+        nothing waits to be saved.
 
         :return: the new window.
         :rtype: MainWindow
@@ -838,8 +833,7 @@ class MainWindow(QMainWindow):
         under its table says why.
 
         :param table: ``kind_costs``, ``executor_coefficients``,
-            ``scope_coefficients`` or
-            ``axis_skip_prices``.
+            ``scope_coefficients`` or ``axis_skip_prices``.
         :param key: the name, or ``(entity, axis)`` for a skip price.
         :param text: the typed number, comma or point; empty clears it.
         :return: whether the edit was accepted.
@@ -868,23 +862,18 @@ class MainWindow(QMainWindow):
         tab.
 
         Accepted: written at once, every tab recalculated with its view kept.
-        Refused: nothing is
-        written, a red line under the chain says why.
+        Refused: nothing is written, a red line under the chain says why.
 
         :param op: ``move`` with ``(code, number, ±1)``, ``remove`` with
-            ``(code, number)``, ``add``
-            with ``(code, after, [kind, executor, instrument, scope], step)``;
-            numbers from 1. Also
-            ``copy`` and ``delete`` with ``(code,)`` and ``rename`` with
-            ``(code, new code, title)``.
-            Delete asks ``confirm`` first; a copy is chosen, after a delete the
-            neighbour is chosen.
-            ``variant`` with ``(code, {field: value})`` changes several fields
-            at once.
-            ``header`` with ``(code, field, value)`` changes one field of
+            ``(code, number)``, ``add`` with ``(code, after, [kind, executor,
+            instrument, scope], step)``; numbers from 1. Also ``copy`` and
+            ``delete`` with ``(code,)`` and ``rename`` with ``(code, new code,
+            title)``. Delete asks ``confirm`` first; a copy is chosen, after a
+            delete the neighbour is chosen. ``variant`` with ``(code, {field:
+            value})`` changes several fields at once. ``header`` with ``(code,
+            field, value)`` changes one field of
             :func:`measure_twice.edit.set_variant`; ``new`` with ``()`` adds a
-            variant ``New N``
-            and chooses it.
+            variant ``New N`` and chooses it.
         :return: whether the edit was accepted.
         :rtype: bool
         """
@@ -976,11 +965,9 @@ class MainWindow(QMainWindow):
         Dictionary tab.
 
         Accepted: written at once, every tab recalculated with its view kept.
-        Refused: nothing is
-        written, a red line under the word's table says why; a used word is not
-        deleted, and the
-        places where it is used are listed. A word is deleted without a
-        question.
+        Refused: nothing is written, a red line under the word's table says
+        why; a used word is not deleted, and the places where it is used are
+        listed. A word is deleted without a question.
 
         :param op: ``rename`` or ``delete``.
         :param what: one of ``edit.WORDS``.
@@ -1028,15 +1015,12 @@ class MainWindow(QMainWindow):
         the Dictionary tab.
 
         Accepted: written at once, every tab recalculated with its view kept;
-        the input closes.
-        Refused: nothing is written, a red line under the word's table says why
-        and the input
-        stays open with the typed text.
+        the input closes. Refused: nothing is written, a red line under the
+        word's table says why and the input stays open with the typed text.
 
         :param what: one of ``edit.ADDED_WORDS``.
         :param name: the name; ``(entity, axis)`` for an axis, ``(entity, axis,
-            value)`` for a
-            value.
+            value)`` for a value.
         :param first_value: the first value of a new axis.
         :param executor: the executor every variant takes for a new variant
             parameter.
@@ -1120,10 +1104,8 @@ class MainWindow(QMainWindow):
         """Add a transition kind, from the kind form of the Dictionary tab.
 
         Accepted: written at once, every tab recalculated with its view kept;
-        the form closes.
-        Refused: nothing is written, a red line under the kinds says why and
-        the form stays open
-        with what was chosen.
+        the form closes. Refused: nothing is written, a red line under the
+        kinds says why and the form stays open with what was chosen.
 
         :param name: the typed name.
         :param structure: see ``edit.add_kind``.
@@ -1134,8 +1116,7 @@ class MainWindow(QMainWindow):
 
     def set_kind(self, name: str, structure: dict) -> bool:
         """Change a transition kind, from the kind form of the Dictionary tab;
-        as
-        :meth:`add_kind`.
+        as :meth:`add_kind`.
 
         :param name: the kind.
         :param structure: see ``edit.set_kind``.
@@ -1168,8 +1149,7 @@ class MainWindow(QMainWindow):
 
     def set_slice(self, name: str, groups: list) -> bool:
         """Change the groups of a named slice, from the slice form of the
-        Dictionary tab; as
-        :meth:`add_kind`.
+        Dictionary tab; as :meth:`add_kind`.
 
         :param name: the named slice.
         :param groups: see ``edit.set_slice``.
@@ -1195,8 +1175,7 @@ class MainWindow(QMainWindow):
         self, what: str, remarks: list, own: str | tuple[str, ...]
     ) -> None:
         """Show a refused dictionary edit under its table: remarks of the
-        edited word itself
-        without their place, the others with it.
+        edited word itself without their place, the others with it.
 
         :param own: the place of the edited word's own remarks, or several such
             places.
@@ -1220,9 +1199,8 @@ class MainWindow(QMainWindow):
         """Write an accepted edit and refill every tab, keeping its view.
 
         The amber line of the Dictionary tab names the variants that got errors
-        after a
-        dictionary edit; a variant leaves it when an edit of any kind removes
-        its error.
+        after a dictionary edit; a variant leaves it when an edit of any kind
+        removes its error.
 
         :param dictionary: whether the edit came from the Dictionary tab.
         """
@@ -1284,8 +1262,7 @@ class MainWindow(QMainWindow):
 
         :param text: the pasted answer; its JSON object is taken out of it.
         :return: ``(True, status message)``, ``(False, message)`` when no JSON
-            is found,
-            or ``(False, remark lines)``.
+            is found, or ``(False, remark lines)``.
         :rtype: tuple[bool, str | list[str]]
         """
         found = extract_json(text)
@@ -1554,9 +1531,8 @@ def main() -> int:
     settings = QSettings("measure_twice", "measure_twice")
     carry_settings(settings, QSettings("procnorm", "procnorm"))
     lang = i18n.read_language(settings)
-    i18n.write_language(
-        settings, lang
-    )  # the first start keeps the language it chose
+    # the first start keeps the language it chose
+    i18n.write_language(settings, lang)
     i18n.build_qm()
     i18n.apply_language(app, lang)
     window = build_window(store, settings, first_run(store, settings, lang))

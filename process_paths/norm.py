@@ -4,16 +4,12 @@
 """Labour and skips of variants by a normalization file.
 
 The labour of a call is ``kind cost × scope coefficient × executor
-coefficient``; the labour of
-a variant is the sum over its calls. A skip is a check axis (an axis changed by
-a kind marked
-``check``) that is still on its initial value (the first value of the axis) in
-a slice. A path
-counts the priced check axes of every entity that a path of its task touches
-(see
+coefficient``; the labour of a variant is the sum over its calls. A skip is a
+check axis (an axis changed by a kind marked ``check``) that is still on its
+initial value (the first value of the axis) in a slice. A path counts the
+priced check axes of every entity that a path of its task touches (see
 :func:`task_axes`); an axis of an absent entity is no skip. Skips are counted
-in every named
-slice of the model (its condition) and in the final slice.
+in every named slice of the model (its condition) and in the final slice.
 """
 
 from __future__ import annotations
@@ -185,12 +181,10 @@ def task_axes(
     its slices.
 
     These are the check axes with a skip price on the entities that another
-    path of the same
-    task touches and this variant does not; the variant leaves them at their
-    initial values. A
-    variant without a task adds none. An entity absent at the start never comes
-    into existence
-    on this variant, so it adds none either.
+    path of the same task touches and this variant does not; the variant leaves
+    them at their initial values. A variant without a task adds none. An entity
+    absent at the start never comes into existence on this variant, so it adds
+    none either.
 
     :param model: the model.
     :param variant: the variant.
@@ -221,13 +215,11 @@ def skipped_axes(
     model: Model, s: Slice, outside: Slice
 ) -> list[tuple[str, str]]:
     """Check axes of the slice, or of ``outside`` (see :func:`task_axes`), with
-    no value or on
-    the first value.
+    no value or on the first value.
 
     An axis of an entity absent in the slice is not a skip: the entity has left
-    existence or
-    never came into it. An axis in neither the slice nor ``outside`` is not
-    counted.
+    existence or never came into it. An axis in neither the slice nor
+    ``outside`` is not counted.
 
     :param model: the model.
     :param s: the slice.

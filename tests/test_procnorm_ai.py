@@ -25,23 +25,10 @@ from measure_twice.ai import (
     task_limit,
     task_prompt,
 )
-from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
 DOCS = Path(__file__).parent.parent / "docs"
 EXAMPLE = DOCS / "example_tap.json"
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
 
 
 @pytest.fixture

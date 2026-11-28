@@ -1,8 +1,8 @@
 """Build the production example of Measure Twice from one structure.
 
-Writes ``factory.json`` (English) and ``factory_ru.json`` (Russian) into
-the folder given as the only argument, normally ``measure_twice/data``.
-The example is described in ``docs/example_factory_ru.md``.
+Writes ``factory.json`` (English) and ``factory_ru.json`` (Russian) into the
+folder given as the only argument, normally ``measure_twice/data``. The example
+is described in ``docs/example_factory_ru.md``.
 
 Usage: ``python tools/gen_factory.py measure_twice/data``
 """

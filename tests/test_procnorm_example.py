@@ -7,7 +7,6 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QApplication
 
 from measure_twice.example import (
     EXAMPLE_FILE,
@@ -20,20 +19,7 @@ from measure_twice.example import (
     load_example,
 )
 from measure_twice.project import load_file
-from measure_twice.store import Store
 from measure_twice.ui.app import build_window
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
 
 
 @pytest.fixture

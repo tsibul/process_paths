@@ -156,6 +156,20 @@ def _variants(n: int) -> str:
     )
 
 
+def cell_pad(table: QWidget) -> int:
+    """Space between a cell's edge and its text: stylesheet padding plus the
+    style's text margin.
+
+    :param table: the table whose style gives the margin.
+    :return: the space, px.
+    :rtype: int
+    """
+    margin = table.style().pixelMetric(
+        QStyle.PixelMetric.PM_FocusFrameHMargin, None, table
+    )
+    return PAD_X + margin + 1
+
+
 class FirstCell(QStyledItemDelegate):
     """First cell of a variant row: the ▸ / ▾ sign and, for ours, the accent
     stripe on the left."""
@@ -200,16 +214,14 @@ class FirstCell(QStyledItemDelegate):
         if index.data(KIND) == "variant":
             return QSize(s.width() + CHEVRON, s.height())
         if index.data(KIND) in ("group", "steps"):
-            return QSize(
-                0, s.height()
-            )  # spanned rows do not widen the first column
+            # spanned rows do not widen the first column
+            return QSize(0, s.height())
         return s
 
 
 class FlowLayout(QLayout):
     """Widgets left to right, going on to the next line when the width ends: a
-    row of buttons
-    never makes the page wider than the window."""
+    row of buttons never makes the page wider than the window."""
 
     def __init__(self, spacing: int = 6) -> None:
         super().__init__()
@@ -273,8 +285,7 @@ class FlowLayout(QLayout):
 
 class ElidedLabel(QLabel):
     """One line of text that gives way first when the row is narrow: cut with
-    "…", the whole
-    text in the tooltip."""
+    "…", the whole text in the tooltip."""
 
     def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt name)
         fm = self.fontMetrics()
@@ -393,27 +404,15 @@ class WrapTable(Table):
         nm = QFontMetrics(mono())
         for r in range(self.rowCount()):
             it = self.item(r, c)
-            if (
-                c in self.numeric
-            ):  # a number cell does not wrap: ``not set`` stays on one line
+            # a number cell does not wrap: ``not set`` stays on one line
+            if c in self.numeric:
                 words += [nm.horizontalAdvance(it.text())] if it else []
             else:
                 words += [
                     fm.horizontalAdvance(w)
                     for w in (it.text().split() if it else [])
                 ]
-        return max(words, default=0) + 2 * self._pad()
-
-    def _pad(self) -> int:
-        """Space between a cell's edge and its text: stylesheet padding plus
-        the style's text margin."""
-        return (
-            PAD_X
-            + self.style().pixelMetric(
-                QStyle.PixelMetric.PM_FocusFrameHMargin, None, self
-            )
-            + 1
-        )
+        return max(words, default=0) + 2 * cell_pad(self)
 
     def _fit_rows(self) -> None:
         """Rows tall enough for every wrapped line (the stylesheet padding is
@@ -428,7 +427,7 @@ class WrapTable(Table):
                     box = QRect(
                         0,
                         0,
-                        max(self.columnWidth(c) - 2 * self._pad(), 1),
+                        max(self.columnWidth(c) - 2 * cell_pad(self), 1),
                         100000,
                     )
                     need = max(
@@ -441,9 +440,8 @@ class WrapTable(Table):
 
     def _wrap(self) -> None:
         """Numbers keep their width; the text columns share the rest, a narrow
-        one getting all it needs
-        and ``Changes`` (the last) at least ``CHANGES_SHARE`` shares plus what
-        is left."""
+        one getting all it needs and ``Changes`` (the last) at least
+        ``CHANGES_SHARE`` shares plus what is left."""
         natural = getattr(self, "_natural", [])
         if not natural:
             return
@@ -489,9 +487,8 @@ class StepsPanel(QFrame):
         box.setSpacing(4)
         self.table = WrapTable(_step_headers(), STEP_NUMERIC)
         failed = row.error is not None
-        points = series(
-            project, row.code
-        )  # none for a variant with a run error
+        # none for a variant with a run error
+        points = series(project, row.code)
         self.table.set_rows(
             [
                 [str(s.number), s.kind, s.executor, s.instrument, s.scope]
@@ -708,9 +705,8 @@ class ChartPair(QWidget):
         self.title = QLabel(_task_title(group))
         self.title.setObjectName("groupTitle")
         box.addWidget(self.title)
-        self.charts = (
-            LineCharts()
-        )  # the lines of this task only, as the rows of the table
+        # the lines of this task only, as the rows of the table
+        self.charts = LineCharts()
         self.charts.set_rows(project, rows)
         box.addWidget(self.charts)
 
@@ -758,9 +754,8 @@ class GroupTree(QTreeWidget):
         """Columns by content and two-line labels; full height.
 
         Title is never narrower than its content: it takes the spare width, and
-        when there is
-        none the tree scrolls sideways (a stretched section would shrink to its
-        header).
+        when there is none the tree scrolls sideways (a stretched section would
+        shrink to its header).
         """
         fm = QFontMetrics(_head_font())
         extra = 16 + 16
@@ -792,9 +787,8 @@ class GroupTree(QTreeWidget):
 
     def sync_heights(self) -> None:
         """Spanned rows take the height of their widgets; the tree takes the
-        height of all rows
-        and of the horizontal scroll bar when the columns are wider than the
-        viewport."""
+        height of all rows and of the horizontal scroll bar when the columns
+        are wider than the viewport."""
         for it in self.visible_items():
             w = self.itemWidget(it, 0)
             if (
@@ -899,9 +893,8 @@ class ComparisonPage(Page):
         self.tree.header().sectionClicked.connect(self._header_clicked)
         self.tree.itemClicked.connect(self._item_clicked)
         self.box.addWidget(self.tree)
-        self.charts_box = (
-            QWidget()
-        )  # one pair of charts per task group, under the table
+        # one pair of charts per task group, under the table
+        self.charts_box = QWidget()
         self.charts_lay = QVBoxLayout(self.charts_box)
         self.charts_lay.setContentsMargins(0, 0, 0, 0)
         self.charts_lay.setSpacing(0)
@@ -937,9 +930,8 @@ class ComparisonPage(Page):
 
         :param p: the project.
         :param keep: after an edit of the same project: keep the sorting (by
-            column name), the open
-            rows, the open Compare steps view and the scroll place; the side
-            filter always stays.
+            column name), the open rows, the open Compare steps view and the
+            scroll place; the side filter always stays.
         """
         sort = (
             (self._keys[self._sort[0]], self._sort[1])
@@ -1070,6 +1062,7 @@ class ComparisonPage(Page):
             col, order = self._sort
             key = _sort_keys(self._cmp)[col]
             desc = order == Qt.SortOrder.DescendingOrder
+            # no number: last
             rows = [
                 r
                 for side in ("own", "other")
@@ -1079,7 +1072,7 @@ class ComparisonPage(Page):
                     reverse=desc,
                 )
                 + [x for x in rows if x.side == side and key(x) is None]
-            ]  # no number: last
+            ]
         return rows
 
     def _render(self) -> None:

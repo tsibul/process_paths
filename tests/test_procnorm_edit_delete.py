@@ -172,9 +172,8 @@ def without_slice(d: dict) -> dict:
 def test_unused_word_is_deleted_and_result_is_the_same(what, old, gone):
     d = with_spares()
     before = copy.deepcopy(d)
-    assert (
-        edit.usages(d, what, old) == []
-    )  # the number of normalization is no use
+    # the number of normalization is no use
+    assert edit.usages(d, what, old) == []
     new = ok(edit.delete(d, what, old))
     assert d == before
     words = strings(new)

@@ -4,18 +4,15 @@
 """Texts of the core that the window translates when it shows them; no Qt here.
 
 A :class:`Message` is the English text itself (a ``str``: the command line
-prints it, tests and
-code compare it as before) that also keeps its template, the context of the
-translation and the
-substitutions. The window translates the template and fills in the
-substitutions translated in
-turn (``measure_twice.i18n.shown``).
+prints it, tests and code compare it as before) that also keeps its template,
+the context of the translation and the substitutions. The window translates the
+template and fills in the substitutions translated in turn
+(``measure_twice.i18n.shown``).
 
 The templates are marked with :func:`QT_TRANSLATE_NOOP` and, for a count,
-:func:`translate`:
-`lupdate` reads these names in the source without any import of Qt. A template
-takes named
-substitutions in braces, ``str.format`` style; a count is ``%n``.
+:func:`translate`: `lupdate` reads these names in the source without any import
+of Qt. A template takes named substitutions in braces, ``str.format`` style; a
+count is ``%n``.
 """
 
 from __future__ import annotations
@@ -25,8 +22,7 @@ class Message(str):
     """An English text with what it takes to translate it.
 
     :ivar context: the context of the translation; ``None`` for a template that
-        is not translated
-        (only its substitutions are).
+        is not translated (only its substitutions are).
     :ivar template: the English template.
     :ivar args: the substitutions, ``{name: text}``; a substitution may be a
         message itself.
@@ -70,8 +66,7 @@ class Message(str):
 
 class Number(str):
     """A number of the core, written with the point; the window shows it with
-    the decimal
-    separator of its language (``measure_twice.i18n.number``)."""
+    the decimal separator of its language (``measure_twice.i18n.number``)."""
 
 
 def with_point(text: object) -> object:

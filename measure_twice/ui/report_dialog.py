@@ -43,8 +43,7 @@ class ReportDialog(QDialog):
 
     :param project: the project of the Comparison tab.
     :param save: writes the report: ``save(pages, ways)``; the window closes
-        when it returns
-        ``True``.
+        when it returns ``True``.
     :param parent: the parent window.
     """
 

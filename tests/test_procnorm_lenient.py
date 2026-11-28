@@ -6,8 +6,8 @@ number of run errors."""
 
 import pytest
 
-from process_paths.engine import TransitionError, run_variant
 from measure_twice.project import read_project
+from process_paths.engine import TransitionError, run_variant
 from tests.test_procnorm_project import base, has, kind, variant
 
 
@@ -98,9 +98,8 @@ def test_lenient_other_normalization_remarks_refuse(mutate, fragment):
 
 def test_lenient_variant_broken_in_middle_gives_project():
     d = base()
-    del variant(d, "А")["calls"][
-        4
-    ]  # no hanging: call 5 (drying) finds the linen washed
+    # no hanging: call 5 (drying) finds the linen washed
+    del variant(d, "А")["calls"][4]
     project, remarks = lenient(d)
     assert remarks == [] and project is not None
     assert set(project.errors) == {"А"}

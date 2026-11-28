@@ -1,10 +1,8 @@
 """Tests of the Russian prompts and instructions for the AI chat (piece 31).
 
 The file is chosen by the window language; a language without its file gets the
-English one.
-The Russian prompts keep the steps and the placeholders of the English ones,
-and the keys of the
-file format stay English.
+English one. The Russian prompts keep the steps and the placeholders of the
+English ones, and the keys of the file format stay English.
 """
 
 import os
@@ -16,7 +14,6 @@ import re
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication
 
 from measure_twice import ai, i18n
 from measure_twice.ai import (
@@ -41,11 +38,6 @@ PLACEHOLDER = re.compile(r"\{[a-z_]+\}")
 CYRILLIC = re.compile(r"[А-Яа-яЁё]")
 FILE_PROMPT_LIMIT = 5000
 TASK_FIELD_CAP = 1000
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
 
 
 def _example(text: str) -> dict:

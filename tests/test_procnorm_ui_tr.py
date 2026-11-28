@@ -2,12 +2,10 @@
 goes through `tr()`.
 
 A test translation puts every source string of ``measure_twice/ui`` in
-guillemets. The window
-is opened on invented projects, every tab, panel and window is built, and every
-text a person can
-see is collected; a text with English letters and no mark is a string the code
-did not wrap.
-Names from the project are not translated and are not counted.
+guillemets. The window is opened on invented projects, every tab, panel and
+window is built, and every text a person can see is collected; a text with
+English letters and no mark is a string the code did not wrap. Names from the
+project are not translated and are not counted.
 """
 
 import os
@@ -25,7 +23,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCharts import QChartView
-from PySide6.QtCore import QLocale, QSettings
+from PySide6.QtCore import QSettings
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QAbstractButton,
@@ -42,8 +40,8 @@ from PySide6.QtWidgets import (
     QMenu,
     QMessageBox,
     QPlainTextEdit,
-    QTabWidget,
     QTableWidget,
+    QTabWidget,
     QTextEdit,
     QTreeWidget,
     QWidget,
@@ -55,6 +53,7 @@ from measure_twice.ui import app as app_module
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.paste import PasteDialog
 from measure_twice.ui.report_dialog import ReportDialog
+from tests.ui_helpers import mark_translations
 
 ROOT = Path(__file__).parent.parent
 SOURCES = sorted((ROOT / "measure_twice" / "ui").glob("*.py"))
@@ -140,8 +139,7 @@ def leaves(value) -> list[str]:
 
 
 # What is not translated although it is Latin: the name of the program, the
-# language switch,
-# the short label of the AI button, shown in a cramped row.
+# language switch, the short label of the AI button, shown in a cramped row.
 FIXED = [
     "Measure Twice",
     "English",
@@ -154,11 +152,6 @@ FIXED = [
 def lupdate() -> str | None:
     near = Path(sys.executable).parent / "pyside6-lupdate"
     return str(near) if near.exists() else shutil.which("pyside6-lupdate")
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture(scope="module")
@@ -185,31 +178,7 @@ def marked(tmp_path_factory) -> Path:
     )
     assert done.returncode == 0, done.stderr
     tree = ET.parse(ts)
-    for message in tree.iter("message"):
-        source = message.find("source").text or ""
-        translation = message.find("translation")
-        translation.attrib.pop("type", None)
-        if message.get("numerus") == "yes":
-            for form in list(translation):
-                translation.remove(form)
-            for _ in range(3):
-                ET.SubElement(translation, "numerusform").text = (
-                    MARK + source + "»"
-                )
-        else:
-            translation.text = MARK + source + "»"
-    tree.write(ts, encoding="utf-8", xml_declaration=True)
-    i18n.build_qm(folder, folder)
-    return folder
-
-
-@pytest.fixture
-def russian(app, marked):
-    old = QLocale()
-    i18n.apply_language(app, "ru", marked)
-    yield
-    i18n.apply_language(app, "en", marked)
-    QLocale.setDefault(old)
+    return mark_translations(tree, ts, folder)
 
 
 @pytest.fixture
@@ -269,8 +238,7 @@ def plain(text: str) -> str:
 
 def outside_the_window() -> set[str]:
     """Whole texts that come from files outside ``ui``: the report headings
-    (piece 27) and the
-    step names and notes of the prompts file."""
+    (piece 27) and the step names and notes of the prompts file."""
     texts = set(report.HEADINGS.values())
     for prompt in ai.prompts():
         texts |= {prompt.name, f"{prompt.number}. {prompt.name}", prompt.note}
@@ -282,9 +250,8 @@ def untranslated(text: str, data: list[str]) -> bool:
     no mark."""
     if MARK in text or text in outside_the_window():
         return False
-    text = text.replace(
-        "\xa0", " "
-    )  # the state lines bind names with no-break spaces
+    # the state lines bind names with no-break spaces
+    text = text.replace("\xa0", " ")
     for word in sorted(data + FIXED, key=len, reverse=True):
         text = text.replace(word, " ")
     return bool(LETTERS.search(text))
@@ -375,9 +342,8 @@ def data_words(win: MainWindow) -> list[str]:
     words = leaves(english_project())
     for info in win.store.list():
         words += leaves(win.store.get(info.id).data)
-    words = [
-        w for w in words if w not in ("own", "other")
-    ]  # stored side values, not names
+    # stored side values, not names
+    words = [w for w in words if w not in ("own", "other")]
     words += [win.projects.itemText(i) for i in range(win.projects.count())]
     return words
 
@@ -395,8 +361,7 @@ def visit(win: MainWindow, shown: list[str]) -> list[tuple[str, str]]:
 
 def open_inputs(win: MainWindow) -> list[tuple[str, str]]:
     """Open the add rows, the forms of kinds and slices and the input and state
-    rows of the chain
-    of the current project, and gather the texts of each."""
+    rows of the chain of the current project, and gather the texts of each."""
     found: list[tuple[str, str]] = []
     page = win.dictionary
     for table in page.tables():

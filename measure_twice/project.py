@@ -10,22 +10,17 @@ The check runs in stages, and the remarks of all stages are given at once:
 3. variant runs (step by step) and the split check.
 
 A structure remark on a field the model is built from stops the later stages:
-without it the
-model cannot be built. A structure remark on a field nothing later reads (name,
-description,
-format, title, task, steps, side, out_of_comparison, zero_weight_note) does not
-stop them.
-After the dictionary check a later check is skipped only for the items that
-depend on a broken
-one (an entity, axis or kind with a remark), so that one mistake does not
-produce a cascade of
-false remarks.
+without it the model cannot be built. A structure remark on a field nothing
+later reads (name, description, format, title, task, steps, side,
+out_of_comparison, zero_weight_note) does not stop them. After the dictionary
+check a later check is skipped only for the items that depend on a broken one
+(an entity, axis or kind with a remark), so that one mistake does not produce a
+cascade of false remarks.
 
 The lenient read (``strict=False``) is for a project from the database and
-after an edit: a missing
-normalization number is no remark, and a variant that fails its run stays, with
-the error kept in
-``Project.errors``. Every other remark refuses the project in both modes.
+after an edit: a missing normalization number is no remark, and a variant that
+fails its run stays, with the error kept in ``Project.errors``. Every other
+remark refuses the project in both modes.
 """
 
 from __future__ import annotations
@@ -39,16 +34,16 @@ from measure_twice.message import QT_TRANSLATE_NOOP, Message, joined, translate
 from process_paths.analysis import decomposable_kinds, duplicate_kinds
 from process_paths.engine import TransitionError, run_variant, variant_entities
 from process_paths.model import (
-    Axis,
     Call,
-    Entity,
     Executor,
     Kind,
     Model,
     NamedSlice,
     SliceGroup,
     Variant,
+    parse_entities,
 )
+from process_paths.norm import check_axes
 
 FORMAT = 1
 FINAL = "final"
@@ -193,11 +188,9 @@ class Project:
     :ivar data: the parsed file, kept to store and export it unchanged.
     :ivar tasks: ``{variant code: task text as entered, or None}``.
     :ivar steps: ``{variant code: [(step text as entered, calls count)], or
-        None}``; ``None`` when
-        the variant has no ``steps``.
+        None}``; ``None`` when the variant has no ``steps``.
     :ivar errors: ``{variant code: (1-based number of the failed call,
-        reason)}``; only a lenient
-        read fills it.
+        reason)}``; only a lenient read fills it.
     :ivar waiting: ``{kind: (waiting, unit)}`` of the waiting kinds; unit
         ``hours`` or ``days``.
     """
@@ -669,20 +662,7 @@ def _check_structure(data: object, r: _Remarks) -> None:
 def _build_model(data: dict) -> Model:
     """Build the model from a file that passed stage 1."""
     ex = data["existence_axis"]
-    entities = [
-        Entity(
-            e["name"],
-            tuple(
-                Axis(
-                    a["name"],
-                    tuple(a["values"]),
-                    tuple(tuple(s) for s in a.get("inherit", [])),
-                )
-                for a in e["axes"]
-            ),
-        )
-        for e in data["entities"]
-    ]
+    entities = parse_entities(data["entities"])
     kinds = [
         Kind(
             k["name"],
@@ -762,23 +742,6 @@ def _value_ok(model: Model, e: str, a: str, v: str | None = None) -> bool:
     ent = model.entity(e)
     ax = ent.axis(a) if ent else None
     return ax is not None and (v is None or v in ax.values)
-
-
-def check_axes(model: Model) -> list[tuple[str, str]]:
-    """Check axes: axes changed by a kind marked ``check``, in dictionary
-    order.
-
-    :param model: the model.
-    :return: ``[(entity, axis)]``.
-    :rtype: list[tuple[str, str]]
-    """
-    marked = {(k.entity, k.axis) for k in model.kinds if k.check}
-    return [
-        (e.name, a.name)
-        for e in model.entities
-        for a in e.axes
-        if (e.name, a.name) in marked
-    ]
 
 
 def _check_dictionary(
@@ -1048,10 +1011,8 @@ def _check_norm(
     every number.
 
     The cost of a broken kind is not checked; a skip price is not called a
-    price of a non-check
-    axis when a broken check kind may have meant that axis. A waiting kind has
-    no labour: its
-    cost is 0 or absent.
+    price of a non-check axis when a broken check kind may have meant that
+    axis. A waiting kind has no labour: its cost is 0 or absent.
     """
     waiting = waiting or {}
     w = "normalization"
@@ -1181,8 +1142,7 @@ def _check_norm(
 
 def _on_broken(model: Model, v: Variant, broken: _Broken) -> bool:
     """:return: whether a variant with names all known calls a broken kind or
-        has a broken
-        entity.
+        has a broken entity.
     :rtype: bool
     """
     if any(c.kind in broken.kinds for c in v.calls):
@@ -1200,12 +1160,10 @@ def _check_runs(
     """Stage 3: run every variant step by step; the split check.
 
     A variant with a name remark or on a broken item is not run; the split
-    check leaves the
-    broken kinds out.
+    check leaves the broken kinds out.
 
     :param errors: when given, a run error goes here as ``{code: (call number,
-        reason)}`` instead
-        of a remark.
+        reason)}`` instead of a remark.
     """
     for v in model.variants:
         if v.code in skip or _on_broken(model, v, broken):
@@ -1234,9 +1192,8 @@ def _require_tasks(data: object, r: _Remarks) -> None:
     """Stage 1, strict read only: every variant of a file has a task.
 
     A project from the database and an edit are read leniently, so a project
-    saved before the
-    task became required still opens and its variants without a task stay
-    without a pair.
+    saved before the task became required still opens and its variants without
+    a task stay without a pair.
     """
     if not isinstance(data, dict) or not isinstance(
         data.get("variants"), list
@@ -1262,8 +1219,7 @@ def read_project(
 
     :param data: parsed JSON, numbers as ``int`` or ``Decimal``.
     :param strict: ``False`` for the lenient read: a missing normalization
-        number is no remark,
-        a run error goes to ``Project.errors``.
+        number is no remark, a run error goes to ``Project.errors``.
     :return: ``(project, [])`` or ``(None, remarks)``.
     :rtype: tuple[Project | None, list[Remark]]
     """

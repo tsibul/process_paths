@@ -1,12 +1,10 @@
 """Tests of adding and reordering dictionary words on the Dictionary tab, and
-of the row with the
-existence axis and the batch scope above its tables."""
+of the row with the existence axis and the batch scope above its tables."""
 
 import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-import copy
 import json
 
 import pytest
@@ -15,21 +13,8 @@ from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLabel
 
 from measure_twice import edit
-from measure_twice.store import Store
-from measure_twice.ui.app import MainWindow
 from tests.test_procnorm_edit_delete import with_spares
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
+from tests.ui_helpers import click_item, open_window, settle, stored
 
 
 @pytest.fixture
@@ -37,36 +22,9 @@ def win(app, store, tmp_path):
     f = tmp_path / "shipping.json"
     text = json.dumps(with_spares(), default=float, ensure_ascii=False)
     f.write_text(text, encoding="utf-8")
-    w = MainWindow(store)
-    assert w.load_path(f)
-    w.resize(1200, 900)
-    w.show()
-    w.tabs.setCurrentWidget(w.dictionary)
-    QApplication.processEvents()
+    w = open_window(store, f, "dictionary")
     yield w
     w.close()
-
-
-@pytest.fixture
-def empty(app, store, monkeypatch):
-    """A window with a new empty project."""
-    w = MainWindow(store)
-    w.resize(1200, 900)
-    w.show()
-    monkeypatch.setattr(w, "ask_name", lambda text: "Garden shed")
-    w.new_action.trigger()
-    QApplication.processEvents()
-    yield w
-    w.close()
-
-
-def _settle():
-    for _ in range(3):
-        QApplication.processEvents()
-
-
-def _data(store, pid):
-    return copy.deepcopy(store.get(pid).data)
 
 
 def _open(w, what, owner=()):
@@ -74,12 +32,7 @@ def _open(w, what, owner=()):
     page = w.dictionary
     it = page.add_item(what, owner)
     assert it is not None
-    t = it.tableWidget()
-    rect = t.visualItemRect(it)
-    QTest.mouseClick(
-        t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center()
-    )
-    _settle()
+    click_item(it)
     editor = page.open_editor()
     assert editor is not None
     return editor
@@ -90,7 +43,7 @@ def _type_enter(editor, name, first=None):
     if first is not None:
         QTest.keyClicks(editor.first, first)
     QTest.keyClick(editor.name, Qt.Key.Key_Return)
-    _settle()
+    settle()
 
 
 # what, owner of the add row, typed name, first value, name as add_word takes
@@ -176,12 +129,12 @@ def test_axis_input_has_first_value(win):
 @pytest.mark.parametrize("what, owner, typed, first, name", ADDS)
 def test_enter_adds_word(win, store, what, owner, typed, first, name):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     editor = _open(win, what, owner)
     _type_enter(editor, typed, first)
     expected, remarks = edit.add_word(before, what, name, first_value=first)
     assert remarks == []
-    assert _data(store, pid) == expected
+    assert stored(store, pid) == expected
     assert win.dictionary.word_item(what, name) is not None
     assert win.dictionary.open_editor() is None
     assert win.dictionary.refusal_line() == ""
@@ -189,33 +142,35 @@ def test_enter_adds_word(win, store, what, owner, typed, first, name):
 
 def test_add_button_adds_like_enter(win, store):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     editor = _open(win, "instrument")
     QTest.keyClicks(editor.name, "Knife")
     editor.add_button.click()
-    _settle()
-    assert _data(store, pid) == edit.add_word(before, "instrument", "Knife")[0]
+    settle()
+    assert (
+        stored(store, pid) == edit.add_word(before, "instrument", "Knife")[0]
+    )
 
 
 def test_esc_cancels(win, store):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     editor = _open(win, "executor")
     QTest.keyClicks(editor.name, "Porter")
     QTest.keyClick(editor.name, Qt.Key.Key_Escape)
-    _settle()
-    assert _data(store, pid) == before
+    settle()
+    assert stored(store, pid) == before
     assert win.dictionary.open_editor() is None
     assert win.dictionary.add_item("executor").text() == "+ Add executor"
 
 
 def test_refusal_red_line_input_stays_open(win, store):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     editor = _open(win, "executor")
     _type_enter(editor, "Clerk")
     page = win.dictionary
-    assert _data(store, pid) == before
+    assert stored(store, pid) == before
     assert "Clerk" in page.refusal_line()
     assert not page._refusals[page.executors][0].isHidden()
     assert page.open_editor() is editor
@@ -224,17 +179,17 @@ def test_refusal_red_line_input_stays_open(win, store):
 
 def test_axis_without_first_value_refused(win, store):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     editor = _open(win, "axis", ("Order",))
     _type_enter(editor, "seal")
-    assert _data(store, pid) == before
+    assert stored(store, pid) == before
     assert "first value" in win.dictionary.refusal_line()
     assert win.dictionary.open_editor() is editor
 
 
 def test_parameter_input_lists_executors_when_variants_exist(win, store):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     editor = _open(win, "variant_param")
     items = [
         editor.executor.itemText(i) for i in range(editor.executor.count())
@@ -245,7 +200,7 @@ def test_parameter_input_lists_executors_when_variants_exist(win, store):
     expected = edit.add_word(
         before, "variant_param", "Checker", executor="Robot"
     )[0]
-    assert _data(store, pid) == expected
+    assert stored(store, pid) == expected
 
 
 def test_new_word_on_second_tab_not_set(win):
@@ -263,9 +218,9 @@ def test_scroll_place_kept_after_add(win):
     assert bar.maximum() > 0
     place = bar.maximum() // 2
     bar.setValue(place)
-    _settle()
+    settle()
     _type_enter(_open(win, "instrument"), "Knife")
-    _settle()
+    settle()
     assert bar.value() == place
 
 
@@ -330,13 +285,13 @@ def test_edge_arrows_disabled_not_hidden(win, what, names, key):
 @pytest.mark.parametrize("what, names, key", ORDERED)
 def test_arrow_moves_word(win, store, what, names, key):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     page = win.dictionary
     page.move_button(what, key(names[0]), 1).click()
-    _settle()
+    settle()
     expected, remarks = edit.move_word(before, what, key(names[0]), 1)
     assert remarks == []
-    assert _data(store, pid) == expected
+    assert stored(store, pid) == expected
     assert not page.move_button(what, key(names[1]), -1).isEnabled()
     assert page.move_button(what, key(names[0]), -1).isEnabled()
 
@@ -346,9 +301,9 @@ def test_scroll_place_kept_after_move(win):
     bar = page.verticalScrollBar()
     place = bar.maximum() // 2
     bar.setValue(place)
-    _settle()
+    settle()
     page.move_button("scope", "Each", 1).click()
-    _settle()
+    settle()
     assert bar.value() == place
 
 
@@ -377,12 +332,12 @@ def test_batch_scope_row_tagged_without_remove(win):
 
 def test_choose_batch_scope(win, store):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     page = win.dictionary
     page.batch_box.setCurrentText("Each")
     page.batch_box.activated.emit(page.batch_box.currentIndex())
-    _settle()
-    assert _data(store, pid) == edit.set_batch_scope(before, "Each")[0]
+    settle()
+    assert stored(store, pid) == edit.set_batch_scope(before, "Each")[0]
     assert page.scope_tag("Each") == "batch scope"
     assert page.remove_button("scope", "Each") is None
     assert page.remove_button("scope", "Batch") is not None
@@ -390,15 +345,15 @@ def test_choose_batch_scope(win, store):
 
 def test_set_existence_axis_by_enter(win, store):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     page = win.dictionary
     page.existence_name.setFocus()
     page.existence_name.selectAll()
     QTest.keyClicks(page.existence_name, "exists")
     QTest.keyClick(page.existence_name, Qt.Key.Key_Return)
-    _settle()
+    settle()
     assert (
-        _data(store, pid)
+        stored(store, pid)
         == edit.set_existence_axis(before, "exists", "none")[0]
     )
     assert page.word_item("axis", ("Box", "exists")) is not None
@@ -406,29 +361,29 @@ def test_set_existence_axis_by_enter(win, store):
 
 def test_set_absent_value_by_enter(win, store):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     page = win.dictionary
     page.absent_value.setFocus()
     page.absent_value.selectAll()
     QTest.keyClicks(page.absent_value, "gone")
     QTest.keyClick(page.absent_value, Qt.Key.Key_Return)
-    _settle()
+    settle()
     assert (
-        _data(store, pid)
+        stored(store, pid)
         == edit.set_existence_axis(before, "presence", "gone")[0]
     )
 
 
 def test_existence_refusal_red_line(win, store):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     page = win.dictionary
     page.existence_name.setFocus()
     page.existence_name.selectAll()
     QTest.keyClick(page.existence_name, Qt.Key.Key_Delete)
     QTest.keyClick(page.existence_name, Qt.Key.Key_Return)
-    _settle()
-    assert _data(store, pid) == before
+    settle()
+    assert stored(store, pid) == before
     assert "not empty" in page.refusal_line()
     assert page.existence_name.text() == ""
 
@@ -458,7 +413,7 @@ def test_empty_project_add_entity_then_axis(empty, store):
     pid = empty.current_id
     _type_enter(_open(empty, "entity"), "Shed")
     _type_enter(_open(empty, "axis", ("Shed",)), "door", "shut")
-    data = _data(store, pid)
+    data = stored(store, pid)
     assert data["entities"] == [
         {"name": "Shed", "axes": [{"name": "door", "values": ["shut"]}]}
     ]

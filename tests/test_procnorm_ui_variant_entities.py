@@ -1,23 +1,19 @@
 """Tests of the block «Entities and initial state» on the Step chains tab: a
-tick per entity of
-the dictionary and a list per axis to deviate the initial value; each change
-goes to the
-database, and a path that lost the entity of a transition shows the error on
-that row."""
+tick per entity of the dictionary and a list per axis to deviate the initial
+value; each change goes to the database, and a path that lost the entity of a
+transition shows the error on that row."""
 
 import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-import copy
 import json
 
 import pytest
 from PySide6.QtWidgets import QApplication
 
 from measure_twice import edit
-from measure_twice.store import Store
-from measure_twice.ui.app import MainWindow
+from tests.ui_helpers import click, open_window, stored
 
 # Made-up project: three entities; G1 has no entities of its own, G2 lists
 # them.
@@ -89,40 +85,13 @@ GARDEN = {
 }
 
 
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "g.db")
-    yield s
-    s.close()
-
-
 @pytest.fixture
 def win(app, store, tmp_path):
     path = tmp_path / "garden.json"
     path.write_text(json.dumps(GARDEN), "utf-8")
-    w = MainWindow(store)
-    assert w.load_path(path)
-    w.resize(1200, 900)
-    w.show()
-    w.tabs.setCurrentWidget(w.chains)
-    QApplication.processEvents()
+    w = open_window(store, path, "chains")
     yield w
     w.close()
-
-
-def _click(button):
-    assert button.isEnabled()
-    button.click()
-    QApplication.processEvents()
-
-
-def _data(store, pid):
-    return copy.deepcopy(store.get(pid).data)
 
 
 def _variant(store, pid, code):
@@ -149,7 +118,7 @@ def _choose(box, text):
 
 def _open(page):
     if page.entities_body.isHidden():
-        _click(page.fold_button)
+        click(page.fold_button)
 
 
 def test_block_is_folded_until_opened(win):
@@ -157,11 +126,11 @@ def test_block_is_folded_until_opened(win):
     page.select_path("G1")
     assert "Entities and initial state" in page.fold_button.text()
     assert page.entities_body.isHidden()
-    _click(page.fold_button)
+    click(page.fold_button)
     assert not page.entities_body.isHidden()
     page.select_path("G2")
     assert not page.entities_body.isHidden()  # stays open for another path
-    _click(page.fold_button)
+    click(page.fold_button)
     assert page.entities_body.isHidden()
 
 
@@ -199,10 +168,10 @@ def test_tick_adds_entity_in_dictionary_order(win, store):
     page = win.chains
     page.select_path("G1")
     _open(page)
-    _click(page.entity_checks["Can"])
-    _click(page.entity_checks["Bed"])
-    old = _data(store, pid)
-    _click(page.entity_checks["Shed"])
+    click(page.entity_checks["Can"])
+    click(page.entity_checks["Bed"])
+    old = stored(store, pid)
+    click(page.entity_checks["Shed"])
     expected, _ = edit.set_variant(old, "G1", entities=["Bed", "Can", "Shed"])
     assert store.get(pid).data == expected
     assert page.current_code() == "G1"
@@ -217,7 +186,7 @@ def test_untick_all_removes_entities(win, store):
     page.select_path("G2")
     _open(page)
     for name in ("Shed", "Can", "Bed"):
-        _click(page.entity_checks[name])
+        click(page.entity_checks[name])
     v = _variant(store, pid, "G2")
     assert "entities" not in v
     assert _ticked(page) == []
@@ -230,8 +199,8 @@ def test_lost_entity_gives_error_on_its_transition(win, store):
     page = win.chains
     page.select_path("G2")
     _open(page)
-    old = _data(store, pid)
-    _click(page.entity_checks["Bed"])
+    old = stored(store, pid)
+    click(page.entity_checks["Bed"])
     expected, _ = edit.set_variant(old, "G2", entities=["Can", "Shed"])
     assert store.get(pid).data == expected
     assert page.current_code() == "G2"
@@ -241,7 +210,7 @@ def test_lost_entity_gives_error_on_its_transition(win, store):
     assert page.table.failed_rows() == [second]
     assert kinds[second + 1] == "error"
     assert kinds.count("error") == 1
-    _click(page.entity_checks["Bed"])
+    click(page.entity_checks["Bed"])
     assert page.path("G2").error_text() is None
     assert "error" not in page.row_kinds()
 
@@ -251,7 +220,7 @@ def test_deviation_written_and_removed(win, store):
     page = win.chains
     page.select_path("G1")
     _open(page)
-    old = _data(store, pid)
+    old = stored(store, pid)
     _choose(page.initial_boxes[("Can", "water")], "full")
     expected, _ = edit.set_variant(
         old, "G1", initial={"Can": {"water": "full"}}
@@ -311,9 +280,9 @@ def test_untick_clears_its_deviations_and_says_so(win, store):
     page = win.chains
     page.select_path("G2")
     _open(page)
-    old = _data(store, pid)
+    old = stored(store, pid)
     assert _cleared(page) is None
-    _click(page.entity_checks["Shed"])
+    click(page.entity_checks["Shed"])
     expected, _ = edit.set_variant(
         old, "G2", entities=["Bed", "Can"], initial={}
     )
@@ -327,8 +296,8 @@ def test_retick_starts_from_dictionary(win, store):
     page = win.chains
     page.select_path("G2")
     _open(page)
-    _click(page.entity_checks["Shed"])
-    _click(page.entity_checks["Shed"])
+    click(page.entity_checks["Shed"])
+    click(page.entity_checks["Shed"])
     assert _variant(store, pid, "G2")["entities"] == ["Bed", "Can", "Shed"]
     assert "initial" not in _variant(store, pid, "G2")
     assert (
@@ -341,7 +310,7 @@ def test_untick_without_deviations_shows_no_line(win, store):
     page = win.chains
     page.select_path("G2")
     _open(page)
-    _click(page.entity_checks["Bed"])
+    click(page.entity_checks["Bed"])
     assert _cleared(page) is None
     assert _variant(store, win.current_id, "G2")["initial"] == {
         "Shed": {"door": "open"}
@@ -354,7 +323,7 @@ def test_untick_keeps_deviations_of_other_entities(win, store):
     page.select_path("G2")
     _open(page)
     _choose(page.initial_boxes[("Bed", "soil")], "wet")
-    _click(page.entity_checks["Bed"])
+    click(page.entity_checks["Bed"])
     assert _variant(store, pid, "G2")["initial"] == {"Shed": {"door": "open"}}
     assert _cleared(page) == "Initial-state changes of Bed were cleared."
 
@@ -363,13 +332,13 @@ def test_cleared_line_goes_with_next_edit_or_other_path(win, store):
     page = win.chains
     page.select_path("G2")
     _open(page)
-    _click(page.entity_checks["Shed"])
+    click(page.entity_checks["Shed"])
     assert _cleared(page) is not None
     _choose(page.initial_boxes[("Bed", "soil")], "wet")
     assert _cleared(page) is None
-    _click(page.entity_checks["Bed"])
-    _click(page.entity_checks["Bed"])
-    _click(page.entity_checks["Can"])
+    click(page.entity_checks["Bed"])
+    click(page.entity_checks["Bed"])
+    click(page.entity_checks["Can"])
     page.select_path("G2")
     page.select_path("G1")
     assert _cleared(page) is None

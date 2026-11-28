@@ -2,10 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Tests of adding and changing transition kinds: a kind made by an edit equals
-the same kind
-read from a file, a number that is no longer needed goes away, the refusals are
-the refusals of
-the read."""
+the same kind read from a file, a number that is no longer needed goes away,
+the refusals are the refusals of the read."""
 
 import copy
 import json

@@ -26,10 +26,8 @@ BAD_WAITING = (
 )
 
 # Made-up project: a wall is primed, the primer settles, the wall is painted,
-# the paint cures and
-# the wall is inspected. Settle and Cure are waiting; Junior and House have
-# coefficients that
-# must not touch the waiting.
+# the paint cures and the wall is inspected. Settle and Cure are waiting;
+# Junior and House have coefficients that must not touch the waiting.
 PAINT = json.loads(
     """
 {

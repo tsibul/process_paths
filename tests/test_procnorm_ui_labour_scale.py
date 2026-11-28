@@ -13,7 +13,6 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication
 
 from measure_twice.calc import compare, groups, money, series, start_point
 from measure_twice.project import read_project
@@ -22,11 +21,6 @@ from measure_twice.ui.labour_scale import LabourScale
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 D = Decimal
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture(scope="module")

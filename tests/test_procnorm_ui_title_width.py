@@ -2,10 +2,8 @@
 language.
 
 The title column takes its width from the titles, the header being the least;
-the wider labels
-of another language never squeeze it below its content. A spare width of the
-window still
-goes to the titles.
+the wider labels of another language never squeeze it below its content. A
+spare width of the window still goes to the titles.
 """
 
 import os
@@ -19,7 +17,6 @@ import pytest
 from PySide6.QtCore import QPoint, QRect, QSettings, Qt
 from PySide6.QtGui import QFontMetrics
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
 
 from measure_twice import i18n
 from measure_twice.store import Store
@@ -32,11 +29,6 @@ LONG_TITLE = "Стирка с проверкой карманов и сушко�
 WIDTH = (
     1000  # a window narrow enough to squeeze the column under the Greek labels
 )
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture(params=["en", "ru", "el"])
@@ -133,9 +125,8 @@ def greek_win(app, tmp_path):
 def test_compare_button_stays_in_view_when_scrolled(greek_win, app):
     tree = greek_win.comparison.tree
     bar = tree.horizontalScrollBar()
-    assert (
-        bar.maximum() > 0
-    )  # the case of the side effect: the table scrolls sideways
+    # the case of the side effect: the table scrolls sideways
+    assert bar.maximum() > 0
     heads = [
         h
         for h in greek_win.comparison.group_headers()
@@ -157,9 +148,8 @@ def test_compare_button_stays_in_view_when_scrolled(greek_win, app):
             QTest.mouseClick(button, Qt.MouseButton.LeftButton)
             app.processEvents()
             assert clicks, value
-            assert (
-                greek_win.comparison.steps_view is not None
-            )  # the click opened the steps
+            # the click opened the steps
+            assert greek_win.comparison.steps_view is not None
             greek_win.comparison.close_steps()
             app.processEvents()
 
@@ -215,6 +205,5 @@ def test_compare_button_fits_a_narrow_window(narrow_win, lang):
             button.width(),
         )
         if LONG_TASK in head.title.text():
-            assert (
-                head.title.toolTip() == head.title.text()
-            )  # cut, the whole name on hover
+            # cut, the whole name on hover
+            assert head.title.toolTip() == head.title.text()

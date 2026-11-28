@@ -4,11 +4,9 @@
 """The built-in example projects: seeded once on the very first start.
 
 Two examples: the tap (``example.json``) and the manufacturing company that
-chooses between a
-warehouse and an import (``factory.json``). Each is a file in English and
-``<stem>_<lang>.json`` files with the same structure and numbers and the texts
-of another
-window language.
+chooses between a warehouse and an import (``factory.json``). Each is a file in
+English and ``<stem>_<lang>.json`` files with the same structure and numbers
+and the texts of another window language.
 """
 
 from __future__ import annotations

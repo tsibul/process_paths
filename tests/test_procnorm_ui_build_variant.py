@@ -3,10 +3,8 @@
 
 """End-to-end test of piece 14 in the window: variant «Б» of the example file
 tests/data/laundry.json is entered into a project with the laundry dictionary
-only by actions of
-the window (New, the header fields, the input rows of transitions) and equals
-the variant of the
-file without its human steps."""
+only by actions of the window (New, the header fields, the input rows of
+transitions) and equals the variant of the file without its human steps."""
 
 import os
 
@@ -19,8 +17,7 @@ from pathlib import Path
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from measure_twice.store import Store
-from measure_twice.ui.app import MainWindow
+from tests.ui_helpers import click, open_window
 
 TEXT = (Path(__file__).parent / "data" / "laundry.json").read_text("utf-8")
 LAUNDRY = json.loads(TEXT, parse_float=Decimal)
@@ -32,38 +29,15 @@ def _find(data, code):
     return next(v for v in data["variants"] if v["code"] == code)
 
 
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "b.db")
-    yield s
-    s.close()
-
-
 @pytest.fixture
 def win(app, store, tmp_path):
     data = json.loads(TEXT)
     data["variants"].remove(_find(data, CODE))
     path = tmp_path / "laundry_without_b.json"
     path.write_text(json.dumps(data, ensure_ascii=False), "utf-8")
-    w = MainWindow(store)
-    assert w.load_path(path)
-    w.resize(1200, 900)
-    w.show()
-    w.tabs.setCurrentWidget(w.chains)
-    QApplication.processEvents()
+    w = open_window(store, path, "chains")
     yield w
     w.close()
-
-
-def _click(button):
-    assert button.isEnabled()
-    button.click()
-    QApplication.processEvents()
 
 
 def _type(field, text):
@@ -81,18 +55,18 @@ def test_variant_b_entered_in_the_window_equals_the_file(win, store):
     expected = {k: v for k, v in full.items() if k != "steps"}
     page = win.chains
 
-    _click(page.new_button)
+    click(page.new_button)
     assert page.current_code() == "New 1"
     page.code_edit.setFocus()
     page.code_edit.selectAll()
     page.code_edit.insert(CODE)
     _type(page.title_edit, full["title"])
     assert page.current_code() == CODE
-    _click(page.theirs_radio)
+    click(page.theirs_radio)
     _type(page.task_edit, full["task"])
 
     t = page.table
-    _click(t.buttons_at(t.kinds.index("none")).add)
+    click(t.buttons_at(t.kinds.index("none")).add)
     for number, call in enumerate(full["calls"], 1):
         t = page.table
         inp = t.input
@@ -102,7 +76,7 @@ def test_variant_b_entered_in_the_window_equals_the_file(win, store):
         ):
             inp.set_value(field_, value)
         assert inp.values() == call
-        _click(inp.add_button)
+        click(inp.add_button)
         assert page.refusal.isHidden()
         assert page.current_code() == CODE
 

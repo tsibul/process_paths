@@ -5,12 +5,9 @@
 direction.
 
 The sources of translations are ``measure_twice/i18n/measure_twice_<lang>.ts``;
-the `.qm` files
-are built from them into a temporary folder and never kept in the repository. A
-frozen program
-(the PyInstaller build) carries the `.qm` files built beforehand next to the
-sources and never
-runs `lrelease`.
+the `.qm` files are built from them into a temporary folder and never kept in
+the repository. A frozen program (the PyInstaller build) carries the `.qm`
+files built beforehand next to the sources and never runs `lrelease`.
 """
 
 from __future__ import annotations
@@ -110,11 +107,10 @@ def build_qm(
     :param sources: the folder with ``measure_twice_<lang>.ts``.
     :param out: the folder for the `.qm` files; made when absent.
     :param frozen: whether the program runs from the build, where the `.qm`
-        files are ready in
-        ``out`` and nothing is built; the real state when absent.
+        files are ready in ``out`` and nothing is built; the real state when
+        absent.
     :return: the built files (in the build, the ready ones); none without
-        sources or without
-        `lrelease`.
+        sources or without `lrelease`.
     :rtype: list[Path]
     """
     if frozen is None:
@@ -148,8 +144,7 @@ def apply_language(
     direction.
 
     The only place where the direction of the window is set. A language without
-    its `.qm`
-    shows the English strings of the code.
+    its `.qm` shows the English strings of the code.
 
     :param app: the application.
     :param lang: the language code.
@@ -182,8 +177,7 @@ def current() -> str:
 
 def locale() -> QLocale:
     """The locale of the window language, for dates and numbers; numbers
-    without group separators,
-    as the core writes them."""
+    without group separators, as the core writes them."""
     out = QLocale(_current)
     out.setNumberOptions(QLocale.NumberOption.OmitGroupSeparator)
     return out
@@ -205,12 +199,10 @@ def shown(text: object) -> str:
     """A text of the core in the language of the window.
 
     A :class:`~measure_twice.message.Message` has its template translated and
-    its substitutions
-    filled in, each translated in turn; a
-    :class:`~measure_twice.message.Number` gets the decimal
-    separator of the window language; any other text is shown as it is. A
-    translation that
-    lost a substitution shows the English text.
+    its substitutions filled in, each translated in turn; a
+    :class:`~measure_twice.message.Number` gets the decimal separator of the
+    window language; any other text is shown as it is. A translation that lost
+    a substitution shows the English text.
 
     :param text: a message, a plain text or ``None`` (an empty text).
     :return: the text to show.

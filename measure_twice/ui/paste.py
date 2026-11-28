@@ -26,8 +26,7 @@ class PasteDialog(QDialog):
     """A window with one text field; a good answer is loaded and the window
     closes.
 
-    :param load: loads the pasted answer: ``(True, message)`` or ``(False,
-        message or remarks)``.
+    :param load: the loader, as in :class:`AiScenarioDialog`.
     :param parent: the parent window.
     """
 

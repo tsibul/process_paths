@@ -362,9 +362,8 @@ def test_reach_stretch_and_absent_entity():
     assert r1.by_executor == {"client": 2} and r1.by_scope == {"per doc": 2}
     assert r1.shifted == {("Paper", "place"): "client"}
     assert r1.cost is None
-    r2 = reach_variant(
-        m, m.variants[1], g, "V2"
-    )  # no Image entity in V2: not reached, no error
+    # no Image entity in V2: not reached, no error
+    r2 = reach_variant(m, m.variants[1], g, "V2")
     assert r2.index is None and r2.rest == 0
 
 
@@ -427,9 +426,8 @@ def test_reach_compare_alike():
 
     m = model()
     data = copy.deepcopy(BASE)
-    data["variants"][0]["calls"].insert(
-        0, data["variants"][0]["calls"].pop(3)
-    )  # check first
+    # check first
+    data["variants"][0]["calls"].insert(0, data["variants"][0]["calls"].pop(3))
     m2 = parse_model(data)
     g = parse_goal_text("Image/exists=yes")
     a = reach_variant(m, m.variants[0], g, "V1")

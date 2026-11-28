@@ -5,22 +5,17 @@
 landscape.
 
 The report is built in two passes. :func:`pages` lays every page out as plain
-data: positioned
-lines of text and rules, in points, already wrapped to their boxes, and the
-boxes of the charts.
-:func:`write` draws that list into a PDF file with ``QPdfWriter`` and
-``QPainter``. Only Qt is
-used. The charts are painted by the code of the window, in vectors, laid out as
-on a screen and
+data: positioned lines of text and rules, in points, already wrapped to their
+boxes, and the boxes of the charts. :func:`write` draws that list into a PDF
+file with ``QPdfWriter`` and ``QPainter``. Only Qt is used. The charts are
+painted by the code of the window, in vectors, laid out as on a screen and
 scaled to their boxes.
 
 Fonts are sized in pixels and the writer runs at 72 dots per inch, so a pixel
-is a point both
-when the text is measured and when it is drawn.
+is a point both when the text is measured and when it is drawn.
 
 The texts are written in the language of the window: each line and cell is
-translated when
-it is laid out.
+translated when it is laid out.
 """
 
 from __future__ import annotations
@@ -322,8 +317,7 @@ class _Flow:
         grey: list[set[int]] | None = None,
     ) -> None:
         """A table in the language of the window; the header is repeated on
-        every page it
-        takes.
+        every page it takes.
 
         :param header: column names, bold.
         :param body: rows: a list of cells, or ``(text, bold)`` for a line over
@@ -447,9 +441,8 @@ def _charts(
     then the scale.
 
     The task name stays on a page with the first chart. A chart that does not
-    fit below goes on
-    the next page; one taller than a page is made smaller, keeping its
-    proportions.
+    fit below goes on the next page; one taller than a page is made smaller,
+    keeping its proportions.
     """
     head = font(SECTION, True)
     for g, rows in _chosen_groups(cmp, ways):
@@ -495,8 +488,7 @@ def _charts(
 
 def _way_lines(project: Project, r: Row) -> list[tuple[str, bool]]:
     """Lines of one way: number, kind and the labour so far in brackets; a grey
-    step text
-    above the actions of the step when the way has ``steps``."""
+    step text above the actions of the step when the way has ``steps``."""
     if r.error is not None:
         return [(r.reason or "", False)]
     points = [

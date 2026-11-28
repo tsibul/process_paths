@@ -12,7 +12,6 @@ from decimal import Decimal
 
 import pytest
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QApplication
 
 from measure_twice import i18n
 from measure_twice.calc import compare
@@ -29,22 +28,9 @@ from measure_twice.example import (
     load_example,
 )
 from measure_twice.project import load_file
-from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
 FACTORY_RU = "Пример: Настраивать склад или писать импорт?"
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
 
 
 @pytest.fixture
@@ -71,9 +57,8 @@ def test_factory_names():
         == ("Example: Set up the warehouse or write an import?")
     )
     assert example_name("ru", FACTORY) == FACTORY_RU
-    assert (
-        example_name("el", FACTORY) == FACTORY_NAME
-    )  # no Greek file: the English one
+    # no Greek file: the English one
+    assert example_name("el", FACTORY) == FACTORY_NAME
     assert example_file("el", FACTORY) == FACTORY_FILE
 
 

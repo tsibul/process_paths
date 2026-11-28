@@ -22,8 +22,7 @@ class Axis:
     :ivar name: axis name, unique within the entity.
     :ivar values: allowed values; the first one is the initial value.
     :ivar inherit: ``(entity, axis)`` sources; when the entity is created, the
-        axis
-        takes the value of the first source that has a value in the slice.
+        axis takes the value of the first source that has a value in the slice.
     """
 
     name: str
@@ -66,11 +65,9 @@ class Kind:
     :ivar instrument_costs: optional cost of the kind per instrument.
     :ivar check: optional flag: the kind is a check.
     :ivar requires: condition: ``(entity, axis, value)`` triples that must all
-        hold
-        in the current slice for the transition to be allowed.
+        hold in the current slice for the transition to be allowed.
     :ivar zero_weight: optional flag: the transition stays in the path but does
-        not
-        count in the labour estimate.
+        not count in the labour estimate.
     :ivar zero_weight_note: optional note to the zero weight.
     """
 
@@ -134,8 +131,7 @@ class Variant:
         by the calls.
     :ivar initial: initial slice deviations, ``{entity: {axis: value}}``.
     :ivar out_of_comparison: optional reason why the variant is not compared
-        with
-        the competitors.
+        with the competitors.
     :ivar params: variant parameters, ``{parameter: executor}``.
     :ivar task: the task the variant solves, or ``None``; paths of one task are
         compared.
@@ -253,9 +249,8 @@ def _dec(value: object, where: str) -> Decimal | None:
 def _parse_named_slices(data: object) -> list[NamedSlice]:
     """Build named slices from parsed JSON.
 
-    Format: ``{name: {"any": [{"states": [[entity, axis, value], …],
-    "params": [[parameter, executor], …]}, …]}}``; a group needs at least one
-    term.
+    Format: ``{name: {"any": [{"states": [[entity, axis, value], …], "params":
+    [[parameter, executor], …]}, …]}}``; a group needs at least one term.
 
     :param data: parsed JSON.
     :return: the named slices in file order.
@@ -301,6 +296,29 @@ def _parse_named_slices(data: object) -> list[NamedSlice]:
     return result
 
 
+def parse_entities(items: list[dict]) -> list[Entity]:
+    """Build the entities and their axes from the ``entities`` of a file.
+
+    :param items: the ``entities`` list of parsed JSON.
+    :return: the entities, in file order.
+    :rtype: list[Entity]
+    """
+    return [
+        Entity(
+            e["name"],
+            tuple(
+                Axis(
+                    a["name"],
+                    tuple(a["values"]),
+                    tuple(tuple(s) for s in a.get("inherit", [])),
+                )
+                for a in e["axes"]
+            ),
+        )
+        for e in items
+    ]
+
+
 def parse_model(data: dict) -> Model:
     """Build a model from parsed JSON and validate it.
 
@@ -310,20 +328,7 @@ def parse_model(data: dict) -> Model:
     """
     try:
         ex = data["existence_axis"]
-        entities = [
-            Entity(
-                e["name"],
-                tuple(
-                    Axis(
-                        a["name"],
-                        tuple(a["values"]),
-                        tuple(tuple(s) for s in a.get("inherit", [])),
-                    )
-                    for a in e["axes"]
-                ),
-            )
-            for e in data["entities"]
-        ]
+        entities = parse_entities(data["entities"])
         kinds = [
             Kind(
                 k["name"],

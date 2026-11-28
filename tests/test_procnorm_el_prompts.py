@@ -1,10 +1,9 @@
 """Tests of the Greek prompts and instructions for the AI chat (piece 34).
 
 The file is chosen by the window language, as for Russian. The Greek prompts
-keep the steps and
-the placeholders of the English ones, the Greek instructions keep the structure
-of the English
-ones, and the keys of the file format stay English.
+keep the steps and the placeholders of the English ones, the Greek instructions
+keep the structure of the English ones, and the keys of the file format stay
+English.
 """
 
 import os
@@ -16,7 +15,6 @@ import re
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication
 
 from measure_twice import ai, i18n
 from measure_twice.ai import (
@@ -42,11 +40,6 @@ GREEK = re.compile(r"[Ͱ-Ͽἀ-῿]")
 FILE_PROMPT_LIMIT = 5000
 TASK_FIELD_CAP = 1000
 JSON_BLOCK = re.compile(r"^```json\n(.*?)^```", re.DOTALL | re.MULTILINE)
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
 
 
 def _example(text: str) -> dict:

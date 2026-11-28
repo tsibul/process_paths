@@ -97,9 +97,8 @@ def test_complete_project_lenient_equals_strict():
 
 def no_sort_cost():
     d = base()
-    del d["normalization"]["kind_costs"][
-        "Разобрать по цветам"
-    ]  # only variant А uses it
+    # only variant А uses it
+    del d["normalization"]["kind_costs"]["Разобрать по цветам"]
     return d
 
 
@@ -244,9 +243,8 @@ def test_missing_price_series_and_start():
 
 def broken():
     d = base()
-    del variant(d, "А")["calls"][
-        4
-    ]  # call 5 (drying) finds the linen washed, not hung
+    # call 5 (drying) finds the linen washed, not hung
+    del variant(d, "А")["calls"][4]
     return d
 
 

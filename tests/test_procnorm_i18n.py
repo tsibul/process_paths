@@ -9,7 +9,6 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 from PySide6.QtCore import QCoreApplication, QLocale, QSettings, Qt
-from PySide6.QtWidgets import QApplication
 
 from measure_twice import i18n
 from measure_twice.ui.tables import project_note
@@ -35,11 +34,6 @@ TEST_TS = """<?xml version="1.0" encoding="utf-8"?>
 </context>
 </TS>
 """
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture(autouse=True)

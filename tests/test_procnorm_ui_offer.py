@@ -7,26 +7,11 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import json
 
 import pytest
-from PySide6.QtWidgets import QApplication
-
-from measure_twice.store import Store
-from measure_twice.ui.app import MainWindow
-
 from test_procnorm_ui_chains import _chains_file
 
+from measure_twice.ui.app import MainWindow
+
 REST = "Check how your steps were split into transitions before you compare."
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
 
 
 @pytest.fixture

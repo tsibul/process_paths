@@ -11,10 +11,8 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QApplication
 
 from measure_twice import i18n
-from measure_twice.store import Store
 from measure_twice.ui import guide
 from measure_twice.ui.app import MainWindow
 
@@ -57,24 +55,12 @@ NAMES = (
 )
 
 
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
 @pytest.fixture
 def lang(app, tmp_path, request):
     i18n.build_qm(out=tmp_path)
     i18n.apply_language(app, request.param, tmp_path)
     yield request.param
     i18n.apply_language(app, "en", tmp_path)
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "p.db")
-    yield s
-    s.close()
 
 
 def _window(store, tmp_path) -> MainWindow:
@@ -131,9 +117,8 @@ def test_window_text(lang, store, tmp_path):
 
 def test_guide_file_by_language():
     assert guide.guide_file("el") == DATA / "user_guide_el.md"
-    assert (
-        guide.guide_file("xx") == DATA / "user_guide_en.md"
-    )  # unknown: English
+    # unknown: English
+    assert guide.guide_file("xx") == DATA / "user_guide_en.md"
     assert guide.guide_file("ru") == DATA / "user_guide_ru.md"
     assert guide.guide_file("en") == DATA / "user_guide_en.md"
 
@@ -141,15 +126,13 @@ def test_guide_file_by_language():
 def test_files_in_build():
     for lang in i18n.LANGUAGES:
         assert (DATA / f"user_guide_{lang}.md").is_file()
-    assert not list(
-        (ROOT / "docs").glob("user_guide_*")
-    )  # one copy, in the data folder
+    # one copy, in the data folder
+    assert not list((ROOT / "docs").glob("user_guide_*"))
     spec = (ROOT / "packaging" / "measure_twice.spec").read_text(
         encoding="utf-8"
     )
-    assert (
-        '(PACKAGE / "data").iterdir()' in spec
-    )  # every file of the data folder goes in
+    # every file of the data folder goes in
+    assert '(PACKAGE / "data").iterdir()' in spec
 
 
 @pytest.mark.parametrize("code", list(i18n.LANGUAGES))
@@ -190,9 +173,8 @@ FALLBACK = ("for Greek", "для греческого", "only in English", "ан
 @pytest.mark.parametrize("code", list(i18n.LANGUAGES))
 def test_language_section_is_current(code):
     text = (DATA / f"user_guide_{code}.md").read_text(encoding="utf-8")
-    section = re.split(r"^## ", text, flags=re.M)[
-        -1
-    ]  # Language is the last section
+    # Language is the last section
+    section = re.split(r"^## ", text, flags=re.M)[-1]
     for name in i18n.LANGUAGES.values():
         assert name in section, name
     for phrase in FALLBACK:

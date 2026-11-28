@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """End-to-end test: a chain of edits from an empty project gives the dictionary
-of the example
-file tests/data/laundry.json."""
+of the example file tests/data/laundry.json."""
 
 import json
 from pathlib import Path

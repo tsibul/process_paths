@@ -4,7 +4,6 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-import copy
 import json
 
 import pytest
@@ -17,6 +16,7 @@ from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.pages import WORD
 from tests.test_procnorm_edit_delete import with_spares
+from tests.ui_helpers import open_window, settle, stored
 
 # Every sort of word, by a name the made-up project has (see
 # tests.test_procnorm_edit_rename).
@@ -35,29 +35,11 @@ WORDS = [
 
 def _project() -> dict:
     """The made-up project with spare words and two more copies of V3, so that
-    the scope
-    ``Each`` is used in more than ten places."""
+    the scope ``Each`` is used in more than ten places."""
     d = with_spares()
     for _ in range(2):
         d, _r = edit.copy_variant(d, d["variants"][-1]["code"])
     return d
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def db(tmp_path):
-    return tmp_path / "t.db"
-
-
-@pytest.fixture
-def store(db):
-    s = Store(db)
-    yield s
-    s.close()
 
 
 @pytest.fixture
@@ -67,19 +49,9 @@ def win(app, store, tmp_path):
         json.dumps(_project(), default=float, ensure_ascii=False),
         encoding="utf-8",
     )
-    w = MainWindow(store)
-    assert w.load_path(f)
-    w.resize(1200, 900)
-    w.show()
-    w.tabs.setCurrentWidget(w.dictionary)
-    QApplication.processEvents()
+    w = open_window(store, f, "dictionary")
     yield w
     w.close()
-
-
-def _settle():
-    for _ in range(3):
-        QApplication.processEvents()
 
 
 def _rename(w, what, old, text):
@@ -96,18 +68,14 @@ def _rename(w, what, old, text):
     editor.selectAll()
     editor.setText(text)
     QTest.keyClick(editor, Qt.Key.Key_Return)
-    _settle()
+    settle()
 
 
 def _remove(w, what, old):
     b = w.dictionary.remove_button(what, old)
     assert b.isEnabled() and b.text() == "✕"
     b.click()
-    _settle()
-
-
-def _data(store, pid):
-    return copy.deepcopy(store.get(pid).data)
+    settle()
 
 
 def _numbers(w):
@@ -155,10 +123,10 @@ def test_other_cells_not_editable(win):
 @pytest.mark.parametrize("what, old", WORDS)
 def test_rename_every_sort_changes_database(win, store, what, old):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     _rename(win, what, old, "Zed")
     expected, _ = edit.rename(before, what, old, "Zed")
-    assert _data(store, pid) == expected
+    assert stored(store, pid) == expected
     new = old[:-1] + ("Zed",) if isinstance(old, tuple) else "Zed"
     assert (
         win.dictionary.word_item(what, new).text().removeprefix("▾ ") == "Zed"
@@ -187,9 +155,9 @@ def test_renamed_executor_in_comparison_headers_numbers_unchanged(win):
 
 def test_rename_refused_shows_red_line_and_keeps_database(win, store):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     _rename(win, "executor", "Clerk", "Robot")
-    assert _data(store, pid) == before
+    assert stored(store, pid) == before
     line = win.dictionary.refusal_text()
     assert line and "Robot" in line
     assert win.dictionary.word_item("executor", "Clerk").text() == "Clerk"
@@ -217,10 +185,10 @@ def test_renamed_name_kept_after_restart(app, win, db):
 
 def test_unused_word_deleted_without_confirmation(win, store, no_confirm):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     _remove(win, "executor", "Spare executor")
     expected, _ = edit.delete(before, "executor", "Spare executor")
-    assert _data(store, pid) == expected
+    assert stored(store, pid) == expected
     assert win.dictionary.word_item("executor", "Spare executor") is None
     assert win.dictionary.refusal_text() == ""
 
@@ -237,17 +205,17 @@ def test_unused_word_deleted_without_confirmation(win, store, no_confirm):
 )
 def test_unused_structure_words_deleted(win, store, no_confirm, what, old):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     _remove(win, what, old)
-    assert _data(store, pid) == edit.delete(before, what, old)[0]
+    assert stored(store, pid) == edit.delete(before, what, old)[0]
     assert win.dictionary.word_item(what, old) is None
 
 
 def test_used_word_refused_with_every_place(win, store, no_confirm):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     _remove(win, "kind", "Wrap")
-    assert _data(store, pid) == before
+    assert stored(store, pid) == before
     page = win.dictionary
     assert page.refusal_line() == "Wrap is used and cannot be deleted:"
     assert page.refusal_places() == ["variant V1, call 1"]
@@ -255,7 +223,7 @@ def test_used_word_refused_with_every_place(win, store, no_confirm):
 
 
 def test_long_list_of_places_cut_at_ten(win, store, no_confirm):
-    data = _data(store, win.current_id)
+    data = stored(store, win.current_id)
     places = edit.usages(data, "scope", "Each")
     assert len(places) > 10
     _remove(win, "scope", "Each")
@@ -339,7 +307,7 @@ def test_click_on_arrow_toggles(win):
         Qt.MouseButton.LeftButton,
         pos=rect.topLeft() + QPoint(8, rect.height() // 2),
     )
-    _settle()
+    settle()
     assert page.word_item("entity", "Order").text() == "▸ Order"
 
 
@@ -351,16 +319,16 @@ def test_click_on_header_row_empty_cell_toggles(win):
     QTest.mouseClick(
         t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center()
     )
-    _settle()
+    settle()
     assert page.word_item("entity", "Order").text() == "▸ Order"
 
 
 def test_rename_entity_edits_name_without_arrow(win, store):
     pid = win.current_id
-    before = _data(store, pid)
+    before = stored(store, pid)
     _rename(win, "entity", "Spare entity", "Zed")
     assert (
-        _data(store, pid)
+        stored(store, pid)
         == edit.rename(before, "entity", "Spare entity", "Zed")[0]
     )
 
@@ -376,9 +344,9 @@ def test_collapse_survives_refill_after_edit(win):
 
 
 def test_collapse_state_not_saved_to_disk(win, store):
-    before = _data(store, win.current_id)
+    before = stored(store, win.current_id)
     win.dictionary.toggle_entity("Order")
-    assert _data(store, win.current_id) == before
+    assert stored(store, win.current_id) == before
 
 
 def test_inherits_column_shown_when_an_axis_inherits(win):
@@ -388,7 +356,7 @@ def test_inherits_column_shown_when_an_axis_inherits(win):
 
 
 def test_inherits_column_hidden_when_no_axis_inherits(win, store):
-    data = _data(store, win.current_id)
+    data = stored(store, win.current_id)
     for e in data["entities"]:
         for a in e["axes"]:
             a.pop("inherit", None)
@@ -405,9 +373,9 @@ def _visible(page, widget):
 def test_refusal_scrolled_into_view_on_delete(win, no_confirm):
     page = win.dictionary
     page.verticalScrollBar().setValue(0)
-    _settle()
+    settle()
     _remove(win, "scope", "Each")
-    _settle()
+    settle()
     line = page._refusals[page.scopes][0]
     assert not line.isHidden()
     assert page.verticalScrollBar().value() > 0
@@ -417,9 +385,9 @@ def test_refusal_scrolled_into_view_on_delete(win, no_confirm):
 def test_refusal_scrolled_into_view_on_rename(win):
     page = win.dictionary
     page.verticalScrollBar().setValue(0)
-    _settle()
+    settle()
     _rename(win, "executor", "Clerk", "Robot")
-    _settle()
+    settle()
     line = page._refusals[page.executors][0]
     assert not line.isHidden()
     assert _visible(page, line)

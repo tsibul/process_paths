@@ -5,8 +5,7 @@
 taken out of its answer.
 
 The texts are in the language of the window, which the window passes in; a
-language without its
-files gets the English ones.
+language without its files gets the English ones.
 """
 
 from __future__ import annotations
@@ -87,8 +86,7 @@ def request_text(description: str) -> str:
 
 
 # A prompt: its heading (``## <word> N. <name>``, the word in the language of
-# the file), the note
-# under it, then its ``text`` block.
+# the file), the note under it, then its ``text`` block.
 _PROMPT = re.compile(
     r"^## \S+ (\d+)\. (.+?)[ \t]*\r?\n(.*?)^```text[ \t]*\r?\n(.*?)^```",
     re.DOTALL | re.MULTILINE,
@@ -115,8 +113,7 @@ def parse_prompts(text: str) -> list[Prompt]:
     """The prompts of a prompts file.
 
     :param text: the file text: headings ``## Prompt N. <name>`` (``Prompt`` in
-        the language of
-        the file), a note, a ``text`` block.
+        the language of the file), a note, a ``text`` block.
     :return: the prompts in file order.
     :rtype: list[Prompt]
     """

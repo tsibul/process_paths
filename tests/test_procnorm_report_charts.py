@@ -14,23 +14,16 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication
 
 from measure_twice import report
 from measure_twice.calc import compare, groups, series, start_point
 from measure_twice.project import read_project
-
 from tests.test_procnorm_report import _big_data
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 LINES = ["labour", "checks"]
 LINES_WAITING = ["labour", "labour_waiting", "checks"]
 SCALE = "scale"
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
 
 
 def _project(data: dict):

@@ -200,9 +200,8 @@ class AiScenarioDialog(QDialog):
     def __init__(self, load: Loader, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._load = load
-        self._lang = (
-            i18n.current()
-        )  # the prompts are in the language of the window
+        # the prompts are in the language of the window
+        self._lang = i18n.current()
         self._prompts = prompts(self._lang)
         self._remarks: list[str] = []
         self.setObjectName("aiScenario")

@@ -2,23 +2,20 @@
 name stays seen.
 
 A table refilled before its first layout (the window shown, then the project
-refreshed) left the
-replaced row widgets on the viewport at its top left corner, over the first
-name. A long name is
-cut with an ellipsis, its tooltip holds the full name.
+refreshed) left the replaced row widgets on the viewport at its top left
+corner, over the first name. A long name is cut with an ellipsis, its tooltip
+holds the full name.
 """
 
 import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
-import pytest
 from PySide6.QtCore import QRect, Qt
 from PySide6.QtWidgets import QApplication, QWidget
 
 from measure_twice import edit
 from measure_twice.example import add_example
-from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.pages import CELL_PAD, WORD, WordTable
 
@@ -26,18 +23,6 @@ LONG = (
     "Kitchen tap with a ceramic cartridge and a long swivel spout over "
     "the double sink"
 )
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "p.db")
-    yield s
-    s.close()
 
 
 def _window(store, long_name: bool = False) -> MainWindow:
@@ -62,8 +47,7 @@ def _window(store, long_name: bool = False) -> MainWindow:
 
 def _text_rect(t, r: int, c: int) -> QRect:
     """The part of a cell its text is drawn in: the cell less its padding, no
-    wider than the
-    text."""
+    wider than the text."""
     cell = t.visualRect(t.model().index(r, c))
     room = cell.adjusted(CELL_PAD, 0, -CELL_PAD, 0)
     width = t.fontMetrics().horizontalAdvance(t.item(r, c).text())

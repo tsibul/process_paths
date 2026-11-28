@@ -15,36 +15,18 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
-from measure_twice.store import Store
 from measure_twice.ui import pages
-from measure_twice.ui.app import MainWindow
 from measure_twice.ui.pages import KindForm
-
 from tests.test_procnorm_waiting import data, project_of, with_weight
+from tests.ui_helpers import open_window, settle
 
 WAITING_NOTE = "Waiting kinds have no labour cost and are not checks"
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
 
 
 def _window(store, tmp_path, d):
     f = tmp_path / "paint.json"
     f.write_text(json.dumps(d, default=str), encoding="utf-8")
-    w = MainWindow(store)
-    assert w.load_path(f)
-    w.resize(1200, 900)
-    w.show()
-    QApplication.processEvents()
+    w = open_window(store, f)
     return w
 
 
@@ -79,11 +61,6 @@ def forms(app):
     QApplication.processEvents()
 
 
-def _settle():
-    for _ in range(3):
-        QApplication.processEvents()
-
-
 # ---------- norm page ----------
 
 
@@ -115,7 +92,7 @@ def test_norm_field_edit_saves_and_adds_column(win, store):
     field.selectAll()
     QTest.keyClicks(field, "3")
     QTest.keyClick(field, Qt.Key.Key_Return)
-    _settle()
+    settle()
     assert store.get(win.current_id).norm.labour_per_waiting_hour == 3
     assert "Labour + waiting" in win.comparison.headers()
 
@@ -126,7 +103,7 @@ def test_norm_field_refusal(win, store):
     field.selectAll()
     QTest.keyClicks(field, "-4")
     QTest.keyClick(field, Qt.Key.Key_Return)
-    _settle()
+    settle()
     assert store.get(win.current_id).norm.labour_per_waiting_hour == 0
     assert win.norm.refusal("labour_per_waiting_hour").isVisibleTo(win.norm)
 
@@ -183,14 +160,14 @@ def test_kind_form_fills_waiting_kind(forms):
 def test_kind_form_edit_keeps_waiting(win, store):
     page = win.dictionary
     win.tabs.setCurrentWidget(page)
-    _settle()
+    settle()
     page.edit_button("kind", "Settle").click()
-    _settle()
+    settle()
     form = page.kind_form()
     assert form.waiting.text() == "3"
     form.waiting.setText("4")
     form.submit_button.click()
-    _settle()
+    settle()
     k = next(
         x
         for x in store.get(win.current_id).data["kinds"]

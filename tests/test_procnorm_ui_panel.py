@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
 )
 
 from measure_twice.example import EXAMPLE_NAME
-from measure_twice.store import Store
 from measure_twice.ui import app as app_module
 from measure_twice.ui.app import MainWindow
 from tests.test_procnorm_edit_delete import with_spares
@@ -51,18 +50,6 @@ OLD_TEXTS = {
     "Add a process with AI",
     "Example",
 }
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
 
 
 @pytest.fixture

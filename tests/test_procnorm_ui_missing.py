@@ -13,12 +13,10 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication
 
 from measure_twice import export
 from measure_twice.calc import compare
 from measure_twice.project import read_project
-from measure_twice.store import Store
 from measure_twice.ui import style
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.labour_scale import LabourScale
@@ -37,9 +35,8 @@ REASON_E = (
 
 def _data() -> dict:
     """Invented data: laundry.json without the cost of sorting (only А uses it)
-    and a copy of В,
-    code Е, without hanging out: its call 4 (drying) finds the linen washed,
-    not hung."""
+    and a copy of В, code Е, without hanging out: its call 4 (drying) finds the
+    linen washed, not hung."""
     d = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     v = copy.deepcopy(next(x for x in d["variants"] if x["code"] == "В"))
     v["code"], v["title"] = "Е", "Без развешивания"
@@ -62,18 +59,6 @@ def lenient(d):
     p, remarks = read_project(d, strict=False)
     assert p is not None and remarks == []
     return p
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
 
 
 def _window(store, data):

@@ -8,28 +8,10 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import json
 
 import pytest
-from PySide6.QtWidgets import QApplication
 
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 from tests.test_procnorm_edit_delete import with_spares
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def db(tmp_path):
-    return tmp_path / "t.db"
-
-
-@pytest.fixture
-def store(db):
-    s = Store(db)
-    yield s
-    s.close()
 
 
 @pytest.fixture
@@ -43,8 +25,7 @@ def win(app, store):
 
 def _answer(win, monkeypatch, name):
     """Stub the name prompt: it answers ``name`` (``None`` is a cancel) and
-    records the
-    prefilled text it was shown."""
+    records the prefilled text it was shown."""
     asked = []
 
     def ask(text):

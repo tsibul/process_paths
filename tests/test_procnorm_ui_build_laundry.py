@@ -1,8 +1,6 @@
 """End-to-end test of piece 13 in the window: the dictionary of the example
-file
-tests/data/laundry.json is typed into a new empty project only by actions of
-the window, and the
-exported project text has the same dictionary."""
+file tests/data/laundry.json is typed into a new empty project only by actions
+of the window, and the exported project text has the same dictionary."""
 
 import os
 
@@ -14,10 +12,9 @@ from pathlib import Path
 import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
 
-from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
+from tests.ui_helpers import settle
 
 LAUNDRY = json.loads(
     (Path(__file__).parent / "data" / "laundry.json").read_text(
@@ -48,18 +45,6 @@ def _dictionary(data):
     return {part: data.get(part) for part in DICTIONARY_PARTS}
 
 
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
-
-
 @pytest.fixture
 def win(app, store, monkeypatch):
     w = MainWindow(store)
@@ -71,18 +56,13 @@ def win(app, store, monkeypatch):
     w.close()
 
 
-def _settle():
-    for _ in range(3):
-        QApplication.processEvents()
-
-
 def _click(item):
     t = item.tableWidget()
     rect = t.visualItemRect(item)
     QTest.mouseClick(
         t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center()
     )
-    _settle()
+    settle()
 
 
 def _type(field, text):
@@ -108,7 +88,7 @@ def _add_word(w, what, owner, name, first=None):
     if first is not None:
         _type(editor.first, first)
     QTest.keyClick(editor.name, Qt.Key.Key_Return)
-    _settle()
+    settle()
     _no_refusal(w)
 
 
@@ -117,7 +97,7 @@ def _type_over(field, text):
     field.selectAll()
     _type(field, text)
     QTest.keyClick(field, Qt.Key.Key_Return)
-    _settle()
+    settle()
 
 
 def _set_existence_axis(w):
@@ -133,7 +113,7 @@ def _set_batch_scope(w):
     box = w.dictionary.batch_box
     box.setCurrentText(LAUNDRY["batch_scope"])
     box.activated.emit(box.currentIndex())
-    _settle()
+    settle()
     _no_refusal(w)
 
 
@@ -149,7 +129,7 @@ def _add_kind(w, kind):
     form.target.setCurrentText(kind["to"])
     for entity, axis, value in kind.get("requires", []):
         form.add_condition.click()
-        _settle()
+        settle()
         row = form.conditions()[-1]
         row.entity.setCurrentText(entity)
         row.axis.setCurrentText(axis)
@@ -159,7 +139,7 @@ def _add_kind(w, kind):
     if kind.get("zero_weight_note"):
         _type(form.note, kind["zero_weight_note"])
     form.submit_button.click()
-    _settle()
+    settle()
     _no_refusal(w)
     assert page.kind_form() is None
 
@@ -173,27 +153,27 @@ def _add_slice(w, name, spec):
     for g, group in enumerate(spec["any"]):
         if g > 0:
             form.add_group.click()
-            _settle()
+            settle()
         box = form.group_boxes()[g]
         rows = group.get("states", []) + group.get("params", [])
         for r, cells in enumerate(rows):
             if r > 0:
                 box.add_row.click()
-                _settle()
+                settle()
             row = box.rows()[r]
             row.first.setCurrentText(cells[0])
             if len(cells) == 3:
                 row.axis.setCurrentText(cells[1])
             row.value.setCurrentText(cells[-1])
     form.submit_button.click()
-    _settle()
+    settle()
     _no_refusal(w)
     assert page.slice_form() is None
 
 
 def test_dictionary_typed_in_window_equals_file(win, store):
     win.new_action.trigger()
-    _settle()
+    settle()
     assert win.tabs.currentWidget() is win.dictionary
     _set_existence_axis(win)
     for entity in LAUNDRY["entities"]:
@@ -210,7 +190,7 @@ def test_dictionary_typed_in_window_equals_file(win, store):
     # The empty project has the scope "batch"; the file has only its own
     # scopes.
     win.dictionary.remove_button("scope", "batch").click()
-    _settle()
+    settle()
     _no_refusal(win)
     for kind in LAUNDRY["kinds"]:
         _add_kind(win, kind)

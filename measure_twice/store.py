@@ -77,10 +77,8 @@ def default_path() -> Path:
     """Path of the database; the folder is created.
 
     When the new database does not exist yet but the one of the old program
-    name
-    (``procnorm/procnorm.db``) does, the old one is used in place: nothing is
-    copied or moved,
-    and the new folder is not created.
+    name (``procnorm/procnorm.db``) does, the old one is used in place: nothing
+    is copied or moved, and the new folder is not created.
 
     :return: the path.
     :rtype: Path
@@ -155,8 +153,7 @@ class Store:
         ``(3)``, ...
 
         A name ending in `` (n)`` whose base name is another project is
-        numbered from the base,
-        so the name does not grow.
+        numbered from the base, so the name does not grow.
 
         :param name: wanted name.
         :param own_id: id of the project being written, its own name is not
@@ -225,8 +222,7 @@ class Store:
         """Write edited project data over a stored project, one UPDATE.
 
         The list columns ``name`` and ``description`` follow the data; the id
-        and the
-        creation time stay.
+        and the creation time stay.
 
         :param id: project id.
         :param data: the whole project file as parsed JSON.
@@ -277,8 +273,7 @@ class Store:
 
         :param id: project id.
         :return: the project, checked again leniently: a missing number or a
-            broken variant
-            does not refuse the project.
+            broken variant does not refuse the project.
         :rtype: Project
         :raises KeyError: no such id.
         """

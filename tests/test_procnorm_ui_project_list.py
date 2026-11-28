@@ -9,10 +9,9 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication, QLabel
+from PySide6.QtWidgets import QLabel
 
 from measure_twice import store as store_module
-from measure_twice.store import Store
 from measure_twice.ui import tables
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.tables import NOTE_ROLE, NoteDelegate, project_note
@@ -71,11 +70,6 @@ def test_note_has_no_groups():
 # ---------- the window ----------
 
 
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
 class _MoscowTime(datetime):
     """``datetime`` whose local zone is UTC+3, whatever zone the machine
     has."""
@@ -101,13 +95,6 @@ def clock(monkeypatch):
     now = ["2025-03-05T22:30:00+00:00"]
     monkeypatch.setattr(store_module, "_now", lambda: now[0])
     return now
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
 
 
 @pytest.fixture

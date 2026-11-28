@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Tests of adding dictionary words: the word goes to the end of its list and
-the data equals
-the data of the same word written in a file."""
+the data equals the data of the same word written in a file."""
 
 import copy
 import json

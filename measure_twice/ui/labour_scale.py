@@ -5,9 +5,8 @@
 of running labour.
 
 The widget first builds the list of what it draws (segments, zero-step lines,
-check marks, slice dashes,
-status strip, end label) from :func:`series` and :func:`start_point`, then
-paints that list.
+check marks, slice dashes, status strip, end label) from :func:`series` and
+:func:`start_point`, then paints that list.
 """
 
 from __future__ import annotations

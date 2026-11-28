@@ -17,18 +17,6 @@ from measure_twice.ui.app import MainWindow
 EXAMPLE = Path(__file__).parent / "data" / "laundry.json"
 
 
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def store(tmp_path):
-    s = Store(tmp_path / "t.db")
-    yield s
-    s.close()
-
-
 @pytest.fixture
 def win(app, store):
     w = MainWindow(store)
@@ -90,11 +78,12 @@ def test_numeric_sort(win, tmp_path):
     assert win.load_path(p)
     c = win.comparison
     c.sort("Labour · total", Qt.SortOrder.AscendingOrder)
+    # ours first; 3.4 < 23.4; as text "23.40" < "3.40"
     assert c.codes() == [
         "А",
         "Б",
         "В",
-    ]  # ours first; 3.4 < 23.4; as text "23.40" < "3.40"
+    ]
     c.sort("Labour · total", Qt.SortOrder.DescendingOrder)
     assert c.codes() == ["А", "В", "Б"]
 
@@ -269,9 +258,8 @@ def _twelve(tmp_path: Path) -> Path:
     """Twelve variants from the three of laundry.json: three task groups, no
     pair, out of comparison."""
     data = json.loads(EXAMPLE.read_text(encoding="utf-8"))
-    calls = {
-        v["code"]: v["calls"] for v in data["variants"]
-    }  # А 8.40, Б 3.40, В 5.40
+    # А 8.40, Б 3.40, В 5.40
+    calls = {v["code"]: v["calls"] for v in data["variants"]}
     long_calls = json.loads(json.dumps(calls["В"]))
     long_calls[0][1] = LONG
     spec = [  # code, from, side, task, out
@@ -500,6 +488,17 @@ def test_long_executor_header_elided(twelve):
     assert c.header_tooltip(key) == key
 
 
+def _save_page(win, out):
+    """Save an offscreen picture of the comparison page of ``win``."""
+    win.resize(1200, 900)
+    win.show()
+    QApplication.processEvents()
+    page = win.comparison.widget()
+    page.resize(1200, page.sizeHint().height())
+    QApplication.processEvents()
+    assert page.grab().save(out)
+
+
 def test_screenshot_twelve(twelve):
     """Offscreen picture of the tab for a look against the mockup."""
     out = os.environ.get("PROCNORM_SHOT")
@@ -507,13 +506,7 @@ def test_screenshot_twelve(twelve):
         pytest.skip("set PROCNORM_SHOT to a .png path")
     c = twelve.comparison
     c.toggle("Б")
-    twelve.resize(1200, 900)
-    twelve.show()
-    QApplication.processEvents()
-    page = c.widget()
-    page.resize(1200, page.sizeHint().height())
-    QApplication.processEvents()
-    assert page.grab().save(out)
+    _save_page(twelve, out)
 
 
 # --- Compare steps view (piece 6)
@@ -577,9 +570,8 @@ def test_compare_steps_cells_equal_series(twelve):
                 f"Risk left: {p.skips_count}",
             ]
             assert cell.marker_text() == " ".join(f"{n} ✓" for n in p.slices)
-    assert (
-        v.cell(4, "А").marker_text() == "постирано ✓"
-    )  # Постирать is step 4 of А
+    # Постирать is step 4 of А
+    assert v.cell(4, "А").marker_text() == "постирано ✓"
     assert v.cell(2, "Б").marker_text() == "постирано ✓"
     assert v.cell(1, "Б").marker_text() == ""
 
@@ -639,13 +631,7 @@ def test_screenshot_compare_steps(twelve):
         pytest.skip("set PROCNORM_SHOT_STEPS to a .png path")
     c = twelve.comparison
     c.group_headers()[1].compare.click()
-    twelve.resize(1200, 900)
-    twelve.show()
-    QApplication.processEvents()
-    page = c.widget()
-    page.resize(1200, page.sizeHint().height())
-    QApplication.processEvents()
-    assert page.grab().save(out)
+    _save_page(twelve, out)
 
 
 # --- fixes of the live run (piece 7)
@@ -725,6 +711,7 @@ def test_out_of_comparison_group_has_numbers_reason_and_steps(twelve):
 def test_steps_table_cuts_no_word(twelve):
     from PySide6.QtCore import QRect
     from PySide6.QtGui import QFontMetrics
+
     from measure_twice.ui.comparison import STEP_NUMERIC
 
     t = _shown_at(twelve, 1100, "Ж")  # Ж has the long executor name
@@ -741,9 +728,8 @@ def test_steps_table_cuts_no_word(twelve):
     for c in range(t.columnCount()):
         if c in STEP_NUMERIC:
             continue
-        room = (
-            t.columnWidth(c) - 16 - 2 * margin
-        )  # item padding 8px and the style's text margin, each side
+        # item padding 8px and the style's text margin, each side
+        room = t.columnWidth(c) - 16 - 2 * margin
         for r in range(t.rowCount()):
             text = t.item(r, c).text()
             for word in text.split():

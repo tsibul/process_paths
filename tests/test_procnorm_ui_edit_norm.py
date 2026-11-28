@@ -18,37 +18,16 @@ from measure_twice.cli import main as cli
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.comparison import SIDES
+from tests.ui_helpers import open_window
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 WASH = "Постирать"  # cost 1, every variant uses it
 NOTE = "Changes are saved at once. To keep the old numbers, copy the project."
 
 
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
-
-
-@pytest.fixture
-def db(tmp_path):
-    return tmp_path / "t.db"
-
-
-@pytest.fixture
-def store(db):
-    s = Store(db)
-    yield s
-    s.close()
-
-
 @pytest.fixture
 def win(app, store):
-    w = MainWindow(store)
-    assert w.load_path(LAUNDRY)
-    w.resize(1200, 900)
-    w.show()
-    w.tabs.setCurrentWidget(w.norm)
-    QApplication.processEvents()
+    w = open_window(store, LAUNDRY, "norm")
     yield w
     w.close()
 
@@ -268,9 +247,8 @@ def test_side_sort_and_path_kept(win):
     c.toggle("Б")
     win.chains.select_path("Б")
     win.norm.select_variant("В")
-    _type(
-        win, "kind_costs", "Развесить", "10"
-    )  # only В hangs out: it stays the larger
+    # only В hangs out: it stays the larger
+    _type(win, "kind_costs", "Развесить", "10")
     _type(win, "kind_costs", "Убрать в шкаф", "0")
     assert c.codes() == ["В", "Б"]
     col = c.headers().index("Labour · total")
@@ -291,9 +269,8 @@ def test_sort_follows_new_numbers(win):
     c = win.comparison
     c.sort("Labour · total", Qt.SortOrder.AscendingOrder)
     assert c.codes() == ["А", "Б", "В"]  # ours above theirs
-    _type(
-        win, "kind_costs", "Запустить машину", "40"
-    )  # 4 → 40 on the whole load: +3.60 for every one
+    # 4 → 40 on the whole load: +3.60 for every one
+    _type(win, "kind_costs", "Запустить машину", "40")
     assert [c.cell(x, "Labour · total") for x in c.codes()] == [
         "12.00",
         "7.00",

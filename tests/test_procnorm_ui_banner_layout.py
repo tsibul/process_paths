@@ -2,11 +2,9 @@
 button's width.
 
 The banner of a load sits between the tab bar and the pages and pushes the
-pages down; the tab
-widget lays its pages out again on its own (a new tab icon, a style change),
-and the pages must
-stay under the banner. A checked button is drawn in bold; it must be wide
-enough for that text.
+pages down; the tab widget lays its pages out again on its own (a new tab icon,
+a style change), and the pages must stay under the banner. A checked button is
+drawn in bold; it must be wide enough for that text.
 """
 
 import os
@@ -25,14 +23,8 @@ from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
-PADDING = (
-    2 * 10 + 2
-)  # QPushButton#small: 10px padding and a 1px border on each side
-
-
-@pytest.fixture(scope="module")
-def app():
-    return QApplication.instance() or QApplication([])
+# QPushButton#small: 10px padding and a 1px border on each side
+PADDING = 2 * 10 + 2
 
 
 @pytest.fixture

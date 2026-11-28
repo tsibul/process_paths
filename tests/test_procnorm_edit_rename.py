@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Tests of the renaming of dictionary words: every place of the old name
-changes, the result
-does not."""
+changes, the result does not."""
 
 import copy
 import json
@@ -11,15 +10,14 @@ from decimal import Decimal
 
 import pytest
 
-from measure_twice.calc import compare
 from measure_twice import edit
+from measure_twice.calc import compare
 from measure_twice.project import read_project
 
 # Made-up project; every word is written once in the dictionary and spelled
-# unlike any other
-# string of the file, so "the old name is nowhere" is a plain search. The value
-# "wrapped" is one
-# word of two axes: Box/cover takes it from Order/wrap by name (inherit).
+# unlike any other string of the file, so "the old name is nowhere" is a plain
+# search. The value "wrapped" is one word of two axes: Box/cover takes it from
+# Order/wrap by name (inherit).
 TEXT = """
 {
   "format": 1,

@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """Tests of adding and changing named slices: a slice made by an edit equals
-the same slice read
-from a file, the refusals are the refusals of the read."""
+the same slice read from a file, the refusals are the refusals of the read."""
 
 import copy
 import json

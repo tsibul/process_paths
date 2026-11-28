@@ -5,8 +5,7 @@
 read-only.
 
 The guides are ``measure_twice/data/user_guide_<lang>.md``, one for every
-language of the window; a
-language without one would show the English guide.
+language of the window; a language without one would show the English guide.
 """
 
 from __future__ import annotations
