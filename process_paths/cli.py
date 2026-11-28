@@ -13,8 +13,14 @@ from pathlib import Path
 from . import analysis, norm
 from .engine import run_variant
 from .model import Model, ModelError, load_model
-from .reach import (Goal, check_same_dictionaries, find_base, load_goals, parse_goal_text,
-                    reach_all)
+from .reach import (
+    Goal,
+    check_same_dictionaries,
+    find_base,
+    load_goals,
+    parse_goal_text,
+    reach_all,
+)
 from .reach import render_markdown as reach_markdown
 from .reach import render_text as reach_text
 from .render import render_markdown
@@ -34,8 +40,14 @@ def cmd_check(model: Model) -> int:
         except ModelError as exc:
             problems.append(str(exc))
     if not problems:
-        problems += [f"same quadruple: {a} = {b}" for a, b in analysis.duplicate_kinds(model)]
-        problems += [f"decomposable: {k} = {' + '.join(c)}" for k, c in analysis.decomposable_kinds(model)]
+        problems += [
+            f"same quadruple: {a} = {b}"
+            for a, b in analysis.duplicate_kinds(model)
+        ]
+        problems += [
+            f"decomposable: {k} = {' + '.join(c)}"
+            for k, c in analysis.decomposable_kinds(model)
+        ]
         hits = analysis.forbidden_hits(model, render_markdown(model))
         problems += [f"forbidden word: {w}" for w in hits]
     for p in problems:
@@ -52,10 +64,21 @@ def cmd_counts(model: Model) -> int:
     :rtype: int
     """
     n = analysis.dictionary_counts(model)
-    for key in ("entities", "axes", "values", "kinds", "executors", "instruments", "scopes"):
+    for key in (
+        "entities",
+        "axes",
+        "values",
+        "kinds",
+        "executors",
+        "instruments",
+        "scopes",
+    ):
         print(f"{key}: {n[key]}")
     for e in model.entities:
-        print(f"  {e.name}: axes {n['axes_by_entity'][e.name]}, values {n['values_by_entity'][e.name]}")
+        print(
+            f"  {e.name}: axes {n['axes_by_entity'][e.name]}, values "
+            f"{n['values_by_entity'][e.name]}"
+        )
     return 0
 
 
@@ -115,8 +138,10 @@ def cmd_same(model: Model) -> int:
             continue
         full = ", ".join(f"{i}={j}" for i, j in r["full"]) or "-"
         common = ", ".join(f"{i}={j}" for i, j in r["common"]) or "-"
-        print(f"{r['a']} / {r['b']}: full {len(r['full'])} [{full}]; "
-              f"on {r['common_axes']} common axes {len(r['common'])} [{common}]")
+        print(
+            f"{r['a']} / {r['b']}: full {len(r['full'])} [{full}]; "
+            f"on {r['common_axes']} common axes {len(r['common'])} [{common}]"
+        )
     return 0
 
 
@@ -131,22 +156,40 @@ def cmd_cost(model: Model, batch: int) -> int:
     for v in model.variants:
         cost = analysis.path_cost(model, v, batch)
         safe = analysis.path_safety(model, v)
-        miss = "" if cost is not None else " (missing: " + ", ".join(analysis.cost_missing(model, v)) + ")"
-        print(f"{v.code}: cost {'not set' if cost is None else cost}{miss}; "
-              f"safety {'not set' if safe is None else safe}")
+        miss = (
+            ""
+            if cost is not None
+            else " (missing: "
+            + ", ".join(analysis.cost_missing(model, v))
+            + ")"
+        )
+        print(
+            f"{v.code}: cost {'not set' if cost is None else cost}{miss}; "
+            f"safety {'not set' if safe is None else safe}"
+        )
     ranking = analysis.cost_ranking(model)
     if ranking is None:
         print("batch-size run: not possible, costs not set")
     else:
         for n, codes in ranking.items():
             print(f"batch {n}: {', '.join(codes)}")
-        print("order changes with batch size" if len({tuple(c) for c in ranking.values()}) > 1
-              else "order does not change with batch size")
+        print(
+            "order changes with batch size"
+            if len({tuple(c) for c in ranking.values()}) > 1
+            else "order does not change with batch size"
+        )
     return 0
 
 
-def cmd_reach(paths: list[Path], goal_texts: list[str], goal_files: list[Path], base: str | None,
-              batch: int, markdown: bool, output: Path | None) -> int:
+def cmd_reach(
+    paths: list[Path],
+    goal_texts: list[str],
+    goal_files: list[Path],
+    base: str | None,
+    batch: int,
+    markdown: bool,
+    output: Path | None,
+) -> int:
     """Measure the stretches of all variants up to each goal.
 
     :param paths: model files with the same dictionaries.
@@ -169,7 +212,9 @@ def cmd_reach(paths: list[Path], goal_texts: list[str], goal_files: list[Path], 
     results = []
     for g in goals:
         reaches = reach_all(models, g, batch)
-        results.append((g, reaches, find_base(reaches, base) if base else None))
+        results.append(
+            (g, reaches, find_base(reaches, base) if base else None)
+        )
     if markdown:
         text = reach_markdown(results, batch)
     else:
@@ -181,8 +226,14 @@ def cmd_reach(paths: list[Path], goal_texts: list[str], goal_files: list[Path], 
     return 0
 
 
-def cmd_norm(model: Model, norm_path: Path | None, output: Path | None, json_path: Path | None) -> int:
-    """Labour and skips of all variants by a normalization file, in the named slices of the model.
+def cmd_norm(
+    model: Model,
+    norm_path: Path | None,
+    output: Path | None,
+    json_path: Path | None,
+) -> int:
+    """Labour and skips of all variants by a normalization file, in the named
+    slices of the model.
 
     :param model: the model.
     :param norm_path: normalization JSON file.
@@ -201,8 +252,13 @@ def cmd_norm(model: Model, norm_path: Path | None, output: Path | None, json_pat
     else:
         sys.stdout.write(text)
     if json_path:
-        json_path.write_text(json.dumps(norm.to_json(model, nrm, results), ensure_ascii=False, indent=1)
-                             + "\n", encoding="utf-8")
+        json_path.write_text(
+            json.dumps(
+                norm.to_json(model, nrm, results), ensure_ascii=False, indent=1
+            )
+            + "\n",
+            encoding="utf-8",
+        )
     return 0
 
 
@@ -213,25 +269,76 @@ def main(argv: list[str] | None = None) -> int:
     :return: exit code.
     :rtype: int
     """
-    p = argparse.ArgumentParser(prog="process_paths", description="Path model checks and output.")
-    p.add_argument("command", choices=["check", "counts", "split", "variants", "unused", "same",
-                                       "cost", "markdown", "reach", "norm"])
-    p.add_argument("model", type=Path, nargs="+",
-                   help="model JSON file; reach accepts several with the same dictionaries")
-    p.add_argument("--goal", action="append", default=[],
-                   help="reach: goal 'Entity/axis=value; Entity/axis=value' (repeatable)")
-    p.add_argument("--goals", type=Path, action="append", default=[],
-                   help="reach: JSON file {name: [[entity, axis, value], ...]} (repeatable)")
-    p.add_argument("--base", help="reach: base variant (code, or file/code for several models)")
-    p.add_argument("--md", action="store_true", help="reach: Markdown tables instead of text")
-    p.add_argument("-o", "--output", type=Path, help="markdown, reach, norm: output file (default: stdout)")
+    p = argparse.ArgumentParser(
+        prog="process_paths", description="Path model checks and output."
+    )
+    p.add_argument(
+        "command",
+        choices=[
+            "check",
+            "counts",
+            "split",
+            "variants",
+            "unused",
+            "same",
+            "cost",
+            "markdown",
+            "reach",
+            "norm",
+        ],
+    )
+    p.add_argument(
+        "model",
+        type=Path,
+        nargs="+",
+        help="model JSON file; reach accepts several with the same "
+        "dictionaries",
+    )
+    p.add_argument(
+        "--goal",
+        action="append",
+        default=[],
+        help="reach: goal 'Entity/axis=value; Entity/axis=value' (repeatable)",
+    )
+    p.add_argument(
+        "--goals",
+        type=Path,
+        action="append",
+        default=[],
+        help="reach: JSON file {name: [[entity, axis, value], ...]} "
+        "(repeatable)",
+    )
+    p.add_argument(
+        "--base",
+        help="reach: base variant (code, or file/code for several models)",
+    )
+    p.add_argument(
+        "--md",
+        action="store_true",
+        help="reach: Markdown tables instead of text",
+    )
+    p.add_argument(
+        "-o",
+        "--output",
+        type=Path,
+        help="markdown, reach, norm: output file (default: stdout)",
+    )
     p.add_argument("--norm", type=Path, help="norm: normalization JSON file")
-    p.add_argument("--json", type=Path, dest="json_out", help="norm: JSON output file")
-    p.add_argument("--batch", type=int, default=analysis.DEFAULT_BATCH, help="cost: batch size")
+    p.add_argument(
+        "--json", type=Path, dest="json_out", help="norm: JSON output file"
+    )
+    p.add_argument(
+        "--batch",
+        type=int,
+        default=analysis.DEFAULT_BATCH,
+        help="cost: batch size",
+    )
     a = p.parse_args(argv)
     try:
         if a.command == "reach":
-            return cmd_reach(a.model, a.goal, a.goals, a.base, a.batch, a.md, a.output)
+            return cmd_reach(
+                a.model, a.goal, a.goals, a.base, a.batch, a.md, a.output
+            )
         if len(a.model) != 1:
             raise ModelError(f"{a.command} takes one model file")
         model = load_model(a.model[0])
@@ -246,8 +353,14 @@ def main(argv: list[str] | None = None) -> int:
             return cmd_norm(model, a.norm, a.output, a.json_out)
         if a.command == "cost":
             return cmd_cost(model, a.batch)
-        return {"check": cmd_check, "counts": cmd_counts, "split": cmd_split, "variants": cmd_variants,
-                "unused": cmd_unused, "same": cmd_same}[a.command](model)
+        return {
+            "check": cmd_check,
+            "counts": cmd_counts,
+            "split": cmd_split,
+            "variants": cmd_variants,
+            "unused": cmd_unused,
+            "same": cmd_same,
+        }[a.command](model)
     except ModelError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2

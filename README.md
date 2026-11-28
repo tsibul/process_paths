@@ -62,6 +62,34 @@ python -m process_paths <команда> модель.json
   - Пропуски считаются в каждом именованном срезе модели (`named_slices`) и в конечном.
   - Варианты с `out_of_comparison` считаются и помечаются «вне сравнения».
 
+## Measure Twice
+
+The desktop program `measure_twice` compares the path variants of a project in a window.
+
+### From source
+
+Python 3.14 and [uv](https://docs.astral.sh/uv/). From the project folder:
+
+```
+uv venv --python 3.14 .venv
+uv pip install --python .venv/bin/python -r pyproject.toml --group dev
+.venv/bin/python -m measure_twice
+```
+
+Without arguments the window opens; `check <file>` and `table <file> [--csv]` work on the
+command line. The translations are built from `measure_twice/i18n/*.ts` at start.
+
+### From the build (Linux)
+
+Unpack `measure_twice-<version>-linux-x86_64.tar.gz` and run `measure_twice/measure_twice`.
+Python is not needed. The data stay in `~/.local/share/measure_twice`. The build is for the
+window only: the command line (`check`, `table`) is supported when running from source.
+
+To make the build, on the system it is for: `.venv/bin/python packaging/build.py` (on Windows
+`.venv\Scripts\python packaging\build.py`). It builds the `.qm` files, the folder
+`dist/measure_twice` and next to it the archive: `.tar.gz` on Linux, `.zip` on Windows. The
+build is meant for the system it was made on.
+
 ## License
 
 Copyright (C) 2026 Ilia Tsigelnitskii
