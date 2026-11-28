@@ -1,4 +1,5 @@
-"""Tests of the customer review table built from a Qt `.ts` file or from two texts."""
+"""Tests of the customer review table built from a Qt `.ts` file or from two
+texts."""
 
 import re
 
@@ -39,7 +40,8 @@ TS = """<?xml version="1.0" encoding="utf-8"?>
     <message>
         <location filename="../ui/b.py" line="4"/>
         <source>Run</source>
-        <translatorcomment>Button, like "Запуск" in other programs</translatorcomment>
+        <translatorcomment>Button,
+            like "Запуск" in other programs</translatorcomment>
         <translation>Запустить</translation>
     </message>
 </context>
@@ -48,9 +50,12 @@ TS = """<?xml version="1.0" encoding="utf-8"?>
 
 
 def cells(html):
-    """Return the rows of the main table as lists of unescaped-free cell texts."""
+    """Return the rows of the main table as lists of unescaped-free cell
+    texts."""
     rows = re.findall(r"<tr>(.*?)</tr>", html, re.S)
-    return [re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.S) for row in rows]
+    return [
+        re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.S) for row in rows
+    ]
 
 
 def test_parse_keeps_order_and_texts():
@@ -62,7 +67,9 @@ def test_parse_keeps_order_and_texts():
         "Run",
     ]
     assert rows[0]["translation"] == "Открыть <файл> & закрыть"
-    assert rows[1]["translation"] == "%n замечание | %n замечания | %n замечаний"
+    assert (
+        rows[1]["translation"] == "%n замечание | %n замечания | %n замечаний"
+    )
     assert rows[2]["translation"] == ""
     assert rows[3]["comment"] == 'Button, like "Запуск" in other programs'
     assert rows[0]["comment"] == ""
@@ -91,7 +98,11 @@ def test_unfinished_is_marked_empty():
 
 def test_split_paragraphs_by_blank_lines():
     text = "First line\ncontinues\n\n\n  \nSecond\n\nThird\n"
-    assert split_paragraphs(text) == ["First line\ncontinues", "Second", "Third"]
+    assert split_paragraphs(text) == [
+        "First line\ncontinues",
+        "Second",
+        "Third",
+    ]
 
 
 def test_pair_paragraphs_with_comments_and_shortage():

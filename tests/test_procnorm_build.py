@@ -1,4 +1,5 @@
-"""Tests of the build: dependencies, the PyInstaller spec, the `.qm` files of a frozen program."""
+"""Tests of the build: dependencies, the PyInstaller spec, the `.qm` files of a
+frozen program."""
 
 import os
 
@@ -46,7 +47,8 @@ class _Recorder:
     """Stands for a class of PyInstaller: keeps the arguments of every call."""
 
     calls: dict[str, list] = {}
-    # What the analysis finds: (name in the build, source, type), as PyInstaller lists them.
+    # What the analysis finds: (name in the build, source, type), as
+    # PyInstaller lists them.
     found: dict[str, list] = {"binaries": [], "datas": []}
 
     def __init__(self, name: str):
@@ -61,7 +63,8 @@ class _Recorder:
 
 
 def _run_spec(qm_dir: Path, icon: Path | None = None) -> dict[str, list]:
-    """Execute the spec with the PyInstaller classes replaced; the calls by class name.
+    """Execute the spec with the PyInstaller classes replaced; the calls by
+    class name.
 
     :param qm_dir: the folder of the `.qm` files.
     :param icon: the `.ico` file; when absent, a made-up one in ``qm_dir``, as
@@ -82,7 +85,10 @@ def _run_spec(qm_dir: Path, icon: Path | None = None) -> dict[str, list]:
     old = {key: os.environ.get(key) for key in env}
     os.environ.update(env)
     try:
-        exec(compile(SPEC.read_text(encoding="utf-8"), str(SPEC), "exec"), spec_globals)
+        exec(
+            compile(SPEC.read_text(encoding="utf-8"), str(SPEC), "exec"),
+            spec_globals,
+        )
     finally:
         for key, value in old.items():
             if value is None:
@@ -102,7 +108,7 @@ def qm_dir(tmp_path):
 
 
 def _datas(calls) -> list[tuple[str, str]]:
-    (args, kwargs), = calls["Analysis"]
+    ((args, kwargs),) = calls["Analysis"]
     return [(str(Path(src).resolve()), dest) for src, dest in kwargs["datas"]]
 
 
@@ -133,11 +139,13 @@ def test_spec_takes_the_window_icon(qm_dir):
     assert (str(icon.resolve()), "measure_twice/data") in datas
 
 
-def test_spec_gives_the_ico_to_the_windows_program(qm_dir, tmp_path, monkeypatch):
+def test_spec_gives_the_ico_to_the_windows_program(
+    qm_dir, tmp_path, monkeypatch
+):
     ico = tmp_path / "measure_twice.ico"
     ico.write_bytes(b"ico")
     monkeypatch.setattr(sys, "platform", "win32")
-    (args, kwargs), = _run_spec(qm_dir, ico)["EXE"]
+    ((args, kwargs),) = _run_spec(qm_dir, ico)["EXE"]
     assert kwargs["icon"] == str(ico)
 
 
@@ -149,14 +157,14 @@ def test_spec_on_windows_needs_the_ico(qm_dir, monkeypatch):
 
 def test_spec_on_linux_needs_no_ico(qm_dir, monkeypatch):
     monkeypatch.setattr(sys, "platform", "linux")
-    (args, kwargs), = _run_spec(qm_dir)["EXE"]
+    ((args, kwargs),) = _run_spec(qm_dir)["EXE"]
     assert kwargs["icon"] is None
 
 
 def test_spec_builds_a_folder_with_qtcharts(qm_dir):
     calls = _run_spec(qm_dir)
     assert "COLLECT" in calls  # a folder, not one file
-    (args, kwargs), = calls["Analysis"]
+    ((args, kwargs),) = calls["Analysis"]
     assert "PySide6.QtCharts" in kwargs["hiddenimports"]
 
 
@@ -212,14 +220,21 @@ def test_spec_leaves_out_unused_qt_parts(qm_dir):
         calls = _run_spec(qm_dir)
     finally:
         _Recorder.found = {"binaries": [], "datas": []}
-    (args, kwargs), = calls["COLLECT"]
-    collected = [entry[0] for part in args if isinstance(part, list) for entry in part]
+    ((args, kwargs),) = calls["COLLECT"]
+    collected = [
+        entry[0] for part in args if isinstance(part, list) for entry in part
+    ]
     assert collected == KEPT
 
 
 def test_spec_does_not_import_unused_qt_modules(qm_dir):
-    (args, kwargs), = _run_spec(qm_dir)["Analysis"]
-    for module in ("PySide6.QtNetwork", "PySide6.QtQml", "PySide6.QtQuick", "PySide6.QtPdf"):
+    ((args, kwargs),) = _run_spec(qm_dir)["Analysis"]
+    for module in (
+        "PySide6.QtNetwork",
+        "PySide6.QtQml",
+        "PySide6.QtQuick",
+        "PySide6.QtPdf",
+    ):
         assert module in kwargs["excludes"]
 
 
@@ -237,7 +252,10 @@ def test_frozen_program_does_not_run_lrelease(tmp_path, monkeypatch):
 
     monkeypatch.setattr(i18n, "_lrelease", no_tool)
     built = i18n.build_qm(tmp_path, tmp_path, frozen=True)
-    assert [p.name for p in built] == ["measure_twice_el.qm", "measure_twice_ru.qm"]
+    assert [p.name for p in built] == [
+        "measure_twice_el.qm",
+        "measure_twice_ru.qm",
+    ]
 
 
 def test_window_icon_comes_from_the_data_folder():

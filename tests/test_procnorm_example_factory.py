@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the second built-in example: a manufacturing company, warehouse or import."""
+"""Tests of the second built-in example: a manufacturing company, warehouse or
+import."""
 
 import os
 
@@ -64,10 +65,15 @@ def test_factory_loads_strictly(lang):
 
 
 def test_factory_names():
-    assert example_name("en", FACTORY) == FACTORY_NAME == (
-        "Example: Set up the warehouse or write an import?")
+    assert (
+        example_name("en", FACTORY)
+        == FACTORY_NAME
+        == ("Example: Set up the warehouse or write an import?")
+    )
     assert example_name("ru", FACTORY) == FACTORY_RU
-    assert example_name("el", FACTORY) == FACTORY_NAME  # no Greek file: the English one
+    assert (
+        example_name("el", FACTORY) == FACTORY_NAME
+    )  # no Greek file: the English one
     assert example_file("el", FACTORY) == FACTORY_FILE
 
 
@@ -94,13 +100,22 @@ def test_factory_numbers(lang):
         "A2": Decimal("9.999600"),
     }
     assert {c: r.waiting for c, r in rows.items()} == {
-        "B1": 288, "B2": 288, "A1": 4320, "A2": 4320,
+        "B1": 288,
+        "B2": 288,
+        "A1": 4320,
+        "A2": 4320,
     }
     assert {c: r.slices[-1].total for c, r in rows.items()} == {
-        "B1": 0, "B2": Decimal("0.8"), "A1": 0, "A2": Decimal("1.0"),
+        "B1": 0,
+        "B2": Decimal("0.8"),
+        "A1": 0,
+        "A2": Decimal("1.0"),
     }
     assert {c: r.side for c, r in rows.items()} == {
-        "B1": "own", "B2": "own", "A1": "other", "A2": "other",
+        "B1": "own",
+        "B2": "own",
+        "A1": "other",
+        "A2": "other",
     }
 
 
@@ -116,7 +131,9 @@ def test_add_factory_twice_gives_one_project(store):
     assert names(store) == [FACTORY_NAME]
 
 
-def test_factory_item_adds_factory_in_the_window_language(app, store, monkeypatch):
+def test_factory_item_adds_factory_in_the_window_language(
+    app, store, monkeypatch
+):
     monkeypatch.setattr(i18n, "_current", "ru")
     win = MainWindow(store)
     try:
@@ -139,6 +156,10 @@ PREFIX = {"en": "Example: ", "ru": "Пример: ", "el": "Παράδειγμα
 @pytest.mark.parametrize("which", ["example", FACTORY])
 def test_example_names_start_with_the_word_example(lang, which):
     name = example_name(lang, which)
-    expected = PREFIX[lang] if example_file(lang, which).stem != which else PREFIX["en"]
+    expected = (
+        PREFIX[lang]
+        if example_file(lang, which).stem != which
+        else PREFIX["en"]
+    )
     assert name.startswith(expected)
     assert load_example(lang, which).name == name

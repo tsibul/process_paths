@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Skipped checks of a path count the check axes of every entity its task touches."""
+"""Skipped checks of a path count the check axes of every entity its task
+touches."""
 
 import json
 from decimal import Decimal
@@ -57,13 +58,15 @@ def test_path_without_the_check_agrees_in_table_series_and_start():
 
 def test_other_task_check_is_not_counted():
     d = example()
-    d["variants"].append({
-        "code": "C",
-        "title": "Plunge only",
-        "side": "other",
-        "task": "Clear the pipe",
-        "calls": [["Plunge", "Owner", "plunger", "job"]],
-    })
+    d["variants"].append(
+        {
+            "code": "C",
+            "title": "Plunge only",
+            "side": "other",
+            "task": "Clear the pipe",
+            "calls": [["Plunge", "Owner", "plunger", "job"]],
+        }
+    )
     p = project_of(d)
     assert finals(p) == {"A": D(0), "B": D(5), "C": D(0)}
     assert series(p, "C")[-1].skips == []
@@ -78,7 +81,8 @@ def test_variant_without_task_counts_its_own_entities_only():
 
 
 def absent_project() -> dict:
-    """A part that one path checks and another throws away; a spare that only one path fits."""
+    """A part that one path checks and another throws away; a spare that only
+    one path fits."""
     return {
         "format": 1,
         "name": "Absent parts",
@@ -100,34 +104,76 @@ def absent_project() -> dict:
             },
         ],
         "kinds": [
-            {"name": "Check part", "entity": "Part", "axis": "check",
-             "from": "not checked", "to": "checked", "check": True},
-            {"name": "Throw part away", "entity": "Part", "axis": "exists",
-             "from": "yes", "to": "no"},
-            {"name": "Fit spare", "entity": "Spare", "axis": "exists",
-             "from": "no", "to": "yes"},
-            {"name": "Check spare", "entity": "Spare", "axis": "check",
-             "from": "not checked", "to": "checked", "check": True},
+            {
+                "name": "Check part",
+                "entity": "Part",
+                "axis": "check",
+                "from": "not checked",
+                "to": "checked",
+                "check": True,
+            },
+            {
+                "name": "Throw part away",
+                "entity": "Part",
+                "axis": "exists",
+                "from": "yes",
+                "to": "no",
+            },
+            {
+                "name": "Fit spare",
+                "entity": "Spare",
+                "axis": "exists",
+                "from": "no",
+                "to": "yes",
+            },
+            {
+                "name": "Check spare",
+                "entity": "Spare",
+                "axis": "check",
+                "from": "not checked",
+                "to": "checked",
+                "check": True,
+            },
         ],
         "executors": ["Owner"],
         "instruments": ["hands"],
         "scopes": ["job"],
         "batch_scope": "job",
         "variants": [
-            {"code": "A", "title": "Check the part", "side": "own", "task": "Fix",
-             "calls": [["Check part", "Owner", "hands", "job"]]},
-            {"code": "B", "title": "Throw the part away", "side": "own", "task": "Fix",
-             "calls": [["Throw part away", "Owner", "hands", "job"]]},
-            {"code": "C", "title": "Throw away, fit and check a spare", "side": "other",
-             "task": "Fix",
-             "calls": [["Throw part away", "Owner", "hands", "job"],
-                       ["Fit spare", "Owner", "hands", "job"],
-                       ["Check spare", "Owner", "hands", "job"]]},
+            {
+                "code": "A",
+                "title": "Check the part",
+                "side": "own",
+                "task": "Fix",
+                "calls": [["Check part", "Owner", "hands", "job"]],
+            },
+            {
+                "code": "B",
+                "title": "Throw the part away",
+                "side": "own",
+                "task": "Fix",
+                "calls": [["Throw part away", "Owner", "hands", "job"]],
+            },
+            {
+                "code": "C",
+                "title": "Throw away, fit and check a spare",
+                "side": "other",
+                "task": "Fix",
+                "calls": [
+                    ["Throw part away", "Owner", "hands", "job"],
+                    ["Fit spare", "Owner", "hands", "job"],
+                    ["Check spare", "Owner", "hands", "job"],
+                ],
+            },
         ],
         "normalization": {
             "batch_size": 1,
-            "kind_costs": {"Check part": 1, "Throw part away": 1, "Fit spare": 1,
-                           "Check spare": 1},
+            "kind_costs": {
+                "Check part": 1,
+                "Throw part away": 1,
+                "Fit spare": 1,
+                "Check spare": 1,
+            },
             "executor_coefficients": {"Owner": 1},
             "scope_coefficients": {"job": 1},
             "axis_skip_prices": {"Part": {"check": 3}, "Spare": {"check": 5}},
@@ -140,4 +186,8 @@ def test_check_axis_of_absent_entity_is_not_skipped():
     assert finals(p) == {"A": D(0), "B": D(0), "C": D(0)}
     assert start_point(p, "B").skips == [("Part", "check")]
     assert [point.skips for point in series(p, "B")] == [[]]
-    assert [point.skips for point in series(p, "C")] == [[], [("Spare", "check")], []]
+    assert [point.skips for point in series(p, "C")] == [
+        [],
+        [("Spare", "check")],
+        [],
+    ]

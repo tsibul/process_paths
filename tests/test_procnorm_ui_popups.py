@@ -1,4 +1,5 @@
-"""Menus and popup lists: opaque, framed, with their own colours, inside the window."""
+"""Menus and popup lists: opaque, framed, with their own colours, inside the
+window."""
 
 import os
 from collections import Counter
@@ -70,11 +71,15 @@ def store(tmp_path):
     s.close()
 
 
-def _window(app, store, tmp_path, palette: QPalette | None = None, width: int = 1100):
+def _window(
+    app, store, tmp_path, palette: QPalette | None = None, width: int = 1100
+):
     """The window over a given system palette."""
     if palette is not None:
         app.setPalette(palette)
-    w = MainWindow(store, QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat))
+    w = MainWindow(
+        store, QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
+    )
     w.resize(width, 700)
     w.show()
     QApplication.processEvents()
@@ -82,7 +87,8 @@ def _window(app, store, tmp_path, palette: QPalette | None = None, width: int = 
 
 
 def _open_forms(w: MainWindow) -> None:
-    """Open the lists that live in cells and forms: the input row and the dictionary editors."""
+    """Open the lists that live in cells and forms: the input row and the
+    dictionary editors."""
     w.tabs.setCurrentWidget(w.chains)
     w.chains.table.open_input(("call", 1))
     QApplication.processEvents()
@@ -115,26 +121,38 @@ def _shown(menu: QMenu) -> QMenu:
 
 # ---------- opaque ----------
 
+
 def test_menus_and_lists_opaque(system, store, tmp_path):
     w = _window(system, store, tmp_path)
     try:
         for p in _popups(w):
-            assert not p.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground), p
-            assert not p.testAttribute(Qt.WidgetAttribute.WA_NoSystemBackground), p
+            assert not p.testAttribute(
+                Qt.WidgetAttribute.WA_TranslucentBackground
+            ), p
+            assert not p.testAttribute(
+                Qt.WidgetAttribute.WA_NoSystemBackground
+            ), p
             if isinstance(p, QMenu):
                 _shown(p)
             img = p.grab().toImage()
-            alpha = {img.pixelColor(x, y).alpha()
-                     for y in range(0, img.height(), 2) for x in range(0, img.width(), 2)}
+            alpha = {
+                img.pixelColor(x, y).alpha()
+                for y in range(0, img.height(), 2)
+                for x in range(0, img.width(), 2)
+            }
             assert alpha == {255}, p
     finally:
         w.close()
 
 
 def _most_common(img) -> str:
-    """The ground of a popup: its commonest colour, the tint of the chosen item aside."""
-    seen = Counter(img.pixelColor(x, y).name()
-                   for y in range(0, img.height(), 2) for x in range(0, img.width(), 2))
+    """The ground of a popup: its commonest colour, the tint of the chosen item
+    aside."""
+    seen = Counter(
+        img.pixelColor(x, y).name()
+        for y in range(0, img.height(), 2)
+        for x in range(0, img.width(), 2)
+    )
     del seen[style.TINT.lower()]
     del seen[style.SELECT_BG.lower()]
     return seen.most_common(1)[0][0]
@@ -150,7 +168,10 @@ def test_menu_background_explicit(system, store, tmp_path):
     try:
         for m in (w.new_menu, w.more_menu, w.language_menu):
             img = _shown(m).grab().toImage()
-            assert img.pixelColor(img.width() // 2, 3).name() == style.POPUP_BG.lower(), m
+            assert (
+                img.pixelColor(img.width() // 2, 3).name()
+                == style.POPUP_BG.lower()
+            ), m
     finally:
         w.close()
 
@@ -161,9 +182,14 @@ def test_every_popup_tinted(system, store, tmp_path, dark):
     try:
         _open_forms(w)
         for m in w.findChildren(QMenu):
-            assert _most_common(_shown(m).grab().toImage()) == style.POPUP_BG.lower(), m
+            assert (
+                _most_common(_shown(m).grab().toImage())
+                == style.POPUP_BG.lower()
+            ), m
         boxes = w.findChildren(QComboBox)
-        assert len(boxes) >= 4  # the projects, the input row and a dictionary form
+        assert (
+            len(boxes) >= 4
+        )  # the projects, the input row and a dictionary form
         for c in boxes:
             c.showPopup()
             QApplication.processEvents()
@@ -176,6 +202,7 @@ def test_every_popup_tinted(system, store, tmp_path, dark):
 
 
 # ---------- frame ----------
+
 
 def test_every_popup_has_border(system, store, tmp_path):
     w = _window(system, store, tmp_path)
@@ -192,10 +219,12 @@ def test_every_popup_has_border(system, store, tmp_path):
 
 # ---------- menus of the top row inside the window ----------
 
+
 def _open(button) -> QRect:
     """Open the menu of a button as a press does and read where it opened.
 
-    Without a display the menu closes at once, keeping the place it was shown at.
+    Without a display the menu closes at once, keeping the place it was shown
+    at.
     """
     menu = button.menu()
     menu.move(-9999, -9999)
@@ -214,7 +243,9 @@ def test_top_menus_inside_narrow_window(system, store, tmp_path, lang):
         frame = QRect(w.mapToGlobal(QPoint(0, 0)), w.size())
         for b in (w.new_menu_button, w.more_menu_button, w.language_button):
             got = _open(b)
-            assert frame.left() <= got.left() and got.right() <= frame.right(), (b.text(), got)
+            assert (
+                frame.left() <= got.left() and got.right() <= frame.right()
+            ), (b.text(), got)
     finally:
         w.close()
 
@@ -227,9 +258,15 @@ def test_export_hint_wraps_to_menu(system, store, tmp_path, lang):
         menu = _shown(w.more_menu)
         hint = w.export_hint.defaultWidget()
         assert hint.wordWrap()
-        items = [a.text() for a in menu.actions() if not a.isSeparator() and a.text()]
+        items = [
+            a.text()
+            for a in menu.actions()
+            if not a.isSeparator() and a.text()
+        ]
         widest = max(menu.fontMetrics().horizontalAdvance(t) for t in items)
         assert hint.width() <= widest + 80
-        assert hint.height() > hint.fontMetrics().height() * 1.5  # two lines at least
+        assert (
+            hint.height() > hint.fontMetrics().height() * 1.5
+        )  # two lines at least
     finally:
         w.close()

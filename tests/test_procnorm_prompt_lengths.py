@@ -1,13 +1,16 @@
 """Length limits of the six AI chat prompts in docs/ai_prompts_en.md.
 
-A chat cut a long prompt at about 8,140 characters, so each prompt, with the text
+A chat cut a long prompt at about 8,140 characters, so each prompt, with the
+text
 the program fills in, is kept within 6,000 characters.
 """
 
 import re
 from pathlib import Path
 
-PROMPTS_FILE = Path(__file__).resolve().parent.parent / "docs" / "ai_prompts_en.md"
+PROMPTS_FILE = (
+    Path(__file__).resolve().parent.parent / "docs" / "ai_prompts_en.md"
+)
 
 PROMPT_LIMIT = 6000
 FILE_PROMPT_LIMIT = 5000

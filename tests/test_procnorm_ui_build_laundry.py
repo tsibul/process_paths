@@ -1,5 +1,7 @@
-"""End-to-end test of piece 13 in the window: the dictionary of the example file
-tests/data/laundry.json is typed into a new empty project only by actions of the window, and the
+"""End-to-end test of piece 13 in the window: the dictionary of the example
+file
+tests/data/laundry.json is typed into a new empty project only by actions of
+the window, and the
 exported project text has the same dictionary."""
 
 import os
@@ -18,12 +20,28 @@ from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
 LAUNDRY = json.loads(
-    (Path(__file__).parent / "data" / "laundry.json").read_text(encoding="utf-8"))
+    (Path(__file__).parent / "data" / "laundry.json").read_text(
+        encoding="utf-8"
+    )
+)
 
-DICTIONARY_PARTS = ("existence_axis", "entities", "kinds", "executors", "instruments", "scopes",
-                    "batch_scope", "variant_params", "named_slices")
+DICTIONARY_PARTS = (
+    "existence_axis",
+    "entities",
+    "kinds",
+    "executors",
+    "instruments",
+    "scopes",
+    "batch_scope",
+    "variant_params",
+    "named_slices",
+)
 
-LISTS = (("executor", "executors"), ("instrument", "instruments"), ("scope", "scopes"))
+LISTS = (
+    ("executor", "executors"),
+    ("instrument", "instruments"),
+    ("scope", "scopes"),
+)
 
 
 def _dictionary(data):
@@ -61,7 +79,9 @@ def _settle():
 def _click(item):
     t = item.tableWidget()
     rect = t.visualItemRect(item)
-    QTest.mouseClick(t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center())
+    QTest.mouseClick(
+        t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center()
+    )
     _settle()
 
 
@@ -76,7 +96,8 @@ def _no_refusal(w):
 
 
 def _add_word(w, what, owner, name, first=None):
-    """Click the add row of a list, type the name (and the first value), press Enter."""
+    """Click the add row of a list, type the name (and the first value), press
+    Enter."""
     page = w.dictionary
     it = page.add_item(what, owner)
     assert it is not None, (what, owner)
@@ -186,7 +207,8 @@ def test_dictionary_typed_in_window_equals_file(win, store):
         for name in LAUNDRY[key]:
             _add_word(win, what, (), name)
     _set_batch_scope(win)
-    # The empty project has the scope "batch"; the file has only its own scopes.
+    # The empty project has the scope "batch"; the file has only its own
+    # scopes.
     win.dictionary.remove_button("scope", "batch").click()
     _settle()
     _no_refusal(win)

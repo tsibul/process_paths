@@ -1,4 +1,5 @@
-"""Tests of the workflow that builds Measure Twice on Windows: plain text checks of its file."""
+"""Tests of the workflow that builds Measure Twice on Windows: plain text
+checks of its file."""
 
 from pathlib import Path
 

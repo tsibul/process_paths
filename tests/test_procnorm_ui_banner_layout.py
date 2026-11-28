@@ -1,8 +1,12 @@
-"""Test of two layout faults: the side filter under the load banner, a checked button's width.
+"""Test of two layout faults: the side filter under the load banner, a checked
+button's width.
 
-The banner of a load sits between the tab bar and the pages and pushes the pages down; the tab
-widget lays its pages out again on its own (a new tab icon, a style change), and the pages must
-stay under the banner. A checked button is drawn in bold; it must be wide enough for that text.
+The banner of a load sits between the tab bar and the pages and pushes the
+pages down; the tab
+widget lays its pages out again on its own (a new tab icon, a style change),
+and the pages must
+stay under the banner. A checked button is drawn in bold; it must be wide
+enough for that text.
 """
 
 import os
@@ -21,7 +25,9 @@ from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
-PADDING = 2 * 10 + 2  # QPushButton#small: 10px padding and a 1px border on each side
+PADDING = (
+    2 * 10 + 2
+)  # QPushButton#small: 10px padding and a 1px border on each side
 
 
 @pytest.fixture(scope="module")
@@ -80,8 +86,11 @@ def test_checked_compare_button_fits_bold_text(app, win):
     group = next(g for g in groups(compare(c._project)) if g.kind == "task")
     c.open_steps(group)
     settle(app)
-    button = next(b for b in c.steps_view.findChildren(type(c.steps_view.back))
-                  if b.isCheckable())
+    button = next(
+        b
+        for b in c.steps_view.findChildren(type(c.steps_view.back))
+        if b.isCheckable()
+    )
     assert button.isChecked()
     bold = QFont(button.font())
     bold.setWeight(QFont.Weight.DemiBold)
@@ -95,4 +104,6 @@ def test_side_buttons_fit_bold_text(app, win):
     for b in win.comparison.side_buttons.buttons():
         bold = QFont(b.font())
         bold.setWeight(QFont.Weight.DemiBold)
-        assert b.sizeHint().width() >= QFontMetrics(bold).horizontalAdvance(b.text())
+        assert b.sizeHint().width() >= QFontMetrics(bold).horizontalAdvance(
+            b.text()
+        )

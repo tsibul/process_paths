@@ -1,9 +1,11 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The user guide window: the Markdown guide of the language of the window, read-only.
+"""The user guide window: the Markdown guide of the language of the window,
+read-only.
 
-The guides are ``measure_twice/data/user_guide_<lang>.md``, one for every language of the window; a
+The guides are ``measure_twice/data/user_guide_<lang>.md``, one for every
+language of the window; a
 language without one would show the English guide.
 """
 
@@ -12,7 +14,14 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP
-from PySide6.QtWidgets import QDialog, QHBoxLayout, QPushButton, QTextBrowser, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QDialog,
+    QHBoxLayout,
+    QPushButton,
+    QTextBrowser,
+    QVBoxLayout,
+    QWidget,
+)
 
 from measure_twice import i18n
 
@@ -32,7 +41,8 @@ def guide_file(lang: str) -> Path:
 
 
 class GuideDialog(QDialog):
-    """The guide of the current language in a window; it does not hold the main window.
+    """The guide of the current language in a window; it does not hold the main
+    window.
 
     :param title: the window title, already translated.
     :param parent: the parent window.
@@ -46,7 +56,9 @@ class GuideDialog(QDialog):
         lay = QVBoxLayout(self)
         self.browser = QTextBrowser()
         self.browser.setOpenExternalLinks(True)
-        self.browser.setMarkdown(guide_file(i18n.current()).read_text(encoding="utf-8"))
+        self.browser.setMarkdown(
+            guide_file(i18n.current()).read_text(encoding="utf-8")
+        )
         lay.addWidget(self.browser)
         row = QHBoxLayout()
         row.addStretch(1)

@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the lenient project read (``strict=False``) and the transition number of run errors."""
+"""Tests of the lenient project read (``strict=False``) and the transition
+number of run errors."""
 
 import pytest
 
@@ -15,6 +16,7 @@ def lenient(d):
 
 
 # ---------- strict mode stays as it was ----------
+
 
 def test_strict_is_default_and_has_no_errors():
     project, remarks = read_project(base())
@@ -37,12 +39,16 @@ def test_strict_refuses_run_error():
 
 # ---------- missing numbers ----------
 
-@pytest.mark.parametrize("mutate", [
-    lambda d: d["normalization"]["kind_costs"].pop("Развесить"),
-    lambda d: d["normalization"]["executor_coefficients"].pop("Машина"),
-    lambda d: d["normalization"]["scope_coefficients"].pop("вся загрузка"),
-    lambda d: d["normalization"]["axis_skip_prices"]["Бельё"].pop("цвета"),
-])
+
+@pytest.mark.parametrize(
+    "mutate",
+    [
+        lambda d: d["normalization"]["kind_costs"].pop("Развесить"),
+        lambda d: d["normalization"]["executor_coefficients"].pop("Машина"),
+        lambda d: d["normalization"]["scope_coefficients"].pop("вся загрузка"),
+        lambda d: d["normalization"]["axis_skip_prices"]["Бельё"].pop("цвета"),
+    ],
+)
 def test_lenient_missing_number_gives_project(mutate):
     d = base()
     mutate(d)
@@ -59,12 +65,27 @@ def test_lenient_missing_number_stays_missing():
     assert project.data is d
 
 
-@pytest.mark.parametrize("mutate,fragment", [
-    (lambda d: d["normalization"]["kind_costs"].update({"Развесить": -1}), "cost below zero"),
-    (lambda d: d["normalization"]["kind_costs"].update({"Лишний": 1}), "cost of unknown kind"),
-    (lambda d: d["normalization"]["axis_skip_prices"]["Бельё"].update({"цвета": 0}),
-     "price must be above zero"),
-])
+@pytest.mark.parametrize(
+    "mutate,fragment",
+    [
+        (
+            lambda d: d["normalization"]["kind_costs"].update(
+                {"Развесить": -1}
+            ),
+            "cost below zero",
+        ),
+        (
+            lambda d: d["normalization"]["kind_costs"].update({"Лишний": 1}),
+            "cost of unknown kind",
+        ),
+        (
+            lambda d: d["normalization"]["axis_skip_prices"]["Бельё"].update(
+                {"цвета": 0}
+            ),
+            "price must be above zero",
+        ),
+    ],
+)
 def test_lenient_other_normalization_remarks_refuse(mutate, fragment):
     d = base()
     mutate(d)
@@ -74,9 +95,12 @@ def test_lenient_other_normalization_remarks_refuse(mutate, fragment):
 
 # ---------- run errors ----------
 
+
 def test_lenient_variant_broken_in_middle_gives_project():
     d = base()
-    del variant(d, "А")["calls"][4]  # no hanging: call 5 (drying) finds the linen washed
+    del variant(d, "А")["calls"][
+        4
+    ]  # no hanging: call 5 (drying) finds the linen washed
     project, remarks = lenient(d)
     assert remarks == [] and project is not None
     assert set(project.errors) == {"А"}
@@ -112,6 +136,7 @@ def test_lenient_missing_number_and_run_error_together():
 
 # ---------- still refused in both modes ----------
 
+
 @pytest.mark.parametrize("strict", [True, False])
 def test_dictionary_error_refuses(strict):
     d = base()
@@ -139,14 +164,22 @@ def test_variant_name_error_refuses(strict):
 @pytest.mark.parametrize("strict", [True, False])
 def test_split_error_refuses(strict):
     d = base()
-    d["kinds"].append({"name": "Повесить", "entity": "Бельё", "axis": "состояние",
-                       "from": "постирано", "to": "развешано"})
+    d["kinds"].append(
+        {
+            "name": "Повесить",
+            "entity": "Бельё",
+            "axis": "состояние",
+            "from": "постирано",
+            "to": "развешано",
+        }
+    )
     d["normalization"]["kind_costs"]["Повесить"] = 1
     project, remarks = read_project(d, strict=strict)
     assert project is None and has(remarks, "same change of state")
 
 
 # ---------- transition number on the run error ----------
+
 
 def test_transition_error_carries_number():
     d = base()
@@ -156,5 +189,10 @@ def test_transition_error_carries_number():
     with pytest.raises(TransitionError) as info:
         run_variant(project.model, v)
     assert info.value.number == 5
-    assert str(info.value).startswith("variant А, call 5 (Дождаться высыхания): ")
-    assert info.value.reason == "Бельё/состояние is 'постирано', expected 'развешано'"
+    assert str(info.value).startswith(
+        "variant А, call 5 (Дождаться высыхания): "
+    )
+    assert (
+        info.value.reason
+        == "Бельё/состояние is 'постирано', expected 'развешано'"
+    )

@@ -86,7 +86,9 @@ def test_window_opens_on_example_comparison(app, store, settings):
     pid = first_run(store, settings)
     window = build_window(store, settings, pid)
     assert window.current_id == pid
-    assert sorted(window.project_names()) == sorted([EXAMPLE_NAME, FACTORY_NAME])
+    assert sorted(window.project_names()) == sorted(
+        [EXAMPLE_NAME, FACTORY_NAME]
+    )
     assert window.tabs.currentWidget() is window.comparison
     window.close()
 
@@ -106,7 +108,10 @@ def test_example_item_adds_example(app, store, settings):
     assert sorted(names(store)) == sorted(["Mine", EXAMPLE_NAME])
     assert window.projects.currentText() == EXAMPLE_NAME
     assert window.tabs.currentWidget() is window.comparison
-    assert window.statusBar().currentMessage() == "Added Example: Fix a leaking tap"
+    assert (
+        window.statusBar().currentMessage()
+        == "Added Example: Fix a leaking tap"
+    )
     window.close()
 
 
@@ -121,5 +126,7 @@ def test_example_item_selects_existing_example(app, store, settings):
     assert sorted(names(store)) == sorted(["Mine", EXAMPLE_NAME])
     assert window.current_id == pid
     assert window.tabs.currentWidget() is window.comparison
-    assert window.statusBar().currentMessage() == "Example is already in the list"
+    assert (
+        window.statusBar().currentMessage() == "Example is already in the list"
+    )
     window.close()

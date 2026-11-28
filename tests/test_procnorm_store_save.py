@@ -41,7 +41,9 @@ def test_save_text_equals_dumps(store):
     data["normalization"]["kind_costs"][kind] = Decimal("3.5")
     store.save(id, data)
     assert store.text(id) == dumps(data)
-    stored = store._db.execute("SELECT data FROM project WHERE id = ?", (id,)).fetchone()[0]
+    stored = store._db.execute(
+        "SELECT data FROM project WHERE id = ?", (id,)
+    ).fetchone()[0]
     assert stored == dumps(data)
 
 
@@ -62,5 +64,7 @@ def test_save_unknown_id(store):
 
 def test_save_keeps_schema_version_one(store):
     _added(store)
-    row = store._db.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()
+    row = store._db.execute(
+        "SELECT value FROM meta WHERE key = 'schema_version'"
+    ).fetchone()
     assert row[0] == "1"

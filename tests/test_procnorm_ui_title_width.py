@@ -1,7 +1,10 @@
-"""Test of the width of the title column of the comparison table under every language.
+"""Test of the width of the title column of the comparison table under every
+language.
 
-The title column takes its width from the titles, the header being the least; the wider labels
-of another language never squeeze it below its content. A spare width of the window still
+The title column takes its width from the titles, the header being the least;
+the wider labels
+of another language never squeeze it below its content. A spare width of the
+window still
 goes to the titles.
 """
 
@@ -24,8 +27,11 @@ from measure_twice.ui.app import MainWindow
 from measure_twice.ui.comparison import PAD_X, _head_font
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
-LONG_TITLE = "Стирка с проверкой карманов и сушкой на балконе"  # made up, longer than the others
-WIDTH = 1000  # a window narrow enough to squeeze the column under the Greek labels
+# made up, longer than the others
+LONG_TITLE = "Стирка с проверкой карманов и сушкой на балконе"
+WIDTH = (
+    1000  # a window narrow enough to squeeze the column under the Greek labels
+)
 
 
 @pytest.fixture(scope="module")
@@ -65,7 +71,12 @@ def win(lang, app, tmp_path):
 
 
 def _titles(tree) -> list[str]:
-    return [line for it in tree.visible_items() for line in it.text(1).split("\n") if line]
+    return [
+        line
+        for it in tree.visible_items()
+        for line in it.text(1).split("\n")
+        if line
+    ]
 
 
 def test_title_column_fits_the_titles(win, lang):
@@ -74,12 +85,18 @@ def test_title_column_fits_the_titles(win, lang):
     titles = _titles(tree)
     assert LONG_TITLE in titles
     widest = max(fm.horizontalAdvance(t) for t in titles)
-    assert tree.columnWidth(1) >= widest + 2 * PAD_X, (lang, tree.columnWidth(1), widest)
+    assert tree.columnWidth(1) >= widest + 2 * PAD_X, (
+        lang,
+        tree.columnWidth(1),
+        widest,
+    )
 
 
 def test_title_column_fits_its_header(win, lang):
     tree = win.comparison.tree
-    head = QFontMetrics(_head_font()).horizontalAdvance(tree.headerItem().text(1))
+    head = QFontMetrics(_head_font()).horizontalAdvance(
+        tree.headerItem().text(1)
+    )
     assert tree.columnWidth(1) >= head + 2 * PAD_X
 
 
@@ -93,7 +110,8 @@ def test_spare_width_goes_to_the_titles(win, lang, app):
 
 @pytest.fixture
 def greek_win(app, tmp_path):
-    """The window in Greek, 1000 px wide: the columns are wider than the viewport."""
+    """The window in Greek, 1000 px wide: the columns are wider than the
+    viewport."""
     if i18n._lrelease() is None:
         pytest.skip("pyside6-lrelease is not installed")
     assert i18n.build_qm(out=tmp_path)
@@ -115,8 +133,14 @@ def greek_win(app, tmp_path):
 def test_compare_button_stays_in_view_when_scrolled(greek_win, app):
     tree = greek_win.comparison.tree
     bar = tree.horizontalScrollBar()
-    assert bar.maximum() > 0  # the case of the side effect: the table scrolls sideways
-    heads = [h for h in greek_win.comparison.group_headers() if h.compare is not None]
+    assert (
+        bar.maximum() > 0
+    )  # the case of the side effect: the table scrolls sideways
+    heads = [
+        h
+        for h in greek_win.comparison.group_headers()
+        if h.compare is not None
+    ]
     assert heads
     view = tree.viewport()
     for value in (0, bar.maximum() // 2, bar.maximum()):
@@ -133,19 +157,23 @@ def test_compare_button_stays_in_view_when_scrolled(greek_win, app):
             QTest.mouseClick(button, Qt.MouseButton.LeftButton)
             app.processEvents()
             assert clicks, value
-            assert greek_win.comparison.steps_view is not None  # the click opened the steps
+            assert (
+                greek_win.comparison.steps_view is not None
+            )  # the click opened the steps
             greek_win.comparison.close_steps()
             app.processEvents()
 
 
 LONG_TASK = (  # made up, wider than a narrow window
-    "Постирать, высушить, погладить и разложить по полкам бельё всей большой семьи за неделю"
+    "Постирать, высушить, погладить и разложить по полкам бельё всей "
+    "большой семьи за неделю"
 )
 
 
 @pytest.fixture(params=[(900, False), (760, False), (760, True)])
 def narrow_win(request, lang, app, tmp_path):
-    """The window at a narrow width, in each language; with a long task name too."""
+    """The window at a narrow width, in each language; with a long task name
+    too."""
     width, long_task = request.param
     path = LAUNDRY
     if long_task:
@@ -171,7 +199,9 @@ def test_compare_button_fits_a_narrow_window(narrow_win, lang):
     win, width = narrow_win
     tree = win.comparison.tree
     view = tree.viewport()
-    heads = [h for h in win.comparison.group_headers() if h.compare is not None]
+    heads = [
+        h for h in win.comparison.group_headers() if h.compare is not None
+    ]
     assert heads
     for head in heads:
         button = head.compare
@@ -179,6 +209,12 @@ def test_compare_button_fits_a_narrow_window(narrow_win, lang):
         assert view.rect().contains(rect), (lang, width, rect, view.rect())
         shown = QRect(button.mapTo(win, QPoint(0, 0)), button.size())
         assert win.rect().contains(shown), (lang, width, shown, win.rect())
-        assert button.width() >= button.sizeHint().width(), (lang, width, button.width())
+        assert button.width() >= button.sizeHint().width(), (
+            lang,
+            width,
+            button.width(),
+        )
         if LONG_TASK in head.title.text():
-            assert head.title.toolTip() == head.title.text()  # cut, the whole name on hover
+            assert (
+                head.title.toolTip() == head.title.text()
+            )  # cut, the whole name on hover

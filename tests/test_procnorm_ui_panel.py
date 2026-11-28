@@ -1,4 +1,5 @@
-"""Tests of the panel: the project list, the `+ New ▾` menu and the `More ▾` menu."""
+"""Tests of the panel: the project list, the `+ New ▾` menu and the `More ▾`
+menu."""
 
 import os
 
@@ -7,8 +8,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import json
 
 import pytest
-from PySide6.QtWidgets import (QApplication, QComboBox, QHBoxLayout, QPushButton,
-                               QWidgetAction)
+from PySide6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QHBoxLayout,
+    QPushButton,
+    QWidgetAction,
+)
 
 from measure_twice.example import EXAMPLE_NAME
 from measure_twice.store import Store
@@ -16,12 +22,35 @@ from measure_twice.ui import app as app_module
 from measure_twice.ui.app import MainWindow
 from tests.test_procnorm_edit_delete import with_spares
 
-NEW_ITEMS = ["Paste AI answer…", "From file…", "Empty", "Example", "Example: production"]
-MORE_ITEMS = ["Export to file…", "Duplicate", "Replace from file…", "Delete…",
-              "Theme", "User guide"]
-HINT = "The program keeps your projects by itself. This makes a file to send or archive."
-OLD_TEXTS = {"New", "Load", "Load over", "Save file", "Copy", "Delete",
-             "Add a process with AI", "Example"}
+NEW_ITEMS = [
+    "Paste AI answer…",
+    "From file…",
+    "Empty",
+    "Example",
+    "Example: production",
+]
+MORE_ITEMS = [
+    "Export to file…",
+    "Duplicate",
+    "Replace from file…",
+    "Delete…",
+    "Theme",
+    "User guide",
+]
+HINT = (
+    "The program keeps your projects by itself. This makes a file to "
+    "send or archive."
+)
+OLD_TEXTS = {
+    "New",
+    "Load",
+    "Load over",
+    "Save file",
+    "Copy",
+    "Delete",
+    "Add a process with AI",
+    "Example",
+}
 
 
 @pytest.fixture(scope="module")
@@ -48,27 +77,41 @@ def win(app, store):
 @pytest.fixture
 def project_file(tmp_path):
     f = tmp_path / "shipping.json"
-    f.write_text(json.dumps(with_spares(), default=float, ensure_ascii=False), encoding="utf-8")
+    f.write_text(
+        json.dumps(with_spares(), default=float, ensure_ascii=False),
+        encoding="utf-8",
+    )
     return f
 
 
 def _items(menu) -> list[str]:
     """Texts of the clickable items of a menu, in order."""
-    return [a.text() for a in menu.actions()
-            if not a.isSeparator() and not isinstance(a, QWidgetAction)]
+    return [
+        a.text()
+        for a in menu.actions()
+        if not a.isSeparator() and not isinstance(a, QWidgetAction)
+    ]
 
 
 def _bar(win) -> QHBoxLayout:
-    return next(lay for lay in win.findChildren(QHBoxLayout)
-                if lay.indexOf(win.projects) >= 0)
+    return next(
+        lay
+        for lay in win.findChildren(QHBoxLayout)
+        if lay.indexOf(win.projects) >= 0
+    )
 
 
 def test_row_has_exactly_five_controls(win):
     bar = _bar(win)
     widgets = [bar.itemAt(i).widget() for i in range(bar.count())]
     controls = [w for w in widgets if isinstance(w, (QComboBox, QPushButton))]
-    assert controls == [win.projects, win.ai_button, win.new_menu_button,
-                        win.more_menu_button, win.language_button]
+    assert controls == [
+        win.projects,
+        win.ai_button,
+        win.new_menu_button,
+        win.more_menu_button,
+        win.language_button,
+    ]
     assert win.new_menu_button.text() == "+ New ▾"
     assert win.more_menu_button.text() == "More ▾"
     assert win.new_menu_button.menu() is win.new_menu
@@ -95,14 +138,26 @@ def test_hint_right_under_export(win):
 def test_no_old_buttons_visible(win):
     texts = {b.text() for b in win.findChildren(QPushButton) if b.isVisible()}
     assert not texts & OLD_TEXTS
-    for name in ("new_button", "load_button", "load_over_button", "save_button",
-                 "copy_button", "delete_button", "example_button"):
+    for name in (
+        "new_button",
+        "load_button",
+        "load_over_button",
+        "save_button",
+        "copy_button",
+        "delete_button",
+        "example_button",
+    ):
         assert not hasattr(win, name)
 
 
 def test_more_items_grey_without_project(win):
     assert win.current_id is None
-    for a in (win.save_action, win.copy_action, win.load_over_action, win.delete_action):
+    for a in (
+        win.save_action,
+        win.copy_action,
+        win.load_over_action,
+        win.delete_action,
+    ):
         assert not a.isEnabled()
     for a in (win.load_action, win.new_action, win.example_action):
         assert a.isEnabled()
@@ -110,7 +165,12 @@ def test_more_items_grey_without_project(win):
 
 def test_more_items_on_with_project(win):
     win.example_action.trigger()
-    for a in (win.save_action, win.copy_action, win.load_over_action, win.delete_action):
+    for a in (
+        win.save_action,
+        win.copy_action,
+        win.load_over_action,
+        win.delete_action,
+    ):
         assert a.isEnabled()
 
 
@@ -132,8 +192,11 @@ def test_with_ai_opens_scenario(win, monkeypatch):
 
 
 def test_from_file_loads(win, monkeypatch, project_file):
-    monkeypatch.setattr(app_module.QFileDialog, "getOpenFileName",
-                        lambda *a, **k: (str(project_file), ""))
+    monkeypatch.setattr(
+        app_module.QFileDialog,
+        "getOpenFileName",
+        lambda *a, **k: (str(project_file), ""),
+    )
     win.load_action.trigger()
     assert len(win.project_names()) == 1
     assert win.current_id is not None
@@ -156,8 +219,11 @@ def test_example_adds_example(win):
 def test_export_writes_file(win, monkeypatch, tmp_path):
     win.example_action.trigger()
     out = tmp_path / "out.json"
-    monkeypatch.setattr(app_module.QFileDialog, "getSaveFileName",
-                        lambda *a, **k: (str(out), ""))
+    monkeypatch.setattr(
+        app_module.QFileDialog,
+        "getSaveFileName",
+        lambda *a, **k: (str(out), ""),
+    )
     win.save_action.trigger()
     assert out.read_text(encoding="utf-8") == win.store.text(win.current_id)
 
@@ -171,8 +237,11 @@ def test_duplicate_copies(win):
 def test_replace_from_file_loads_over(win, monkeypatch, project_file):
     win.example_action.trigger()
     pid = win.current_id
-    monkeypatch.setattr(app_module.QFileDialog, "getOpenFileName",
-                        lambda *a, **k: (str(project_file), ""))
+    monkeypatch.setattr(
+        app_module.QFileDialog,
+        "getOpenFileName",
+        lambda *a, **k: (str(project_file), ""),
+    )
     win.load_over_action.trigger()
     assert win.current_id == pid
     assert len(win.project_names()) == 1
@@ -211,6 +280,8 @@ def test_default_width_shows_whole_labels(win):
     hint = win.more_menu.actions()[1].defaultWidget()
     for menu in (win.new_menu, win.more_menu):
         menu.ensurePolished()
-        widest = max(menu.fontMetrics().horizontalAdvance(t) for t in _items(menu))
+        widest = max(
+            menu.fontMetrics().horizontalAdvance(t) for t in _items(menu)
+        )
         assert menu.sizeHint().width() > widest
     assert win.more_menu.sizeHint().width() >= hint.sizeHint().width()

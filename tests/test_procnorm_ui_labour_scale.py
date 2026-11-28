@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the labour scale of the Compare steps view: what it draws, checked against series()."""
+"""Tests of the labour scale of the Compare steps view: what it draws, checked
+against series()."""
 
 import os
 
@@ -30,7 +31,8 @@ def app():
 
 @pytest.fixture(scope="module")
 def project():
-    """The example with a working machine: its steps get labour, so two executors colour the bars."""
+    """The example with a working machine: its steps get labour, so two
+    executors colour the bars."""
     d = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     d["normalization"]["executor_coefficients"]["Машина"] = D("0.5")
     p, remarks = read_project(d)
@@ -73,19 +75,26 @@ def test_rows_in_given_order(app, project, rows):
     back = list(reversed(rows))
     w = LabourScale(project, back)
     assert [r.code for r in w.rows()] == [r.code for r in back]
-    assert [(r.title, r.side) for r in w.rows()] == [(r.title, "● Ours" if r.side == "own" else "○ Theirs")
-                                                     for r in back]
+    assert [(r.title, r.side) for r in w.rows()] == [
+        (r.title, "● Ours" if r.side == "own" else "○ Theirs") for r in back
+    ]
 
 
 def test_accent_bar_only_for_own(scale, rows):
     assert [r.own for r in scale.rows()] == [r.side == "own" for r in rows]
-    assert any(r.own for r in scale.rows()) and not all(r.own for r in scale.rows())
+    assert any(r.own for r in scale.rows()) and not all(
+        r.own for r in scale.rows()
+    )
 
 
 def test_segments_end_at_running_labour(scale, project):
     for r in scale.rows():
         pts = points(project, r.code)
-        want = [(b.number, a.labour, b.labour) for a, b in zip(pts, pts[1:]) if b.labour != a.labour]
+        want = [
+            (b.number, a.labour, b.labour)
+            for a, b in zip(pts, pts[1:])
+            if b.labour != a.labour
+        ]
         assert [(s.number, s.start, s.end) for s in r.segments] == want
 
 
@@ -111,7 +120,11 @@ def test_zero_step_is_a_line_not_a_segment(scale, project):
     found = False
     for r in scale.rows():
         pts = points(project, r.code)
-        want = [(b.number, b.labour) for a, b in zip(pts, pts[1:]) if b.labour == a.labour]
+        want = [
+            (b.number, b.labour)
+            for a, b in zip(pts, pts[1:])
+            if b.labour == a.labour
+        ]
         assert [(z.number, z.at) for z in r.zeros] == want
         assert not {z.number for z in r.zeros} & {s.number for s in r.segments}
         assert len(r.zeros) + len(r.segments) == len(pts) - 1
@@ -126,7 +139,11 @@ def test_check_where_done_total_grew(scale, project):
     seen = []
     for r in scale.rows():
         pts = points(project, r.code)
-        want = [(b.number, b.labour) for a, b in zip(pts, pts[1:]) if b.done_total > a.done_total]
+        want = [
+            (b.number, b.labour)
+            for a, b in zip(pts, pts[1:])
+            if b.done_total > a.done_total
+        ]
         assert [(c.number, c.at) for c in r.checks] == want
         seen.append(bool(want))
     assert any(seen) and not all(seen)
@@ -134,7 +151,11 @@ def test_check_where_done_total_grew(scale, project):
 
 def test_slice_dash_where_slices(scale, project):
     for r in scale.rows():
-        want = [(p.number, p.labour, ", ".join(p.slices)) for p in series(project, r.code) if p.slices]
+        want = [
+            (p.number, p.labour, ", ".join(p.slices))
+            for p in series(project, r.code)
+            if p.slices
+        ]
         assert [(m.number, m.at, m.name) for m in r.slices] == want
         assert want
 
@@ -143,10 +164,18 @@ def test_strip_colours_by_skips(scale, project):
     colours = set()
     for r in scale.rows():
         pts = points(project, r.code)
-        want = [(a.labour, b.labour, style.SCALE_OPEN if a.skips_count else style.SCALE_DONE)
-                for a, b in zip(pts, pts[1:])]
+        want = [
+            (
+                a.labour,
+                b.labour,
+                style.SCALE_OPEN if a.skips_count else style.SCALE_DONE,
+            )
+            for a, b in zip(pts, pts[1:])
+        ]
         assert [(s.start, s.end, s.color) for s in r.strip] == want
-        assert r.strip[0].color == (style.SCALE_OPEN if pts[0].skips_count else style.SCALE_DONE)
+        assert r.strip[0].color == (
+            style.SCALE_OPEN if pts[0].skips_count else style.SCALE_DONE
+        )
         colours |= {s.color for s in r.strip}
     assert colours == {style.SCALE_OPEN, style.SCALE_DONE}
 
@@ -157,15 +186,22 @@ def test_end_label_is_total_and_skips(scale, project, rows):
         assert r.total == last.labour == row.total
         assert r.skips_total == last.skips_total
         assert r.end_text() == (money(last.labour), money(last.skips_total))
-        assert r.skips_color == (style.OK if last.skips_total == 0 else style.ERR)
+        assert r.skips_color == (
+            style.OK if last.skips_total == 0 else style.ERR
+        )
 
 
 def test_legend_lists_used_executors(scale, project):
     names = [t for t, _ in scale.legend()]
-    used = [e.name for e in project.model.executors
-            if any(s.executor == e.name for r in scale.rows() for s in r.segments)]
-    assert names[:len(used)] == [f"{e} step" for e in used]
-    assert [c for _, c in scale.legend()][:len(used)] == [executor_color(project, e) for e in used]
+    used = [
+        e.name
+        for e in project.model.executors
+        if any(s.executor == e.name for r in scale.rows() for s in r.segments)
+    ]
+    assert names[: len(used)] == [f"{e} step" for e in used]
+    assert [c for _, c in scale.legend()][: len(used)] == [
+        executor_color(project, e) for e in used
+    ]
     assert "zero-labour step" in " ".join(names)
 
 

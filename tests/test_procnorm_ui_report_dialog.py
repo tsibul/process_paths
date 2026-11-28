@@ -1,4 +1,5 @@
-"""Tests of the report window opened by `Report (PDF)…` on the Comparison tab (piece 23)."""
+"""Tests of the report window opened by `Report (PDF)…` on the Comparison tab
+(piece 23)."""
 
 import os
 
@@ -45,7 +46,8 @@ def win(app, store):
 
 @pytest.fixture
 def opened(monkeypatch):
-    """Replace the modal exec by a stub that records the window and runs a given action."""
+    """Replace the modal exec by a stub that records the window and runs a
+    given action."""
     log = {"dialogs": [], "act": None}
 
     def exec_(dialog):
@@ -77,19 +79,31 @@ def written(monkeypatch):
     calls = []
 
     def write(project, path, chosen=report.PAGES, ways=None):
-        calls.append({"project": project, "path": Path(path),
-                      "chosen": list(chosen), "ways": None if ways is None else list(ways)})
+        calls.append(
+            {
+                "project": project,
+                "path": Path(path),
+                "chosen": list(chosen),
+                "ways": None if ways is None else list(ways),
+            }
+        )
 
     monkeypatch.setattr(report, "write", write)
     return calls
 
 
 def _button(dialog, text) -> QPushButton:
-    return next(b for b in dialog.findChildren(QPushButton) if b.text() == text)
+    return next(
+        b for b in dialog.findChildren(QPushButton) if b.text() == text
+    )
 
 
 def _page_box(dialog, kind) -> QCheckBox:
-    return next(b for b in dialog.findChildren(QCheckBox) if b.text() == report.HEADINGS[kind])
+    return next(
+        b
+        for b in dialog.findChildren(QCheckBox)
+        if b.text() == report.HEADINGS[kind]
+    )
 
 
 def _way_items(dialog):
@@ -123,7 +137,10 @@ def test_window_has_pages_ways_and_two_buttons(win, opened):
     items = _way_items(dialog)
     assert len(items) == 3
     assert all(i.checkState() == Qt.CheckState.Checked for i in items)
-    assert sorted(b.text() for b in dialog.findChildren(QPushButton)) == ["Cancel", "Save PDF…"]
+    assert sorted(b.text() for b in dialog.findChildren(QPushButton)) == [
+        "Cancel",
+        "Save PDF…",
+    ]
 
 
 def test_checks_reach_report_write(win, opened, saved, written):
@@ -151,7 +168,9 @@ def test_unchecked_way_is_on_no_page(win, opened, saved, written):
     laid = report.pages(call["project"], call["chosen"], call["ways"])
     assert {p.kind for p in laid} == set(report.PAGES)
     for kind in report.PAGES:
-        texts = " ".join(t.text for p in laid if p.kind == kind for t in p.texts)
+        texts = " ".join(
+            t.text for p in laid if p.kind == kind for t in p.texts
+        )
         assert DROPPED not in texts, kind
     texts = " ".join(t.text for p in laid for t in p.texts)
     assert KEPT in texts

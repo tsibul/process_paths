@@ -3,23 +3,31 @@
 
 """The `Paste AI answer` window: one field for the answer, `Load` and `Cancel`.
 
-The loading itself is the loader of the AI scenario screen; nothing is kept between openings.
+The loading itself is the loader of the AI scenario screen; nothing is kept
+between openings.
 """
 
 from __future__ import annotations
 
-from PySide6.QtWidgets import (QDialog, QHBoxLayout, QPlainTextEdit, QPushButton, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (
+    QDialog,
+    QHBoxLayout,
+    QPlainTextEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from measure_twice.ui.ai_scenario import ANSWER_CAPTION, Loader
 from measure_twice.ui.tables import label, translate
 
 
-
 class PasteDialog(QDialog):
-    """A window with one text field; a good answer is loaded and the window closes.
+    """A window with one text field; a good answer is loaded and the window
+    closes.
 
-    :param load: loads the pasted answer: ``(True, message)`` or ``(False, message or remarks)``.
+    :param load: loads the pasted answer: ``(True, message)`` or ``(False,
+        message or remarks)``.
     :param parent: the parent window.
     """
 
@@ -31,7 +39,9 @@ class PasteDialog(QDialog):
         self.setModal(True)
         self.resize(640, 420)
         lay = QVBoxLayout(self)
-        lay.addWidget(label(translate("AiScenarioDialog", ANSWER_CAPTION), "aiCaption"))
+        lay.addWidget(
+            label(translate("AiScenarioDialog", ANSWER_CAPTION), "aiCaption")
+        )
         self.answer = QPlainTextEdit()
         self.answer.setObjectName("aiAnswer")
         lay.addWidget(self.answer, 1)
@@ -52,10 +62,13 @@ class PasteDialog(QDialog):
         self.load_button.clicked.connect(self.load)
 
     def load(self) -> None:
-        """Load the answer; close on success, else show the remarks under the field."""
+        """Load the answer; close on success, else show the remarks under the
+        field."""
         ok, result = self._load(self.answer.toPlainText())
         if ok:
             self.accept()
             return
-        self.error.setText(result if isinstance(result, str) else "\n".join(result))
+        self.error.setText(
+            result if isinstance(result, str) else "\n".join(result)
+        )
         self.error.setVisible(bool(self.error.text()))

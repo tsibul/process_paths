@@ -1,9 +1,11 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The texts for an AI chat: the request, the six prompts; the JSON object taken out of its answer.
+"""The texts for an AI chat: the request, the six prompts; the JSON object
+taken out of its answer.
 
-The texts are in the language of the window, which the window passes in; a language without its
+The texts are in the language of the window, which the window passes in; a
+language without its
 files gets the English ones.
 """
 
@@ -28,12 +30,14 @@ MORE = {
     "el": "και {n} ακόμη",
 }
 
-# A fenced block: an optional language word on the opening line, the content, the closing fence.
+# A fenced block: an optional language word on the opening line, the content,
+# the closing fence.
 _FENCE = re.compile(r"```([A-Za-z]*)[ \t]*\r?\n(.*?)```", re.DOTALL)
 
 
 def _file(kind: str, lang: str) -> Path:
-    """The packaged file ``ai_<kind>_<lang>.md``, the English one when it is absent."""
+    """The packaged file ``ai_<kind>_<lang>.md``, the English one when it is
+    absent."""
     path = DATA / f"ai_{kind}_{lang}.md"
     return path if path.exists() else DATA / f"ai_{kind}_{SOURCE}.md"
 
@@ -42,7 +46,8 @@ def instructions_file(lang: str = SOURCE) -> Path:
     """The instructions file of a language.
 
     :param lang: the window language.
-    :return: ``ai_instructions_<lang>.md``, or the English one when the language has none.
+    :return: ``ai_instructions_<lang>.md``, or the English one when the
+        language has none.
     :rtype: Path
     """
     return _file("instructions", lang)
@@ -52,7 +57,8 @@ def prompts_file(lang: str = SOURCE) -> Path:
     """The prompts file of a language.
 
     :param lang: the window language.
-    :return: ``ai_prompts_<lang>.md``, or the English one when the language has none.
+    :return: ``ai_prompts_<lang>.md``, or the English one when the language has
+        none.
     :rtype: Path
     """
     return _file("prompts", lang)
@@ -72,14 +78,16 @@ def request_text(description: str) -> str:
     """The full text to paste into an AI chat.
 
     :param description: the user's description of the process.
-    :return: the instructions, a blank line, the line ``My process:`` and the description.
+    :return: the instructions, a blank line, the line ``My process:`` and the
+        description.
     :rtype: str
     """
     head = instructions().rstrip("\n")
     return f"{head}\n\nMy process:\n{description}"
 
 
-# A prompt: its heading (``## <word> N. <name>``, the word in the language of the file), the note
+# A prompt: its heading (``## <word> N. <name>``, the word in the language of
+# the file), the note
 # under it, then its ``text`` block.
 _PROMPT = re.compile(
     r"^## \S+ (\d+)\. (.+?)[ \t]*\r?\n(.*?)^```text[ \t]*\r?\n(.*?)^```",
@@ -106,7 +114,8 @@ class Prompt:
 def parse_prompts(text: str) -> list[Prompt]:
     """The prompts of a prompts file.
 
-    :param text: the file text: headings ``## Prompt N. <name>`` (``Prompt`` in the language of
+    :param text: the file text: headings ``## Prompt N. <name>`` (``Prompt`` in
+        the language of
         the file), a note, a ``text`` block.
     :return: the prompts in file order.
     :rtype: list[Prompt]
@@ -150,7 +159,9 @@ def task_prompt(task: str, lang: str = SOURCE) -> str:
     return prompts(lang)[0].text.replace(TASK, task)
 
 
-def fit_remarks(remarks: list[str], room: int, lang: str = SOURCE) -> list[str]:
+def fit_remarks(
+    remarks: list[str], room: int, lang: str = SOURCE
+) -> list[str]:
     """Whole remarks in order, as many as fit, and ``and N more`` for the rest.
 
     :param remarks: the remark lines.
@@ -187,7 +198,8 @@ def remarks_prompt(remarks: list[str], lang: str = SOURCE) -> str:
 
 
 def _fenced(text: str) -> str | None:
-    """The content of the first ``json`` block, or of a plain block that starts with ``{``."""
+    """The content of the first ``json`` block, or of a plain block that starts
+    with ``{``."""
     for match in _FENCE.finditer(text):
         language = match.group(1).lower()
         content = match.group(2).strip()
@@ -199,7 +211,8 @@ def _fenced(text: str) -> str | None:
 
 
 def _first_object(text: str) -> str | None:
-    """The first ``{`` up to its matching ``}``, braces inside JSON strings not counted."""
+    """The first ``{`` up to its matching ``}``, braces inside JSON strings not
+    counted."""
     start = text.find("{")
     if start < 0:
         return None
@@ -222,7 +235,7 @@ def _first_object(text: str) -> str | None:
         elif char == "}":
             depth -= 1
             if depth == 0:
-                return text[start:i + 1]
+                return text[start : i + 1]
     return None
 
 

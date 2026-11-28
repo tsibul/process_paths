@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of waiting kinds: reading, calculation, display, export, editing and storage."""
+"""Tests of waiting kinds: reading, calculation, display, export, editing and
+storage."""
 
 import copy
 import csv
@@ -20,12 +21,17 @@ from measure_twice.store import Store
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 D = Decimal
-BAD_WAITING = "kind Settle: waiting needs a number above 0 and the unit hours or days"
+BAD_WAITING = (
+    "kind Settle: waiting needs a number above 0 and the unit hours or days"
+)
 
-# Made-up project: a wall is primed, the primer settles, the wall is painted, the paint cures and
-# the wall is inspected. Settle and Cure are waiting; Junior and House have coefficients that
+# Made-up project: a wall is primed, the primer settles, the wall is painted,
+# the paint cures and
+# the wall is inspected. Settle and Cure are waiting; Junior and House have
+# coefficients that
 # must not touch the waiting.
-PAINT = json.loads("""
+PAINT = json.loads(
+    """
 {
   "format": 1,
   "name": "Painting",
@@ -39,13 +45,18 @@ PAINT = json.loads("""
     ]}
   ],
   "kinds": [
-    {"name": "Prime", "entity": "Wall", "axis": "coat", "from": "bare", "to": "primed"},
-    {"name": "Settle", "entity": "Wall", "axis": "settled", "from": "no", "to": "yes",
+    {"name": "Prime", "entity": "Wall", "axis": "coat", "from": "bare",
+        "to": "primed"},
+    {"name": "Settle", "entity": "Wall", "axis": "settled", "from": "no",
+        "to": "yes",
      "waiting": 3, "waiting_unit": "hours"},
-    {"name": "Paint", "entity": "Wall", "axis": "coat", "from": "primed", "to": "painted"},
-    {"name": "Cure", "entity": "Wall", "axis": "cured", "from": "no", "to": "yes",
+    {"name": "Paint", "entity": "Wall", "axis": "coat", "from": "primed",
+        "to": "painted"},
+    {"name": "Cure", "entity": "Wall", "axis": "cured", "from": "no",
+        "to": "yes",
      "waiting": 1, "waiting_unit": "days"},
-    {"name": "Inspect", "entity": "Wall", "axis": "inspected", "from": "no", "to": "yes",
+    {"name": "Inspect", "entity": "Wall", "axis": "inspected", "from": "no",
+        "to": "yes",
      "check": true}
   ],
   "executors": ["Painter", "Junior"],
@@ -54,12 +65,16 @@ PAINT = json.loads("""
   "batch_scope": "House",
   "variants": [
     {"code": "P1", "title": "Settled", "side": "own", "task": "Wall",
-     "calls": [["Prime", "Painter", "Roller", "Room"], ["Settle", "Junior", "Roller", "House"],
-               ["Paint", "Painter", "Roller", "Room"], ["Cure", "Junior", "Roller", "House"],
+     "calls": [["Prime", "Painter", "Roller", "Room"], ["Settle", "Junior",
+         "Roller", "House"],
+               ["Paint", "Painter", "Roller", "Room"], ["Cure", "Junior",
+                   "Roller", "House"],
                ["Inspect", "Painter", "Roller", "Room"]]},
     {"code": "P2", "title": "Straight", "side": "other", "task": "Wall",
-     "calls": [["Prime", "Painter", "Roller", "Room"], ["Paint", "Painter", "Roller", "Room"],
-               ["Cure", "Junior", "Roller", "House"], ["Inspect", "Painter", "Roller", "Room"]]},
+     "calls": [["Prime", "Painter", "Roller", "Room"], ["Paint", "Painter",
+         "Roller", "Room"],
+               ["Cure", "Junior", "Roller", "House"], ["Inspect", "Painter",
+                   "Roller", "Room"]]},
     {"code": "P3", "title": "Primer only", "side": "own", "task": "Bare",
      "calls": [["Prime", "Painter", "Roller", "Room"]]}
   ],
@@ -70,7 +85,9 @@ PAINT = json.loads("""
     "axis_skip_prices": {"Wall": {"inspected": 5}}
   }
 }
-""", parse_float=Decimal)
+""",
+    parse_float=Decimal,
+)
 
 
 def data() -> dict:
@@ -105,6 +122,7 @@ def with_weight(x) -> dict:
 
 # ---------- reading ----------
 
+
 def test_old_file_reads_as_before():
     d = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     p = project_of(d)
@@ -132,15 +150,18 @@ def test_waiting_kind_may_cost_zero():
 
 
 @pytest.mark.parametrize("strict", [True, False])
-@pytest.mark.parametrize("fields", [
-    {"waiting": 0, "waiting_unit": "hours"},
-    {"waiting": -2, "waiting_unit": "hours"},
-    {"waiting": "3", "waiting_unit": "hours"},
-    {"waiting": True, "waiting_unit": "hours"},
-    {"waiting": 3, "waiting_unit": "weeks"},
-    {"waiting": 3},
-    {"waiting_unit": "days"},
-])
+@pytest.mark.parametrize(
+    "fields",
+    [
+        {"waiting": 0, "waiting_unit": "hours"},
+        {"waiting": -2, "waiting_unit": "hours"},
+        {"waiting": "3", "waiting_unit": "hours"},
+        {"waiting": True, "waiting_unit": "hours"},
+        {"waiting": 3, "waiting_unit": "weeks"},
+        {"waiting": 3},
+        {"waiting_unit": "days"},
+    ],
+)
 def test_bad_waiting_remark(fields, strict):
     d = data()
     k = kind(d, "Settle")
@@ -155,7 +176,9 @@ def test_waiting_kind_marked_check(strict):
     d = data()
     kind(d, "Settle")["check"] = True
     d["normalization"]["axis_skip_prices"]["Wall"]["settled"] = 1
-    assert "kind Settle: a waiting kind cannot be a check" in remarks_of(d, strict)
+    assert "kind Settle: a waiting kind cannot be a check" in remarks_of(
+        d, strict
+    )
 
 
 @pytest.mark.parametrize("strict", [True, False])
@@ -163,7 +186,11 @@ def test_waiting_kind_with_cost(strict):
     d = data()
     d["normalization"]["kind_costs"]["Settle"] = 5
     assert remarks_of(d, strict) == [
-        "normalization, kind_costs: kind Settle is a waiting kind, its cost must be 0 or absent"]
+        (
+            "normalization, kind_costs: kind Settle is a waiting kind, "
+            "its cost must be 0 or absent"
+        )
+    ]
 
 
 def test_setting_is_read():
@@ -172,15 +199,19 @@ def test_setting_is_read():
 
 
 @pytest.mark.parametrize("strict", [True, False])
-@pytest.mark.parametrize("value, remark", [
-    ("2", "normalization, labour_per_waiting_hour: number expected"),
-    (-1, "normalization, labour_per_waiting_hour: must not be below zero"),
-])
+@pytest.mark.parametrize(
+    "value, remark",
+    [
+        ("2", "normalization, labour_per_waiting_hour: number expected"),
+        (-1, "normalization, labour_per_waiting_hour: must not be below zero"),
+    ],
+)
 def test_bad_setting(value, remark, strict):
     assert remarks_of(with_weight(value), strict) == [remark]
 
 
 # ---------- calculation ----------
+
 
 def test_waiting_hours_summed_days_and_hours():
     r = rows(project_of(data()))
@@ -229,18 +260,23 @@ def test_series_waiting_by_step():
 
 # ---------- display ----------
 
-@pytest.mark.parametrize("hours, text", [
-    (D(24), "1 d"),
-    (D(36), "36 h"),
-    (D(48), "2 d"),
-    (D(3), "3 h"),
-    (D(0), "—"),
-])
+
+@pytest.mark.parametrize(
+    "hours, text",
+    [
+        (D(24), "1 d"),
+        (D(36), "36 h"),
+        (D(48), "2 d"),
+        (D(3), "3 h"),
+        (D(0), "—"),
+    ],
+)
 def test_waiting_text(hours, text):
     assert waiting_text(hours) == text
 
 
 # ---------- table and export ----------
+
 
 def _grid(d) -> list[list[str]]:
     return list(csv.reader(io.StringIO(export.csv_text(project_of(d)))))
@@ -279,6 +315,7 @@ def test_markdown_has_waiting():
 
 # ---------- editing ----------
 
+
 def _structure(**extra) -> dict:
     s = {"entity": "Wall", "axis": "settled", "from": "yes", "to": "no"}
     s.update(extra)
@@ -286,7 +323,9 @@ def _structure(**extra) -> dict:
 
 
 def test_add_waiting_kind():
-    new, remarks = edit.add_kind(data(), "Unsettle", _structure(waiting="2", waiting_unit="days"))
+    new, remarks = edit.add_kind(
+        data(), "Unsettle", _structure(waiting="2", waiting_unit="days")
+    )
     assert remarks == []
     assert kind(new, "Unsettle")["waiting"] == 2
     assert kind(new, "Unsettle")["waiting_unit"] == "days"
@@ -294,22 +333,36 @@ def test_add_waiting_kind():
 
 
 def test_add_kind_empty_waiting_is_no_waiting():
-    new, remarks = edit.add_kind(data(), "Unsettle", _structure(waiting="", waiting_unit="hours"))
+    new, remarks = edit.add_kind(
+        data(), "Unsettle", _structure(waiting="", waiting_unit="hours")
+    )
     assert remarks == []
     assert "waiting" not in kind(new, "Unsettle")
     assert "waiting_unit" not in kind(new, "Unsettle")
 
 
 def test_add_kind_bad_waiting_refused():
-    new, remarks = edit.add_kind(data(), "Settle2", _structure(waiting="abc", waiting_unit="hours"))
+    new, remarks = edit.add_kind(
+        data(), "Settle2", _structure(waiting="abc", waiting_unit="hours")
+    )
     assert new is None
     assert [str(r) for r in remarks] == [
-        "kind Settle2: waiting needs a number above 0 and the unit hours or days"]
+        (
+            "kind Settle2: waiting needs a number above 0 and the unit "
+            "hours or days"
+        )
+    ]
 
 
 def test_set_kind_to_waiting_drops_cost():
-    s = {"entity": "Wall", "axis": "coat", "from": "primed", "to": "painted",
-         "waiting": "1.5", "waiting_unit": "hours"}
+    s = {
+        "entity": "Wall",
+        "axis": "coat",
+        "from": "primed",
+        "to": "painted",
+        "waiting": "1.5",
+        "waiting_unit": "hours",
+    }
     new, remarks = edit.set_kind(data(), "Paint", s)
     assert remarks == []
     assert kind(new, "Paint")["waiting"] == D("1.5")
@@ -338,6 +391,7 @@ def test_set_waiting_weight_below_zero_refused():
 
 
 # ---------- storage ----------
+
 
 def test_store_round_trip(tmp_path):
     d = with_weight(D("0.5"))

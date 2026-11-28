@@ -1,7 +1,9 @@
 """Tests of the Russian prompts and instructions for the AI chat (piece 31).
 
-The file is chosen by the window language; a language without its file gets the English one.
-The Russian prompts keep the steps and the placeholders of the English ones, and the keys of the
+The file is chosen by the window language; a language without its file gets the
+English one.
+The Russian prompts keep the steps and the placeholders of the English ones,
+and the keys of the
 file format stay English.
 """
 
@@ -48,17 +50,25 @@ def app():
 
 def _example(text: str) -> dict:
     """The example object of prompt 5."""
-    return json.loads(extract_json(text[text.index('{"format"'):]))
+    return json.loads(extract_json(text[text.index('{"format"') :]))
 
 
 def _keys(value, path="") -> set[str]:
-    """The keys of the format in an example: object keys under the format's own fields."""
+    """The keys of the format in an example: object keys under the format's own
+    fields."""
     out = set()
     if isinstance(value, dict):
         for key, item in value.items():
-            named = path.endswith(("kind_costs", "executor_coefficients",
-                                   "scope_coefficients", "axis_skip_prices",
-                                   "axis_skip_prices/*", "named_slices"))
+            named = path.endswith(
+                (
+                    "kind_costs",
+                    "executor_coefficients",
+                    "scope_coefficients",
+                    "axis_skip_prices",
+                    "axis_skip_prices/*",
+                    "named_slices",
+                )
+            )
             if not named:
                 out.add(key)
             out |= _keys(item, path + "/" + ("*" if named else key))
@@ -82,8 +92,12 @@ def test_language_without_files_falls_back_to_english():
 
 
 def test_russian_instructions_are_the_russian_format_text():
-    assert instructions("ru") == (DOCS / "input_format_ru.md").read_text(encoding="utf-8")
-    assert instructions() == (DOCS / "input_format_en.md").read_text(encoding="utf-8")
+    assert instructions("ru") == (DOCS / "input_format_ru.md").read_text(
+        encoding="utf-8"
+    )
+    assert instructions() == (DOCS / "input_format_en.md").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_russian_prompts_have_the_same_steps_and_placeholders():
@@ -91,8 +105,14 @@ def test_russian_prompts_have_the_same_steps_and_placeholders():
     russian = prompts("ru")
     assert [p.number for p in russian] == [p.number for p in english]
     for en, ru in zip(english, russian):
-        assert sorted(PLACEHOLDER.findall(ru.text)) == sorted(PLACEHOLDER.findall(en.text))
-        assert CYRILLIC.search(ru.name) and CYRILLIC.search(ru.note) and CYRILLIC.search(ru.text)
+        assert sorted(PLACEHOLDER.findall(ru.text)) == sorted(
+            PLACEHOLDER.findall(en.text)
+        )
+        assert (
+            CYRILLIC.search(ru.name)
+            and CYRILLIC.search(ru.note)
+            and CYRILLIC.search(ru.text)
+        )
 
 
 def test_russian_prompts_fit_the_limits():
@@ -127,7 +147,9 @@ def test_russian_remarks_are_cut_with_a_russian_tail():
     assert "more" not in text
 
 
-def test_scenario_shows_prompts_of_the_window_language(app, tmp_path, monkeypatch):
+def test_scenario_shows_prompts_of_the_window_language(
+    app, tmp_path, monkeypatch
+):
     monkeypatch.setattr(i18n, "_current", "ru")
     dialog = AiScenarioDialog(lambda text: (False, []))
     try:
@@ -158,14 +180,19 @@ def test_step_six_carries_the_remarks_in_russian(app, tmp_path):
         win = MainWindow(store)
         dialog = win.ai_scenario()
         broken = (DOCS / "example_tap.json").read_text(encoding="utf-8")
-        broken = broken.replace('"entity": "Tap"', '"entity": "No such entity"', 1)
+        broken = broken.replace(
+            '"entity": "Tap"', '"entity": "No such entity"', 1
+        )
         dialog.answer.setPlainText(broken)
         dialog.load()
         text = dialog.prompt_text(6)
         assert text.startswith(prompts("ru")[5].text.split("{remarks}")[0])
         assert "No such entity" in text
         remark_lines = text.split("\n")
-        assert any("No such entity" in line and CYRILLIC.search(line) for line in remark_lines)
+        assert any(
+            "No such entity" in line and CYRILLIC.search(line)
+            for line in remark_lines
+        )
         dialog.close()
         win.close()
     finally:
@@ -175,7 +202,8 @@ def test_step_six_carries_the_remarks_in_russian(app, tmp_path):
 
 @pytest.mark.parametrize("lang", ["en", "ru"])
 def test_file_prompt_marks_code_as_required(lang):
-    """The loader refuses a variant without a code, so prompt 5 says the field is required."""
+    """The loader refuses a variant without a code, so prompt 5 says the field
+    is required."""
     text = prompts(lang)[4].text
     assert 'variants: {"code"*' in text
     assert len(text) <= FILE_PROMPT_LIMIT

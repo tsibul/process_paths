@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the wording of piece 24a: "check price" instead of "skip price" in visible texts."""
+"""Tests of the wording of piece 24a: "check price" instead of "skip price" in
+visible texts."""
 
 import os
 
@@ -37,8 +38,11 @@ def laundry():
 def _visible_texts(page) -> list[str]:
     out = [w.text() for w in page.findChildren(QLabel)]
     for t in page.findChildren(QTableWidget):
-        out += [t.horizontalHeaderItem(c).text() for c in range(t.columnCount())
-                if t.horizontalHeaderItem(c) is not None]
+        out += [
+            t.horizontalHeaderItem(c).text()
+            for c in range(t.columnCount())
+            if t.horizontalHeaderItem(c) is not None
+        ]
     return out
 
 
@@ -62,7 +66,8 @@ def test_assumptions_page_check_prices_and_sentence(app, laundry):
     assert "Check prices" in lines
     assert "Check price" in lines
     assert report.CHECK_PRICE_NOTE == (
-        "Check price is added to Risk left when a way does not do the check.")
+        "Check price is added to Risk left when a way does not do the check."
+    )
     assert report.CHECK_PRICE_NOTE in lines
     ys = {t.text: t.y for t in page.texts}
     assert ys[report.CHECK_PRICE_NOTE] > ys["Check price"]

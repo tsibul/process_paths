@@ -22,13 +22,25 @@ def _project():
 
 
 def test_dumps_round_trip_decimal():
-    data = {"a": [Decimal("0.1"), Decimal("1E+1"), Decimal("8.40"), 3, True, None, "я \"q\""],
-            "b": {}, "c": [], "d": {"x": {"y": Decimal("-2.50")}}}
+    data = {
+        "a": [
+            Decimal("0.1"),
+            Decimal("1E+1"),
+            Decimal("8.40"),
+            3,
+            True,
+            None,
+            'я "q"',
+        ],
+        "b": {},
+        "c": [],
+        "d": {"x": {"y": Decimal("-2.50")}},
+    }
     text = dumps(data)
     assert json.loads(text, parse_float=Decimal) == data
-    assert "8.40" in text and "0.1" in text and "\"8.40\"" not in text
+    assert "8.40" in text and "0.1" in text and '"8.40"' not in text
     assert "я" in text and "\\u" not in text
-    assert text.startswith("{\n  \"a\": [\n    0.1,")
+    assert text.startswith('{\n  "a": [\n    0.1,')
 
 
 def test_dumps_rejects_float():
@@ -37,7 +49,9 @@ def test_dumps_rejects_float():
 
 
 def test_file_store_text_parse_same_data():
-    original = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
+    original = json.loads(
+        LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal
+    )
     with Store(":memory:") as st:
         i = st.add(_project())
         text = st.text(i)
@@ -49,8 +63,15 @@ def test_add_list_get():
     with Store(":memory:") as st:
         i = st.add(_project())
         info = st.list()
-        assert info == [ProjectInfo(i, "Стирка белья", "Три способа постирать одну загрузку белья.",
-                                    info[0].updated, 3)]
+        assert info == [
+            ProjectInfo(
+                i,
+                "Стирка белья",
+                "Три способа постирать одну загрузку белья.",
+                info[0].updated,
+                3,
+            )
+        ]
         assert st.get(i).name == "Стирка белья"
         with pytest.raises(KeyError):
             st.get(i + 100)
@@ -61,14 +82,21 @@ def test_add_list_get():
 def test_replace_keeps_id_and_created():
     with Store(":memory:") as st:
         i = st.add(_project())
-        created = st._db.execute("SELECT created FROM project WHERE id = ?", (i,)).fetchone()[0]
+        created = st._db.execute(
+            "SELECT created FROM project WHERE id = ?", (i,)
+        ).fetchone()[0]
         p = _project()
         p.name = "Другая"
         p.data["name"] = "Другая"
         st.replace(i, p)
         assert [x.id for x in st.list()] == [i]
         assert st.list()[0].name == "Другая"
-        assert st._db.execute("SELECT created FROM project WHERE id = ?", (i,)).fetchone()[0] == created
+        assert (
+            st._db.execute(
+                "SELECT created FROM project WHERE id = ?", (i,)
+            ).fetchone()[0]
+            == created
+        )
         with pytest.raises(KeyError):
             st.replace(i + 100, p)
 
@@ -97,8 +125,11 @@ def _named(name):
 def test_add_numbers_taken_names():
     with Store(":memory:") as st:
         ids = [st.add(_project()) for _ in range(3)]
-        assert [x.name for x in st.list()] == ["Стирка белья", "Стирка белья (2)",
-                                               "Стирка белья (3)"]
+        assert [x.name for x in st.list()] == [
+            "Стирка белья",
+            "Стирка белья (2)",
+            "Стирка белья (3)",
+        ]
         assert json.loads(st.text(ids[2]))["name"] == "Стирка белья (3)"
         assert st.get(ids[1]).name == "Стирка белья (2)"
 
@@ -166,7 +197,12 @@ def test_file_store_survives_reopen(tmp_path):
     with Store(path) as st2:
         assert [x.id for x in st2.list()] == [i]
         assert st2.get(i).data == _project().data
-        assert st2._db.execute("SELECT value FROM meta WHERE key = 'schema_version'").fetchone()[0] == "1"
+        assert (
+            st2._db.execute(
+                "SELECT value FROM meta WHERE key = 'schema_version'"
+            ).fetchone()[0]
+            == "1"
+        )
 
 
 def test_default_path_xdg(tmp_path, monkeypatch):

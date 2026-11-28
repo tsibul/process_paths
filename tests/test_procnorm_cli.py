@@ -19,7 +19,7 @@ def test_check_ok(capsys):
 
 def test_check_broken(tmp_path, capsys):
     f = tmp_path / "bad.json"
-    f.write_text("{\"format\": 1}", encoding="utf-8")
+    f.write_text('{"format": 1}', encoding="utf-8")
     assert main(["check", str(f)]) == 1
     out = capsys.readouterr().out.splitlines()
     assert len(out) > 1 and any("missing" in line for line in out)
@@ -49,7 +49,7 @@ def test_table_csv(capsys):
 
 def test_table_broken(tmp_path, capsys):
     f = tmp_path / "bad.json"
-    f.write_text("{\"format\": 1}", encoding="utf-8")
+    f.write_text('{"format": 1}', encoding="utf-8")
     assert main(["table", str(f)]) == 1
     cap = capsys.readouterr()
     assert cap.out == "" and "missing" in cap.err

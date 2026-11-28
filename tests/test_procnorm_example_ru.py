@@ -1,7 +1,9 @@
 """Tests of the tap example in the window language (procnorm-119).
 
-The tap is one: the Russian file has the same structure and numbers as the English one, only
-its texts differ. `New ▾ → Example` adds the tap in the window language; an example already in
+The tap is one: the Russian file has the same structure and numbers as the
+English one, only
+its texts differ. `New ▾ → Example` adds the tap in the window language; an
+example already in
 the store stays as it is.
 """
 
@@ -33,12 +35,46 @@ from measure_twice.ui.app import MainWindow
 CYRILLIC = re.compile(r"[А-Яа-яЁё]")
 # The keys of the file format; every other object key is a name of the project.
 FORMAT_KEYS = {
-    "format", "name", "description", "existence_axis", "absent", "entities", "axes", "values",
-    "kinds", "entity", "axis", "from", "to", "check", "requires", "zero_weight",
-    "zero_weight_note", "waiting", "waiting_unit", "executors", "instruments", "scopes",
-    "batch_scope", "named_slices", "any", "states", "variants", "code", "title", "side", "task",
-    "calls", "steps", "text", "normalization", "batch_size", "kind_costs",
-    "executor_coefficients", "scope_coefficients", "axis_skip_prices",
+    "format",
+    "name",
+    "description",
+    "existence_axis",
+    "absent",
+    "entities",
+    "axes",
+    "values",
+    "kinds",
+    "entity",
+    "axis",
+    "from",
+    "to",
+    "check",
+    "requires",
+    "zero_weight",
+    "zero_weight_note",
+    "waiting",
+    "waiting_unit",
+    "executors",
+    "instruments",
+    "scopes",
+    "batch_scope",
+    "named_slices",
+    "any",
+    "states",
+    "variants",
+    "code",
+    "title",
+    "side",
+    "task",
+    "calls",
+    "steps",
+    "text",
+    "normalization",
+    "batch_size",
+    "kind_costs",
+    "executor_coefficients",
+    "scope_coefficients",
+    "axis_skip_prices",
 }
 # Texts that are values of the format, not names: they stay as they are.
 FIXED = {"own", "other", "days", "T1", "T2", "T3", "T4"}
@@ -57,15 +93,21 @@ def store(tmp_path):
 
 
 def _same_skeleton(en, ru, where="") -> None:
-    """The two files differ only in their texts; the format keys and the numbers are equal."""
+    """The two files differ only in their texts; the format keys and the
+    numbers are equal."""
     assert type(en) is type(ru), where
     if isinstance(en, dict):
         assert len(en) == len(ru), where
-        for (key_en, item_en), (key_ru, item_ru) in zip(en.items(), ru.items()):
+        for (key_en, item_en), (key_ru, item_ru) in zip(
+            en.items(), ru.items()
+        ):
             if key_en in FORMAT_KEYS:
                 assert key_ru == key_en, where
             else:
-                assert key_ru not in FORMAT_KEYS and CYRILLIC.search(key_ru), (where, key_ru)
+                assert key_ru not in FORMAT_KEYS and CYRILLIC.search(key_ru), (
+                    where,
+                    key_ru,
+                )
             _same_skeleton(item_en, item_ru, where + "/" + key_en)
     elif isinstance(en, list):
         assert len(en) == len(ru), where
@@ -106,21 +148,29 @@ def test_russian_tap_compares_as_the_english_one():
     en = calc.compare(load_example("en"))
     ru = calc.compare(load_example("ru"))
     assert len(ru.executors) == len(en.executors)
-    assert [r.code for r in ru.rows] == [r.code for r in en.rows] == ["T1", "T2", "T3", "T4"]
+    assert (
+        [r.code for r in ru.rows]
+        == [r.code for r in en.rows]
+        == ["T1", "T2", "T3", "T4"]
+    )
     for row_en, row_ru in zip(en.rows, ru.rows):
         assert row_ru.side == row_en.side
         assert row_ru.steps == row_en.steps
         assert row_ru.total == row_en.total
         assert list(row_ru.labour.values()) == list(row_en.labour.values())
         assert row_ru.waiting == row_en.waiting
-        assert [s.total for s in row_ru.slices] == [s.total for s in row_en.slices]
+        assert [s.total for s in row_ru.slices] == [
+            s.total for s in row_en.slices
+        ]
 
 
 def test_english_example_unchanged():
     project = load_example()
     assert project.name == "Example: Fix a leaking tap"
     assert [r.title for r in calc.compare(project).rows] == [
-        "Replace the washer", "Replace the whole tap", "Tighten the nut and wrap tape",
+        "Replace the washer",
+        "Replace the whole tap",
+        "Tighten the nut and wrap tape",
         "Call a plumber",
     ]
 
@@ -131,7 +181,9 @@ def test_add_russian_example_leaves_the_english_one(store):
     russian = add_example(store, "ru")
     assert russian != english
     assert add_example(store, "ru") == russian
-    assert sorted(i.name for i in store.list()) == sorted([EXAMPLE_NAME, example_name("ru")])
+    assert sorted(i.name for i in store.list()) == sorted(
+        [EXAMPLE_NAME, example_name("ru")]
+    )
     assert store.get(english) == before
 
 
@@ -142,7 +194,9 @@ def test_first_run_seeds_the_tap_in_the_language(store, tmp_path):
     assert sorted(i.name for i in store.list()) == sorted([tap, factory])
 
 
-def test_example_menu_adds_the_tap_in_the_window_language(app, store, monkeypatch):
+def test_example_menu_adds_the_tap_in_the_window_language(
+    app, store, monkeypatch
+):
     english = add_example(store)
     monkeypatch.setattr(i18n, "_current", "ru")
     win = MainWindow(store)
@@ -154,7 +208,9 @@ def test_example_menu_adds_the_tap_in_the_window_language(app, store, monkeypatc
         assert win.projects.currentText() == example_name("ru")
         win.show_example()
         assert len(store.list()) == 2
-        assert any(i.id == english and i.name == EXAMPLE_NAME for i in store.list())
+        assert any(
+            i.id == english and i.name == EXAMPLE_NAME for i in store.list()
+        )
     finally:
         win.close()
 

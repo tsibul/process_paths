@@ -67,8 +67,14 @@ def _rename(page, code, title):
 def test_header_has_copy_and_delete(win):
     page = win.chains
     page.select_path(B)
-    assert page.copy_button.text() == "Copy" and page.delete_button.text() == "Delete"
-    assert page.code_edit.text() == B and page.title_edit.text() == "Быстрая стирка"
+    assert (
+        page.copy_button.text() == "Copy"
+        and page.delete_button.text() == "Delete"
+    )
+    assert (
+        page.code_edit.text() == B
+        and page.title_edit.text() == "Быстрая стирка"
+    )
 
 
 def test_copy_lands_in_same_group_and_is_selected(win, store):
@@ -94,7 +100,10 @@ def test_second_copy_refused_with_red_line(win, store):
     before = store.text(pid)
     _click(page.copy_button)
     assert store.text(pid) == before
-    assert not page.refusal.isHidden() and "variant code is taken" in page.refusal.text()
+    assert (
+        not page.refusal.isHidden()
+        and "variant code is taken" in page.refusal.text()
+    )
     assert page.current_code() == B
 
 
@@ -105,7 +114,9 @@ def test_delete_after_confirmation_selects_neighbour(win, store, monkeypatch):
     i = codes.index(B)
     neighbour = codes[i + 1] if i + 1 < len(codes) else codes[i - 1]
     asked = []
-    monkeypatch.setattr(win, "confirm", lambda text: asked.append(text) or True)
+    monkeypatch.setattr(
+        win, "confirm", lambda text: asked.append(text) or True
+    )
     page.select_path(B)
     _click(page.delete_button)
     assert asked == [f"Delete {B}?"]
@@ -130,7 +141,10 @@ def test_rename_code_and_title(win, store):
     _rename(page, "Б2", "Новое название")
     expected, _ = edit.rename_variant(old, B, "Б2", "Новое название")
     assert store.get(pid).data == expected
-    assert page.current_code() == "Б2" and page.head_title() == "Б2 Новое название"
+    assert (
+        page.current_code() == "Б2"
+        and page.head_title() == "Б2 Новое название"
+    )
 
 
 def test_rename_to_taken_code_refused(win, store):

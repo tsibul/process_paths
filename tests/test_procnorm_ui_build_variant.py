@@ -2,8 +2,10 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 """End-to-end test of piece 14 in the window: variant «Б» of the example file
-tests/data/laundry.json is entered into a project with the laundry dictionary only by actions of
-the window (New, the header fields, the input rows of transitions) and equals the variant of the
+tests/data/laundry.json is entered into a project with the laundry dictionary
+only by actions of
+the window (New, the header fields, the input rows of transitions) and equals
+the variant of the
 file without its human steps."""
 
 import os
@@ -65,7 +67,8 @@ def _click(button):
 
 
 def _type(field, text):
-    """Replace the text of a field as a paste does (QTest types only Latin keys), then leave it."""
+    """Replace the text of a field as a paste does (QTest types only Latin
+    keys), then leave it."""
     field.setFocus()
     field.selectAll()
     field.insert(text)
@@ -94,7 +97,9 @@ def test_variant_b_entered_in_the_window_equals_the_file(win, store):
         t = page.table
         inp = t.input
         assert call[0] in inp.allowed(), (number, inp.reasons())
-        for field_, value in zip(("kind", "executor", "instrument", "scope"), call):
+        for field_, value in zip(
+            ("kind", "executor", "instrument", "scope"), call
+        ):
             inp.set_value(field_, value)
         assert inp.values() == call
         _click(inp.add_button)

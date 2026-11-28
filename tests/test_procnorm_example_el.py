@@ -1,6 +1,7 @@
 """Tests of the Greek tap example (piece 34, as procnorm-119 for Russian).
 
-The Greek file has the same structure and numbers as the English one, only its texts differ;
+The Greek file has the same structure and numbers as the English one, only its
+texts differ;
 the path codes stay T1-T4.
 """
 
@@ -32,12 +33,46 @@ from measure_twice.ui.app import MainWindow
 GREEK = re.compile(r"[\u0370-\u03ff\u1f00-\u1fff]")
 # The keys of the file format; every other object key is a name of the project.
 FORMAT_KEYS = {
-    "format", "name", "description", "existence_axis", "absent", "entities", "axes", "values",
-    "kinds", "entity", "axis", "from", "to", "check", "requires", "zero_weight",
-    "zero_weight_note", "waiting", "waiting_unit", "executors", "instruments", "scopes",
-    "batch_scope", "named_slices", "any", "states", "variants", "code", "title", "side", "task",
-    "calls", "steps", "text", "normalization", "batch_size", "kind_costs",
-    "executor_coefficients", "scope_coefficients", "axis_skip_prices",
+    "format",
+    "name",
+    "description",
+    "existence_axis",
+    "absent",
+    "entities",
+    "axes",
+    "values",
+    "kinds",
+    "entity",
+    "axis",
+    "from",
+    "to",
+    "check",
+    "requires",
+    "zero_weight",
+    "zero_weight_note",
+    "waiting",
+    "waiting_unit",
+    "executors",
+    "instruments",
+    "scopes",
+    "batch_scope",
+    "named_slices",
+    "any",
+    "states",
+    "variants",
+    "code",
+    "title",
+    "side",
+    "task",
+    "calls",
+    "steps",
+    "text",
+    "normalization",
+    "batch_size",
+    "kind_costs",
+    "executor_coefficients",
+    "scope_coefficients",
+    "axis_skip_prices",
 }
 # Texts that are values of the format, not names: they stay as they are.
 FIXED = {"own", "other", "days", "T1", "T2", "T3", "T4"}
@@ -56,15 +91,21 @@ def store(tmp_path):
 
 
 def _same_skeleton(en, el, where="") -> None:
-    """The two files differ only in their texts; the format keys and the numbers are equal."""
+    """The two files differ only in their texts; the format keys and the
+    numbers are equal."""
     assert type(en) is type(el), where
     if isinstance(en, dict):
         assert len(en) == len(el), where
-        for (key_en, item_en), (key_el, item_el) in zip(en.items(), el.items()):
+        for (key_en, item_en), (key_el, item_el) in zip(
+            en.items(), el.items()
+        ):
             if key_en in FORMAT_KEYS:
                 assert key_el == key_en, where
             else:
-                assert key_el not in FORMAT_KEYS and GREEK.search(key_el), (where, key_el)
+                assert key_el not in FORMAT_KEYS and GREEK.search(key_el), (
+                    where,
+                    key_el,
+                )
             _same_skeleton(item_en, item_el, where + "/" + key_en)
     elif isinstance(en, list):
         assert len(en) == len(el), where
@@ -103,14 +144,20 @@ def test_greek_tap_compares_as_the_english_one():
     en = calc.compare(load_example("en"))
     el = calc.compare(load_example("el"))
     assert len(el.executors) == len(en.executors)
-    assert [r.code for r in el.rows] == [r.code for r in en.rows] == ["T1", "T2", "T3", "T4"]
+    assert (
+        [r.code for r in el.rows]
+        == [r.code for r in en.rows]
+        == ["T1", "T2", "T3", "T4"]
+    )
     for row_en, row_el in zip(en.rows, el.rows):
         assert row_el.side == row_en.side
         assert row_el.steps == row_en.steps
         assert row_el.total == row_en.total
         assert list(row_el.labour.values()) == list(row_en.labour.values())
         assert row_el.waiting == row_en.waiting
-        assert [s.total for s in row_el.slices] == [s.total for s in row_en.slices]
+        assert [s.total for s in row_el.slices] == [
+            s.total for s in row_en.slices
+        ]
 
 
 def test_add_greek_example_leaves_the_others(store):
@@ -120,7 +167,9 @@ def test_add_greek_example_leaves_the_others(store):
     assert len({english, russian, greek}) == 3
     assert add_example(store, "el") == greek
     names = sorted(i.name for i in store.list())
-    assert names == sorted([EXAMPLE_NAME, example_name("ru"), example_name("el")])
+    assert names == sorted(
+        [EXAMPLE_NAME, example_name("ru"), example_name("el")]
+    )
 
 
 def test_first_run_seeds_the_greek_tap(store, tmp_path):
@@ -142,6 +191,8 @@ def test_example_menu_adds_the_tap_in_greek(app, store, monkeypatch):
         assert win.projects.currentText() == example_name("el")
         win.show_example()
         assert len(store.list()) == 2
-        assert any(i.id == english and i.name == EXAMPLE_NAME for i in store.list())
+        assert any(
+            i.id == english and i.name == EXAMPLE_NAME for i in store.list()
+        )
     finally:
         win.close()

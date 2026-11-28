@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tabs Dictionary (words added, renamed, reordered and deleted in place), and Normalization with
+"""Tabs Dictionary (words added, renamed, reordered and deleted in place), and
+Normalization with
 variants (numbers edited in place)."""
 
 from __future__ import annotations
@@ -9,24 +10,54 @@ from __future__ import annotations
 from dataclasses import dataclass
 from decimal import Decimal
 
-from PySide6.QtCore import QT_TRANSLATE_NOOP, QModelIndex, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import (
+    QT_TRANSLATE_NOOP,
+    QModelIndex,
+    QSize,
+    Qt,
+    QTimer,
+    Signal,
+)
 from PySide6.QtGui import QBrush, QColor, QFont
-from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QFrame, QGridLayout,
-                               QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea,
-                               QStyledItemDelegate, QTableWidgetItem, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QCheckBox,
+    QComboBox,
+    QFrame,
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QScrollArea,
+    QStyledItemDelegate,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
 
 from measure_twice import i18n
 from measure_twice.calc import fmt
 from measure_twice.project import Project, check_axes
 from measure_twice.ui import style
-from measure_twice.ui.tables import ARROW, CHECK, DASH, Table, label, plural, translate
+from measure_twice.ui.tables import (
+    ARROW,
+    CHECK,
+    DASH,
+    Table,
+    label,
+    plural,
+    translate,
+)
 
 NOT_SET = QT_TRANSLATE_NOOP("DictionaryPage", "not set")
 SAVED_NOTE = QT_TRANSLATE_NOOP(
     "DictionaryPage",
     "Changes are saved at once. To keep the old numbers, copy the project.",
 )
-RAW = Qt.ItemDataRole.UserRole  # the number as typed into the editor; "" when not set
+RAW = (
+    Qt.ItemDataRole.UserRole
+)  # the number as typed into the editor; "" when not set
 KEY = Qt.ItemDataRole.UserRole + 1  # name, or (entity, axis) for a skip price
 
 
@@ -93,20 +124,32 @@ NAME_HINTS = {
     "executor": QT_TRANSLATE_NOOP("DictionaryPage", "executor name"),
     "instrument": QT_TRANSLATE_NOOP("DictionaryPage", "instrument name"),
     "scope": QT_TRANSLATE_NOOP("DictionaryPage", "scope name"),
-    "variant_param": QT_TRANSLATE_NOOP("DictionaryPage", "name"),  # short: the field is narrow
+    "variant_param": QT_TRANSLATE_NOOP(
+        "DictionaryPage", "name"
+    ),  # short: the field is narrow
 }
-SPECIAL = "special"  # refusal key of the row with the existence axis and the batch scope
-FORM_WORDS = ("kind", "named_slice")  # words added and changed in a form under their row
+# refusal key of the row with the existence axis and the batch scope
+SPECIAL = "special"
+FORM_WORDS = (
+    "kind",
+    "named_slice",
+)  # words added and changed in a form under their row
 EDIT = "✎"
-WIDE = 1.4  # the name field of a parameter is this much wider: an executor list stands beside it
+# the name field of a parameter is this much wider: an executor list stands
+# beside it
+WIDE = 1.4
 CELL_PAD = 8  # horizontal padding of a table cell in the stylesheet, px
-NAME_WIDTH = 260  # widest name column of a dictionary table, px; a longer name is elided
+# widest name column of a dictionary table, px; a longer name is elided
+NAME_WIDTH = 260
 START_HINT = QT_TRANSLATE_NOOP(
     "DictionaryPage",
-    "Start with entities, their axes and values. Then add kinds, executors, instruments "
+    "Start with entities, their axes and values. Then add kinds, "
+    "executors, instruments "
     "and scopes. Add variants on the Step chains tab.",
 )
-ZERO_NOTE = QT_TRANSLATE_NOOP("DictionaryPage", "Zero weight clears the cost of this kind.")
+ZERO_NOTE = QT_TRANSLATE_NOOP(
+    "DictionaryPage", "Zero weight clears the cost of this kind."
+)
 WAITING_NOTE = QT_TRANSLATE_NOOP(
     "DictionaryPage", "Waiting kinds have no labour cost and are not checks"
 )
@@ -117,32 +160,40 @@ WAITING_WEIGHT_LABEL = QT_TRANSLATE_NOOP(
 WAITING_WEIGHT_HINT = QT_TRANSLATE_NOOP(
     "DictionaryPage", "0 = waiting is shown but not added to labour"
 )
-WAITING_WEIGHT = "labour_per_waiting_hour"  # the name of the setting, as edit.set_number takes it
+# the name of the setting, as edit.set_number takes it
+WAITING_WEIGHT = "labour_per_waiting_hour"
 CHECK_NOTE = QT_TRANSLATE_NOOP(
-    "DictionaryPage", "a check changes the axis it checks; a check not done is priced"
+    "DictionaryPage",
+    "a check changes the axis it checks; a check not done is priced",
 )
 ROW_NOTE = QT_TRANSLATE_NOOP(
     "DictionaryPage",
-    "A row is either a state (entity, axis, value) or a parameter (parameter, executor).",
+    "A row is either a state (entity, axis, value) or a parameter "
+    "(parameter, executor).",
 )
 GROUP_HINT = QT_TRANSLATE_NOOP("DictionaryPage", "all rows must hold")
-ROW_SORT = Qt.ItemDataRole.UserRole + 4  # STATE or PARAM of an item of a slice row's first list
+ROW_SORT = (
+    Qt.ItemDataRole.UserRole + 4
+)  # STATE or PARAM of an item of a slice row's first list
 STATE, PARAM = "state", "param"
 
 
 @dataclass
 class WordRow:
-    """A row of a dictionary table that holds a word, or a dash when ``what`` is ``None``.
+    """A row of a dictionary table that holds a word, or a dash when ``what``
+    is ``None``.
 
     :param what: one of ``edit.WORDS``; ``None`` for a dash row.
-    :param old: the name; ``(entity, axis)`` for an axis, ``(entity, axis, value)`` for a value.
+    :param old: the name; ``(entity, axis)`` for an axis, ``(entity, axis,
+        value)`` for a value.
     :param col: the column of the name.
     :param cells: the texts of the row.
     :param up: whether the word can move up in its list.
     :param down: whether the word can move down in its list.
     :param removable: whether the row has ``✕``.
     :param tag: a grey tag in place of ``✕``.
-    :param form: whether the row has ``✎``, which opens the form of the word under the row.
+    :param form: whether the row has ``✎``, which opens the form of the word
+        under the row.
     """
 
     what: str | None
@@ -161,9 +212,11 @@ class AddRow:
     """The last row of a list: a click on it opens the input of a new word.
 
     :param what: one of ``edit.ADDED_WORDS``.
-    :param owner: ``(entity,)`` for an axis, ``(entity, axis)`` for a value, else ``()``.
+    :param owner: ``(entity,)`` for an axis, ``(entity, axis)`` for a value,
+        else ``()``.
     :param col: the column of the ``+ Add …`` text.
-    :param executors: for a variant parameter of a project with variants: the executors to
+    :param executors: for a variant parameter of a project with variants: the
+        executors to
         choose from; else ``None``.
     """
 
@@ -174,7 +227,8 @@ class AddRow:
 
 
 def _edges(index: int, count: int) -> dict[str, bool]:
-    """Whether a word at ``index`` of a list of ``count`` words can move up and down."""
+    """Whether a word at ``index`` of a list of ``count`` words can move up and
+    down."""
     return {"up": index > 0, "down": index < count - 1}
 
 
@@ -196,7 +250,8 @@ class WideField(QLineEdit):
 
 
 class AddEditor(QWidget):
-    """The input of a new word: its name (and the first value of an axis, or the executor of a
+    """The input of a new word: its name (and the first value of an axis, or
+    the executor of a
     parameter), ``Add`` and ``Esc``. Enter submits, Esc cancels."""
 
     submitted = Signal()
@@ -210,7 +265,9 @@ class AddEditor(QWidget):
         lay.setSpacing(8)
         self.name = WideField() if what == "variant_param" else QLineEdit()
         self.name.setObjectName("addField")
-        self.name.setPlaceholderText(translate("DictionaryPage", NAME_HINTS[what]))
+        self.name.setPlaceholderText(
+            translate("DictionaryPage", NAME_HINTS[what])
+        )
         self.name.returnPressed.connect(self.submitted)
         lay.addWidget(self.name)
         self.first: QLineEdit | None = None
@@ -224,7 +281,9 @@ class AddEditor(QWidget):
         if executors is not None:
             self.executor = QComboBox()
             self.executor.setObjectName("pick")
-            self.executor.setToolTip(self.tr("Every variant takes this executor for the parameter"))
+            self.executor.setToolTip(
+                self.tr("Every variant takes this executor for the parameter")
+            )
             self.executor.addItems(executors)
             lay.addWidget(self.executor)
         self.add_button = QPushButton(self.tr("Add"))
@@ -247,7 +306,8 @@ class AddEditor(QWidget):
         super().keyPressEvent(event)
 
     def values(self) -> tuple[str, str | None, str | None]:
-        """The typed name, the first value (``None`` when not an axis) and the chosen executor
+        """The typed name, the first value (``None`` when not an axis) and the
+        chosen executor
         (``None`` when not asked)."""
         first = None
         if self.first is not None:
@@ -290,7 +350,8 @@ def _form_label(text: str) -> QLabel:
 
 
 class _Words:
-    """Entities, their axes and the values of an axis, as the lists of a form take them."""
+    """Entities, their axes and the values of an axis, as the lists of a form
+    take them."""
 
     def __init__(self, model) -> None:
         self.axes: dict[str, list[str]] = {}
@@ -313,12 +374,15 @@ class _Words:
 
 
 class ConditionRow(QWidget):
-    """A row of a kind's condition: entity, axis and value lists, and ``✕``. The axis list
+    """A row of a kind's condition: entity, axis and value lists, and ``✕``.
+    The axis list
     follows the entity, the value list follows the axis."""
 
     removed = Signal()
 
-    def __init__(self, words: _Words, triple: tuple[str, str, str] | None = None) -> None:
+    def __init__(
+        self, words: _Words, triple: tuple[str, str, str] | None = None
+    ) -> None:
         super().__init__()
         self.words = words
         lay = QHBoxLayout(self)
@@ -348,31 +412,44 @@ class ConditionRow(QWidget):
         self._axis_changed()
 
     def _axis_changed(self) -> None:
-        values = self.words.values_of(self.entity.currentText(), self.axis.currentText())
+        values = self.words.values_of(
+            self.entity.currentText(), self.axis.currentText()
+        )
         _refill(self.value, values)
 
     def values(self) -> tuple[str, str, str]:
         """The chosen entity, axis and value."""
-        return self.entity.currentText(), self.axis.currentText(), self.value.currentText()
+        return (
+            self.entity.currentText(),
+            self.axis.currentText(),
+            self.value.currentText(),
+        )
 
 
 class KindForm(QFrame):
-    """The form of a transition kind: name; entity, axis, "from" and "to" lists, each filled by
-    the one before; condition rows; ``Check``; ``Zero weight`` with its note; ``Waiting`` (a
-    number and a unit; when set, ``Check`` and ``Zero weight`` are not offered); ``Add`` (a new
-    kind) or ``Apply`` (a changed kind) and ``Cancel``. Enter in the name submits, Esc cancels;
+    """The form of a transition kind: name; entity, axis, "from" and "to"
+    lists, each filled by
+    the one before; condition rows; ``Check``; ``Zero weight`` with its note;
+    ``Waiting`` (a
+    number and a unit; when set, ``Check`` and ``Zero weight`` are not
+    offered); ``Add`` (a new
+    kind) or ``Apply`` (a changed kind) and ``Cancel``. Enter in the name
+    submits, Esc cancels;
     ``resized`` is emitted when a condition row comes or goes.
 
     :param model: the dictionary the lists are filled from.
     :param kind: the kind to change; ``None`` for a new kind.
-    :param waiting: ``(waiting, unit)`` of the kind to change; ``None`` when it is not waiting.
+    :param waiting: ``(waiting, unit)`` of the kind to change; ``None`` when it
+        is not waiting.
     """
 
     submitted = Signal()
     cancelled = Signal()
     resized = Signal()
 
-    def __init__(self, model, kind=None, waiting: tuple[Decimal, str] | None = None) -> None:
+    def __init__(
+        self, model, kind=None, waiting: tuple[Decimal, str] | None = None
+    ) -> None:
         super().__init__()
         self.setObjectName("kindForm")
         self.words = _Words(model)
@@ -395,12 +472,20 @@ class KindForm(QFrame):
         self.entity = _pick(150)
         self.axis = _pick(150)
         grid.addWidget(_form_label(self.tr("Entity")), 1, 0)
-        grid.addLayout(self._line([self.entity, _form_label(self.tr("Axis")), self.axis]), 1, 1)
+        grid.addLayout(
+            self._line([self.entity, _form_label(self.tr("Axis")), self.axis]),
+            1,
+            1,
+        )
 
         self.source = _pick(150)
         self.target = _pick(150)
         grid.addWidget(_form_label(self.tr("From")), 2, 0)
-        grid.addLayout(self._line([self.source, _form_label(self.tr("To")), self.target]), 2, 1)
+        grid.addLayout(
+            self._line([self.source, _form_label(self.tr("To")), self.target]),
+            2,
+            1,
+        )
 
         self.condition_box = QVBoxLayout()
         self.condition_box.setContentsMargins(0, 0, 0, 0)
@@ -409,7 +494,9 @@ class KindForm(QFrame):
         self.add_condition.setObjectName("addLink")
         self.add_condition.setCursor(Qt.CursorShape.PointingHandCursor)
         self.add_condition.clicked.connect(lambda: self._add_row(None))
-        self.condition_box.addWidget(self.add_condition, 0, Qt.AlignmentFlag.AlignLeft)
+        self.condition_box.addWidget(
+            self.add_condition, 0, Qt.AlignmentFlag.AlignLeft
+        )
         condition = _form_label(self.tr("Condition"))
         grid.addWidget(condition, 3, 0, Qt.AlignmentFlag.AlignTop)
         grid.addLayout(self.condition_box, 3, 1)
@@ -438,18 +525,24 @@ class KindForm(QFrame):
             self.waiting_unit.addItem(self._unit_names()[unit], unit)
         grid.addWidget(_form_label(self.tr("Waiting")), 7, 0)
         grid.addLayout(self._line([self.waiting, self.waiting_unit]), 7, 1)
-        self.waiting_note = label(translate("DictionaryPage", WAITING_NOTE), "note")
+        self.waiting_note = label(
+            translate("DictionaryPage", WAITING_NOTE), "note"
+        )
         grid.addWidget(self.waiting_note, 8, 1)
         self.waiting.textChanged.connect(self._waiting_changed)
 
-        self.submit_button = QPushButton(self.tr("Add") if self.adding else self.tr("Apply"))
+        self.submit_button = QPushButton(
+            self.tr("Add") if self.adding else self.tr("Apply")
+        )
         self.submit_button.setObjectName("small")
         self.submit_button.setProperty("primary", True)
         self.submit_button.clicked.connect(self.submitted)
         self.cancel_button = QPushButton(self.tr("Cancel"))
         self.cancel_button.setObjectName("small")
         self.cancel_button.clicked.connect(self.cancelled)
-        grid.addLayout(self._line([self.submit_button, self.cancel_button]), 9, 0, 1, 2)
+        grid.addLayout(
+            self._line([self.submit_button, self.cancel_button]), 9, 0, 1, 2
+        )
 
         _refill(self.entity, self.words.entities())
         self._entity_changed()
@@ -459,7 +552,9 @@ class KindForm(QFrame):
             self._fill(kind)
         if waiting is not None:
             self.waiting.setText(i18n.number(fmt(waiting[0])))
-            self.waiting_unit.setCurrentIndex(max(self.waiting_unit.findData(waiting[1]), 0))
+            self.waiting_unit.setCurrentIndex(
+                max(self.waiting_unit.findData(waiting[1]), 0)
+            )
         self._waiting_changed()
 
     def _unit_names(self) -> dict[str, str]:
@@ -480,7 +575,9 @@ class KindForm(QFrame):
         """Show a kind of the dictionary; its name cannot be changed here."""
         self.name.setText(kind.name)
         self.name.setReadOnly(True)
-        self.name.setToolTip(self.tr("To rename the kind, double-click its name in the table"))
+        self.name.setToolTip(
+            self.tr("To rename the kind, double-click its name in the table")
+        )
         _choose(self.entity, kind.entity)
         _choose(self.axis, kind.axis)
         _choose(self.source, kind.source)
@@ -496,7 +593,9 @@ class KindForm(QFrame):
         self._axis_changed()
 
     def _axis_changed(self) -> None:
-        values = self.words.values_of(self.entity.currentText(), self.axis.currentText())
+        values = self.words.values_of(
+            self.entity.currentText(), self.axis.currentText()
+        )
         _refill(self.source, values)
         _refill(self.target, values)
         if len(values) > 1:
@@ -512,7 +611,13 @@ class KindForm(QFrame):
         The grey note says why.
         """
         waiting = self.is_waiting()
-        for w in (self.check, self.check_note, self.zero_weight, self.note, self.zero_line):
+        for w in (
+            self.check,
+            self.check_note,
+            self.zero_weight,
+            self.note,
+            self.zero_line,
+        ):
             w.setVisible(not waiting)
         self.waiting_note.setVisible(waiting)
         self.resized.emit()
@@ -544,8 +649,10 @@ class KindForm(QFrame):
         super().keyPressEvent(event)
 
     def structure(self) -> dict:
-        """Everything but the name, in the shape ``edit.add_kind`` takes; the note only with
-        ``Zero weight``; a waiting kind has the waiting and its unit, and no check or zero
+        """Everything but the name, in the shape ``edit.add_kind`` takes; the
+        note only with
+        ``Zero weight``; a waiting kind has the waiting and its unit, and no
+        check or zero
         weight."""
         waiting = self.is_waiting()
         structure = {
@@ -566,7 +673,8 @@ class KindForm(QFrame):
 
 
 class _SliceWords(_Words):
-    """The words of a slice form: entities, axes, values, variant parameters and executors."""
+    """The words of a slice form: entities, axes, values, variant parameters
+    and executors."""
 
     def __init__(self, model) -> None:
         super().__init__(model)
@@ -579,13 +687,18 @@ class _SliceWords(_Words):
 
 
 class SliceRow(QWidget):
-    """A row of a slice group: a state (entity, axis and value lists) or a parameter (parameter
-    and executor lists), and ``✕``. The first list holds the entities, then the variant
-    parameters; a parameter chosen in it makes the row a pair, the axis list goes."""
+    """A row of a slice group: a state (entity, axis and value lists) or a
+    parameter (parameter
+    and executor lists), and ``✕``. The first list holds the entities, then the
+    variant
+    parameters; a parameter chosen in it makes the row a pair, the axis list
+    goes."""
 
     removed = Signal()
 
-    def __init__(self, words: _SliceWords, cells: tuple[str, ...] | None = None) -> None:
+    def __init__(
+        self, words: _SliceWords, cells: tuple[str, ...] | None = None
+    ) -> None:
         super().__init__()
         self.words = words
         lay = QHBoxLayout(self)
@@ -610,7 +723,8 @@ class SliceRow(QWidget):
             self._show(cells)
 
     def _fill_first(self) -> None:
-        """Entities, a separator, variant parameters; the first item is chosen."""
+        """Entities, a separator, variant parameters; the first item is
+        chosen."""
         self.first.blockSignals(True)
         self.first.clear()
         for name in self.words.entities():
@@ -627,7 +741,10 @@ class SliceRow(QWidget):
     def _show(self, cells: tuple[str, ...]) -> None:
         sort = PARAM if len(cells) == 2 else STATE
         for i in range(self.first.count()):
-            if self.first.itemText(i) == cells[0] and self.first.itemData(i) == sort:
+            if (
+                self.first.itemText(i) == cells[0]
+                and self.first.itemData(i) == sort
+            ):
                 self.first.setCurrentIndex(i)
                 break
         if sort == STATE:
@@ -651,24 +768,34 @@ class SliceRow(QWidget):
     def _axis_changed(self) -> None:
         if self.is_pair():
             return
-        values = self.words.values_of(self.first.currentText(), self.axis.currentText())
+        values = self.words.values_of(
+            self.first.currentText(), self.axis.currentText()
+        )
         _refill(self.value, values)
 
     def values(self) -> tuple[str, ...]:
-        """The chosen ``(entity, axis, value)`` or ``(parameter, executor)``."""
+        """The chosen ``(entity, axis, value)`` or ``(parameter,
+        executor)``."""
         if self.is_pair():
             return self.first.currentText(), self.value.currentText()
-        return self.first.currentText(), self.axis.currentText(), self.value.currentText()
+        return (
+            self.first.currentText(),
+            self.axis.currentText(),
+            self.value.currentText(),
+        )
 
 
 class SliceGroupBox(QWidget):
-    """A group of a slice form: ``or`` above it (but above the first), a frame with the title,
+    """A group of a slice form: ``or`` above it (but above the first), a frame
+    with the title,
     ``✕`` of the group, its rows and ``+ Add row``."""
 
     removed = Signal()
     resized = Signal()
 
-    def __init__(self, words: _SliceWords, rows: list[tuple[str, ...] | None]) -> None:
+    def __init__(
+        self, words: _SliceWords, rows: list[tuple[str, ...] | None]
+    ) -> None:
         super().__init__()
         self.words = words
         self._rows: list[SliceRow] = []
@@ -712,7 +839,8 @@ class SliceGroupBox(QWidget):
             self._add_row(cells)
 
     def set_place(self, index: int) -> None:
-        """Title ``Group N`` by the place of the group; ``or`` above all but the first."""
+        """Title ``Group N`` by the place of the group; ``or`` above all but
+        the first."""
         self.title.setText(self.tr("Group {number}").format(number=index + 1))
         self.or_line.setVisible(index > 0)
 
@@ -737,9 +865,12 @@ class SliceGroupBox(QWidget):
 
 
 class SliceForm(QFrame):
-    """The form of a named slice: name; groups "or", each with rows "and"; ``+ Add group``;
-    ``Add`` (a new slice) or ``Apply`` (a changed slice) and ``Cancel``. A new slice starts with
-    one group of one row. Enter in the name submits, Esc cancels; ``resized`` is emitted when a
+    """The form of a named slice: name; groups "or", each with rows "and"; ``+
+    Add group``;
+    ``Add`` (a new slice) or ``Apply`` (a changed slice) and ``Cancel``. A new
+    slice starts with
+    one group of one row. Enter in the name submits, Esc cancels; ``resized``
+    is emitted when a
     group or a row comes or goes.
 
     :param model: the dictionary the lists are filled from.
@@ -782,7 +913,9 @@ class SliceForm(QFrame):
         self.row_note = label(translate("DictionaryPage", ROW_NOTE), "note")
         grid.addWidget(self.row_note, 3, 0, 1, 2)
 
-        self.submit_button = QPushButton(self.tr("Add") if self.adding else self.tr("Apply"))
+        self.submit_button = QPushButton(
+            self.tr("Add") if self.adding else self.tr("Apply")
+        )
         self.submit_button.setObjectName("small")
         self.submit_button.setProperty("primary", True)
         self.submit_button.clicked.connect(self.submitted)
@@ -798,16 +931,22 @@ class SliceForm(QFrame):
             self._fill(named)
 
     def _fill(self, named) -> None:
-        """Show a named slice of the dictionary; its name cannot be changed here."""
+        """Show a named slice of the dictionary; its name cannot be changed
+        here."""
         self.name.setText(named.name)
         self.name.setReadOnly(True)
-        self.name.setToolTip(self.tr("To rename the slice, double-click its name in the table"))
+        self.name.setToolTip(
+            self.tr("To rename the slice, double-click its name in the table")
+        )
         for group in named.groups:
-            rows = [tuple(s) for s in group.states] + [tuple(p) for p in group.params]
+            rows = [tuple(s) for s in group.states] + [
+                tuple(p) for p in group.params
+            ]
             self._add_group(rows)
 
     def _add_group(self, rows: list[tuple[str, ...] | None]) -> None:
-        """Add a group at the end; ``None`` in ``rows`` is a row of the first items."""
+        """Add a group at the end; ``None`` in ``rows`` is a row of the first
+        items."""
         box = SliceGroupBox(self.words, rows)
         box.removed.connect(lambda b=box: self._remove_group(b))
         box.resized.connect(self.resized)
@@ -834,7 +973,8 @@ class SliceForm(QFrame):
         return list(self._boxes)
 
     def groups(self) -> list[list[tuple[str, ...]]]:
-        """The groups in the shape ``edit.add_slice`` takes: a list of rows each."""
+        """The groups in the shape ``edit.add_slice`` takes: a list of rows
+        each."""
         return [[row.values() for row in box.rows()] for box in self._boxes]
 
     def keyPressEvent(self, event) -> None:  # noqa: N802 (Qt name)
@@ -846,7 +986,8 @@ class SliceForm(QFrame):
 
 
 class FormCell(QWidget):
-    """The cell that holds a form across a whole table row. Its width does not count when the
+    """The cell that holds a form across a whole table row. Its width does not
+    count when the
     table sizes its columns; its height is the form's."""
 
     def __init__(self, form: QWidget) -> None:
@@ -858,12 +999,15 @@ class FormCell(QWidget):
 
     def sizeHint(self) -> QSize:  # noqa: N802 (Qt name)
         margins = self.layout().contentsMargins()
-        height = self.form.sizeHint().height() + margins.top() + margins.bottom()
+        height = (
+            self.form.sizeHint().height() + margins.top() + margins.bottom()
+        )
         return QSize(0, height)
 
 
 class WordDelegate(QStyledItemDelegate):
-    """Editor of a word's name: a changed name is handed to the table, the cell itself is not
+    """Editor of a word's name: a changed name is handed to the table, the cell
+    itself is not
     written (the page refills it after the edit)."""
 
     def __init__(self, table: WordTable) -> None:
@@ -874,26 +1018,34 @@ class WordDelegate(QStyledItemDelegate):
         what, old = index.data(WORD)
         editor.setText(old[-1] if isinstance(old, tuple) else old)
 
-    def setModelData(self, editor: QLineEdit, model, index: QModelIndex) -> None:  # noqa: N802 (Qt name)
+    def setModelData(  # noqa: N802 (Qt name)
+        self, editor: QLineEdit, model, index: QModelIndex
+    ) -> None:
         text = editor.text()
         what, old = index.data(WORD)
         if text.strip() == (old[-1] if isinstance(old, tuple) else old):
             return
-        # Later: the editor is still closing, the table is refilled after the edit.
+        # Later: the editor is still closing, the table is refilled after the
+        # edit.
         QTimer.singleShot(0, lambda: self.table.edited.emit(what, old, text))
 
 
 class WordTable(Table):
-    """A dictionary table whose word cells are renamed by a double click; each word row ends with
-    ``↑ ↓``, which move the word in its list, and ``✕``, which deletes the word. A click on an add
-    row opens the input of a new word in that row. A word of ``FORM_WORDS`` is added and changed
+    """A dictionary table whose word cells are renamed by a double click; each
+    word row ends with
+    ``↑ ↓``, which move the word in its list, and ``✕``, which deletes the
+    word. A click on an add
+    row opens the input of a new word in that row. A word of ``FORM_WORDS`` is
+    added and changed
     in a form under its row instead: its add row and its ``✎`` emit
     ``form_requested(what, old)``, ``old`` is ``None`` for a new word."""
 
     edited = Signal(str, object, str)
     removed = Signal(str, object)
     moved = Signal(str, object, int)
-    added = Signal(str, object, str, object, object)  # what, owner, name, first value, executor
+    added = Signal(
+        str, object, str, object, object
+    )  # what, owner, name, first value, executor
     add_opened = Signal()
     add_closed = Signal()
     form_requested = Signal(str, object)
@@ -901,9 +1053,13 @@ class WordTable(Table):
     def __init__(self, headers: list[str]) -> None:
         super().__init__(headers + [""])
         self.setItemDelegate(WordDelegate(self))
-        self.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked
-                             | QAbstractItemView.EditTrigger.EditKeyPressed)
-        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
+        self.setEditTriggers(
+            QAbstractItemView.EditTrigger.DoubleClicked
+            | QAbstractItemView.EditTrigger.EditKeyPressed
+        )
+        self.setSelectionBehavior(
+            QAbstractItemView.SelectionBehavior.SelectItems
+        )
         self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self._buttons: dict[tuple[str, object], QPushButton] = {}
@@ -918,18 +1074,22 @@ class WordTable(Table):
         self.cellClicked.connect(self._clicked)
 
     def sizeHintForColumn(self, column: int) -> int:  # noqa: N802 (Qt name)
-        """As the table; a column of names is no wider than ``NAME_WIDTH``, an open input of a
+        """As the table; a column of names is no wider than ``NAME_WIDTH``, an
+        open input of a
         new word gets its whole width inside the cell padding."""
         width = super().sizeHintForColumn(column)
         if self._names_in(column):
             return min(width, NAME_WIDTH)
-        editor = getattr(self, "_editor", None)  # the table fits itself before ``__init__`` ends
+        editor = getattr(
+            self, "_editor", None
+        )  # the table fits itself before ``__init__`` ends
         if editor is not None:
             width = max(width, editor.sizeHint().width() + 2 * CELL_PAD)
         return width
 
     def _names_in(self, column: int) -> bool:
-        """Whether the column holds word names: such a column is no wider than ``NAME_WIDTH``."""
+        """Whether the column holds word names: such a column is no wider than
+        ``NAME_WIDTH``."""
         for r in range(self.rowCount()):
             it = self.item(r, column)
             if it is not None and it.data(WORD) is not None:
@@ -937,7 +1097,8 @@ class WordTable(Table):
         return False
 
     def fit(self) -> None:
-        """As the table; a name cut by its column gets the full name in its tooltip."""
+        """As the table; a name cut by its column gets the full name in its
+        tooltip."""
         super().fit()
         rename = self.tr("Double-click to rename")
         for r in range(self.rowCount()):
@@ -947,7 +1108,9 @@ class WordTable(Table):
                 if data is None:
                     continue
                 name = data[1][-1] if isinstance(data[1], tuple) else data[1]
-                cut = self.sizeHintForIndex(self.model().index(r, c)).width() > self.columnWidth(c)
+                cut = self.sizeHintForIndex(
+                    self.model().index(r, c)
+                ).width() > self.columnWidth(c)
                 it.setToolTip(f"{name}\n{rename}" if cut else rename)
 
     def _cells(self, row: WordRow | AddRow) -> list[str]:
@@ -1015,13 +1178,17 @@ class WordTable(Table):
             arrow = _icon(text, tip)
             arrow.setEnabled(on)
             arrow.clicked.connect(
-                lambda _=False, w=what, o=old, d=delta: self.moved.emit(w, o, d)
+                lambda _=False, w=what, o=old, d=delta: self.moved.emit(
+                    w, o, d
+                )
             )
             lay.addWidget(arrow)
             self._arrows[(what, old, delta)] = arrow
         if row.removable:
             b = _icon(REMOVE, self.tr("Delete"))
-            b.clicked.connect(lambda _=False, w=what, o=old: self.removed.emit(w, o))
+            b.clicked.connect(
+                lambda _=False, w=what, o=old: self.removed.emit(w, o)
+            )
             lay.addWidget(b)
             self._buttons[(what, old)] = b
         if row.tag:
@@ -1045,8 +1212,11 @@ class WordTable(Table):
         """The ``✕`` of a word; ``None`` when absent."""
         return self._buttons.get((what, old))
 
-    def move_button(self, what: str, old: object, delta: int) -> QPushButton | None:
-        """The ``↑`` (``delta`` -1) or ``↓`` (+1) of a word; ``None`` when absent."""
+    def move_button(
+        self, what: str, old: object, delta: int
+    ) -> QPushButton | None:
+        """The ``↑`` (``delta`` -1) or ``↓`` (+1) of a word; ``None`` when
+        absent."""
         return self._arrows.get((what, old, delta))
 
     def edit_button(self, what: str, old: object) -> QPushButton | None:
@@ -1088,7 +1258,8 @@ class WordTable(Table):
         self.open_add(what, owner)
 
     def open_add(self, what: str, owner: tuple[str, ...] = ()) -> None:
-        """Open the input of a new word in its add row, the last cell of the row."""
+        """Open the input of a new word in its add row, the last cell of the
+        row."""
         self.close_add()
         r, row = self._adds[(what, tuple(owner))]
         editor = AddEditor(what, row.executors)
@@ -1117,7 +1288,8 @@ class WordTable(Table):
         self.close_form()
         if self._editor is None:
             return
-        self._editor.hide()  # Qt deletes it later; it is not to stay shown till then
+        # Qt deletes it later; it is not to stay shown till then
+        self._editor.hide()
         self.removeCellWidget(self._editor_row, self.columnCount() - 1)
         self._editor = None
         self._editor_row = -1
@@ -1130,7 +1302,8 @@ class WordTable(Table):
         return self._form
 
     def open_form(self, what: str, old: object, form: QWidget) -> None:
-        """Open a form in a new row under the word's row, or under the add row when ``old`` is
+        """Open a form in a new row under the word's row, or under the add row
+        when ``old`` is
         ``None``. Another open input or form of the table goes."""
         self.close_add()
         if old is None:
@@ -1173,15 +1346,18 @@ class WordTable(Table):
         self.fit()
 
     def _shift_adds(self, row: int, delta: int) -> None:
-        """Move the remembered rows of the add rows at ``row`` and below by ``delta``."""
+        """Move the remembered rows of the add rows at ``row`` and below by
+        ``delta``."""
         for key, (r, add) in list(self._adds.items()):
             if r >= row:
                 self._adds[key] = (r + delta, add)
 
 
 class EntityTable(WordTable):
-    """The table of entities: an entity row is a header that collapses its axes and values;
-    ``toggled(entity)`` is emitted by a click on its arrow or on the empty cells of the row."""
+    """The table of entities: an entity row is a header that collapses its axes
+    and values;
+    ``toggled(entity)`` is emitted by a click on its arrow or on the empty
+    cells of the row."""
 
     toggled = Signal(str)
 
@@ -1190,8 +1366,11 @@ class EntityTable(WordTable):
         head = self.item(index.row(), 0) if index.isValid() else None
         data = head.data(WORD) if head is not None else None
         if data is not None and data[0] == "entity":
-            on_arrow = (index.column() == 0 and
-                        event.position().x() - self.visualRect(index).left() < ARROW_WIDTH)
+            on_arrow = (
+                index.column() == 0
+                and event.position().x() - self.visualRect(index).left()
+                < ARROW_WIDTH
+            )
             if on_arrow or index.column() != 0:
                 self.toggled.emit(data[1])
                 event.accept()
@@ -1200,16 +1379,23 @@ class EntityTable(WordTable):
 
 
 class DictionaryPage(Page):
-    """Entities, kinds, executors, instruments, scopes, variant parameters, named slices.
+    """Entities, kinds, executors, instruments, scopes, variant parameters,
+    named slices.
 
-    A word is renamed by a double click in its cell and deleted by ``✕`` of its row:
-    ``word_edited(what, old, name)`` and ``word_removed(what, old)`` are emitted, the window applies
+    A word is renamed by a double click in its cell and deleted by ``✕`` of its
+    row:
+    ``word_edited(what, old, name)`` and ``word_removed(what, old)`` are
+    emitted, the window applies
     the edit and refills the page. A word is added in the last row of its list
-    (``word_added(what, name, first value, executor)``) and moved by ``↑ ↓`` of its row
-    (``word_moved(what, old, delta)``). The row above the tables sets the existence axis
-    (``existence_set(name, absent)``) and the batch scope (``batch_set(scope)``). A kind is added
+    (``word_added(what, name, first value, executor)``) and moved by ``↑ ↓`` of
+    its row
+    (``word_moved(what, old, delta)``). The row above the tables sets the
+    existence axis
+    (``existence_set(name, absent)``) and the batch scope
+    (``batch_set(scope)``). A kind is added
     and changed in a form under its row (``kind_added(name, structure)``,
-    ``kind_set(name, structure)``), and so is a named slice (``slice_added(name, groups)``,
+    ``kind_set(name, structure)``), and so is a named slice
+    (``slice_added(name, groups)``,
     ``slice_set(name, groups)``).
     """
 
@@ -1248,7 +1434,12 @@ class DictionaryPage(Page):
         self.box.addWidget(label(self.tr("ENTITY → AXES → VALUES"), "h3"))
         self.entities = self._words(
             self.box,
-            [self.tr("Entity"), self.tr("Axis"), self.tr("Value"), self.tr("Inherits from")],
+            [
+                self.tr("Entity"),
+                self.tr("Axis"),
+                self.tr("Value"),
+                self.tr("Inherits from"),
+            ],
             EntityTable,
         )
         self.entities.toggled.connect(self.toggle_entity)
@@ -1276,11 +1467,14 @@ class DictionaryPage(Page):
         self.params = self._words(right, [self.tr("Parameter")])
         _end(right)
         self.box.addWidget(label(self.tr("NAMED SLICES"), "h3"))
-        self.slices = self._words(self.box, [self.tr("Slice"), self.tr("Reached when")])
+        self.slices = self._words(
+            self.box, [self.tr("Slice"), self.tr("Reached when")]
+        )
         self.box.addStretch(1)
 
     def _special_row(self) -> None:
-        """The row with the existence axis, its absent value and the batch scope, and its red
+        """The row with the existence axis, its absent value and the batch
+        scope, and its red
         line."""
         self.special = QFrame()
         self.special.setObjectName("special")
@@ -1335,7 +1529,12 @@ class DictionaryPage(Page):
             return
         self.batch_set.emit(scope)
 
-    def _words(self, col: QVBoxLayout, headers: list[str], cls: type[WordTable] = WordTable) -> WordTable:
+    def _words(
+        self,
+        col: QVBoxLayout,
+        headers: list[str],
+        cls: type[WordTable] = WordTable,
+    ) -> WordTable:
         t = cls(headers)
         t.edited.connect(self.word_edited)
         t.removed.connect(self.word_removed)
@@ -1343,7 +1542,9 @@ class DictionaryPage(Page):
         t.added.connect(self._added)
         t.add_opened.connect(lambda table=t: self._close_other_adds(table))
         t.add_closed.connect(self.clear_refusal)
-        t.form_requested.connect(lambda what, old, table=t: self._open_form(table, what, old))
+        t.form_requested.connect(
+            lambda what, old, table=t: self._open_form(table, what, old)
+        )
         col.addWidget(t)
         line = label("", "err")
         places = label("")
@@ -1356,15 +1557,29 @@ class DictionaryPage(Page):
 
     def tables(self) -> list[WordTable]:
         """The tables of words, top to bottom."""
-        return [self.entities, self.kinds, self.executors, self.instruments, self.scopes, self.params,
-                self.slices]
+        return [
+            self.entities,
+            self.kinds,
+            self.executors,
+            self.instruments,
+            self.scopes,
+            self.params,
+            self.slices,
+        ]
 
     def table_of(self, what: str) -> WordTable:
         """The table that holds a sort of word (one of ``edit.WORDS``)."""
-        return {"entity": self.entities, "axis": self.entities, "value": self.entities,
-                "kind": self.kinds, "executor": self.executors, "instrument": self.instruments,
-                "scope": self.scopes, "variant_param": self.params,
-                "named_slice": self.slices}[what]
+        return {
+            "entity": self.entities,
+            "axis": self.entities,
+            "value": self.entities,
+            "kind": self.kinds,
+            "executor": self.executors,
+            "instrument": self.instruments,
+            "scope": self.scopes,
+            "variant_param": self.params,
+            "named_slice": self.slices,
+        }[what]
 
     def word_item(self, what: str, old: object):
         """The name cell of a word; ``None`` when there is no such word."""
@@ -1374,8 +1589,11 @@ class DictionaryPage(Page):
         """The ``✕`` of a word; ``None`` when there is no such word."""
         return self.table_of(what).remove_button(what, old)
 
-    def move_button(self, what: str, old: object, delta: int) -> QPushButton | None:
-        """The ``↑`` (``delta`` -1) or ``↓`` (+1) of a word; ``None`` when there is no such word."""
+    def move_button(
+        self, what: str, old: object, delta: int
+    ) -> QPushButton | None:
+        """The ``↑`` (``delta`` -1) or ``↓`` (+1) of a word; ``None`` when
+        there is no such word."""
         return self.table_of(what).move_button(what, old, delta)
 
     def scope_tag(self, scope: str) -> str:
@@ -1387,7 +1605,8 @@ class DictionaryPage(Page):
     def add_item(self, what: str, owner: tuple[str, ...] = ()):
         """The ``+ Add …`` cell of a list; ``None`` when absent.
 
-        :param owner: ``(entity,)`` for an axis, ``(entity, axis)`` for a value.
+        :param owner: ``(entity,)`` for an axis, ``(entity, axis)`` for a
+            value.
         """
         return self.table_of(what).add_item(what, owner)
 
@@ -1405,8 +1624,16 @@ class DictionaryPage(Page):
             if t is not table:
                 t.close_add()
 
-    def _added(self, what: str, owner: tuple, name: str, first: object, executor: object) -> None:
-        """Hand a typed word to the window, its name in the shape ``edit.add_word`` takes."""
+    def _added(
+        self,
+        what: str,
+        owner: tuple,
+        name: str,
+        first: object,
+        executor: object,
+    ) -> None:
+        """Hand a typed word to the window, its name in the shape
+        ``edit.add_word`` takes."""
         if what in ("axis", "value"):
             full = tuple(owner) + (name,)
         else:
@@ -1428,7 +1655,8 @@ class DictionaryPage(Page):
         return self.slices.form()
 
     def _open_form(self, table: WordTable, what: str, old: object) -> None:
-        """Open the form of a new kind or named slice (``old`` is ``None``) or of an existing
+        """Open the form of a new kind or named slice (``old`` is ``None``) or
+        of an existing
         one."""
         if what == "kind":
             form = self._kind_form(old)
@@ -1445,14 +1673,20 @@ class DictionaryPage(Page):
         kind = None
         if old is not None and self._model is not None:
             kind = next((k for k in self._model.kinds if k.name == old), None)
-        form = KindForm(self._model, kind, self._waiting.get(old) if old is not None else None)
+        form = KindForm(
+            self._model,
+            kind,
+            self._waiting.get(old) if old is not None else None,
+        )
         form.submitted.connect(lambda: self._kind_submitted(form, old))
         return form
 
     def _slice_form(self, old: str | None) -> SliceForm:
         named = None
         if old is not None and self._model is not None:
-            named = next((ns for ns in self._model.named_slices if ns.name == old), None)
+            named = next(
+                (ns for ns in self._model.named_slices if ns.name == old), None
+            )
         form = SliceForm(self._model, named)
         form.submitted.connect(lambda: self._slice_submitted(form, old))
         return form
@@ -1472,7 +1706,8 @@ class DictionaryPage(Page):
     # --- amber line
 
     def show_amber(self, codes: list[str]) -> None:
-        """Show the amber line about the variants that got errors after a dictionary edit;
+        """Show the amber line about the variants that got errors after a
+        dictionary edit;
         an empty list hides it."""
         if not codes:
             self.amber.setText("")
@@ -1481,12 +1716,15 @@ class DictionaryPage(Page):
         n = len(codes)
         text = plural(
             self.tr(
-                "%n path has errors after this change: {codes}. Fix them on the Step chains tab.",
+                "%n path has errors after this change: {codes}. Fix "
+                "them on the Step chains tab.",
                 "",
                 n,
             ),
-            "%n path has errors after this change: {codes}. Fix them on the Step chains tab.",
-            "%n paths have errors after this change: {codes}. Fix them on the Step chains tab.",
+            "%n path has errors after this change: {codes}. Fix them "
+            "on the Step chains tab.",
+            "%n paths have errors after this change: {codes}. Fix "
+            "them on the Step chains tab.",
             n,
         )
         text = text.format(codes=", ".join(codes))
@@ -1517,15 +1755,20 @@ class DictionaryPage(Page):
                 owner = None
             if data is not None and data[0] == "entity":
                 owner = data[1]
-                it.setText(f"{SHUT if owner in self._collapsed else OPEN} {owner}")
+                it.setText(
+                    f"{SHUT if owner in self._collapsed else OPEN} {owner}"
+                )
             else:
                 t.setRowHidden(r, owner in self._collapsed)
         t.fit()
 
     # --- refusal
 
-    def show_refusal(self, what: str, line: str, places: list[str] = ()) -> None:
-        """Show why an edit of a word was refused, under its table: a red line, then the places
+    def show_refusal(
+        self, what: str, line: str, places: list[str] = ()
+    ) -> None:
+        """Show why an edit of a word was refused, under its table: a red line,
+        then the places
         (the first ten and ``and N more``). Other refusals go."""
         self.clear_refusal()
         if what in ("existence_axis", "batch_scope"):
@@ -1538,7 +1781,11 @@ class DictionaryPage(Page):
         if places:
             shown = list(places[:PLACES_SHOWN])
             if len(places) > PLACES_SHOWN:
-                shown.append(self.tr("and {count} more").format(count=len(places) - PLACES_SHOWN))
+                shown.append(
+                    self.tr("and {count} more").format(
+                        count=len(places) - PLACES_SHOWN
+                    )
+                )
             rest.setText("\n".join(shown))
             rest.show()
         self._shown = t
@@ -1565,7 +1812,11 @@ class DictionaryPage(Page):
 
     def refusal_text(self) -> str:
         """The red line and the places in one text; empty when none."""
-        return "\n".join([self.refusal_line()] + self.refusal_places()) if self._shown else ""
+        return (
+            "\n".join([self.refusal_line()] + self.refusal_places())
+            if self._shown
+            else ""
+        )
 
     # --- filling
 
@@ -1592,38 +1843,80 @@ class DictionaryPage(Page):
         self.entities.set_words(self._entity_rows(m))
         self._collapsed &= {e.name for e in m.entities}
         self._fold()
-        self.entities.setColumnHidden(3, not any(a.inherit for e in m.entities for a in e.axes))
-        kinds = [WordRow("kind", k.name, 0, [
-            k.name, k.entity, f"{k.axis}: {k.source} {ARROW} {k.target}",
-            "; ".join(f"{e}/{a} = {v}" for e, a, v in k.requires),
-            CHECK if k.check else "",
-            (CHECK + (f" {k.zero_weight_note}" if k.zero_weight_note else "")) if k.zero_weight else ""],
-            form=True, **_edges(i, len(m.kinds)))
-            for i, k in enumerate(m.kinds)]
+        self.entities.setColumnHidden(
+            3, not any(a.inherit for e in m.entities for a in e.axes)
+        )
+        kinds = [
+            WordRow(
+                "kind",
+                k.name,
+                0,
+                [
+                    k.name,
+                    k.entity,
+                    f"{k.axis}: {k.source} {ARROW} {k.target}",
+                    "; ".join(f"{e}/{a} = {v}" for e, a, v in k.requires),
+                    CHECK if k.check else "",
+                    (
+                        CHECK
+                        + (
+                            f" {k.zero_weight_note}"
+                            if k.zero_weight_note
+                            else ""
+                        )
+                    )
+                    if k.zero_weight
+                    else "",
+                ],
+                form=True,
+                **_edges(i, len(m.kinds)),
+            )
+            for i, k in enumerate(m.kinds)
+        ]
         kinds.append(AddRow("kind", (), 0))
         self.kinds.set_words(kinds)
         executors = [x.name for x in m.executors]
         self.executors.set_words(self._list_rows("executor", executors))
-        self.instruments.set_words(self._list_rows("instrument", list(m.instruments)))
+        self.instruments.set_words(
+            self._list_rows("instrument", list(m.instruments))
+        )
         self.scopes.set_words(self._scope_rows(m))
         choices = None
         if m.variants:
             choices = executors
-        self.params.set_words(self._list_rows("variant_param", list(m.variant_params), choices))
+        self.params.set_words(
+            self._list_rows("variant_param", list(m.variant_params), choices)
+        )
         either = " " + self.tr("or") + " "
         both = " " + self.tr("and") + " "
-        slices = [WordRow("named_slice", ns.name, 0, [ns.name, either.join(
-            both.join([f"{e}/{a} = {v}" for e, a, v in g.states] + [f"{q} = {x}" for q, x in g.params])
-            for g in ns.groups)], form=True, **_edges(i, len(m.named_slices)))
-            for i, ns in enumerate(m.named_slices)]
+        slices = [
+            WordRow(
+                "named_slice",
+                ns.name,
+                0,
+                [
+                    ns.name,
+                    either.join(
+                        both.join(
+                            [f"{e}/{a} = {v}" for e, a, v in g.states]
+                            + [f"{q} = {x}" for q, x in g.params]
+                        )
+                        for g in ns.groups
+                    ),
+                ],
+                form=True,
+                **_edges(i, len(m.named_slices)),
+            )
+            for i, ns in enumerate(m.named_slices)
+        ]
         slices.append(AddRow("named_slice", (), 0))
         self.slices.set_words(slices)
         if keep:
             self.verticalScrollBar().setValue(scroll)
 
-
     def _show_start_hint(self, shown: bool) -> None:
-        """Show or hide the grey line on where to start in a project without variants."""
+        """Show or hide the grey line on where to start in a project without
+        variants."""
         if shown:
             self.start_hint.setText(translate("DictionaryPage", START_HINT))
             self.start_hint.show()
@@ -1632,7 +1925,8 @@ class DictionaryPage(Page):
             self.start_hint.hide()
 
     def _show_special(self, m) -> None:
-        """Fill the row of the existence axis and the batch scope; ``None`` empties it."""
+        """Fill the row of the existence axis and the batch scope; ``None``
+        empties it."""
         self.batch_box.blockSignals(True)
         self.batch_box.clear()
         if m is None:
@@ -1652,30 +1946,55 @@ class DictionaryPage(Page):
 
     @staticmethod
     def _entity_rows(m) -> list[WordRow | AddRow]:
-        """Entities, each with its axes and their values, an add row closing every level."""
+        """Entities, each with its axes and their values, an add row closing
+        every level."""
         rows: list[WordRow | AddRow] = []
         for i, e in enumerate(m.entities):
-            rows.append(WordRow("entity", e.name, 0, [e.name, "", "", ""],
-                                **_edges(i, len(m.entities))))
+            rows.append(
+                WordRow(
+                    "entity",
+                    e.name,
+                    0,
+                    [e.name, "", "", ""],
+                    **_edges(i, len(m.entities)),
+                )
+            )
             for j, a in enumerate(e.axes):
                 inherits = ", ".join(f"{se}/{sa}" for se, sa in a.inherit)
-                rows.append(WordRow("axis", (e.name, a.name), 1, ["", a.name, "", inherits],
-                                    **_edges(j, len(e.axes))))
+                rows.append(
+                    WordRow(
+                        "axis",
+                        (e.name, a.name),
+                        1,
+                        ["", a.name, "", inherits],
+                        **_edges(j, len(e.axes)),
+                    )
+                )
                 for k, v in enumerate(a.values):
-                    rows.append(WordRow("value", (e.name, a.name, v), 2, ["", "", v, ""],
-                                        **_edges(k, len(a.values))))
+                    rows.append(
+                        WordRow(
+                            "value",
+                            (e.name, a.name, v),
+                            2,
+                            ["", "", v, ""],
+                            **_edges(k, len(a.values)),
+                        )
+                    )
                 rows.append(AddRow("value", (e.name, a.name), 2))
             rows.append(AddRow("axis", (e.name,), 1))
         rows.append(AddRow("entity", (), 0))
         return rows
 
     @staticmethod
-    def _list_rows(what: str, names: list[str], executors: list[str] | None = None
-                   ) -> list[WordRow | AddRow]:
+    def _list_rows(
+        what: str, names: list[str], executors: list[str] | None = None
+    ) -> list[WordRow | AddRow]:
         """A flat list of words and its add row."""
         rows: list[WordRow | AddRow] = []
         for i, name in enumerate(names):
-            rows.append(WordRow(what, name, 0, [name], **_edges(i, len(names))))
+            rows.append(
+                WordRow(what, name, 0, [name], **_edges(i, len(names)))
+            )
         rows.append(AddRow(what, (), 0, executors))
         return rows
 
@@ -1689,22 +2008,34 @@ class DictionaryPage(Page):
             tag = ""
             if batch:
                 tag = translate("DictionaryPage", BATCH_TAG)
-            rows.append(WordRow("scope", s, 0, [s], removable=not batch, tag=tag,
-                                **_edges(i, len(scopes))))
+            rows.append(
+                WordRow(
+                    "scope",
+                    s,
+                    0,
+                    [s],
+                    removable=not batch,
+                    tag=tag,
+                    **_edges(i, len(scopes)),
+                )
+            )
         rows.append(AddRow("scope", (), 0))
         return rows
 
 
 class NumberDelegate(QStyledItemDelegate):
-    """Editor of a number cell: starts from the number itself (empty when not set); a commit is
-    handed to the page, the cell itself is not written (the page refills it after the edit)."""
+    """Editor of a number cell: starts from the number itself (empty when not
+    set); a commit is
+    handed to the page, the cell itself is not written (the page refills it
+    after the edit)."""
 
     def __init__(self, table: NumberTable) -> None:
         super().__init__(table)
         self.table = table
 
     def paint(self, painter, option, index) -> None:
-        # The stylesheet's ``::item`` rule drops the cell background: paint it first.
+        # The stylesheet's ``::item`` rule drops the cell background: paint it
+        # first.
         bg = index.data(Qt.ItemDataRole.BackgroundRole)
         if bg is not None:
             painter.fillRect(option.rect, bg)
@@ -1713,19 +2044,23 @@ class NumberDelegate(QStyledItemDelegate):
     def setEditorData(self, editor: QLineEdit, index: QModelIndex) -> None:  # noqa: N802 (Qt name)
         editor.setText(index.data(RAW) or "")
 
-    def setModelData(self, editor: QLineEdit, model, index: QModelIndex) -> None:  # noqa: N802 (Qt name)
+    def setModelData(  # noqa: N802 (Qt name)
+        self, editor: QLineEdit, model, index: QModelIndex
+    ) -> None:
         text = editor.text()
         if text.strip() == (index.data(RAW) or ""):
             return
         key = index.data(KEY)
-        # Later: the editor is still closing, the table is refilled after the edit.
+        # Later: the editor is still closing, the table is refilled after the
+        # edit.
         QTimer.singleShot(0, lambda: self.table.committed.emit(key, text))
 
 
 class NumberTable(Table):
     """A table of names and one number column that is edited in place.
 
-    :param name: the normalization table: ``kind_costs``, ``executor_coefficients``,
+    :param name: the normalization table: ``kind_costs``,
+        ``executor_coefficients``,
         ``scope_coefficients`` or ``axis_skip_prices``.
     """
 
@@ -1735,23 +2070,35 @@ class NumberTable(Table):
         super().__init__(headers, {len(headers) - 1})
         self.name = name
         self.setItemDelegateForColumn(len(headers) - 1, NumberDelegate(self))
-        self.setEditTriggers(QAbstractItemView.EditTrigger.DoubleClicked
-                             | QAbstractItemView.EditTrigger.SelectedClicked
-                             | QAbstractItemView.EditTrigger.EditKeyPressed
-                             | QAbstractItemView.EditTrigger.AnyKeyPressed)
-        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectItems)
+        self.setEditTriggers(
+            QAbstractItemView.EditTrigger.DoubleClicked
+            | QAbstractItemView.EditTrigger.SelectedClicked
+            | QAbstractItemView.EditTrigger.EditKeyPressed
+            | QAbstractItemView.EditTrigger.AnyKeyPressed
+        )
+        self.setSelectionBehavior(
+            QAbstractItemView.SelectionBehavior.SelectItems
+        )
         self.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
 
-    def set_numbers(self, rows: list[tuple[object, list[str], object, bool]]) -> None:
+    def set_numbers(
+        self, rows: list[tuple[object, list[str], object, bool]]
+    ) -> None:
         """Fill the table.
 
-        :param rows: ``(key, name cells, number or None, editable)``; ``None`` is a number not set.
+        :param rows: ``(key, name cells, number or None, editable)``; ``None``
+            is a number not set.
         """
         not_set = translate("DictionaryPage", NOT_SET)
-        self.set_rows([names + [not_set if x is None else i18n.number(fmt(x))]
-                       for _, names, x, _ in rows])
-        self.clearSelection()  # the selection tint would hide the mark of a number not set
+        self.set_rows(
+            [
+                names + [not_set if x is None else i18n.number(fmt(x))]
+                for _, names, x, _ in rows
+            ]
+        )
+        # the selection tint would hide the mark of a number not set
+        self.clearSelection()
         col = self.columnCount() - 1
         for r, (key, _, x, editable) in enumerate(rows):
             for c in range(self.columnCount()):
@@ -1766,13 +2113,22 @@ class NumberTable(Table):
 
     def row_of(self, key: object) -> int:
         """Row of a key; -1 when absent."""
-        return next((r for r in range(self.rowCount()) if self.item(r, 0).data(KEY) == key), -1)
+        return next(
+            (
+                r
+                for r in range(self.rowCount())
+                if self.item(r, 0).data(KEY) == key
+            ),
+            -1,
+        )
 
 
 class NormPage(Page):
-    """Normalization numbers, edited in place, and the list of variants with their calls.
+    """Normalization numbers, edited in place, and the list of variants with
+    their calls.
 
-    ``number_edited(table, key, text)`` is emitted when a number cell is committed (Enter or leaving
+    ``number_edited(table, key, text)`` is emitted when a number cell is
+    committed (Enter or leaving
     the cell); the window applies it and refills the page.
     """
 
@@ -1781,8 +2137,12 @@ class NormPage(Page):
     def __init__(self) -> None:
         super().__init__()
         self._project: Project | None = None
-        self.box.addWidget(label(self.tr("Normalization (numbers only)"), "h2"))
-        self.saved_note = label(translate("DictionaryPage", SAVED_NOTE), "note")
+        self.box.addWidget(
+            label(self.tr("Normalization (numbers only)"), "h2")
+        )
+        self.saved_note = label(
+            translate("DictionaryPage", SAVED_NOTE), "note"
+        )
         self.box.addWidget(self.saved_note)
         self.batch = label("", "note")
         self.box.addWidget(self.batch)
@@ -1793,7 +2153,9 @@ class NormPage(Page):
         self.box.addWidget(self.missing_label)
         left, right = self.columns()
         left.addWidget(label(self.tr("TRANSITION KINDS — COST"), "h3"))
-        self.costs = self._numbers(left, "kind_costs", [self.tr("Kind"), self.tr("Cost")])
+        self.costs = self._numbers(
+            left, "kind_costs", [self.tr("Kind"), self.tr("Cost")]
+        )
         left.addWidget(label(self.tr("CHECK PRICES"), "h3"))
         self.prices = self._numbers(
             left,
@@ -1802,9 +2164,13 @@ class NormPage(Page):
         )
         _end(left)
         right.addWidget(label(self.tr("EXECUTOR COEFFICIENTS"), "h3"))
-        self.exec_coef = self._numbers(right, "executor_coefficients", [self.tr("Executor"), "×"])
+        self.exec_coef = self._numbers(
+            right, "executor_coefficients", [self.tr("Executor"), "×"]
+        )
         right.addWidget(label(self.tr("SCOPE COEFFICIENTS"), "h3"))
-        self.scope_coef = self._numbers(right, "scope_coefficients", [self.tr("Scope"), "×"])
+        self.scope_coef = self._numbers(
+            right, "scope_coefficients", [self.tr("Scope"), "×"]
+        )
         right.addWidget(label(self.tr("UNCOUNTED ERRORS"), "h3"))
         self.errors = Table([self.tr("Group"), self.tr("Error")])
         right.addWidget(self.errors)
@@ -1820,7 +2186,9 @@ class NormPage(Page):
             ],
             {3},
         )
-        self.variants.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.variants.setSelectionMode(
+            QAbstractItemView.SelectionMode.SingleSelection
+        )
         self.variants.itemSelectionChanged.connect(self._variant_selected)
         self.box.addWidget(self.variants)
         self.calls_title = label("", "h3")
@@ -1839,18 +2207,25 @@ class NormPage(Page):
         self.box.addStretch(1)
 
     def _waiting_weight_row(self) -> None:
-        """The number field of ``labour_per_waiting_hour`` with its hint and its refusal line."""
+        """The number field of ``labour_per_waiting_hour`` with its hint and
+        its refusal line."""
         self._weight_text = ""
         self.waiting_weight = QLineEdit()
         self.waiting_weight.setObjectName("addField")
         self.waiting_weight.setPlaceholderText("0")
         self.waiting_weight.setMaximumWidth(90)
-        self.waiting_weight.editingFinished.connect(self._waiting_weight_edited)
+        self.waiting_weight.editingFinished.connect(
+            self._waiting_weight_edited
+        )
         row = QHBoxLayout()
         row.setSpacing(8)
-        row.addWidget(_form_label(translate("DictionaryPage", WAITING_WEIGHT_LABEL)))
+        row.addWidget(
+            _form_label(translate("DictionaryPage", WAITING_WEIGHT_LABEL))
+        )
         row.addWidget(self.waiting_weight)
-        row.addWidget(label(translate("DictionaryPage", WAITING_WEIGHT_HINT), "note"))
+        row.addWidget(
+            label(translate("DictionaryPage", WAITING_WEIGHT_HINT), "note")
+        )
         row.addStretch(1)
         self.box.addLayout(row)
         line = label("", "err")
@@ -1864,9 +2239,15 @@ class NormPage(Page):
             return
         self.number_edited.emit(WAITING_WEIGHT, None, text)
 
-    def _numbers(self, col: QVBoxLayout, name: str, headers: list[str]) -> NumberTable:
+    def _numbers(
+        self, col: QVBoxLayout, name: str, headers: list[str]
+    ) -> NumberTable:
         t = NumberTable(name, headers)
-        t.committed.connect(lambda key, text, name=name: self.number_edited.emit(name, key, text))
+        t.committed.connect(
+            lambda key, text, name=name: self.number_edited.emit(
+                name, key, text
+            )
+        )
         col.addWidget(t)
         line = label("", "err")
         line.hide()
@@ -1878,7 +2259,8 @@ class NormPage(Page):
         """Fill the page; ``None`` empties it.
 
         :param p: the project.
-        :param keep: after an edit of the same project: keep the chosen variant and the scroll place.
+        :param keep: after an edit of the same project: keep the chosen variant
+            and the scroll place.
         """
         chosen = self._chosen_code() if keep else None
         scroll = self.verticalScrollBar().value()
@@ -1888,32 +2270,65 @@ class NormPage(Page):
             self.batch.setText("")
             self._show_waiting_weight("")
             self.missing_label.hide()
-            for t in (self.costs, self.prices, self.exec_coef, self.scope_coef, self.errors, self.variants):
+            for t in (
+                self.costs,
+                self.prices,
+                self.exec_coef,
+                self.scope_coef,
+                self.errors,
+                self.variants,
+            ):
                 t.set_rows([])
             self._variant_selected()
             return
         n, m = p.norm, p.model
         batch = ""
         if n.batch_size is not None:
-            batch = self.tr("Batch size: {size}").format(size=i18n.number(fmt(n.batch_size)))
+            batch = self.tr("Batch size: {size}").format(
+                size=i18n.number(fmt(n.batch_size))
+            )
         self.batch.setText(batch)
         weight = n.labour_per_waiting_hour
         shown = i18n.number(fmt(weight))
-        self._show_waiting_weight(shown if WAITING_WEIGHT in p.data["normalization"] else "")
-        no_labour = {k.name for k in m.kinds if k.zero_weight or k.name in p.waiting}
-        self.costs.set_numbers([
-            (k.name, [k.name],
-             Decimal(0) if k.name in no_labour and k.name not in n.kind_costs
-             else n.kind_costs.get(k.name),
-             k.name not in no_labour)
-            for k in m.kinds])
-        self.prices.set_numbers([((e, a), [e, a], n.skip_prices.get((e, a)), True)
-                                 for e, a in check_axes(m)])
-        self.exec_coef.set_numbers([(x.name, [x.name], n.executor_coefficients.get(x.name), True)
-                                    for x in m.executors])
-        self.scope_coef.set_numbers([(s, [s], n.scope_coefficients.get(s), True) for s in m.scopes])
-        missing = sum(t.item(r, t.columnCount() - 1).data(RAW) == ""
-                      for t in self.number_tables() for r in range(t.rowCount()))
+        self._show_waiting_weight(
+            shown if WAITING_WEIGHT in p.data["normalization"] else ""
+        )
+        no_labour = {
+            k.name for k in m.kinds if k.zero_weight or k.name in p.waiting
+        }
+        self.costs.set_numbers(
+            [
+                (
+                    k.name,
+                    [k.name],
+                    Decimal(0)
+                    if k.name in no_labour and k.name not in n.kind_costs
+                    else n.kind_costs.get(k.name),
+                    k.name not in no_labour,
+                )
+                for k in m.kinds
+            ]
+        )
+        self.prices.set_numbers(
+            [
+                ((e, a), [e, a], n.skip_prices.get((e, a)), True)
+                for e, a in check_axes(m)
+            ]
+        )
+        self.exec_coef.set_numbers(
+            [
+                (x.name, [x.name], n.executor_coefficients.get(x.name), True)
+                for x in m.executors
+            ]
+        )
+        self.scope_coef.set_numbers(
+            [(s, [s], n.scope_coefficients.get(s), True) for s in m.scopes]
+        )
+        missing = sum(
+            t.item(r, t.columnCount() - 1).data(RAW) == ""
+            for t in self.number_tables()
+            for r in range(t.rowCount())
+        )
         text = plural(
             self.tr("%n number not set", "", missing),
             "%n number not set",
@@ -1922,12 +2337,22 @@ class NormPage(Page):
         )
         self.missing_label.setText(text)
         self.missing_label.setVisible(missing > 0)
-        self.errors.set_rows([[g, t] for g, texts in n.uncounted_errors.items() for t in texts] or [[DASH, ""]])
-        self.variants.set_rows([
-            [v.code, v.title, style.side_word(p.sides[v.code]), str(len(v.calls)),
-             v.out_of_comparison or ""]
-            for v in m.variants
-        ])
+        self.errors.set_rows(
+            [[g, t] for g, texts in n.uncounted_errors.items() for t in texts]
+            or [[DASH, ""]]
+        )
+        self.variants.set_rows(
+            [
+                [
+                    v.code,
+                    v.title,
+                    style.side_word(p.sides[v.code]),
+                    str(len(v.calls)),
+                    v.out_of_comparison or "",
+                ]
+                for v in m.variants
+            ]
+        )
         if m.variants:
             self.variants.selectRow(0)
         if chosen is not None:
@@ -1950,11 +2375,13 @@ class NormPage(Page):
         return [self.costs, self.prices, self.exec_coef, self.scope_coef]
 
     def number_table(self, name: str) -> NumberTable:
-        """The table of numbers by its normalization name, e.g. ``kind_costs``."""
+        """The table of numbers by its normalization name, e.g.
+        ``kind_costs``."""
         return next(t for t in self.number_tables() if t.name == name)
 
     def number_item(self, name: str, key: object):
-        """The number cell of a key (a name, or ``(entity, axis)`` for a skip price)."""
+        """The number cell of a key (a name, or ``(entity, axis)`` for a skip
+        price)."""
         t = self.number_table(name)
         return t.item(t.row_of(key), t.columnCount() - 1)
 
@@ -1996,8 +2423,13 @@ class NormPage(Page):
             self.calls.set_rows([])
             return
         v = self._project.model.variants[rows[0].row()]
-        title = self.tr("{code} · {title} — calls").format(code=v.code, title=v.title)
+        title = self.tr("{code} · {title} — calls").format(
+            code=v.code, title=v.title
+        )
         self.calls_title.setText(title)
-        self.calls.set_rows([[str(i), c.kind, c.executor, c.instrument, c.scope]
-                             for i, c in enumerate(v.calls, 1)])
-
+        self.calls.set_rows(
+            [
+                [str(i), c.kind, c.executor, c.instrument, c.scope]
+                for i, c in enumerate(v.calls, 1)
+            ]
+        )

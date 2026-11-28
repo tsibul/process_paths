@@ -1,4 +1,5 @@
-"""Tests of the AI request text, the six prompts, the JSON extraction and the AI scenario screen."""
+"""Tests of the AI request text, the six prompts, the JSON extraction and the
+AI scenario screen."""
 
 import os
 
@@ -108,7 +109,9 @@ Fix:
 
 
 def test_packaged_prompts_equal_docs_prompts():
-    assert PROMPTS_FILE.read_bytes() == (DOCS / "ai_prompts_en.md").read_bytes()
+    assert (
+        PROMPTS_FILE.read_bytes() == (DOCS / "ai_prompts_en.md").read_bytes()
+    )
 
 
 def test_parse_prompts_takes_number_name_note_and_text():
@@ -156,7 +159,10 @@ def test_prompt_two_names_steps_not_in_my_words():
 def test_prompt_three_takes_a_check_from_my_words():
     text = prompts()[2].text
     assert "If my words call an action a check, it is a check." in text
-    assert "A check changes an attribute of its own, not the state it looks at" in text
+    assert (
+        "A check changes an attribute of its own, not the state it looks at"
+        in text
+    )
     assert "Diagnosis and finding the cause are ordinary actions" not in text
 
 
@@ -173,7 +179,9 @@ def test_prompt_four_warns_about_added_steps():
 
 def test_prompt_four_scales_skip_price_to_the_fix():
     text = prompts()[3].text
-    assert "comparable to the work of fixing what the skip lets through" in text
+    assert (
+        "comparable to the work of fixing what the skip lets through" in text
+    )
 
 
 def test_prompt_one_requires_added_ways_to_differ_in_actions():
@@ -238,7 +246,9 @@ def test_many_remarks_are_cut_with_and_more():
     assert shown[:kept] == lines[:kept]
     assert shown[kept] == f"and {200 - kept} more"
     tail = f"and {200 - kept} more"
-    one_more = text.replace(tail, lines[kept] + "\n" + f"and {200 - kept - 1} more")
+    one_more = text.replace(
+        tail, lines[kept] + "\n" + f"and {200 - kept - 1} more"
+    )
     assert len(one_more) > PROMPT_LIMIT
 
 
@@ -250,7 +260,10 @@ def test_extract_bare_object():
 
 
 def test_extract_json_fence_with_chat_around():
-    text = 'Here is your file:\n```json\n{"a": {"b": 2}}\n```\nTell me if it loads.'
+    text = (
+        'Here is your file:\n```json\n{"a": {"b": 2}}\n```\nTell me if '
+        "it loads."
+    )
     assert extract_json(text) == '{"a": {"b": 2}}'
 
 
@@ -289,7 +302,10 @@ def test_ai_button_before_new_menu(win):
     assert texts[-2:] == ["Example", "Example: production"]
     assert "Ask AI" not in texts
     assert "Paste answer" not in texts
-    assert win.example_action.toolTip() == "Add the Example: Fix a leaking tap example"
+    assert (
+        win.example_action.toolTip()
+        == "Add the Example: Fix a leaking tap example"
+    )
     assert win.example_action.isEnabled()
 
 
@@ -299,14 +315,18 @@ def test_ai_button_before_new_menu(win):
 def test_button_row_fits_the_default_width(win):
     win.show()
     QApplication.processEvents()
-    right = win.more_menu_button.mapTo(win, win.more_menu_button.rect().topRight()).x()
+    right = win.more_menu_button.mapTo(
+        win, win.more_menu_button.rect().topRight()
+    ).x()
     assert right < win.width()
     assert win.width() >= 1100
     assert win.width() == max(1100, win.minimumSizeHint().width())
 
 
 def test_load_text_adds_project(win, store):
-    ok, message = win.load_text("Done:\n```json\n" + _example_text() + "\n```\n")
+    ok, message = win.load_text(
+        "Done:\n```json\n" + _example_text() + "\n```\n"
+    )
     assert ok
     assert message == "Loaded Change a bike tyre"
     assert win.project_names() == ["Change a bike tyre"]
@@ -316,12 +336,18 @@ def test_load_text_adds_project(win, store):
 
 
 NOTES = [
-    "Describe the job in one or two sentences, then copy the prompt into your AI chat.",
+    (
+        "Describe the job in one or two sentences, then copy the prompt "
+        "into your AI chat."
+    ),
     "Use it when you have agreed on the list of ways.",
     "Use it when you have agreed on the steps of each way.",
     "Use it when you have agreed on the actions and the checks.",
     "Use it when you have agreed who does what and how long it takes.",
-    "The program found problems in the file. Copy this prompt into the same chat.",
+    (
+        "The program found problems in the file. Copy this prompt into "
+        "the same chat."
+    ),
 ]
 TASK = "We change a bike tyre: patch the tube, fit a new tube, ask a shop."
 
@@ -359,7 +385,14 @@ def test_scenario_opens_at_step_one(win):
         "5. File",
         "6. Remarks",
     ]
-    assert _states(dlg) == ["current", "future", "future", "future", "future", "future"]
+    assert _states(dlg) == [
+        "current",
+        "future",
+        "future",
+        "future",
+        "future",
+        "future",
+    ]
     first = dlg.cards[0]
     assert first.note.text() == NOTES[0]
     assert first.prompt_view.isVisible()
@@ -413,7 +446,14 @@ def test_next_step_folds_the_done_step(win):
     dlg = _scenario(win)
     dlg.task.setPlainText(TASK)
     _copy_and_next(dlg, 1)
-    assert _states(dlg) == ["done", "current", "future", "future", "future", "future"]
+    assert _states(dlg) == [
+        "done",
+        "current",
+        "future",
+        "future",
+        "future",
+        "future",
+    ]
     first, second = dlg.cards[0], dlg.cards[1]
     assert first.mark.text() == "✓"
     assert first.summary.text() == TASK
@@ -426,7 +466,14 @@ def test_next_step_folds_the_done_step(win):
     second.copy_button.click()
     assert QGuiApplication.clipboard().text() == prompts()[1].text
     _copy_and_next(dlg, 2)
-    assert _states(dlg) == ["done", "done", "current", "future", "future", "future"]
+    assert _states(dlg) == [
+        "done",
+        "done",
+        "current",
+        "future",
+        "future",
+        "future",
+    ]
     assert dlg.cards[1].summary.text() == "Prompt copied"
     dlg.close()
 
@@ -445,7 +492,14 @@ def test_show_prompt_again_opens_and_copies(win):
     QGuiApplication.clipboard().setText("")
     first.copy_button.click()
     assert QGuiApplication.clipboard().text() == task_prompt(TASK)
-    assert _states(dlg) == ["done", "current", "future", "future", "future", "future"]
+    assert _states(dlg) == [
+        "done",
+        "current",
+        "future",
+        "future",
+        "future",
+        "future",
+    ]
     first.again_button.click()
     assert not first.prompt_view.isVisible()
     assert first.again_button.text() == "Show prompt again"
@@ -455,7 +509,14 @@ def test_show_prompt_again_opens_and_copies(win):
 def test_step_five_has_answer_field_and_load(win):
     dlg = _scenario(win)
     _to_step_five(dlg)
-    assert _states(dlg) == ["done", "done", "done", "done", "current", "future"]
+    assert _states(dlg) == [
+        "done",
+        "done",
+        "done",
+        "done",
+        "current",
+        "future",
+    ]
     fifth = dlg.cards[4]
     assert fifth.prompt_view.toPlainText() == prompts()[4].text
     assert dlg.answer.isVisible()
@@ -475,7 +536,14 @@ def test_load_without_json_stays_at_step_five(win, store):
     assert dlg.error.isVisible()
     assert dlg.error.text() == "No JSON object found in the text."
     assert dlg.error.objectName() == "err"
-    assert _states(dlg) == ["done", "done", "done", "done", "current", "future"]
+    assert _states(dlg) == [
+        "done",
+        "done",
+        "done",
+        "done",
+        "current",
+        "future",
+    ]
     assert store.list() == []
     dlg.close()
 
@@ -490,7 +558,9 @@ def test_refused_file_opens_step_six(win, store):
     assert _states(dlg) == ["done", "done", "done", "done", "done", "current"]
     assert dlg.cards[4].summary.text() == "Not accepted: 1 remark"
     sixth = dlg.cards[5]
-    expected = remarks_prompt(["kind Shut off water: unknown entity No such entity"])
+    expected = remarks_prompt(
+        ["kind Shut off water: unknown entity No such entity"]
+    )
     assert sixth.prompt_view.toPlainText() == expected
     sixth.copy_button.click()
     assert QGuiApplication.clipboard().text() == expected
@@ -506,7 +576,14 @@ def test_back_to_step_five_and_load_the_fixed_file(win, store):
     dlg.answer.setPlainText(_broken_text())
     dlg.load_button.click()
     dlg.back_button.click()
-    assert _states(dlg) == ["done", "done", "done", "done", "current", "future"]
+    assert _states(dlg) == [
+        "done",
+        "done",
+        "done",
+        "done",
+        "current",
+        "future",
+    ]
     assert dlg.answer.isVisible()
     assert dlg.answer.toPlainText() == ""
     dlg.answer.setPlainText("Fixed:\n```json\n" + _example_text() + "\n```\n")
@@ -529,7 +606,14 @@ def test_closed_scenario_keeps_its_place(win):
     assert not dlg.isVisible()
     again = win.ai_scenario()
     assert again is dlg
-    assert _states(again) == ["done", "current", "future", "future", "future", "future"]
+    assert _states(again) == [
+        "done",
+        "current",
+        "future",
+        "future",
+        "future",
+        "future",
+    ]
 
 
 def test_scenario_starts_anew_after_a_load(win):
@@ -539,4 +623,11 @@ def test_scenario_starts_anew_after_a_load(win):
     dlg.load_button.click()
     again = win.ai_scenario()
     assert again is not dlg
-    assert _states(again) == ["current", "future", "future", "future", "future", "future"]
+    assert _states(again) == [
+        "current",
+        "future",
+        "future",
+        "future",
+        "future",
+        "future",
+    ]

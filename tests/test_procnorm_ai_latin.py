@@ -1,4 +1,5 @@
-"""The customer's decision: the abbreviation for artificial intelligence is «AI» in Latin."""
+"""The customer's decision: the abbreviation for artificial intelligence is
+«AI» in Latin."""
 
 import re
 import xml.etree.ElementTree as ET
@@ -11,8 +12,11 @@ I18N = ROOT / "measure_twice" / "i18n"
 DATA = ROOT / "measure_twice" / "data"
 LANGUAGES = ("ru", "el")
 
-# The abbreviation as a whole word: Cyrillic ИИ, Greek ΤΝ, also «Τ.Ν.» and «Τ. Ν.».
-ABBREVIATION = re.compile(r"(?<!\w)(?:ИИ|ии|ΤΝ|Τ\.\s?Ν\.?)(?!\w)", re.IGNORECASE)
+# The abbreviation as a whole word: Cyrillic ИИ, Greek ΤΝ, also «Τ.Ν.» and «Τ.
+# Ν.».
+ABBREVIATION = re.compile(
+    r"(?<!\w)(?:ИИ|ии|ΤΝ|Τ\.\s?Ν\.?)(?!\w)", re.IGNORECASE
+)
 LATIN = re.compile(r"(?<!\w)AI(?!\w)")
 
 
@@ -45,7 +49,9 @@ def test_no_cyrillic_or_greek_abbreviation_in_ts(language):
 def test_no_cyrillic_or_greek_abbreviation_in_data(language):
     for path in _data_files(language):
         if path.exists():
-            assert not ABBREVIATION.search(path.read_text(encoding="utf-8")), path.name
+            assert not ABBREVIATION.search(path.read_text(encoding="utf-8")), (
+                path.name
+            )
 
 
 @pytest.mark.parametrize("language", LANGUAGES)

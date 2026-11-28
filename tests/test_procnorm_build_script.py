@@ -1,4 +1,5 @@
-"""Tests of `packaging/build.py`: the `.qm` files, the archive, the tools of each system."""
+"""Tests of `packaging/build.py`: the `.qm` files, the archive, the tools of
+each system."""
 
 import importlib.util
 import os
@@ -16,8 +17,11 @@ SCRIPT = ROOT / "packaging" / "build.py"
 
 @pytest.fixture(scope="module")
 def build():
-    # Loaded by path: the name `packaging` is taken by the library of the same name.
-    spec = importlib.util.spec_from_file_location("measure_twice_build", SCRIPT)
+    # Loaded by path: the name `packaging` is taken by the library of the same
+    # name.
+    spec = importlib.util.spec_from_file_location(
+        "measure_twice_build", SCRIPT
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -41,7 +45,9 @@ def test_archive_name(build, tmp_path):
 
 def test_lrelease_lies_next_to_python(build):
     linux = build.lrelease_path(Path("/p/.venv/bin/python"), "linux")
-    windows = build.lrelease_path(Path("C:/p/.venv/Scripts/python.exe"), "win32")
+    windows = build.lrelease_path(
+        Path("C:/p/.venv/Scripts/python.exe"), "win32"
+    )
     assert linux == Path("/p/.venv/bin/pyside6-lrelease")
     assert windows == Path("C:/p/.venv/Scripts/pyside6-lrelease.exe")
 
@@ -56,7 +62,9 @@ def test_compile_qm_makes_one_qm_per_ts(build, tmp_path):
     tool = build.lrelease_path(Path(sys.executable), sys.platform)
     if not tool.exists():
         pytest.skip("no pyside6-lrelease next to the interpreter")
-    built = build.compile_qm(ROOT / "measure_twice" / "i18n", tmp_path / "qm", tool)
+    built = build.compile_qm(
+        ROOT / "measure_twice" / "i18n", tmp_path / "qm", tool
+    )
     names = sorted(p.name for p in built)
     assert names == ["measure_twice_el.qm", "measure_twice_ru.qm"]
     assert all(p.stat().st_size > 0 for p in built)

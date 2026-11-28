@@ -1,4 +1,5 @@
-"""Tests of the user guide: the `More` menu item, the window, the files, the names in the text."""
+"""Tests of the user guide: the `More` menu item, the window, the files, the
+names in the text."""
 
 import os
 
@@ -21,7 +22,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "measure_twice" / "data"
 ITEM = {"en": "User guide", "ru": "Руководство", "el": "Οδηγός χρήσης"}
 HEADING = {"en": "user guide", "ru": "руководство", "el": "οδηγός χρήσης"}
-# The names of buttons, tabs and menu items the guide mentions, as the program has them.
+# The names of buttons, tabs and menu items the guide mentions, as the program
+# has them.
 NAMES = (
     "✦ Add with AI",
     "+ New ▾",
@@ -76,15 +78,20 @@ def store(tmp_path):
 
 
 def _window(store, tmp_path) -> MainWindow:
-    return MainWindow(store, QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat))
+    return MainWindow(
+        store, QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
+    )
 
 
 def _translations(code: str) -> dict[str, set[str]]:
-    """Source text to its shown texts: the source itself for English, else the `.ts` ones."""
+    """Source text to its shown texts: the source itself for English, else the
+    `.ts` ones."""
     if code == "en":
         return {}
     out: dict[str, set[str]] = {}
-    root = ET.parse(ROOT / "measure_twice" / "i18n" / f"measure_twice_{code}.ts").getroot()
+    root = ET.parse(
+        ROOT / "measure_twice" / "i18n" / f"measure_twice_{code}.ts"
+    ).getroot()
     for message in root.iter("message"):
         text = message.find("translation").text
         if text:
@@ -93,7 +100,9 @@ def _translations(code: str) -> dict[str, set[str]]:
 
 
 def _shown(code: str, source: str) -> set[str]:
-    texts = {source} if code == "en" else _translations(code).get(source, set())
+    texts = (
+        {source} if code == "en" else _translations(code).get(source, set())
+    )
     return {t.replace("&&", "&") for t in texts}
 
 
@@ -122,7 +131,9 @@ def test_window_text(lang, store, tmp_path):
 
 def test_guide_file_by_language():
     assert guide.guide_file("el") == DATA / "user_guide_el.md"
-    assert guide.guide_file("xx") == DATA / "user_guide_en.md"  # unknown: English
+    assert (
+        guide.guide_file("xx") == DATA / "user_guide_en.md"
+    )  # unknown: English
     assert guide.guide_file("ru") == DATA / "user_guide_ru.md"
     assert guide.guide_file("en") == DATA / "user_guide_en.md"
 
@@ -130,9 +141,15 @@ def test_guide_file_by_language():
 def test_files_in_build():
     for lang in i18n.LANGUAGES:
         assert (DATA / f"user_guide_{lang}.md").is_file()
-    assert not list((ROOT / "docs").glob("user_guide_*"))  # one copy, in the data folder
-    spec = (ROOT / "packaging" / "measure_twice.spec").read_text(encoding="utf-8")
-    assert '(PACKAGE / "data").iterdir()' in spec  # every file of the data folder goes in
+    assert not list(
+        (ROOT / "docs").glob("user_guide_*")
+    )  # one copy, in the data folder
+    spec = (ROOT / "packaging" / "measure_twice.spec").read_text(
+        encoding="utf-8"
+    )
+    assert (
+        '(PACKAGE / "data").iterdir()' in spec
+    )  # every file of the data folder goes in
 
 
 @pytest.mark.parametrize("code", list(i18n.LANGUAGES))
@@ -152,24 +169,30 @@ def test_names_match_program(code):
         assert _shown(code, source) & mentioned, source
 
 
-
-@pytest.mark.parametrize("code", [c for c in i18n.LANGUAGES if c != i18n.SOURCE])
+@pytest.mark.parametrize(
+    "code", [c for c in i18n.LANGUAGES if c != i18n.SOURCE]
+)
 def test_every_language_has_its_guide(code):
-    english = (DATA / f"user_guide_{i18n.SOURCE}.md").read_text(encoding="utf-8")
+    english = (DATA / f"user_guide_{i18n.SOURCE}.md").read_text(
+        encoding="utf-8"
+    )
     path = DATA / f"user_guide_{code}.md"
     assert path.is_file()
     assert path.read_text(encoding="utf-8") != english
     assert guide.guide_file(code) == path
 
 
-# The sentences of the Language section that said Greek shows the English guide.
+# The sentences of the Language section that said Greek shows the English
+# guide.
 FALLBACK = ("for Greek", "для греческого", "only in English", "английское")
 
 
 @pytest.mark.parametrize("code", list(i18n.LANGUAGES))
 def test_language_section_is_current(code):
     text = (DATA / f"user_guide_{code}.md").read_text(encoding="utf-8")
-    section = re.split(r"^## ", text, flags=re.M)[-1]  # Language is the last section
+    section = re.split(r"^## ", text, flags=re.M)[
+        -1
+    ]  # Language is the last section
     for name in i18n.LANGUAGES.values():
         assert name in section, name
     for phrase in FALLBACK:

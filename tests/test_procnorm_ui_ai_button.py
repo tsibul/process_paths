@@ -1,4 +1,5 @@
-"""The `✦ Create with AI` button of the top row: before `+ New`, bright, short in a cramped window."""
+"""The `✦ Create with AI` button of the top row: before `+ New`, bright, short
+in a cramped window."""
 
 import os
 
@@ -6,21 +7,33 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import (QApplication, QComboBox, QHBoxLayout, QPushButton,
-                               QStyleOptionComboBox)
+from PySide6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QHBoxLayout,
+    QPushButton,
+    QStyleOptionComboBox,
+)
 
 from measure_twice import i18n
 from measure_twice.store import Store
 from measure_twice.ui import app as app_module
 from measure_twice.ui.app import MainWindow
 
-FULL = {"en": "✦ Add with AI", "ru": "✦ Создать с AI", "el": "✦ Δημιουργία με AI"}
+FULL = {
+    "en": "✦ Add with AI",
+    "ru": "✦ Создать с AI",
+    "el": "✦ Δημιουργία με AI",
+}
 SHORT = "✦ AI"
 LEAST = 220  # the projects list at the window of 1100 px, px
 LONG = {
-    "en": "Fix a leaking kitchen tap in the flat on the fourth floor before the guests come",
-    "ru": "Починить подтекающий кран на кухне в квартире на четвёртом этаже до прихода гостей",
-    "el": "Επισκευή σταγόνας βρύσης κουζίνας στο διαμέρισμα του τέταρτου ορόφου πριν τους καλεσμένους",
+    "en": "Fix a leaking kitchen tap in the flat on the fourth floor "
+    "before the guests come",
+    "ru": "Починить подтекающий кран на кухне в квартире на четвёртом "
+    "этаже до прихода гостей",
+    "el": "Επισκευή σταγόνας βρύσης κουζίνας στο διαμέρισμα του τέταρτου "
+    "ορόφου πριν τους καλεσμένους",
 }
 
 
@@ -31,7 +44,8 @@ def app():
 
 @pytest.fixture
 def lang(app, tmp_path, request):
-    """The language of the test, its `.qm` built from the sources; English again after."""
+    """The language of the test, its `.qm` built from the sources; English
+    again after."""
     i18n.build_qm(out=tmp_path)
     i18n.apply_language(app, request.param, tmp_path)
     yield request.param
@@ -45,8 +59,12 @@ def store(tmp_path):
     s.close()
 
 
-def _window(store, tmp_path, width: int, name: str | None = None) -> MainWindow:
-    w = MainWindow(store, QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat))
+def _window(
+    store, tmp_path, width: int, name: str | None = None
+) -> MainWindow:
+    w = MainWindow(
+        store, QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
+    )
     if name is not None:
         w.new_project(name)
     w.resize(width, 700)
@@ -56,19 +74,31 @@ def _window(store, tmp_path, width: int, name: str | None = None) -> MainWindow:
 
 
 def _bar(win) -> QHBoxLayout:
-    return next(lay for lay in win.findChildren(QHBoxLayout) if lay.indexOf(win.projects) >= 0)
+    return next(
+        lay
+        for lay in win.findChildren(QHBoxLayout)
+        if lay.indexOf(win.projects) >= 0
+    )
 
 
 # ---------- place and look ----------
+
 
 def test_button_right_before_new(app, store, tmp_path):
     w = _window(store, tmp_path, 1100)
     try:
         bar = _bar(w)
         widgets = [bar.itemAt(i).widget() for i in range(bar.count())]
-        controls = [x for x in widgets if isinstance(x, (QComboBox, QPushButton))]
-        assert controls == [w.projects, w.ai_button, w.new_menu_button, w.more_menu_button,
-                            w.language_button]
+        controls = [
+            x for x in widgets if isinstance(x, (QComboBox, QPushButton))
+        ]
+        assert controls == [
+            w.projects,
+            w.ai_button,
+            w.new_menu_button,
+            w.more_menu_button,
+            w.language_button,
+        ]
         assert w.ai_button.text() == FULL["en"]
         assert w.ai_button.menu() is None
         assert w.ai_button.property("primary") is True
@@ -81,8 +111,13 @@ def test_ai_item_left_the_new_menu(app, store, tmp_path):
     w = _window(store, tmp_path, 1100)
     try:
         texts = [a.text() for a in w.new_menu.actions() if a.text()]
-        assert texts == ["Paste AI answer…", "From file…", "Empty", "Example",
-                         "Example: production"]
+        assert texts == [
+            "Paste AI answer…",
+            "From file…",
+            "Empty",
+            "Example",
+            "Example: production",
+        ]
         assert not hasattr(w, "ai_action")
     finally:
         w.close()
@@ -106,9 +141,15 @@ def test_button_opens_scenario(app, store, tmp_path, monkeypatch):
 
 # ---------- the row in three languages and three widths ----------
 
+
 def _row_whole(w: MainWindow) -> None:
     """Every button of the row whole and inside the window."""
-    for b in (w.ai_button, w.new_menu_button, w.more_menu_button, w.language_button):
+    for b in (
+        w.ai_button,
+        w.new_menu_button,
+        w.more_menu_button,
+        w.language_button,
+    ):
         assert b.width() >= b.sizeHint().width(), b.text()
         assert b.mapTo(w, b.rect().topRight()).x() < w.width(), b.text()
 
@@ -135,9 +176,12 @@ def test_short_label_only_when_cramped(app, lang, store, tmp_path, width):
         assert w.projects.width() >= LEAST
         if w.ai_button.text() == SHORT:
             assert w.ai_button.toolTip() == FULL[lang]
-            wider = w.ai_button.fontMetrics().horizontalAdvance(FULL[lang]) \
-                - w.ai_button.fontMetrics().horizontalAdvance(SHORT)
-            assert w.projects.width() - wider < LEAST  # the full one would not fit
+            wider = w.ai_button.fontMetrics().horizontalAdvance(
+                FULL[lang]
+            ) - w.ai_button.fontMetrics().horizontalAdvance(SHORT)
+            assert (
+                w.projects.width() - wider < LEAST
+            )  # the full one would not fit
     finally:
         w.close()
 
@@ -165,6 +209,7 @@ def test_label_comes_back_when_wider(app, store, tmp_path):
 
 
 # ---------- a long project name ----------
+
 
 def test_long_name_cut_whole_in_tooltip_and_open_list(app, store, tmp_path):
     w = _window(store, tmp_path, 760, LONG["en"])

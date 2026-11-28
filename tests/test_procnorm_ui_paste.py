@@ -7,7 +7,12 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import json
 
 import pytest
-from PySide6.QtWidgets import QApplication, QDialog, QPlainTextEdit, QPushButton
+from PySide6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QPlainTextEdit,
+    QPushButton,
+)
 
 from measure_twice.store import Store
 from measure_twice.ui import app as app_module
@@ -38,7 +43,8 @@ def win(app, store):
 
 @pytest.fixture
 def opened(monkeypatch):
-    """Replace the modal exec by a stub that records the window and runs a given action."""
+    """Replace the modal exec by a stub that records the window and runs a
+    given action."""
     log = {"dialogs": [], "act": None}
 
     def exec_(dialog):
@@ -52,7 +58,9 @@ def opened(monkeypatch):
 
 
 def _button(dialog, text) -> QPushButton:
-    return next(b for b in dialog.findChildren(QPushButton) if b.text() == text)
+    return next(
+        b for b in dialog.findChildren(QPushButton) if b.text() == text
+    )
 
 
 def _good() -> str:
@@ -73,7 +81,10 @@ def test_window_has_one_field_load_cancel(win, opened):
     win.paste_action.trigger()
     dialog = opened["dialogs"][0]
     assert len(dialog.findChildren(QPlainTextEdit)) == 1
-    assert sorted(b.text() for b in dialog.findChildren(QPushButton)) == ["Cancel", "Load"]
+    assert sorted(b.text() for b in dialog.findChildren(QPushButton)) == [
+        "Cancel",
+        "Load",
+    ]
 
 
 def test_text_without_json_shows_remark_and_adds_nothing(win, store, opened):

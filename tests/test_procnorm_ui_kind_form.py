@@ -1,5 +1,7 @@
-"""Tests of the kind form on the Dictionary tab, of the amber line about variants that got errors
-after a dictionary edit, and of the start hint of a project without variants."""
+"""Tests of the kind form on the Dictionary tab, of the amber line about
+variants that got errors
+after a dictionary edit, and of the start hint of a project without variants.
+"""
 
 import os
 
@@ -16,7 +18,8 @@ from PySide6.QtWidgets import QApplication
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
-# Made-up project: dough is kneaded, rested and baked in an oven that is heated first.
+# Made-up project: dough is kneaded, rested and baked in an oven that is heated
+# first.
 BAKERY = json.loads("""
 {
   "format": 1,
@@ -33,13 +36,18 @@ BAKERY = json.loads("""
     ]}
   ],
   "kinds": [
-    {"name": "Knead", "entity": "Dough", "axis": "state", "from": "raw", "to": "kneaded"},
-    {"name": "Rest", "entity": "Dough", "axis": "rested", "from": "no", "to": "yes",
+    {"name": "Knead", "entity": "Dough", "axis": "state", "from": "raw",
+        "to": "kneaded"},
+    {"name": "Rest", "entity": "Dough", "axis": "rested", "from": "no",
+        "to": "yes",
      "zero_weight": true, "zero_weight_note": "Only waiting"},
-    {"name": "Heat", "entity": "Oven", "axis": "heat", "from": "cold", "to": "hot"},
-    {"name": "Bake", "entity": "Dough", "axis": "state", "from": "kneaded", "to": "baked",
+    {"name": "Heat", "entity": "Oven", "axis": "heat", "from": "cold",
+        "to": "hot"},
+    {"name": "Bake", "entity": "Dough", "axis": "state", "from": "kneaded",
+        "to": "baked",
      "requires": [["Oven", "heat", "hot"]]},
-    {"name": "Probe", "entity": "Dough", "axis": "probed", "from": "no", "to": "yes",
+    {"name": "Probe", "entity": "Dough", "axis": "probed", "from": "no",
+        "to": "yes",
      "check": true}
   ],
   "executors": ["Baker", "Helper"],
@@ -50,12 +58,15 @@ BAKERY = json.loads("""
   "variants": [
     {"code": "B1", "title": "Plain", "side": "own", "task": "Bread",
      "params": {},
-     "calls": [["Knead", "Baker", "Hands", "Each"], ["Heat", "Baker", "Hands", "Each"],
+     "calls": [["Knead", "Baker", "Hands", "Each"], ["Heat", "Baker", "Hands",
+         "Each"],
                ["Bake", "Baker", "Hands", "Each"]]},
     {"code": "B2", "title": "Rested", "side": "other", "task": "Bread",
      "params": {},
-     "calls": [["Knead", "Baker", "Hands", "Each"], ["Rest", "Baker", "Hands", "Each"],
-               ["Heat", "Baker", "Hands", "Each"], ["Bake", "Baker", "Hands", "Each"]]},
+     "calls": [["Knead", "Baker", "Hands", "Each"], ["Rest", "Baker", "Hands",
+         "Each"],
+               ["Heat", "Baker", "Hands", "Each"], ["Bake", "Baker", "Hands",
+                   "Each"]]},
     {"code": "B3", "title": "Warm oven", "side": "own", "task": "Oven",
      "params": {},
      "calls": [["Heat", "Helper", "Hands", "Each"]]}
@@ -70,8 +81,11 @@ BAKERY = json.loads("""
 """)
 
 ZERO_NOTE = "Zero weight clears the cost of this kind."
-START_HINT = ("Start with entities, their axes and values. Then add kinds, executors, instruments "
-              "and scopes. Add variants on the Step chains tab.")
+START_HINT = (
+    "Start with entities, their axes and values. Then add kinds, "
+    "executors, instruments "
+    "and scopes. Add variants on the Step chains tab."
+)
 
 
 @pytest.fixture(scope="module")
@@ -133,7 +147,9 @@ def _click_add_kind(w):
     assert it is not None
     t = it.tableWidget()
     rect = t.visualItemRect(it)
-    QTest.mouseClick(t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center())
+    QTest.mouseClick(
+        t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center()
+    )
     _settle()
     form = page.kind_form()
     assert form is not None
@@ -171,6 +187,7 @@ def _kind_row(w, name):
 
 
 # ---------- opening ----------
+
 
 def test_add_kind_row_ends_kinds(win):
     page = win.dictionary
@@ -218,7 +235,9 @@ def test_edit_button_opens_filled_form_under_its_row(win):
     assert form.axis.currentText() == "state"
     assert form.source.currentText() == "kneaded"
     assert form.target.currentText() == "baked"
-    assert [row.values() for row in form.conditions()] == [("Oven", "heat", "hot")]
+    assert [row.values() for row in form.conditions()] == [
+        ("Oven", "heat", "hot")
+    ]
     assert _form_row(win) == _kind_row(win, "Bake") + 1
 
 
@@ -249,7 +268,9 @@ def test_one_form_at_a_time(win):
     _click_edit(win, "Bake")
     _click_edit(win, "Knead")
     t = win.dictionary.kinds
-    widgets = [r for r in range(t.rowCount()) if t.cellWidget(r, 0) is not None]
+    widgets = [
+        r for r in range(t.rowCount()) if t.cellWidget(r, 0) is not None
+    ]
     assert len(widgets) == 1
     assert win.dictionary.kind_form().name.text() == "Knead"
 
@@ -276,6 +297,7 @@ def test_esc_closes_form(win, store):
 
 
 # ---------- lists follow the choice ----------
+
 
 def test_axis_list_follows_entity(win):
     form = _click_add_kind(win)
@@ -312,7 +334,9 @@ def test_condition_rows_added_and_removed(win):
     assert rows[1].remove_button.text() == "✕"
     rows[1].remove_button.click()
     _settle()
-    assert [row.values() for row in form.conditions()] == [("Oven", "heat", "warm")]
+    assert [row.values() for row in form.conditions()] == [
+        ("Oven", "heat", "warm")
+    ]
 
 
 def test_form_row_grows_with_conditions(win):
@@ -327,6 +351,7 @@ def test_form_row_grows_with_conditions(win):
 
 
 # ---------- add and apply ----------
+
 
 def test_add_writes_kind_and_table(win, store):
     form = _click_add_kind(win)
@@ -346,8 +371,13 @@ def test_add_writes_kind_and_table(win, store):
     _settle()
     data = _data(store, win.current_id)
     assert data["kinds"][-1] == {
-        "name": "Cool", "entity": "Oven", "axis": "heat", "from": "hot", "to": "warm",
-        "requires": [["Dough", "state", "baked"]], "zero_weight": True,
+        "name": "Cool",
+        "entity": "Oven",
+        "axis": "heat",
+        "from": "hot",
+        "to": "warm",
+        "requires": [["Dough", "state", "baked"]],
+        "zero_weight": True,
         "zero_weight_note": "Oven cools alone",
     }
     assert win.dictionary.kind_form() is None
@@ -367,7 +397,11 @@ def test_add_plain_kind_writes_no_empty_parts(win, store):
     _settle()
     data = _data(store, win.current_id)
     assert data["kinds"][-1] == {
-        "name": "Warm up", "entity": "Oven", "axis": "heat", "from": "cold", "to": "warm",
+        "name": "Warm up",
+        "entity": "Oven",
+        "axis": "heat",
+        "from": "cold",
+        "to": "warm",
         "check": True,
     }
 
@@ -401,7 +435,10 @@ def test_apply_changes_kind_keeps_place(win, store):
     _settle()
     data = _data(store, win.current_id)
     assert [k["name"] for k in data["kinds"]] == names
-    assert _kind(data, "Bake")["requires"] == [["Oven", "heat", "warm"], ["Dough", "rested", "yes"]]
+    assert _kind(data, "Bake")["requires"] == [
+        ["Oven", "heat", "warm"],
+        ["Dough", "rested", "yes"],
+    ]
     assert win.dictionary.kind_form() is None
     cells = win.dictionary.kinds.texts()
     assert "Oven/heat = warm; Dough/rested = yes" in cells
@@ -432,6 +469,7 @@ def test_name_read_only_when_applying(win):
 
 
 # ---------- refusal ----------
+
 
 def test_refusal_keeps_form_open_with_contents(win, store):
     before = _data(store, win.current_id)
@@ -491,7 +529,10 @@ def test_cancel_clears_refusal(win):
 
 # ---------- amber line ----------
 
-AMBER = "2 paths have errors after this change: B1, B2. Fix them on the Step chains tab."
+AMBER = (
+    "2 paths have errors after this change: B1, B2. Fix them on the Step "
+    "chains tab."
+)
 
 
 def _break_bake(w):
@@ -537,7 +578,9 @@ def test_amber_line_one_path(win):
     form.submit_button.click()
     _settle()
     assert win.dictionary.amber_text() == (
-        "1 path has errors after this change: B2. Fix them on the Step chains tab.")
+        "1 path has errors after this change: B2. Fix them on the "
+        "Step chains tab."
+    )
 
 
 def test_amber_line_after_moving_first_value(win, store):
@@ -545,7 +588,9 @@ def test_amber_line_after_moving_first_value(win, store):
     _settle()
     assert set(store.get(win.current_id).errors) == {"B1", "B2", "B3"}
     assert win.dictionary.amber_text() == (
-        "3 paths have errors after this change: B1, B2, B3. Fix them on the Step chains tab.")
+        "3 paths have errors after this change: B1, B2, B3. Fix them "
+        "on the Step chains tab."
+    )
 
 
 def test_no_amber_line_after_edit_without_errors(win):
@@ -566,6 +611,7 @@ def test_amber_line_gone_on_other_project(win, store, tmp_path):
 
 
 # ---------- start hint ----------
+
 
 def test_start_hint_in_project_without_variants(empty):
     hint = empty.dictionary.start_hint

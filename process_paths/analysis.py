@@ -30,7 +30,9 @@ def dictionary_counts(model: Model) -> dict[str, object]:
         "axes": sum(len(e.axes) for e in model.entities),
         "values": sum(len(a.values) for e in model.entities for a in e.axes),
         "axes_by_entity": {e.name: len(e.axes) for e in model.entities},
-        "values_by_entity": {e.name: sum(len(a.values) for a in e.axes) for e in model.entities},
+        "values_by_entity": {
+            e.name: sum(len(a.values) for a in e.axes) for e in model.entities
+        },
         "kinds": len(model.kinds),
         "executors": len(model.executors),
         "instruments": len(model.instruments),
@@ -45,11 +47,16 @@ def duplicate_kinds(model: Model) -> list[tuple[str, str]]:
     :return: pairs of kind names.
     :rtype: list[tuple[str, str]]
     """
-    return [(a.name, b.name) for a, b in combinations(model.kinds, 2) if a.quadruple == b.quadruple]
+    return [
+        (a.name, b.name)
+        for a, b in combinations(model.kinds, 2)
+        if a.quadruple == b.quadruple
+    ]
 
 
 def decomposable_kinds(model: Model) -> list[tuple[str, list[str]]]:
-    """Find kinds repeated by a chain of two or more other kinds on the same axis.
+    """Find kinds repeated by a chain of two or more other kinds on the same
+    axis.
 
     :param model: the model.
     :return: ``(kind, chain of kind names)`` for each violation.
@@ -57,9 +64,13 @@ def decomposable_kinds(model: Model) -> list[tuple[str, list[str]]]:
     """
     found = []
     for k in model.kinds:
-        others = [o for o in model.kinds
-                  if o is not k and (o.entity, o.axis) == (k.entity, k.axis)
-                  and (o.source, o.target) != (k.source, k.target)]
+        others = [
+            o
+            for o in model.kinds
+            if o is not k
+            and (o.entity, o.axis) == (k.entity, k.axis)
+            and (o.source, o.target) != (k.source, k.target)
+        ]
         queue = deque([(k.source, [])])
         seen = {k.source}
         while queue:
@@ -84,7 +95,10 @@ def variant_counts(model: Model) -> list[tuple[str, str, int, int]]:
     :return: ``(code, title, transitions, kinds)`` rows.
     :rtype: list[tuple[str, str, int, int]]
     """
-    return [(v.code, v.title, len(v.calls), len({c.kind for c in v.calls})) for v in model.variants]
+    return [
+        (v.code, v.title, len(v.calls), len({c.kind for c in v.calls}))
+        for v in model.variants
+    ]
 
 
 def unused_kinds(model: Model) -> list[str]:
@@ -109,7 +123,8 @@ def identical_slices(model: Model) -> list[dict[str, object]]:
     """Find equal slices between pairs of variants.
 
     Slices are numbered from 0 (initial). ``full`` compares whole slices (only
-    possible with the same axes); ``common`` compares the axes both variants have.
+    possible with the same axes); ``common`` compares the axes both variants
+    have.
 
     :param model: the model.
     :return: rows ``{a, b, common_axes, full: [(i, j)], common: [(i, j)]}``.
@@ -128,16 +143,26 @@ def identical_slices(model: Model) -> list[dict[str, object]]:
                     part.append((i, j))
                     if same_axes:
                         full.append((i, j))
-        rows.append({"a": va.code, "b": vb.code, "common_axes": len(common),
-                     "full": full, "common": part})
+        rows.append(
+            {
+                "a": va.code,
+                "b": vb.code,
+                "common_axes": len(common),
+                "full": full,
+                "common": part,
+            }
+        )
     return rows
 
 
-def path_cost(model: Model, variant: Variant, batch: int = DEFAULT_BATCH) -> Decimal | None:
+def path_cost(
+    model: Model, variant: Variant, batch: int = DEFAULT_BATCH
+) -> Decimal | None:
     """Cost of a variant per one document.
 
     Each call costs the kind's cost for its instrument (or the kind's own cost)
-    times the executor factor; a call once per batch is divided by the batch size.
+    times the executor factor; a call once per batch is divided by the batch
+    size.
 
     :param model: the model.
     :param variant: the variant.
@@ -148,8 +173,11 @@ def path_cost(model: Model, variant: Variant, batch: int = DEFAULT_BATCH) -> Dec
     return calls_cost(model, variant.calls, batch)
 
 
-def calls_cost(model: Model, calls: tuple[Call, ...], batch: int = DEFAULT_BATCH) -> Decimal | None:
-    """Cost of a sequence of calls per one document, by the rules of :func:`path_cost`.
+def calls_cost(
+    model: Model, calls: tuple[Call, ...], batch: int = DEFAULT_BATCH
+) -> Decimal | None:
+    """Cost of a sequence of calls per one document, by the rules of
+    :func:`path_cost`.
 
     :param model: the model.
     :param calls: the calls.
@@ -194,7 +222,8 @@ def path_safety(model: Model, variant: Variant) -> int | None:
 
     :param model: the model.
     :param variant: the variant.
-    :return: the number, or ``None`` if a kind of the variant has no check flag.
+    :return: the number, or ``None`` if a kind of the variant has no check
+        flag.
     :rtype: int | None
     """
     flags = [model.kind(c.kind).check for c in variant.calls]
@@ -203,12 +232,15 @@ def path_safety(model: Model, variant: Variant) -> int | None:
     return sum(1 for f in flags if f)
 
 
-def cost_ranking(model: Model, sizes: tuple[int, ...] = BATCH_SIZES) -> dict[int, list[str]] | None:
+def cost_ranking(
+    model: Model, sizes: tuple[int, ...] = BATCH_SIZES
+) -> dict[int, list[str]] | None:
     """Order of variants by cost per document for each batch size.
 
     :param model: the model.
     :param sizes: batch sizes.
-    :return: ``{size: [codes, cheapest first]}``, or ``None`` if a cost is missing.
+    :return: ``{size: [codes, cheapest first]}``, or ``None`` if a cost is
+        missing.
     :rtype: dict[int, list[str]] | None
     """
     out = {}
@@ -224,8 +256,10 @@ def has_numbers(model: Model) -> bool:
     """:return: whether any cost, factor or check flag is set.
     :rtype: bool
     """
-    return any(k.cost is not None or k.instrument_costs or k.check is not None for k in model.kinds) \
-        or any(x.factor is not None for x in model.executors)
+    return any(
+        k.cost is not None or k.instrument_costs or k.check is not None
+        for k in model.kinds
+    ) or any(x.factor is not None for x in model.executors)
 
 
 def forbidden_hits(model: Model, text: str) -> list[str]:
@@ -240,4 +274,3 @@ def forbidden_hits(model: Model, text: str) -> list[str]:
     for phrase in model.forbidden_exceptions:
         low = low.replace(phrase.lower(), "")
     return [w for w in model.forbidden if w.lower() in low]
-

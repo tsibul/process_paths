@@ -1,4 +1,5 @@
-"""Tests of the project row: the label Comparing and the grey column of the project list."""
+"""Tests of the project row: the label Comparing and the grey column of the
+project list."""
 
 import os
 
@@ -25,26 +26,42 @@ NOW = datetime(2026, 11, 19, 12, 0, tzinfo=PLUS_2)
 
 # ---------- the text of the grey column ----------
 
+
 def test_note_this_year_shows_time():
-    assert project_note(6, "2026-11-18T12:32:00+00:00", NOW) == "6 ways · 18 Nov 14:32"
+    assert (
+        project_note(6, "2026-11-18T12:32:00+00:00", NOW)
+        == "6 ways · 18 Nov 14:32"
+    )
 
 
 def test_note_past_year_shows_year():
-    assert project_note(6, "2025-11-18T12:32:00+00:00", NOW) == "6 ways · 18 Nov 2025"
+    assert (
+        project_note(6, "2025-11-18T12:32:00+00:00", NOW)
+        == "6 ways · 18 Nov 2025"
+    )
 
 
 def test_note_one_way():
-    assert project_note(1, "2026-03-05T08:05:00+00:00", NOW) == "1 way · 5 Mar 10:05"
+    assert (
+        project_note(1, "2026-03-05T08:05:00+00:00", NOW)
+        == "1 way · 5 Mar 10:05"
+    )
 
 
 def test_note_utc_turns_local_across_midnight():
     now = datetime(2026, 11, 19, 12, 0, tzinfo=PLUS_3)
-    assert project_note(2, "2026-11-18T23:30:00+00:00", now) == "2 ways · 19 Nov 02:30"
+    assert (
+        project_note(2, "2026-11-18T23:30:00+00:00", now)
+        == "2 ways · 19 Nov 02:30"
+    )
 
 
 def test_note_local_year_decides():
     now = datetime(2026, 1, 2, 12, 0, tzinfo=PLUS_3)
-    assert project_note(2, "2025-12-31T22:30:00+00:00", now) == "2 ways · 1 Jan 01:30"
+    assert (
+        project_note(2, "2025-12-31T22:30:00+00:00", now)
+        == "2 ways · 1 Jan 01:30"
+    )
 
 
 def test_note_has_no_groups():
@@ -53,13 +70,15 @@ def test_note_has_no_groups():
 
 # ---------- the window ----------
 
+
 @pytest.fixture(scope="module")
 def app():
     return QApplication.instance() or QApplication([])
 
 
 class _MoscowTime(datetime):
-    """``datetime`` whose local zone is UTC+3, whatever zone the machine has."""
+    """``datetime`` whose local zone is UTC+3, whatever zone the machine
+    has."""
 
     @classmethod
     def now(cls, tz=None):
@@ -71,7 +90,8 @@ class _MoscowTime(datetime):
 
 @pytest.fixture
 def moscow(monkeypatch):
-    """Local time UTC+3 without summer time, set with no ``time.tzset``: Windows has none."""
+    """Local time UTC+3 without summer time, set with no ``time.tzset``:
+    Windows has none."""
     monkeypatch.setattr(tables, "datetime", _MoscowTime)
 
 
@@ -99,7 +119,9 @@ def win(app, moscow, clock, store):
 
 
 def _notes(w):
-    return [w.projects.itemData(i, NOTE_ROLE) for i in range(w.projects.count())]
+    return [
+        w.projects.itemData(i, NOTE_ROLE) for i in range(w.projects.count())
+    ]
 
 
 def test_label_is_comparing(win):
@@ -123,7 +145,10 @@ def test_list_draws_note_column(win):
 def test_every_row_has_its_note(win, clock):
     clock[0] = "2025-04-07T08:00:00+00:00"
     assert win.load_path(LAUNDRY)
-    assert sorted(_notes(win)) == ["3 ways · 6 Mar 2025", "3 ways · 7 Apr 2025"]
+    assert sorted(_notes(win)) == [
+        "3 ways · 6 Mar 2025",
+        "3 ways · 7 Apr 2025",
+    ]
 
 
 def test_note_follows_edit(win, clock):

@@ -1,12 +1,16 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The colours of the window in one place: a light and a dark set of tokens, the Qt stylesheet
+"""The colours of the window in one place: a light and a dark set of tokens,
+the Qt stylesheet
 and the palette made of them, the stored theme.
 
-Every colour of the window is a token here; a change of the look is a change of values in
-``LIGHT`` and ``DARK``. The module names of the tokens (``style.TEXT`` and so on) hold the set in
-use; :func:`use` switches them. Code reads them when it draws, so it takes ``style.TEXT``, never a
+Every colour of the window is a token here; a change of the look is a change of
+values in
+``LIGHT`` and ``DARK``. The module names of the tokens (``style.TEXT`` and so
+on) hold the set in
+use; :func:`use` switches them. Code reads them when it draws, so it takes
+``style.TEXT``, never a
 copy made at import.
 """
 
@@ -23,7 +27,8 @@ from PySide6.QtWidgets import QToolTip
 LIGHT = {
     "BG": "#FFFFFF",  # the window
     "FIELD": "#FFFFFF",  # fields, buttons, tables, lists
-    "SUB": "#FAFAFB",  # a quiet ground: disabled buttons, grey groups, empty cells
+    # a quiet ground: disabled buttons, grey groups, empty cells
+    "SUB": "#FAFAFB",
     "HEAD": "#FAFAFB",  # table headers
     "HOVER": "#FAFAFB",  # a row under the pointer
     "PANEL": "#F4F4F6",
@@ -42,8 +47,10 @@ LIGHT = {
     "SELECT_TEXT": "#18181B",
     "MISSING_BG": "#FEF3C7",  # a number cell not set
     "OFF": "#D4D4D8",  # an arrow that cannot move its word
-    "NOT_ALLOWED": "#6B6F80",  # disabled items; a kind not allowed here and its reason
-    # The amber line about variants that got errors after a dictionary edit: text, fill, edge.
+    # disabled items; a kind not allowed here and its reason
+    "NOT_ALLOWED": "#6B6F80",
+    # The amber line about variants that got errors after a dictionary edit:
+    # text, fill, edge.
     "AMBER_TEXT": "#92400E",
     "AMBER_BG": "#FFFBEB",
     "AMBER_EDGE": "#D97706",
@@ -51,7 +58,8 @@ LIGHT = {
     # Qt draws no shadow under an opaque popup, so the look rests on these two.
     "POPUP_BG": "#F5F6FF",
     "POPUP_BORDER": "#C7CBF5",
-    # Labour scale: (fill, text) of a step by the executor's place in the dictionary; status
+    # Labour scale: (fill, text) of a step by the executor's place in the
+    # dictionary; status
     # strip; grid.
     "SCALE_STEPS": (
         ("#6366F1", "#FFFFFF"),
@@ -63,12 +71,23 @@ LIGHT = {
     "SCALE_OPEN": "#F2B8B8",
     "SCALE_DONE": "#BBE5C8",
     "SCALE_GRID": "#F0F0F4",
-    # Line colours of the variants: neutral, without the green and red that mean good and bad.
-    "SERIES": ("#4F46E5", "#0284C7", "#9333EA", "#D97706", "#475569", "#0891B2", "#C026D3"),
+    # Line colours of the variants: neutral, without the green and red that
+    # mean good and bad.
+    "SERIES": (
+        "#4F46E5",
+        "#0284C7",
+        "#9333EA",
+        "#D97706",
+        "#475569",
+        "#0891B2",
+        "#C026D3",
+    ),
 }
 
-# The dark set: the mockup ``dark_theme.html`` of pp-marketing, a neutral dark blue. Window,
-# fields and menus differ in steps of lightness, so a menu stands out of a table without a shadow.
+# The dark set: the mockup ``dark_theme.html`` of pp-marketing, a neutral dark
+# blue. Window,
+# fields and menus differ in steps of lightness, so a menu stands out of a
+# table without a shadow.
 DARK = {
     "BG": "#14161F",
     "FIELD": "#1B1E2B",
@@ -107,7 +126,15 @@ DARK = {
     "SCALE_OPEN": "#9F4A4A",
     "SCALE_DONE": "#2F7A4B",
     "SCALE_GRID": "#262B40",
-    "SERIES": ("#A5B4FC", "#38BDF8", "#C084FC", "#F59E0B", "#94A3B8", "#22D3EE", "#E879F9"),
+    "SERIES": (
+        "#A5B4FC",
+        "#38BDF8",
+        "#C084FC",
+        "#F59E0B",
+        "#94A3B8",
+        "#22D3EE",
+        "#E879F9",
+    ),
 }
 
 # The names of the set in use; :func:`use` fills them in.
@@ -128,7 +155,9 @@ THEMES = ("system", "light", "dark")
 SYSTEM = "system"
 
 _dark = False
-_system: QPalette | None = None  # the palette of the system, as it was before ours
+_system: QPalette | None = (
+    None  # the palette of the system, as it was before ours
+)
 _ours: QPalette | None = None  # the palette this module gave the application
 
 
@@ -149,7 +178,8 @@ def is_dark() -> bool:
 
 @contextmanager
 def light() -> Iterator[None]:
-    """The light set for a while, whatever the window shows: for paper, such as the PDF report."""
+    """The light set for a while, whatever the window shows: for paper, such as
+    the PDF report."""
     was = _dark
     use(False)
     try:
@@ -159,7 +189,8 @@ def light() -> Iterator[None]:
 
 
 def read_theme(settings: QSettings | None) -> str:
-    """The stored theme: ``system``, ``light`` or ``dark``; ``system`` when none or unknown."""
+    """The stored theme: ``system``, ``light`` or ``dark``; ``system`` when
+    none or unknown."""
     stored = settings.value(THEME_KEY) if settings is not None else None
     return stored if stored in THEMES else SYSTEM
 
@@ -170,7 +201,8 @@ def write_theme(settings: QSettings, theme: str) -> None:
 
 
 def _system_palette(app: QGuiApplication) -> QPalette:
-    """The palette of the system: the one of the application, unless it is the one set here."""
+    """The palette of the system: the one of the application, unless it is the
+    one set here."""
     global _system
     now = app.palette()
     if _ours is None or _system is None or now != _ours:
@@ -181,7 +213,8 @@ def _system_palette(app: QGuiApplication) -> QPalette:
 def system_dark(app: QGuiApplication) -> bool:
     """Whether the system shows a dark theme.
 
-    The colour scheme of the system when Qt knows it, else the system palette: dark when its
+    The colour scheme of the system when Qt knows it, else the system palette:
+    dark when its
     window is darker than its text.
     """
     scheme = app.styleHints().colorScheme()
@@ -195,7 +228,8 @@ def system_dark(app: QGuiApplication) -> bool:
 
 
 def palette() -> QPalette:
-    """The palette of the tokens in use, every role set, so nothing of the system shows through."""
+    """The palette of the tokens in use, every role set, so nothing of the
+    system shows through."""
     roles = QPalette.ColorRole
     colours = {
         roles.Window: BG,
@@ -229,7 +263,8 @@ def palette() -> QPalette:
 
 
 def apply(app: QGuiApplication, theme: str) -> bool:
-    """Make a theme the look of the application: the tokens, its palette and the tooltips'.
+    """Make a theme the look of the application: the tokens, its palette and
+    the tooltips'.
 
     :param app: the application.
     :param theme: ``system``, ``light`` or ``dark``.
@@ -243,8 +278,11 @@ def apply(app: QGuiApplication, theme: str) -> bool:
         dark = system_dark(app)
     else:
         dark = theme == "dark"
-        # The system then draws its own parts, such as the window frame, in the same scheme.
-        hints.setColorScheme(Qt.ColorScheme.Dark if dark else Qt.ColorScheme.Light)
+        # The system then draws its own parts, such as the window frame, in the
+        # same scheme.
+        hints.setColorScheme(
+            Qt.ColorScheme.Dark if dark else Qt.ColorScheme.Light
+        )
         _system_palette(app)  # kept for a later return to the system theme
     use(dark)
     ours = palette()
@@ -254,9 +292,9 @@ def apply(app: QGuiApplication, theme: str) -> bool:
     return dark
 
 
-
 def side_name(side: str) -> str:
-    """``Ours`` or ``Theirs`` in the language of the window; an unknown side as it is."""
+    """``Ours`` or ``Theirs`` in the language of the window; an unknown side as
+    it is."""
     if side == "own":
         return QCoreApplication.translate("Side", "Ours")
     if side == "other":
@@ -265,7 +303,8 @@ def side_name(side: str) -> str:
 
 
 def side_word(side: str) -> str:
-    """The stored word ``own`` or ``other`` as the Variants table shows it, in the language of the
+    """The stored word ``own`` or ``other`` as the Variants table shows it, in
+    the language of the
     window; an unknown side as it is."""
     if side == "own":
         return QCoreApplication.translate("Side", "own")
@@ -276,14 +315,17 @@ def side_word(side: str) -> str:
 
 def side_text(side: str) -> str:
     """The side with its mark: ``● Ours`` or ``○ Theirs``."""
-    return f"{SIDE_MARK[side]} {side_name(side)}" if side in SIDE_MARK else side
+    return (
+        f"{SIDE_MARK[side]} {side_name(side)}" if side in SIDE_MARK else side
+    )
 
 
 def stylesheet() -> str:
     """The Qt stylesheet of the tokens in use."""
     return f"""
 QWidget {{ background: {BG}; color: {TEXT}; font-size: 15px; }}
-QMainWindow, QScrollArea, QScrollArea > QWidget > QWidget {{ background: {BG}; }}
+QMainWindow, QScrollArea, QScrollArea > QWidget > QWidget {{ background: {BG};
+    }}
 QLabel {{ background: transparent; }}
 
 QLineEdit,
@@ -303,15 +345,18 @@ QToolTip {{
 
 QLabel#title {{ font-size: 18px; font-weight: 700; }}
 QLabel#h2 {{ font-size: 17px; font-weight: 700; }}
-QLabel#h3 {{ font-size: 13px; font-weight: 600; color: {TEXT2}; padding-top: 14px; }}
+QLabel#h3 {{ font-size: 13px; font-weight: 600; color: {TEXT2};
+    padding-top: 14px; }}
 QLabel#note {{ font-size: 13px; color: {TEXT2}; }}
 QLabel#err {{ color: {ERR}; font-weight: 600; }}
 QFrame#bar {{ background: {BG}; }}
-QPushButton {{ background: {FIELD}; color: {TEXT}; border: 1px solid {BORDER}; border-radius: 6px;
+QPushButton {{ background: {FIELD}; color: {TEXT}; border: 1px solid {BORDER};
+    border-radius: 6px;
               padding: 5px 12px; }}
 QPushButton:hover {{ border-color: {ACCENT_FG}; }}
 QPushButton:disabled {{ color: {TEXT2}; background: {SUB}; }}
-QPushButton[primary="true"] {{ background: {ACCENT}; color: {ON_ACCENT}; border-color: {ACCENT}; }}
+QPushButton[primary="true"] {{ background: {ACCENT}; color: {ON_ACCENT};
+    border-color: {ACCENT}; }}
 
 QPushButton[primary="true"]:disabled {{
   background: {SUB};
@@ -319,7 +364,8 @@ QPushButton[primary="true"]:disabled {{
   border-color: {BORDER};
 }}
 
-QPushButton:checked {{ border-color: {ACCENT_FG}; color: {ACCENT_FG}; font-weight: 600; }}
+QPushButton:checked {{ border-color: {ACCENT_FG}; color: {ACCENT_FG};
+    font-weight: 600; }}
 
 QPushButton#menuButton::menu-indicator {{
   image: none;
@@ -379,14 +425,19 @@ QTabBar::tab:selected {{
   border-bottom: 2px solid {ACCENT_FG};
   font-weight: 600;
 }}
-QTableWidget {{ background: {FIELD}; border: 1px solid {BORDER}; border-radius: {RADIUS};
-               gridline-color: {BORDER}; selection-background-color: {SELECT_BG};
+QTableWidget {{ background: {FIELD}; border: 1px solid {BORDER};
+    border-radius: {RADIUS};
+               gridline-color: {BORDER};
+                   selection-background-color: {SELECT_BG};
                selection-color: {SELECT_TEXT}; outline: 0; }}
 QTableWidget::item {{ padding: 2px 8px; border-bottom: 1px solid {BORDER}; }}
-QHeaderView {{ background: {HEAD}; border: none; border-top-left-radius: {RADIUS};
+QHeaderView {{ background: {HEAD}; border: none;
+    border-top-left-radius: {RADIUS};
               border-top-right-radius: {RADIUS}; }}
-QHeaderView::section {{ background: {HEAD}; color: {TEXT2}; font-size: 13px; font-weight: 600;
-                       padding: 6px 8px; border: none; border-bottom: 1px solid {BORDER}; }}
+QHeaderView::section {{ background: {HEAD}; color: {TEXT2}; font-size: 13px;
+    font-weight: 600;
+                       padding: 6px 8px; border: none;
+                           border-bottom: 1px solid {BORDER}; }}
 QTreeWidget {{
   background: {FIELD};
   border: 1px solid {BORDER};
@@ -395,28 +446,38 @@ QTreeWidget {{
 }}
 QTreeWidget::item {{ padding: 8px 8px; border-bottom: 1px solid {BORDER}; }}
 QTreeWidget::item:hover {{ background: {HOVER}; }}
-QFrame#group {{ background: {TINT}; border: none; border-bottom: 1px solid {BORDER}; }}
+QFrame#group {{ background: {TINT}; border: none;
+    border-bottom: 1px solid {BORDER}; }}
 QFrame#group[grey="true"] {{ background: {SUB}; }}
 QLabel#groupTitle {{ font-size: 14px; font-weight: 700; }}
 QFrame#group[grey="true"] QLabel#groupTitle {{ color: {TEXT2}; }}
 QLabel#groupNote {{ font-size: 13px; color: {TEXT2}; }}
-QFrame#steps {{ background: {SUB}; border: none; border-bottom: 1px solid {BORDER}; }}
+QFrame#steps {{ background: {SUB}; border: none;
+    border-bottom: 1px solid {BORDER}; }}
 QLabel#skipped {{ font-size: 13px; color: {TEXT}; }}
 QPushButton#small {{ font-size: 13px; padding: 3px 10px; }}
-QPushButton#icon {{ font-size: 13px; padding: 0; min-width: 26px; max-width: 26px; min-height: 22px;
+QPushButton#icon {{ font-size: 13px; padding: 0; min-width: 26px;
+    max-width: 26px; min-height: 22px;
                    max-height: 22px; }}
 QComboBox#pick {{ font-size: 13px; padding: 2px 6px; min-width: 0; }}
-QFrame#viewHead {{ background: {TINT}; border: 1px solid {BORDER}; border-bottom: none;
-                  border-top-left-radius: {RADIUS}; border-top-right-radius: {RADIUS}; }}
+QFrame#viewHead {{ background: {TINT}; border: 1px solid {BORDER};
+    border-bottom: none;
+                  border-top-left-radius: {RADIUS};
+                      border-top-right-radius: {RADIUS}; }}
 QFrame#grid {{ background: {FIELD}; border: 1px solid {BORDER}; }}
-QFrame#hc {{ background: {HEAD}; border: none; border-bottom: 1px solid {BORDER};
+QFrame#hc {{ background: {HEAD}; border: none;
+    border-bottom: 1px solid {BORDER};
             border-left: 1px solid {BORDER}; }}
-QFrame#hc[own="true"], QFrame#cell[own="true"] {{ border-left: 3px solid {ACCENT_FG}; }}
-QFrame#cell {{ background: {FIELD}; border: none; border-bottom: 1px solid {BORDER};
+QFrame#hc[own="true"],
+    QFrame#cell[own="true"] {{ border-left: 3px solid {ACCENT_FG}; }}
+QFrame#cell {{ background: {FIELD}; border: none;
+    border-bottom: 1px solid {BORDER};
               border-left: 1px solid {BORDER}; }}
-QFrame#empty {{ background: {SUB}; border: none; border-bottom: 1px solid {BORDER};
+QFrame#empty {{ background: {SUB}; border: none;
+    border-bottom: 1px solid {BORDER};
                border-left: 1px solid {BORDER}; }}
-QLabel#sn {{ color: {TEXT2}; padding-top: 8px; border-bottom: 1px solid {BORDER}; }}
+QLabel#sn {{ color: {TEXT2}; padding-top: 8px;
+    border-bottom: 1px solid {BORDER}; }}
 QLabel#colCode {{ font-weight: 700; }}
 QLabel#cellKind {{ font-size: 13px; color: {TEXT2}; }}
 QLabel#pill {{
@@ -426,16 +487,22 @@ QLabel#pill {{
   border-radius: 8px;
   padding: 0 6px;
 }}
-QFrame#pathList {{ background: {FIELD}; border: 1px solid {BORDER}; border-radius: {RADIUS}; }}
-QLabel#listHead {{ background: {HEAD}; font-size: 13px; font-weight: 700; padding: 6px 10px;
-                  border-bottom: 1px solid {BORDER}; border-top-left-radius: {RADIUS};
+QFrame#pathList {{ background: {FIELD}; border: 1px solid {BORDER};
+    border-radius: {RADIUS}; }}
+QLabel#listHead {{ background: {HEAD}; font-size: 13px; font-weight: 700;
+    padding: 6px 10px;
+                  border-bottom: 1px solid {BORDER};
+                      border-top-left-radius: {RADIUS};
                   border-top-right-radius: {RADIUS}; }}
-QFrame#path {{ background: {FIELD}; border: none; border-bottom: 1px solid {BORDER}; }}
+QFrame#path {{ background: {FIELD}; border: none;
+    border-bottom: 1px solid {BORDER}; }}
 QFrame#path[own="true"] {{ border-left: 3px solid {ACCENT_FG}; }}
 QFrame#path[cur="true"] {{ background: {TINT}; }}
 QFrame#path[grey="true"] QLabel#pathTitle {{ color: {TEXT2}; }}
 QLabel#warn {{ font-size: 13px; color: {WARN}; }}
-QLineEdit#chainCode, QLineEdit#chainTitle {{ font-size: 16px; border: 1px solid transparent; background: transparent; padding: 2px 4px; }}
+QLineEdit#chainCode, QLineEdit#chainTitle {{ font-size: 16px;
+    border: 1px solid transparent; background: transparent; padding: 2px 4px;
+    }}
 QLineEdit#chainCode {{ font-weight: 700; }}
 QLineEdit#chainCode:hover,
 QLineEdit#chainTitle:hover,
@@ -444,10 +511,14 @@ QLineEdit#chainTitle:focus {{
   border-color: {BORDER};
   background: {FIELD};
 }}
-QFrame#offer {{ background: {TINT}; border: none; border-left: 3px solid {ACCENT_FG}; }}
-QFrame#remarks {{ background: {FIELD}; border: 1px solid {ERR}; border-radius: {RADIUS}; }}
-QFrame#remarks QPlainTextEdit {{ border: 1px solid {BORDER}; border-radius: 6px; background: {SUB}; }}
-QStatusBar {{ background: {BG}; color: {TEXT2}; font-size: 13px; border-top: 1px solid {BORDER}; }}
+QFrame#offer {{ background: {TINT}; border: none;
+    border-left: 3px solid {ACCENT_FG}; }}
+QFrame#remarks {{ background: {FIELD}; border: 1px solid {ERR};
+    border-radius: {RADIUS}; }}
+QFrame#remarks QPlainTextEdit {{ border: 1px solid {BORDER};
+    border-radius: 6px; background: {SUB}; }}
+QStatusBar {{ background: {BG}; color: {TEXT2}; font-size: 13px;
+    border-top: 1px solid {BORDER}; }}
 QScrollBar {{ background: {SUB}; }}
 
 QFrame#aiTop {{

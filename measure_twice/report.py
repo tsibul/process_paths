@@ -1,18 +1,25 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""PDF report of the comparison: answer, steps and assumptions pages, A4 landscape.
+"""PDF report of the comparison: answer, steps and assumptions pages, A4
+landscape.
 
-The report is built in two passes. :func:`pages` lays every page out as plain data: positioned
-lines of text and rules, in points, already wrapped to their boxes, and the boxes of the charts.
-:func:`write` draws that list into a PDF file with ``QPdfWriter`` and ``QPainter``. Only Qt is
-used. The charts are painted by the code of the window, in vectors, laid out as on a screen and
+The report is built in two passes. :func:`pages` lays every page out as plain
+data: positioned
+lines of text and rules, in points, already wrapped to their boxes, and the
+boxes of the charts.
+:func:`write` draws that list into a PDF file with ``QPdfWriter`` and
+``QPainter``. Only Qt is
+used. The charts are painted by the code of the window, in vectors, laid out as
+on a screen and
 scaled to their boxes.
 
-Fonts are sized in pixels and the writer runs at 72 dots per inch, so a pixel is a point both
+Fonts are sized in pixels and the writer runs at 72 dots per inch, so a pixel
+is a point both
 when the text is measured and when it is drawn.
 
-The texts are written in the language of the window: each line and cell is translated when
+The texts are written in the language of the window: each line and cell is
+translated when
 it is laid out.
 """
 
@@ -25,9 +32,25 @@ from pathlib import Path
 from typing import Iterable
 
 from PySide6.QtCore import QMarginsF, QRectF, QSizeF, Qt
-from PySide6.QtGui import QFont, QFontMetricsF, QPageLayout, QPageSize, QPainter, QPdfWriter, QPen
+from PySide6.QtGui import (
+    QFont,
+    QFontMetricsF,
+    QPageLayout,
+    QPageSize,
+    QPainter,
+    QPdfWriter,
+    QPen,
+)
 
-from measure_twice.calc import Comparison, Point, Row, compare, fmt, groups, series
+from measure_twice.calc import (
+    Comparison,
+    Point,
+    Row,
+    compare,
+    fmt,
+    groups,
+    series,
+)
 from measure_twice.export import _group_name, _header, _row, number
 from measure_twice.i18n import shown
 from measure_twice.message import QT_TRANSLATE_NOOP, fill, joined
@@ -60,24 +83,33 @@ PAD = 3  # padding of a table cell, points
 GAP = 8  # space between blocks, points
 COLUMN_GAP = 24  # space between the two ways of a steps page, points
 RULE_WIDTH = 0.5
-CHART_WIDTH = 1000  # charts are laid out as on a screen this wide, pixels, then scaled
+CHART_WIDTH = (
+    1000  # charts are laid out as on a screen this wide, pixels, then scaled
+)
 SCALE = "scale"  # kind of chart: the labour scale
 
 SEP = " · "
 TASK = QT_TRANSLATE_NOOP("Report", "Task: {task}")
-SAME_UNIT = QT_TRANSLATE_NOOP("Report", "Risk left is in the same unit as labour.")
+SAME_UNIT = QT_TRANSLATE_NOOP(
+    "Report", "Risk left is in the same unit as labour."
+)
 REASON = QT_TRANSLATE_NOOP("Report", "Reason: {reason}")
 EXECUTOR_COEFFICIENTS = QT_TRANSLATE_NOOP("Report", "Executor coefficients")
 SCOPE_COEFFICIENTS = QT_TRANSLATE_NOOP("Report", "Scope coefficients")
 CHECK_PRICES = QT_TRANSLATE_NOOP("Report", "Check prices")
-CHECK_PRICE_NOTE = QT_TRANSLATE_NOOP("Report", 
-    "Check price is added to Risk left when a way does not do the check.")
-WAITING_WEIGHT = QT_TRANSLATE_NOOP("Report", "Labour per hour of waiting: {value}")
+CHECK_PRICE_NOTE = QT_TRANSLATE_NOOP(
+    "Report",
+    "Check price is added to Risk left when a way does not do the check.",
+)
+WAITING_WEIGHT = QT_TRANSLATE_NOOP(
+    "Report", "Labour per hour of waiting: {value}"
+)
 
 
 @dataclass
 class Text:
-    """One line of text in its box, points from the top left corner of the page.
+    """One line of text in its box, points from the top left corner of the
+    page.
 
     :ivar x: left edge of the box.
     :ivar y: top edge of the box.
@@ -110,16 +142,19 @@ class Rule:
 
 @dataclass
 class Chart:
-    """A chart of the ``Comparison`` tab in its box, points from the top left corner of the page.
+    """A chart of the ``Comparison`` tab in its box, points from the top left
+    corner of the page.
 
     :ivar x: left edge of the box.
     :ivar y: top edge of the box.
     :ivar width: width of the box.
     :ivar height: height of the box; the chart keeps its proportions.
-    :ivar kind: a kind of line chart of :mod:`measure_twice.ui.line_charts`, or ``"scale"``.
+    :ivar kind: a kind of line chart of :mod:`measure_twice.ui.line_charts`, or
+        ``"scale"``.
     :ivar task: the task of the group of ways.
     :ivar rows: the ways drawn, in the order of the table.
-    :ivar points: points of each way: point 0, then the steps from :func:`series`.
+    :ivar points: points of each way: point 0, then the steps from
+        :func:`series`.
     :ivar size: width and height the chart is laid out at, screen pixels.
     :ivar project: the project the chart is drawn from.
     """
@@ -196,7 +231,8 @@ def _split_word(word: str, f: QFont, width: float) -> list[str]:
 
 
 def wrap(text: str, f: QFont, width: float) -> list[str]:
-    """Lines of a text that fit a width: cut between words, a too long word cut inside.
+    """Lines of a text that fit a width: cut between words, a too long word cut
+    inside.
 
     :param text: the text; line breaks in it start new lines.
     :param f: the font.
@@ -222,7 +258,8 @@ def wrap(text: str, f: QFont, width: float) -> list[str]:
 
 
 def _fit(natural: list[float], width: float) -> list[float]:
-    """Column widths: the natural ones when they fit, else the widest ones cut to one cap."""
+    """Column widths: the natural ones when they fit, else the widest ones cut
+    to one cap."""
     if sum(natural) <= width:
         return natural
     rest, count = width, len(natural)
@@ -236,7 +273,8 @@ def _fit(natural: list[float], width: float) -> list[float]:
 
 
 class _Flow:
-    """Pages of one kind filled from the top down; a new page starts when one is full."""
+    """Pages of one kind filled from the top down; a new page starts when one
+    is full."""
 
     def __init__(self, kind: str, heading: str) -> None:
         self.kind = kind
@@ -262,31 +300,45 @@ class _Flow:
         return self.y + height <= BOTTOM
 
     def lines(self, text: str, size: int = BODY, bold: bool = False) -> None:
-        """A wrapped paragraph over the whole width, in the language of the window."""
+        """A wrapped paragraph over the whole width, in the language of the
+        window."""
         text = shown(text)
         f = font(size, bold)
         h = line_height(f)
         for line in wrap(text, f, CONTENT_WIDTH):
             if not self.room(h):
                 self.new_page()
-            self.page.texts.append(Text(MARGIN, self.y, CONTENT_WIDTH, h, line, size, bold))
+            self.page.texts.append(
+                Text(MARGIN, self.y, CONTENT_WIDTH, h, line, size, bold)
+            )
             self.y += h
 
-    def table(self, header: list[str], body: list[list[str] | tuple[str, bool]],
-              widths: list[float] | None = None, rules: bool = True,
-              grey: list[set[int]] | None = None) -> None:
-        """A table in the language of the window; the header is repeated on every page it
+    def table(
+        self,
+        header: list[str],
+        body: list[list[str] | tuple[str, bool]],
+        widths: list[float] | None = None,
+        rules: bool = True,
+        grey: list[set[int]] | None = None,
+    ) -> None:
+        """A table in the language of the window; the header is repeated on
+        every page it
         takes.
 
         :param header: column names, bold.
-        :param body: rows: a list of cells, or ``(text, bold)`` for a line over all columns.
+        :param body: rows: a list of cells, or ``(text, bold)`` for a line over
+            all columns.
         :param widths: column widths; by default they follow the texts.
         :param rules: thin lines under the header and between rows.
         :param grey: for each body row, the columns written in grey.
         """
         header = [shown(c) for c in header]
-        body = [[shown(c) for c in r] if isinstance(r, list) else (shown(r[0]), r[1])
-                for r in body]
+        body = [
+            [shown(c) for c in r]
+            if isinstance(r, list)
+            else (shown(r[0]), r[1])
+            for r in body
+        ]
         if widths is None:
             widths = _widths(header, [r for r in body if isinstance(r, list)])
         self._row(header, widths, True, rules)
@@ -297,15 +349,27 @@ class _Flow:
             if not self.room(self._height(cells, row_widths, bold)):
                 self.new_page()
                 self._row(header, widths, True, rules)
-            self._row(cells, row_widths, bold, rules, grey[n] if grey else set())
+            self._row(
+                cells, row_widths, bold, rules, grey[n] if grey else set()
+            )
 
-    def _height(self, cells: list[str], widths: list[float], bold: bool) -> float:
+    def _height(
+        self, cells: list[str], widths: list[float], bold: bool
+    ) -> float:
         f = font(BODY, bold)
-        count = max(len(wrap(c, f, w - 2 * PAD)) for c, w in zip(cells, widths))
+        count = max(
+            len(wrap(c, f, w - 2 * PAD)) for c, w in zip(cells, widths)
+        )
         return count * line_height(f) + 2 * PAD
 
-    def _row(self, cells: list[str], widths: list[float], bold: bool, rules: bool,
-             grey: set[int] = frozenset()) -> None:
+    def _row(
+        self,
+        cells: list[str],
+        widths: list[float],
+        bold: bool,
+        rules: bool,
+        grey: set[int] = frozenset(),
+    ) -> None:
         f = font(BODY, bold)
         h = line_height(f)
         x = MARGIN
@@ -313,8 +377,18 @@ class _Flow:
             for i, line in enumerate(wrap(c, f, w - 2 * PAD)):
                 if not line:
                     continue
-                self.page.texts.append(Text(x + PAD, self.y + PAD + i * h, w - 2 * PAD, h, line,
-                                            BODY, bold, k in grey))
+                self.page.texts.append(
+                    Text(
+                        x + PAD,
+                        self.y + PAD + i * h,
+                        w - 2 * PAD,
+                        h,
+                        line,
+                        BODY,
+                        bold,
+                        k in grey,
+                    )
+                )
             x += w
         self.y += self._height(cells, widths, bold)
         if rules:
@@ -330,7 +404,9 @@ def _widths(header: list[str], body: list[list[str]]) -> list[float]:
     head, cell = font(BODY, True), font(BODY)
     natural = []
     for i, name in enumerate(header):
-        w = max([text_width(name, head)] + [text_width(r[i], cell) for r in body])
+        w = max(
+            [text_width(name, head)] + [text_width(r[i], cell) for r in body]
+        )
         natural.append(w + 2 * PAD + 1)
     return _fit(natural, CONTENT_WIDTH)
 
@@ -340,7 +416,8 @@ def _heading(project: Project, kind: str) -> str:
 
 
 def _chosen_groups(cmp: Comparison, ways: set[str]):
-    """The groups of the table with the chosen ways only; empty groups are dropped."""
+    """The groups of the table with the chosen ways only; empty groups are
+    dropped."""
     out = []
     for g in groups(cmp):
         rows = [r for r in g.rows if r.code in ways]
@@ -363,11 +440,16 @@ def _answer(project: Project, cmp: Comparison, ways: set[str]) -> list[Page]:
     return flow.pages
 
 
-def _charts(flow: _Flow, project: Project, cmp: Comparison, ways: set[str]) -> None:
-    """Charts of each task group under the table, as on the tab: line charts, then the scale.
+def _charts(
+    flow: _Flow, project: Project, cmp: Comparison, ways: set[str]
+) -> None:
+    """Charts of each task group under the table, as on the tab: line charts,
+    then the scale.
 
-    The task name stays on a page with the first chart. A chart that does not fit below goes on
-    the next page; one taller than a page is made smaller, keeping its proportions.
+    The task name stays on a page with the first chart. A chart that does not
+    fit below goes on
+    the next page; one taller than a page is made smaller, keeping its
+    proportions.
     """
     head = font(SECTION, True)
     for g, rows in _chosen_groups(cmp, ways):
@@ -378,38 +460,61 @@ def _charts(flow: _Flow, project: Project, cmp: Comparison, ways: set[str]) -> N
         sizes = []
         for kind in line_charts.kinds(project):
             view = line_charts.chart(kind, project, rows, pts)
-            sizes.append((kind, math.ceil(line_charts.fit_height(view, CHART_WIDTH))))
+            sizes.append(
+                (kind, math.ceil(line_charts.fit_height(view, CHART_WIDTH)))
+            )
         scale = LabourScale(project, rows)
         sizes.append((SCALE, scale.heightForWidth(CHART_WIDTH)))
         title = shown(TASK.format(task=g.task))
         title_h = len(wrap(title, head, CONTENT_WIDTH)) * line_height(head)
         flow.gap()
         for i, (kind, h) in enumerate(sizes):
-            k = min(CONTENT_WIDTH / CHART_WIDTH, (BOTTOM - flow.top - title_h) / h)
+            k = min(
+                CONTENT_WIDTH / CHART_WIDTH, (BOTTOM - flow.top - title_h) / h
+            )
             if not flow.room(h * k + (title_h if i == 0 else 0)):
                 flow.new_page()
             if i == 0:
                 flow.lines(title, SECTION, True)
-            flow.page.charts.append(Chart(MARGIN, flow.y, CHART_WIDTH * k, h * k, kind, g.task,
-                                          rows, pts, (CHART_WIDTH, h), project))
+            flow.page.charts.append(
+                Chart(
+                    MARGIN,
+                    flow.y,
+                    CHART_WIDTH * k,
+                    h * k,
+                    kind,
+                    g.task,
+                    rows,
+                    pts,
+                    (CHART_WIDTH, h),
+                    project,
+                )
+            )
             flow.y += h * k + GAP
 
 
 def _way_lines(project: Project, r: Row) -> list[tuple[str, bool]]:
-    """Lines of one way: number, kind and the labour so far in brackets; a grey step text
+    """Lines of one way: number, kind and the labour so far in brackets; a grey
+    step text
     above the actions of the step when the way has ``steps``."""
     if r.error is not None:
         return [(r.reason or "", False)]
-    points = [fill("{number}. {kind} ({labour})", number=p.number, kind=p.kind,
-                   labour=number(p.labour))
-              for p in series(project, r.code)]
+    points = [
+        fill(
+            "{number}. {kind} ({labour})",
+            number=p.number,
+            kind=p.kind,
+            labour=number(p.labour),
+        )
+        for p in series(project, r.code)
+    ]
     steps = project.steps.get(r.code)
     if steps is None:
         return [(t, False) for t in points]
     out, pos = [], 0
     for text, n in steps:
         out.append((text, True))
-        out += [(t, False) for t in points[pos:pos + n]]
+        out += [(t, False) for t in points[pos : pos + n]]
         pos += n
     return out
 
@@ -419,13 +524,22 @@ def _steps(project: Project, rows: list[Row]) -> list[Page]:
     widths = [half + COLUMN_GAP, half]
     out = []
     for i in range(0, len(rows), 2):
-        pair = rows[i:i + 2]
-        header = [f"{r.code}: {r.title}" for r in pair] + [""] * (2 - len(pair))
-        columns = [_way_lines(project, r) for r in pair] + [[]] * (2 - len(pair))
+        pair = rows[i : i + 2]
+        header = [f"{r.code}: {r.title}" for r in pair] + [""] * (
+            2 - len(pair)
+        )
+        columns = [_way_lines(project, r) for r in pair] + [[]] * (
+            2 - len(pair)
+        )
         count = max(len(c) for c in columns)
-        body = [[c[n][0] if n < len(c) else "" for c in columns] for n in range(count)]
-        grey = [{k for k, c in enumerate(columns) if n < len(c) and c[n][1]}
-                for n in range(count)]
+        body = [
+            [c[n][0] if n < len(c) else "" for c in columns]
+            for n in range(count)
+        ]
+        grey = [
+            {k for k, c in enumerate(columns) if n < len(c) and c[n][1]}
+            for n in range(count)
+        ]
         flow = _Flow(STEPS, _heading(project, STEPS))
         flow.table(header, body, widths, rules=False, grey=grey)
         out += flow.pages
@@ -438,7 +552,9 @@ def _numbers(items: Iterable[tuple[str, Decimal]]) -> list[list[str]]:
 
 def _assumptions(project: Project, rows: list[Row]) -> list[Page]:
     codes = {r.code for r in rows}
-    calls = [c for v in project.model.variants if v.code in codes for c in v.calls]
+    calls = [
+        c for v in project.model.variants if v.code in codes for c in v.calls
+    ]
     executors = {c.executor for c in calls}
     scopes = {c.scope for c in calls}
     norm = project.norm
@@ -447,12 +563,22 @@ def _assumptions(project: Project, rows: list[Row]) -> list[Page]:
     flow.gap()
     flow.lines(EXECUTOR_COEFFICIENTS, SECTION, True)
     coefficient = QT_TRANSLATE_NOOP("Report", "Coefficient")
-    flow.table([QT_TRANSLATE_NOOP("Report", "Executor"), coefficient],
-               _numbers((x, k) for x, k in norm.executor_coefficients.items() if x in executors))
+    flow.table(
+        [QT_TRANSLATE_NOOP("Report", "Executor"), coefficient],
+        _numbers(
+            (x, k)
+            for x, k in norm.executor_coefficients.items()
+            if x in executors
+        ),
+    )
     flow.gap()
     flow.lines(SCOPE_COEFFICIENTS, SECTION, True)
-    flow.table([QT_TRANSLATE_NOOP("Report", "Scope"), coefficient],
-               _numbers((s, k) for s, k in norm.scope_coefficients.items() if s in scopes))
+    flow.table(
+        [QT_TRANSLATE_NOOP("Report", "Scope"), coefficient],
+        _numbers(
+            (s, k) for s, k in norm.scope_coefficients.items() if s in scopes
+        ),
+    )
     flow.gap()
     flow.lines(CHECK_PRICES, SECTION, True)
     head = [
@@ -460,17 +586,22 @@ def _assumptions(project: Project, rows: list[Row]) -> list[Page]:
         QT_TRANSLATE_NOOP("Report", "Check axis"),
         QT_TRANSLATE_NOOP("Report", "Check price"),
     ]
-    flow.table(head,
-               [[e, a, fmt(p)] for (e, a), p in norm.skip_prices.items()])
+    flow.table(
+        head, [[e, a, fmt(p)] for (e, a), p in norm.skip_prices.items()]
+    )
     flow.lines(CHECK_PRICE_NOTE)
     flow.gap()
     flow.lines(WAITING_WEIGHT.format(value=fmt(norm.labour_per_waiting_hour)))
     return flow.pages
 
 
-def pages(project: Project, chosen: Iterable[str] = PAGES,
-          ways: Iterable[str] | None = None) -> list[Page]:
-    """The pages of the report, laid out, in the order answer, steps, assumptions.
+def pages(
+    project: Project,
+    chosen: Iterable[str] = PAGES,
+    ways: Iterable[str] | None = None,
+) -> list[Page]:
+    """The pages of the report, laid out, in the order answer, steps,
+    assumptions.
 
     :param project: a checked project.
     :param chosen: the kinds of pages to put in.
@@ -503,7 +634,11 @@ def _draw(painter: QPainter, page: Page) -> None:
         painter.setPen(Qt.GlobalColor.gray if t.grey else Qt.GlobalColor.black)
         painter.setFont(font(t.size, t.bold))
         box = QRectF(t.x, t.y, t.width, t.height)
-        painter.drawText(box, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, t.text)
+        painter.drawText(
+            box,
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+            t.text,
+        )
     for c in page.charts:
         painter.save()
         _draw_chart(painter, c)
@@ -511,9 +646,11 @@ def _draw(painter: QPainter, page: Page) -> None:
 
 
 def _draw_chart(painter: QPainter, c: Chart) -> None:
-    """A chart painted by the code of the window, scaled from its size to its box.
+    """A chart painted by the code of the window, scaled from its size to its
+    box.
 
-    The paper is white: the chart takes the light colours whatever theme the window shows.
+    The paper is white: the chart takes the light colours whatever theme the
+    window shows.
     """
     w, h = c.size
     with style.light():
@@ -525,7 +662,9 @@ def _draw_chart(painter: QPainter, c: Chart) -> None:
             scale.paint(painter)
             return
         view = line_charts.chart(c.kind, c.project, c.rows, c.points)
-        line_charts.render(view, painter, QRectF(c.x, c.y, c.width, c.height), QSizeF(w, h))
+        line_charts.render(
+            view, painter, QRectF(c.x, c.y, c.width, c.height), QSizeF(w, h)
+        )
 
 
 def draw(laid: list[Page], path: Path, title: str = "") -> None:
@@ -538,8 +677,13 @@ def draw(laid: list[Page], path: Path, title: str = "") -> None:
     writer = QPdfWriter(str(path))
     writer.setResolution(DPI)
     writer.setTitle(title)
-    writer.setPageLayout(QPageLayout(QPageSize(QPageSize.PageSizeId.A4),
-                                     QPageLayout.Orientation.Landscape, QMarginsF(0, 0, 0, 0)))
+    writer.setPageLayout(
+        QPageLayout(
+            QPageSize(QPageSize.PageSizeId.A4),
+            QPageLayout.Orientation.Landscape,
+            QMarginsF(0, 0, 0, 0),
+        )
+    )
     painter = QPainter(writer)
     try:
         for i, page in enumerate(laid):
@@ -550,8 +694,12 @@ def draw(laid: list[Page], path: Path, title: str = "") -> None:
         painter.end()
 
 
-def write(project: Project, path: Path, chosen: Iterable[str] = PAGES,
-          ways: Iterable[str] | None = None) -> None:
+def write(
+    project: Project,
+    path: Path,
+    chosen: Iterable[str] = PAGES,
+    ways: Iterable[str] | None = None,
+) -> None:
     """Write the PDF report.
 
     :param project: a checked project.

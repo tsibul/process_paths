@@ -22,15 +22,18 @@ from measure_twice.calc import (
     series,
     start_point,
 )
-from measure_twice.project import load_file, read_project
+from measure_twice.project import read_project
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 D = Decimal
 
 
 def base() -> dict:
-    """The example without its ``steps``: most tests start from a variant without them."""
-    d = copy.deepcopy(json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal))
+    """The example without its ``steps``: most tests start from a variant
+    without them."""
+    d = copy.deepcopy(
+        json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
+    )
     for v in d["variants"]:
         v.pop("steps", None)
     return d
@@ -59,18 +62,25 @@ def test_columns_and_slice_names(project):
     assert [r.code for r in c.rows] == ["А", "Б", "В"]
 
 
-@pytest.mark.parametrize("code,steps,total,index,skips", [
-    ("А", 7, "8.4", 4, "0"),
-    ("Б", 5, "3.4", 2, "8"),
-    ("В", 6, "5.4", 3, "3"),
-])
+@pytest.mark.parametrize(
+    "code,steps,total,index,skips",
+    [
+        ("А", 7, "8.4", 4, "0"),
+        ("Б", 5, "3.4", 2, "8"),
+        ("В", 6, "5.4", 3, "3"),
+    ],
+)
 def test_rows(project, code, steps, total, index, skips):
     r = rows(project)[code]
     assert r.steps == steps
     assert r.total == D(total)
     assert r.labour == {"Человек": D(total)}
     named, final = r.slices
-    assert (named.name, named.reached, named.index) == ("постирано", True, index)
+    assert (named.name, named.reached, named.index) == (
+        "постирано",
+        True,
+        index,
+    )
     assert named.total == D(skips)
     assert (final.name, final.reached, final.index) == ("final", True, steps)
     assert final.total == D(skips)
@@ -78,12 +88,17 @@ def test_rows(project, code, steps, total, index, skips):
 
 def test_skips_detail_b(project):
     named = rows(project)["Б"].slices[0]
-    assert {(e, a): p for e, a, p in named.skips} == {("Бельё", "карманы"): D(5), ("Бельё", "цвета"): D(3)}
+    assert {(e, a): p for e, a, p in named.skips} == {
+        ("Бельё", "карманы"): D(5),
+        ("Бельё", "цвета"): D(3),
+    }
 
 
 def test_out_of_comparison_excluded():
     d = base()
-    next(v for v in d["variants"] if v["code"] == "Б")["out_of_comparison"] = "не сравнивать"
+    next(v for v in d["variants"] if v["code"] == "Б")["out_of_comparison"] = (
+        "не сравнивать"
+    )
     c = compare(project_of(d))
     assert [r.code for r in c.rows] == ["А", "В"]
     assert c.excluded == [("Б", "Быстрая стирка", "не сравнивать")]
@@ -91,7 +106,9 @@ def test_out_of_comparison_excluded():
 
 def test_unreached_named_slice():
     d = base()
-    d["named_slices"]["карманы"] = {"any": [{"states": [["Бельё", "карманы", "проверены"]]}]}
+    d["named_slices"]["карманы"] = {
+        "any": [{"states": [["Бельё", "карманы", "проверены"]]}]
+    }
     c = compare(project_of(d))
     assert c.slice_names == ["постирано", "карманы", "final"]
     b = {r.code: r for r in c.rows}["Б"]
@@ -116,7 +133,9 @@ def test_unused_executor_not_column():
 
 def test_total_counts_executors_outside_columns():
     d = base()
-    d["normalization"]["executor_coefficients"]["Машина"] = 2  # used, so it is a column
+    d["normalization"]["executor_coefficients"]["Машина"] = (
+        2  # used, so it is a column
+    )
     c = compare(project_of(d))
     assert c.executors == ["Человек", "Машина"]
     b = {r.code: r for r in c.rows}["Б"]
@@ -150,6 +169,7 @@ def test_fmt():
 
 # ---------- task, out of comparison with numbers, groups ----------
 
+
 def clone(d, src, code, side, task=None, out=None):
     v = copy.deepcopy(next(x for x in d["variants"] if x["code"] == src))
     v["code"], v["title"], v["side"] = code, "T" + code, side
@@ -162,18 +182,21 @@ def clone(d, src, code, side, task=None, out=None):
 
 
 def grouped_project():
-    """А 8.4 own, Б 3.4 other, В 5.4 other (all without task); more are cloned."""
+    """А 8.4 own, Б 3.4 other, В 5.4 other (all without task); more are
+    cloned."""
     d = base()
     for v in d["variants"]:
-        v.pop("task", None)     # a project from the database may lack tasks: read leniently
-    clone(d, "А", "а2", "own", "Мыть")       # 8.4
-    clone(d, "Б", "б2", "other", "Мыть")     # 3.4
-    clone(d, "В", "в2", "other", "Мыть")     # 5.4
-    clone(d, "Б", "б3", "own", "Мыть")       # 3.4
-    clone(d, "Б", "б0", "own", "Мыть")       # 3.4, ties with б3: by code
-    clone(d, "А", "а3", "own", "Сушить")     # 8.4
-    clone(d, "В", "в3", "own", "Сушить")     # 5.4
-    clone(d, "Б", "б4", "own", "Одна")       # alone
+        v.pop(
+            "task", None
+        )  # a project from the database may lack tasks: read leniently
+    clone(d, "А", "а2", "own", "Мыть")  # 8.4
+    clone(d, "Б", "б2", "other", "Мыть")  # 3.4
+    clone(d, "В", "в2", "other", "Мыть")  # 5.4
+    clone(d, "Б", "б3", "own", "Мыть")  # 3.4
+    clone(d, "Б", "б0", "own", "Мыть")  # 3.4, ties with б3: by code
+    clone(d, "А", "а3", "own", "Сушить")  # 8.4
+    clone(d, "В", "в3", "own", "Сушить")  # 5.4
+    clone(d, "Б", "б4", "own", "Одна")  # alone
     clone(d, "А", "а4", "other", "Вне", out="не сравнивать")
     clone(d, "Б", "б5", "own", "Мыть", out="ещё не готов")
     return project_of(d, strict=False)
@@ -181,7 +204,9 @@ def grouped_project():
 
 def test_row_task_and_reason(project):
     c = compare(project)
-    assert all(r.task == "Постирать бельё" and r.reason is None for r in c.rows)
+    assert all(
+        r.task == "Постирать бельё" and r.reason is None for r in c.rows
+    )
 
 
 def test_row_task_from_file():
@@ -192,7 +217,9 @@ def test_row_task_from_file():
 
 def test_excluded_rows_have_numbers_and_reason():
     d = base()
-    next(v for v in d["variants"] if v["code"] == "Б")["out_of_comparison"] = "не сравнивать"
+    next(v for v in d["variants"] if v["code"] == "Б")["out_of_comparison"] = (
+        "не сравнивать"
+    )
     c = compare(project_of(d))
     assert [r.code for r in c.rows] == ["А", "В"]
     assert c.excluded == [("Б", "Быстрая стирка", "не сравнивать")]
@@ -204,16 +231,26 @@ def test_excluded_rows_have_numbers_and_reason():
 def test_excluded_numbers_equal_unmarked():
     plain = {r.code: r for r in compare(project_of(base())).rows}["Б"]
     d = base()
-    next(v for v in d["variants"] if v["code"] == "Б")["out_of_comparison"] = "x"
+    next(v for v in d["variants"] if v["code"] == "Б")["out_of_comparison"] = (
+        "x"
+    )
     marked = compare(project_of(d)).excluded_rows[0]
-    assert (marked.steps, marked.labour, marked.total, marked.slices) == \
-           (plain.steps, plain.labour, plain.total, plain.slices)
+    assert (marked.steps, marked.labour, marked.total, marked.slices) == (
+        plain.steps,
+        plain.labour,
+        plain.total,
+        plain.slices,
+    )
 
 
 def test_groups_order_and_kinds():
     g = groups(compare(grouped_project()))
     assert [(x.kind, x.task) for x in g] == [
-        ("task", "Мыть"), ("task", "Сушить"), ("no-pair", None), ("out", None)]
+        ("task", "Мыть"),
+        ("task", "Сушить"),
+        ("no-pair", None),
+        ("out", None),
+    ]
 
 
 def test_groups_rows_order():
@@ -240,7 +277,8 @@ def test_pair_of_two_own_is_a_group():
     g = groups(compare(project_of(d)))
     assert [(x.kind, x.task, [r.code for r in x.rows]) for x in g] == [
         ("task", "Мыть", ["б2", "а2"]),
-        ("task", "Постирать бельё", ["А", "Б", "В"])]
+        ("task", "Постирать бельё", ["А", "Б", "В"]),
+    ]
 
 
 def test_out_of_comparison_does_not_make_a_pair():
@@ -261,16 +299,30 @@ def test_empty_groups_absent():
 
 # ---------- series ----------
 
+
 def test_series_a(project):
     pts = series(project, "А")
     assert [p.number for p in pts] == list(range(1, 8))
-    assert [p.kind for p in pts][:3] == ["Проверить карманы", "Разобрать по цветам", "Запустить машину"]
+    assert [p.kind for p in pts][:3] == [
+        "Проверить карманы",
+        "Разобрать по цветам",
+        "Запустить машину",
+    ]
     assert [p.executor for p in pts][3] == "Машина"
     assert [p.labour for p in pts][:4] == [D(2), D(5), D("5.4"), D("5.4")]
     p1, p2 = pts[0], pts[1]
-    assert p1.skips == [("Бельё", "цвета")] and p1.skips_count == 1 and p1.skips_total == D(3)
+    assert (
+        p1.skips == [("Бельё", "цвета")]
+        and p1.skips_count == 1
+        and p1.skips_total == D(3)
+    )
     assert p1.done_total == D(5)
-    assert p2.skips == [] and p2.skips_count == 0 and p2.skips_total == D(0) and p2.done_total == D(8)
+    assert (
+        p2.skips == []
+        and p2.skips_count == 0
+        and p2.skips_total == D(0)
+        and p2.done_total == D(8)
+    )
     assert pts[-1].done_total == D(8)
 
 
@@ -279,7 +331,11 @@ def test_start_point_a(project):
     assert p0.number == 0 and p0.kind == "" and p0.executor == ""
     assert p0.labour == D(0) and p0.slices == []
     assert p0.skips == [("Бельё", "карманы"), ("Бельё", "цвета")]
-    assert p0.skips_count == 2 and p0.skips_total == D(8) and p0.done_total == D(0)
+    assert (
+        p0.skips_count == 2
+        and p0.skips_total == D(8)
+        and p0.done_total == D(0)
+    )
 
 
 def test_start_point_before_series(project):
@@ -288,7 +344,10 @@ def test_start_point_before_series(project):
         assert [p.number for p in pts] == list(range(len(v.calls) + 1))
         assert pts[0].skips_total >= pts[1].skips_total
         assert pts[0].done_total <= pts[1].done_total
-        assert pts[0].skips_total + pts[0].done_total == pts[1].skips_total + pts[1].done_total
+        assert (
+            pts[0].skips_total + pts[0].done_total
+            == pts[1].skips_total + pts[1].done_total
+        )
 
 
 def test_start_point_leaves_series_unchanged(project):
@@ -304,7 +363,9 @@ def test_start_point_without_checks_is_zero():
         k.pop("check", None)
     p0 = start_point(project_of(d), "Б")
     assert p0.number == 0 and p0.skips == [] and p0.skips_count == 0
-    assert p0.skips_total == D(0) and p0.done_total == D(0) and p0.labour == D(0)
+    assert (
+        p0.skips_total == D(0) and p0.done_total == D(0) and p0.labour == D(0)
+    )
 
 
 def test_series_last_point_equals_row(project):
@@ -328,21 +389,37 @@ def test_series_slice_marker(project):
 
 def test_series_unreached_slice_has_no_marker():
     d = base()
-    d["named_slices"]["карманы"] = {"any": [{"states": [["Бельё", "карманы", "проверены"]]}]}
+    d["named_slices"]["карманы"] = {
+        "any": [{"states": [["Бельё", "карманы", "проверены"]]}]
+    }
     p = project_of(d)
-    assert [x.slices for x in series(p, "А")][:4] == [["карманы"], [], [], ["постирано"]]
+    assert [x.slices for x in series(p, "А")][:4] == [
+        ["карманы"],
+        [],
+        [],
+        ["постирано"],
+    ]
     assert all(x.slices in ([], ["постирано"]) for x in series(p, "Б"))
     assert not any("карманы" in x.slices for x in series(p, "Б"))
 
 
 def test_series_check_reverted_counts_as_skip_again():
     d = base()
-    d["kinds"].append({"name": "Снять проверку", "entity": "Бельё", "axis": "карманы",
-                       "from": "проверены", "to": "не проверены"})
+    d["kinds"].append(
+        {
+            "name": "Снять проверку",
+            "entity": "Бельё",
+            "axis": "карманы",
+            "from": "проверены",
+            "to": "не проверены",
+        }
+    )
     d["normalization"]["kind_costs"]["Снять проверку"] = 1
     v = next(x for x in d["variants"] if x["code"] == "А")
-    v["calls"] = [["Проверить карманы", "Человек", "руки", "каждая вещь"],
-                  ["Снять проверку", "Человек", "руки", "каждая вещь"]]
+    v["calls"] = [
+        ["Проверить карманы", "Человек", "руки", "каждая вещь"],
+        ["Снять проверку", "Человек", "руки", "каждая вещь"],
+    ]
     pts = series(project_of(d), "А")
     assert pts[0].skips == [("Бельё", "цвета")] and pts[0].done_total == D(5)
     assert pts[1].skips == [("Бельё", "карманы"), ("Бельё", "цвета")]
@@ -358,17 +435,25 @@ def test_series_without_checks_is_zero():
     d["variants"] = [v for v in d["variants"] if v["code"] == "Б"]
     pts = series(project_of(d), "Б")
     assert len(pts) == 5
-    assert all(p.skips == [] and p.skips_count == 0 and p.skips_total == D(0) and p.done_total == D(0)
-               for p in pts)
+    assert all(
+        p.skips == []
+        and p.skips_count == 0
+        and p.skips_total == D(0)
+        and p.done_total == D(0)
+        for p in pts
+    )
 
 
 # ---------- chain ----------
+
 
 def with_steps(**by_code):
     d = base()
     for v in d["variants"]:
         if v["code"] in by_code:
-            v["steps"] = [{"text": t, "calls": n} for t, n in by_code[v["code"]]]
+            v["steps"] = [
+                {"text": t, "calls": n} for t, n in by_code[v["code"]]
+            ]
     return project_of(d)
 
 
@@ -382,10 +467,22 @@ def test_chain_without_steps_is_one_link(project):
 
 
 def test_chain_transitions_in_order_each_once():
-    p = with_steps(А=[("Загрузить", 2), ("Ждать", 1), ("Проверить", 3), ("Развесить", 1)])
+    p = with_steps(
+        А=[("Загрузить", 2), ("Ждать", 1), ("Проверить", 3), ("Развесить", 1)]
+    )
     links = chain(p, "А")
-    assert [x.text for x in links] == ["Загрузить", "Ждать", "Проверить", "Развесить"]
-    assert [[c.number for c in x.calls] for x in links] == [[1, 2], [3], [4, 5, 6], [7]]
+    assert [x.text for x in links] == [
+        "Загрузить",
+        "Ждать",
+        "Проверить",
+        "Развесить",
+    ]
+    assert [[c.number for c in x.calls] for x in links] == [
+        [1, 2],
+        [3],
+        [4, 5, 6],
+        [7],
+    ]
     assert [c for x in links for c in x.calls] == details(p, "А")
 
 
@@ -407,7 +504,9 @@ def test_chain_slice_marker_after_the_right_transition():
 
 def test_chain_unreached_slice_has_no_marker():
     d = base()
-    d["named_slices"]["карманы"] = {"any": [{"states": [["Бельё", "карманы", "проверены"]]}]}
+    d["named_slices"]["карманы"] = {
+        "any": [{"states": [["Бельё", "карманы", "проверены"]]}]
+    }
     p = project_of(d)
     marks = [m for x in chain(p, "Б") for m in x.slices]
     assert all(name != "карманы" for _, name in marks)
@@ -416,7 +515,9 @@ def test_chain_unreached_slice_has_no_marker():
 
 def test_chain_markers_match_series(project):
     for code in ("А", "Б", "В"):
-        expected = [(p.number, n) for p in series(project, code) for n in p.slices]
+        expected = [
+            (p.number, n) for p in series(project, code) for n in p.slices
+        ]
         assert [m for x in chain(project, code) for m in x.slices] == expected
 
 

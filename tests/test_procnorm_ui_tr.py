@@ -1,8 +1,12 @@
-"""Test of the strings of the window (piece 26): every visible English text goes through `tr()`.
+"""Test of the strings of the window (piece 26): every visible English text
+goes through `tr()`.
 
-A test translation puts every source string of ``measure_twice/ui`` in guillemets. The window
-is opened on invented projects, every tab, panel and window is built, and every text a person can
-see is collected; a text with English letters and no mark is a string the code did not wrap.
+A test translation puts every source string of ``measure_twice/ui`` in
+guillemets. The window
+is opened on invented projects, every tab, panel and window is built, and every
+text a person can
+see is collected; a text with English letters and no mark is a string the code
+did not wrap.
 Names from the project are not translated and are not counted.
 """
 
@@ -23,10 +27,27 @@ import pytest
 from PySide6.QtCharts import QChartView
 from PySide6.QtCore import QLocale, QSettings
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QDialog, QFileDialog,
-                               QGroupBox, QInputDialog, QLabel, QLineEdit, QListWidget, QMainWindow,
-                               QMenu, QMessageBox, QPlainTextEdit, QTabWidget, QTableWidget,
-                               QTextEdit, QTreeWidget, QWidget)
+from PySide6.QtWidgets import (
+    QAbstractButton,
+    QApplication,
+    QComboBox,
+    QDialog,
+    QFileDialog,
+    QGroupBox,
+    QInputDialog,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QMainWindow,
+    QMenu,
+    QMessageBox,
+    QPlainTextEdit,
+    QTabWidget,
+    QTableWidget,
+    QTextEdit,
+    QTreeWidget,
+    QWidget,
+)
 
 from measure_twice import ai, i18n, report
 from measure_twice.store import Store
@@ -44,13 +65,17 @@ LETTERS = re.compile("[A-Za-z]")
 # The invented English project: the laundry one, renamed word by word.
 ENGLISH = {
     "Стирка с проверкой карманов": "Washing with a pocket check",
-    "Три способа постирать одну загрузку белья.": "Three ways to wash one load of linen.",
+    "Три способа постирать одну загрузку белья.": (
+        "Three ways to wash one load of linen."
+    ),
     "Стирка белья": "Washing linen",
     "Аккуратная стирка": "Careful washing",
     "Быстрая стирка": "Quick washing",
     "Постирать бельё": "Wash the linen",
     "Достать порошок": "Get the powder",
-    "Загрузить бельё и включить машину": "Load the linen and start the machine",
+    "Загрузить бельё и включить машину": (
+        "Load the linen and start the machine"
+    ),
     "Развесить бельё": "Hang the linen",
     "Дождаться, пока высохнет": "Wait until it dries",
     "Убрать в шкаф": "Put into the wardrobe",
@@ -93,9 +118,13 @@ ENGLISH = {
 def english_project() -> dict:
     """The invented project in English names."""
     text = LAUNDRY.read_text(encoding="utf-8")
-    pattern = re.compile("|".join(re.escape(k) for k in sorted(ENGLISH, key=len, reverse=True)))
+    pattern = re.compile(
+        "|".join(re.escape(k) for k in sorted(ENGLISH, key=len, reverse=True))
+    )
     data = json.loads(pattern.sub(lambda m: ENGLISH[m.group(0)], text))
-    data["variants"] = [dict(v, code=code) for v, code in zip(data["variants"], "ABC")]
+    data["variants"] = [
+        dict(v, code=code) for v, code in zip(data["variants"], "ABC")
+    ]
     return data
 
 
@@ -110,7 +139,8 @@ def leaves(value) -> list[str]:
     return []
 
 
-# What is not translated although it is Latin: the name of the program, the language switch,
+# What is not translated although it is Latin: the name of the program, the
+# language switch,
 # the short label of the AI button, shown in a cramped row.
 FIXED = [
     "Measure Twice",
@@ -133,14 +163,22 @@ def app():
 
 @pytest.fixture(scope="module")
 def marked(tmp_path_factory) -> Path:
-    """The folder with the `.qm` where every source string is translated to «string»."""
+    """The folder with the `.qm` where every source string is translated to
+    «string»."""
     tool = lupdate()
     if tool is None or i18n._lrelease() is None:
         pytest.skip("pyside6-lupdate and pyside6-lrelease are needed")
     folder = tmp_path_factory.mktemp("marked")
     ts = folder / "measure_twice_ru.ts"
     done = subprocess.run(
-        [tool, *map(str, SOURCES), "-ts", str(ts), "-target-language", "ru_RU"],
+        [
+            tool,
+            *map(str, SOURCES),
+            "-ts",
+            str(ts),
+            "-target-language",
+            "ru_RU",
+        ],
         capture_output=True,
         text=True,
         cwd=ROOT,
@@ -155,7 +193,9 @@ def marked(tmp_path_factory) -> Path:
             for form in list(translation):
                 translation.remove(form)
             for _ in range(3):
-                ET.SubElement(translation, "numerusform").text = MARK + source + "»"
+                ET.SubElement(translation, "numerusform").text = (
+                    MARK + source + "»"
+                )
         else:
             translation.text = MARK + source + "»"
     tree.write(ts, encoding="utf-8", xml_declaration=True)
@@ -174,9 +214,12 @@ def russian(app, marked):
 
 @pytest.fixture
 def shown(monkeypatch):
-    """Windows of the system and modal loops are stubbed; what they were asked is recorded."""
+    """Windows of the system and modal loops are stubbed; what they were asked
+    is recorded."""
     texts: list[str] = []
-    monkeypatch.setattr(QDialog, "exec", lambda self: QDialog.DialogCode.Rejected)
+    monkeypatch.setattr(
+        QDialog, "exec", lambda self: QDialog.DialogCode.Rejected
+    )
 
     def question(parent, title, text, *args, **kwargs):
         texts.extend([title, text])
@@ -209,7 +252,9 @@ def win(app, russian, shown, tmp_path):
     settings.setValue(i18n.KEY, "ru")
     w = MainWindow(store, settings)
     assert w.load_path(LAUNDRY)
-    w.refresh(store.add(app_module.parse_text(json.dumps(english_project()))[0]))
+    w.refresh(
+        store.add(app_module.parse_text(json.dumps(english_project()))[0])
+    )
     w.show()
     QApplication.processEvents()
     yield w
@@ -223,7 +268,8 @@ def plain(text: str) -> str:
 
 
 def outside_the_window() -> set[str]:
-    """Whole texts that come from files outside ``ui``: the report headings (piece 27) and the
+    """Whole texts that come from files outside ``ui``: the report headings
+    (piece 27) and the
     step names and notes of the prompts file."""
     texts = set(report.HEADINGS.values())
     for prompt in ai.prompts():
@@ -232,10 +278,13 @@ def outside_the_window() -> set[str]:
 
 
 def untranslated(text: str, data: list[str]) -> bool:
-    """Whether the text has English letters outside the project names and has no mark."""
+    """Whether the text has English letters outside the project names and has
+    no mark."""
     if MARK in text or text in outside_the_window():
         return False
-    text = text.replace("\xa0", " ")  # the state lines bind names with no-break spaces
+    text = text.replace(
+        "\xa0", " "
+    )  # the state lines bind names with no-break spaces
     for word in sorted(data + FIXED, key=len, reverse=True):
         text = text.replace(word, " ")
     return bool(LETTERS.search(text))
@@ -251,12 +300,18 @@ def menu_actions(menu: QMenu) -> list[QAction]:
 
 
 def widget_texts(root: QWidget) -> list[tuple[str, str]]:
-    """Every text a person can see in the widget and below it: ``(where, text)``."""
+    """Every text a person can see in the widget and below it: ``(where,
+    text)``."""
     found: list[tuple[str, str]] = []
 
     def add(widget, kind, text):
         if text:
-            found.append((f"{type(widget).__name__}.{widget.objectName()} {kind}", plain(text)))
+            found.append(
+                (
+                    f"{type(widget).__name__}.{widget.objectName()} {kind}",
+                    plain(text),
+                )
+            )
 
     for w in [root, *root.findChildren(QWidget)]:
         add(w, "window title", w.windowTitle() if w.isWindow() else "")
@@ -299,7 +354,11 @@ def widget_texts(root: QWidget) -> list[tuple[str, str]]:
         if isinstance(w, QMenu):
             for a in menu_actions(w):
                 add(w, "menu item", a.text())
-                add(w, "menu tip", a.toolTip() if a.text() != a.toolTip() else "")
+                add(
+                    w,
+                    "menu tip",
+                    a.toolTip() if a.text() != a.toolTip() else "",
+                )
         if isinstance(w, QChartView):
             chart = w.chart()
             add(w, "chart title", chart.title())
@@ -316,7 +375,9 @@ def data_words(win: MainWindow) -> list[str]:
     words = leaves(english_project())
     for info in win.store.list():
         words += leaves(win.store.get(info.id).data)
-    words = [w for w in words if w not in ("own", "other")]  # stored side values, not names
+    words = [
+        w for w in words if w not in ("own", "other")
+    ]  # stored side values, not names
     words += [win.projects.itemText(i) for i in range(win.projects.count())]
     return words
 
@@ -333,7 +394,8 @@ def visit(win: MainWindow, shown: list[str]) -> list[tuple[str, str]]:
 
 
 def open_inputs(win: MainWindow) -> list[tuple[str, str]]:
-    """Open the add rows, the forms of kinds and slices and the input and state rows of the chain
+    """Open the add rows, the forms of kinds and slices and the input and state
+    rows of the chain
     of the current project, and gather the texts of each."""
     found: list[tuple[str, str]] = []
     page = win.dictionary
@@ -350,7 +412,8 @@ def open_inputs(win: MainWindow) -> list[tuple[str, str]]:
             table.item(r, c).text()
             for r in range(table.rowCount())
             for c in range(table.columnCount())
-            if table.item(r, c) is not None and table.word_item(what, table.item(r, c).text())
+            if table.item(r, c) is not None
+            and table.word_item(what, table.item(r, c).text())
         ][:2]
         for old in names:
             page._open_form(table, what, old)
@@ -390,7 +453,10 @@ def test_every_visible_string_is_marked(win, shown):
     win.save_path(win.settings.fileName() + ".json")
     win.load_path(Path("/nonexistent/file.json"))
     extra = []
-    dialogs = [win.ai_scenario(), ReportDialog(win.comparison._project, lambda p, w: True, win)]
+    dialogs = [
+        win.ai_scenario(),
+        ReportDialog(win.comparison._project, lambda p, w: True, win),
+    ]
     dialogs.append(PasteDialog(win.load_text, win))
     for dialog in dialogs:
         extra += widget_texts(dialog)
@@ -402,5 +468,11 @@ def test_every_visible_string_is_marked(win, shown):
         extra += open_inputs(win)
     extra += visit(win, shown)
     data = data_words(win)
-    bad = sorted({f"{where}: {text!r}" for where, text in extra if untranslated(text, data)})
+    bad = sorted(
+        {
+            f"{where}: {text!r}"
+            for where, text in extra
+            if untranslated(text, data)
+        }
+    )
     assert not bad, f"{len(bad)} unmarked strings:\n" + "\n".join(bad)

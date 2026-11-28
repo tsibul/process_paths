@@ -1,7 +1,9 @@
 """Test of the Russian translation of the window (piece 29).
 
-`lrelease` finds no unfinished or untranslated string in ``measure_twice_ru.ts``; every
-translation keeps the placeholders of its source; every message with a number has the three
+`lrelease` finds no unfinished or untranslated string in
+``measure_twice_ru.ts``; every
+translation keeps the placeholders of its source; every message with a number
+has the three
 Russian plural forms.
 """
 
@@ -15,7 +17,12 @@ import pytest
 
 from measure_twice import i18n
 
-TS = Path(__file__).parent.parent / "measure_twice" / "i18n" / "measure_twice_ru.ts"
+TS = (
+    Path(__file__).parent.parent
+    / "measure_twice"
+    / "i18n"
+    / "measure_twice_ru.ts"
+)
 # {name}, {} and %n, %1: what the code fills in.
 PLACEHOLDER = re.compile(r"\{[A-Za-z_]*\}|%n|%\d")
 
@@ -51,7 +58,8 @@ def test_every_message_is_finished() -> None:
     unfinished = [
         m.findtext("source")
         for m in _messages()
-        if m.find("translation").get("type") in ("unfinished", "vanished", "obsolete")
+        if m.find("translation").get("type")
+        in ("unfinished", "vanished", "obsolete")
     ]
     assert unfinished == []
 
@@ -61,7 +69,10 @@ def test_translations_keep_the_placeholders() -> None:
     for m in _messages():
         source = Counter(PLACEHOLDER.findall(m.findtext("source")))
         for form in _forms(m):
-            if not form.strip() or Counter(PLACEHOLDER.findall(form)) != source:
+            if (
+                not form.strip()
+                or Counter(PLACEHOLDER.findall(form)) != source
+            ):
                 wrong.append((m.findtext("source"), form))
     assert wrong == []
 
@@ -70,6 +81,7 @@ def test_numerus_messages_have_three_forms() -> None:
     wrong = [
         m.findtext("source")
         for m in _messages()
-        if m.get("numerus") == "yes" and len([f for f in _forms(m) if f.strip()]) != 3
+        if m.get("numerus") == "yes"
+        and len([f for f in _forms(m) if f.strip()]) != 3
     ]
     assert wrong == []

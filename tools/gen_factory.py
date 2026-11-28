@@ -17,7 +17,9 @@ PREFIX_EN = "Example: "
 
 # ru text -> en text
 EN = {
-    "Настраивать склад или писать импорт?": "Set up the warehouse or write an import?",
+    "Настраивать склад или писать импорт?": (
+        "Set up the warehouse or write an import?"
+    ),
     "DESC": None,
     "наличие": "existence",
     "нет": "none",
@@ -65,20 +67,28 @@ EN = {
     "состав": "contents",
     "не сверен": "not reconciled",
     "сверен": "reconciled",
-    "Настроить склад в отдельной базе": "Set up the warehouse in a separate base",
+    "Настроить склад в отдельной базе": (
+        "Set up the warehouse in a separate base"
+    ),
     "Построить новую схему учёта": "Build a new accounting scheme",
     "Настроить обмен выгрузками": "Set up the exchange of exports",
     "Загрузить номенклатуру": "Load the item list",
     "Загрузить спецификации": "Load the specifications",
     "Обучить кладовщиков": "Train the storekeepers",
     "Вести параллельный учёт": "Keep parallel accounting",
-    "Ждать окончания параллельного учёта": "Wait for parallel accounting to end",
-    "Ждать выгрузку от поставщика ПО": "Wait for the export from the software vendor",
+    "Ждать окончания параллельного учёта": (
+        "Wait for parallel accounting to end"
+    ),
+    "Ждать выгрузку от поставщика ПО": (
+        "Wait for the export from the software vendor"
+    ),
     "Выгрузить отчёты из старой системы": "Export reports from the old system",
     "Написать импорт CSV": "Write the CSV import",
     "Проверить импорт на выборке": "Check the import on a sample",
     "Пробная работа импорта": "Trial run of the import",
-    "Выгружать отчёты и запускать импорт, год": "Export reports and run the import, a year",
+    "Выгружать отчёты и запускать импорт, год": (
+        "Export reports and run the import, a year"
+    ),
     "Разбирать ошибки импорта, год": "Sort out import errors, a year",
     "Сверить остатки выборочно": "Reconcile stock on a sample",
     "Сверить состав спецификаций": "Reconcile the contents of specifications",
@@ -94,41 +104,61 @@ EN = {
     "на позицию": "per item",
     "на весь справочник": "whole list",
     "TASK": None,
-    "Б. Старая система остаётся, импорт её CSV": "B. The old system stays, its CSV is imported",
+    "Б. Старая система остаётся, импорт её CSV": (
+        "B. The old system stays, its CSV is imported"
+    ),
     "Б без проверки импорта": "B without the import check",
-    "А. Склад в отдельной базе, обмен выгрузками": "A. Warehouse in a separate base, exchange of exports",
+    "А. Склад в отдельной базе, обмен выгрузками": (
+        "A. Warehouse in a separate base, exchange of exports"
+    ),
     "А без сверки остатков": "A without the stock reconciliation",
     "Выгрузить отчёты, ждать 5 дней": "Export the reports, wait 5 days",
     "Написать импорт": "Write the import",
-    "Загрузить номенклатуру и спецификации скриптом": "Load the item list and specifications by script",
+    "Загрузить номенклатуру и спецификации скриптом": (
+        "Load the item list and specifications by script"
+    ),
     "Пробная работа, ждать 7 дней": "Trial run, wait 7 days",
     "Год ежедневной выгрузки и импорта": "A year of daily export and import",
     "Сверить остатки": "Reconcile stock",
     "Сверить состав": "Reconcile the contents",
     "Перенести спецификации вручную": "Move the specifications by hand",
-    "Вести параллельный учёт и ждать его окончания, 180 дней": "Keep parallel accounting and wait for its end, 180 days",
+    "Вести параллельный учёт и ждать его окончания, 180 дней": (
+        "Keep parallel accounting and wait for its end, 180 days"
+    ),
 }
 
 DESC_RU = (
     "Настраивать склад или писать импорт? Склад в бухгалтерской системе или "
     "импорт из CSV старой системы. "
-    "Производственная компания, около 3000 позиций со спецификациями. Путь А: склад "
-    "в отдельной базе бухгалтерской системы, новая схема учёта, перенос спецификаций "
-    "вручную и полгода параллельного учёта. Путь Б: старая система остаётся, её отчёты "
-    "CSV каждый день загружает импорт. Вес — на одну позицию; данные выдуманные."
+    "Производственная компания, около 3000 позиций со "
+    "спецификациями. Путь А: склад "
+    "в отдельной базе бухгалтерской системы, новая схема учёта, "
+    "перенос спецификаций "
+    "вручную и полгода параллельного учёта. Путь Б: старая система "
+    "остаётся, её отчёты "
+    "CSV каждый день загружает импорт. Вес — на одну позицию; данные "
+    "выдуманные."
 )
 DESC_EN = (
     "Set up the warehouse or write an import? The warehouse in the accounting "
-    "system, or an import from the CSV of the old system. A manufacturing company, about 3000 items with specifications. Way A: "
-    "the warehouse in a separate base of the accounting system, a new accounting scheme, "
-    "specifications moved by hand and half a year of parallel accounting. Way B: the old "
-    "system stays, an import loads its CSV reports every day. The weight is per item; the "
+    "system, or an import from the CSV of the old system. A "
+    "manufacturing company, about 3000 items with specifications. "
+    "Way A: "
+    "the warehouse in a separate base of the accounting system, a "
+    "new accounting scheme, "
+    "specifications moved by hand and half a year of parallel "
+    "accounting. Way B: the old "
+    "system stays, an import loads its CSV reports every day. The "
+    "weight is per item; the "
     "data are invented."
 )
 TASK_RU = (
     "Получить в бухгалтерской системе склад: остатки, движения и спецификации"
 )
-TASK_EN = "Have the warehouse in the accounting system: stock, movements and specifications"
+TASK_EN = (
+    "Have the warehouse in the accounting system: stock, movements and "
+    "specifications"
+)
 
 ENTITIES = [
     (

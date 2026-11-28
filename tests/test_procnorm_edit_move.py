@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of moving dictionary words, the batch scope and the existence axis words."""
+"""Tests of moving dictionary words, the batch scope and the existence axis
+words."""
 
 import copy
 import json
@@ -12,7 +13,8 @@ from measure_twice import edit
 from measure_twice.calc import compare
 from measure_twice.project import read_project
 
-# Made-up project: two entities with the existence axis, two kinds, two variants.
+# Made-up project: two entities with the existence axis, two kinds, two
+# variants.
 BASE = json.loads("""
 {
   "format": 1,
@@ -31,8 +33,10 @@ BASE = json.loads("""
     ]}
   ],
   "kinds": [
-    {"name": "Pack", "entity": "Order", "axis": "status", "from": "new", "to": "packed"},
-    {"name": "Take box", "entity": "Box", "axis": "presence", "from": "none", "to": "present"}
+    {"name": "Pack", "entity": "Order", "axis": "status", "from": "new",
+        "to": "packed"},
+    {"name": "Take box", "entity": "Box", "axis": "presence", "from": "none",
+        "to": "present"}
   ],
   "executors": ["Clerk", "Robot"],
   "instruments": ["Hands", "Tape"],
@@ -46,10 +50,12 @@ BASE = json.loads("""
   "variants": [
     {"code": "V1", "title": "First", "side": "own", "task": "Ship",
      "params": {"Packer": "Clerk", "Checker": "Robot"},
-     "calls": [["Take box", "Clerk", "Hands", "Each"], ["Pack", "Clerk", "Hands", "Each"]]},
+     "calls": [["Take box", "Clerk", "Hands", "Each"], ["Pack", "Clerk",
+         "Hands", "Each"]]},
     {"code": "V2", "title": "Second", "side": "own", "task": "Ship",
      "params": {"Packer": "Robot", "Checker": "Clerk"},
-     "calls": [["Take box", "Robot", "Hands", "Batch"], ["Pack", "Robot", "Hands", "Batch"]]}
+     "calls": [["Take box", "Robot", "Hands", "Batch"], ["Pack", "Robot",
+         "Hands", "Batch"]]}
   ],
   "normalization": {
     "kind_costs": {"Pack": 3},
@@ -92,12 +98,15 @@ def test_move_kind():
     assert _names(new["kinds"]) == ["Take box", "Pack"]
 
 
-@pytest.mark.parametrize("what, name, key", [
-    ("executor", "Robot", "executors"),
-    ("instrument", "Tape", "instruments"),
-    ("scope", "Batch", "scopes"),
-    ("variant_param", "Checker", "variant_params"),
-])
+@pytest.mark.parametrize(
+    "what, name, key",
+    [
+        ("executor", "Robot", "executors"),
+        ("instrument", "Tape", "instruments"),
+        ("scope", "Batch", "scopes"),
+        ("variant_param", "Checker", "variant_params"),
+    ],
+)
 def test_move_simple_lists_up(what, name, key):
     new = _moved(what, name, -1)
     assert new[key] == [name] + [x for x in BASE[key] if x != name]
@@ -115,32 +124,38 @@ def test_move_keeps_the_argument():
     assert BASE == before
 
 
-@pytest.mark.parametrize("what, name, delta", [
-    ("entity", "Order", -1),
-    ("entity", "Label", 1),
-    ("axis", ("Order", "status"), -1),
-    ("axis", ("Order", "priority"), 1),
-    ("value", ("Order", "status", "sent"), 1),
-    ("kind", "Pack", -1),
-    ("scope", "Batch", 1),
-])
+@pytest.mark.parametrize(
+    "what, name, delta",
+    [
+        ("entity", "Order", -1),
+        ("entity", "Label", 1),
+        ("axis", ("Order", "status"), -1),
+        ("axis", ("Order", "priority"), 1),
+        ("value", ("Order", "status", "sent"), 1),
+        ("kind", "Pack", -1),
+        ("scope", "Batch", 1),
+    ],
+)
 def test_move_past_the_edge_is_refused(what, name, delta):
     new, remarks = edit.move_word(BASE, what, name, delta)
     assert new is None
     assert remarks
 
 
-@pytest.mark.parametrize("what, name, delta", [
-    ("entity", "Nobody", 1),
-    ("axis", ("Order", "none"), 1),
-    ("value", ("Order", "status", "gone"), 1),
-    ("axis", "Order", 1),
-    ("kind", ("a",), 1),
-    ("colour", "Red", 1),
-    ("entity", "Order", 0),
-    ("entity", "Order", 2),
-    ("entity", "Order", "up"),
-])
+@pytest.mark.parametrize(
+    "what, name, delta",
+    [
+        ("entity", "Nobody", 1),
+        ("axis", ("Order", "none"), 1),
+        ("value", ("Order", "status", "gone"), 1),
+        ("axis", "Order", 1),
+        ("kind", ("a",), 1),
+        ("colour", "Red", 1),
+        ("entity", "Order", 0),
+        ("entity", "Order", 2),
+        ("entity", "Order", "up"),
+    ],
+)
 def test_bad_move_is_refused(what, name, delta):
     new, remarks = edit.move_word(BASE, what, name, delta)
     assert new is None
@@ -182,10 +197,14 @@ def test_existence_axis_changes_everywhere_and_compare_is_the_same():
     assert remarks == []
     assert new["existence_axis"] == {"name": "exists", "absent": "gone"}
     for entity in new["entities"][1:]:
-        assert entity["axes"] == [{"name": "exists", "values": ["gone", "present"]}]
+        assert entity["axes"] == [
+            {"name": "exists", "values": ["gone", "present"]}
+        ]
     assert new["kinds"][1]["axis"] == "exists"
     assert new["kinds"][1]["from"] == "gone"
-    assert new["named_slices"]["boxed"]["any"][0]["states"] == [["Box", "exists", "present"]]
+    assert new["named_slices"]["boxed"]["any"][0]["states"] == [
+        ["Box", "exists", "present"]
+    ]
     before, _ = read_project(BASE, strict=False)
     after, remarks = read_project(new, strict=False)
     assert remarks == []
@@ -205,8 +224,10 @@ def test_existence_axis_taken_name_is_refused():
     assert remarks
 
 
-@pytest.mark.parametrize("name, value", [("", "none"), ("presence", "  "), (None, "none"),
-                                         ("presence", 5)])
+@pytest.mark.parametrize(
+    "name, value",
+    [("", "none"), ("presence", "  "), (None, "none"), ("presence", 5)],
+)
 def test_existence_axis_empty_or_not_text_is_refused(name, value):
     new, remarks = edit.set_existence_axis(BASE, name, value)
     assert new is None

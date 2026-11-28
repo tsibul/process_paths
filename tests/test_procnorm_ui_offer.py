@@ -71,7 +71,10 @@ def test_load_shows_bar_with_counts(win, tmp_path):
     assert win.load_path(_chains_file(tmp_path))
     name = win.projects.currentText()
     assert win.offer_visible()
-    assert win.offer_text() == f"{name} loaded: 5 paths. {REST} 1 step has no transitions."
+    assert (
+        win.offer_text()
+        == f"{name} loaded: 5 paths. {REST} 1 step has no transitions."
+    )
     assert win.tabs.currentWidget() is win.comparison
     assert win.chains_dot()
 
@@ -83,7 +86,10 @@ def test_plural_count_of_steps(win, tmp_path):
 
 def test_no_empty_steps_drops_last_sentence(win, tmp_path):
     win.load_path(_file(tmp_path, _no_empty))
-    assert win.offer_text() == f"{win.projects.currentText()} loaded: 5 paths. {REST}"
+    assert (
+        win.offer_text()
+        == f"{win.projects.currentText()} loaded: 5 paths. {REST}"
+    )
 
 
 def test_paths_without_steps_do_not_count(win, tmp_path):

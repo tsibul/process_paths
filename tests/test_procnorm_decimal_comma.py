@@ -1,8 +1,11 @@
 """Test of the decimal separator of the window language (procnorm-118).
 
-Russian and Greek show a decimal comma: the comparison table, the cells of the normalization,
-the charts, the labour scale, the steps of a way and the PDF report. English keeps the point.
-The CSV keeps the point under every language; a typed number takes a point or a comma.
+Russian and Greek show a decimal comma: the comparison table, the cells of the
+normalization,
+the charts, the labour scale, the steps of a way and the PDF report. English
+keeps the point.
+The CSV keeps the point under every language; a typed number takes a point or a
+comma.
 """
 
 import os
@@ -53,7 +56,8 @@ def app():
 
 @pytest.fixture(params=["ru", "el", "en"])
 def lang(request, app, tmp_path):
-    """The window language; without `.qm` the strings stay English, the locale is that language."""
+    """The window language; without `.qm` the strings stay English, the locale
+    is that language."""
     i18n.apply_language(app, request.param, tmp_path)
     yield request.param
     i18n.apply_language(app, "en", tmp_path)
@@ -79,7 +83,8 @@ def win(lang, tmp_path):
 
 
 def check(texts: list[str], lang: str) -> None:
-    """Some text has a decimal number, every one with the separator of the language."""
+    """Some text has a decimal number, every one with the separator of the
+    language."""
     assert any(decimal(lang).search(t) for t in texts), texts
     assert not any(other(lang).search(t) for t in texts), texts
 
@@ -98,11 +103,14 @@ def test_norm_cells(win, lang):
     item = win.norm.number_item("scope_coefficients", "вся загрузка")
     shown = "0.1" if lang == "en" else "0,1"
     assert item.text() == shown
-    assert item.data(edit_role()) == shown  # the editor starts from the number as shown
+    assert (
+        item.data(edit_role()) == shown
+    )  # the editor starts from the number as shown
 
 
 def edit_role():
     from measure_twice.ui.pages import RAW
+
     return RAW
 
 
@@ -119,13 +127,18 @@ def test_compare_steps_view(win, lang):
     group = next(g for g in groups(compare(c._project)) if g.kind == "task")
     c.open_steps(group)
     view = c.steps_view
-    texts = [view.cell(n, code).labour.text() for code in view.codes()
-             for n in range(1, view.step_count() + 1) if view.cell(n, code) is not None]
+    texts = [
+        view.cell(n, code).labour.text()
+        for code in view.codes()
+        for n in range(1, view.step_count() + 1)
+        if view.cell(n, code) is not None
+    ]
     check(texts, lang)
 
 
 def small(d: dict) -> None:
-    """Labour below 1 on every way: the ticks of the labour scale are fractions."""
+    """Labour below 1 on every way: the ticks of the labour scale are
+    fractions."""
     d["normalization"]["executor_coefficients"]["Человек"] = Decimal("0.05")
     d["normalization"]["executor_coefficients"]["Машина"] = Decimal("0.05")
 
@@ -153,7 +166,11 @@ def test_chart_axis_labels(lang):
         view = charts.labour
         view.resize(700, 400)
         view.grab()
-        texts = [i.toPlainText() for i in view.scene().items() if isinstance(i, QGraphicsTextItem)]
+        texts = [
+            i.toPlainText()
+            for i in view.scene().items()
+            if isinstance(i, QGraphicsTextItem)
+        ]
         check(texts, lang)
         assert {"1", "2"} <= set(texts)  # the step axis keeps whole numbers
     finally:
@@ -176,7 +193,9 @@ def test_markdown_follows_window(lang):
 
 
 def test_csv_keeps_point(lang):
-    rows = list(csv.reader(io.StringIO(export.csv_text(project(), i18n.shown))))
+    rows = list(
+        csv.reader(io.StringIO(export.csv_text(project(), i18n.shown)))
+    )
     cells = [c for r in rows[1:] for c in r]
     assert any(POINT.fullmatch(c) for c in cells)
     assert not any(COMMA.search(c) for c in cells), cells
@@ -192,11 +211,16 @@ def test_window_csv_keeps_point(win, tmp_path):
 
 def test_csv_waiting_keeps_point(lang):
     def waiting(d):
-        kind = next(k for k in d["kinds"] if k["name"] == "Дождаться высыхания")
+        kind = next(
+            k for k in d["kinds"] if k["name"] == "Дождаться высыхания"
+        )
         kind["waiting"] = Decimal("1.5")
         kind["waiting_unit"] = "hours"
         d["normalization"]["kind_costs"].pop(kind["name"])
-    rows = list(csv.reader(io.StringIO(export.csv_text(project(waiting), i18n.shown))))
+
+    rows = list(
+        csv.reader(io.StringIO(export.csv_text(project(waiting), i18n.shown)))
+    )
     cells = [c for r in rows[1:] for c in r]
     assert any("1.5" in c for c in cells), cells
     assert not any(COMMA.search(c) for c in cells), cells
@@ -204,7 +228,9 @@ def test_csv_waiting_keeps_point(lang):
 
 @pytest.mark.parametrize("typed", ["8,4", "8.4", " 8,4 "])
 def test_typed_number(lang, typed):
-    data, remarks = edit.set_number(laundry(), "kind_costs", "Постирать", typed)
+    data, remarks = edit.set_number(
+        laundry(), "kind_costs", "Постирать", typed
+    )
     assert remarks == []
     assert data["normalization"]["kind_costs"]["Постирать"] == Decimal("8.4")
 

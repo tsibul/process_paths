@@ -1,7 +1,9 @@
 """Tests of the Greek prompts and instructions for the AI chat (piece 34).
 
-The file is chosen by the window language, as for Russian. The Greek prompts keep the steps and
-the placeholders of the English ones, the Greek instructions keep the structure of the English
+The file is chosen by the window language, as for Russian. The Greek prompts
+keep the steps and
+the placeholders of the English ones, the Greek instructions keep the structure
+of the English
 ones, and the keys of the file format stay English.
 """
 
@@ -49,18 +51,26 @@ def app():
 
 def _example(text: str) -> dict:
     """The example object of prompt 5."""
-    return json.loads(extract_json(text[text.index('{"format"'):]))
+    return json.loads(extract_json(text[text.index('{"format"') :]))
 
 
 def _keys(value, path="") -> set[str]:
-    """The keys of the format in an example: object keys under the format's own fields."""
+    """The keys of the format in an example: object keys under the format's own
+    fields."""
     out = set()
     if isinstance(value, dict):
         for key, item in value.items():
-            named = path.endswith(("kind_costs", "executor_coefficients",
-                                   "scope_coefficients", "axis_skip_prices",
-                                   "axis_skip_prices/*", "named_slices",
-                                   "uncounted_errors"))
+            named = path.endswith(
+                (
+                    "kind_costs",
+                    "executor_coefficients",
+                    "scope_coefficients",
+                    "axis_skip_prices",
+                    "axis_skip_prices/*",
+                    "named_slices",
+                    "uncounted_errors",
+                )
+            )
             if not named:
                 out.add(key)
             out |= _keys(item, path + "/" + ("*" if named else key))
@@ -71,7 +81,8 @@ def _keys(value, path="") -> set[str]:
 
 
 def _outline(text: str) -> list[str]:
-    """The skeleton of a Markdown text: heading levels and numbers, table rows, code fences."""
+    """The skeleton of a Markdown text: heading levels and numbers, table rows,
+    code fences."""
     out = []
     for line in text.splitlines():
         heading = re.match(r"^(#+) ([\d.]*)", line)
@@ -92,7 +103,9 @@ def test_files_are_chosen_by_language():
 def test_greek_instructions_keep_the_english_structure():
     english = instructions("en")
     greek = instructions("el")
-    assert greek == (DATA / "ai_instructions_el.md").read_text(encoding="utf-8")
+    assert greek == (DATA / "ai_instructions_el.md").read_text(
+        encoding="utf-8"
+    )
     assert GREEK.search(greek)
     assert _outline(greek) == _outline(english)
     assert len(greek.splitlines()) == len(english.splitlines())
@@ -115,8 +128,14 @@ def test_greek_prompts_have_the_same_steps_and_placeholders():
     greek = prompts("el")
     assert [p.number for p in greek] == [p.number for p in english]
     for en, el in zip(english, greek):
-        assert sorted(PLACEHOLDER.findall(el.text)) == sorted(PLACEHOLDER.findall(en.text))
-        assert GREEK.search(el.name) and GREEK.search(el.note) and GREEK.search(el.text)
+        assert sorted(PLACEHOLDER.findall(el.text)) == sorted(
+            PLACEHOLDER.findall(en.text)
+        )
+        assert (
+            GREEK.search(el.name)
+            and GREEK.search(el.note)
+            and GREEK.search(el.text)
+        )
 
 
 def test_greek_prompts_fit_the_limits():
@@ -137,7 +156,8 @@ def test_greek_example_keeps_the_english_keys_and_loads():
 
 
 def test_greek_file_prompt_marks_code_as_required():
-    """The loader refuses a variant without a code, so prompt 5 says the field is required."""
+    """The loader refuses a variant without a code, so prompt 5 says the field
+    is required."""
     text = prompts("el")[4].text
     assert 'variants: {"code"*' in text
     assert len(text) <= FILE_PROMPT_LIMIT
@@ -181,13 +201,18 @@ def test_step_six_carries_the_remarks_in_greek(app, tmp_path):
         win = MainWindow(store)
         dialog = win.ai_scenario()
         broken = (DOCS / "example_tap.json").read_text(encoding="utf-8")
-        broken = broken.replace('"entity": "Tap"', '"entity": "No such entity"', 1)
+        broken = broken.replace(
+            '"entity": "Tap"', '"entity": "No such entity"', 1
+        )
         dialog.answer.setPlainText(broken)
         dialog.load()
         text = dialog.prompt_text(6)
         assert text.startswith(prompts("el")[5].text.split("{remarks}")[0])
         remark_lines = text.split("\n")
-        assert any("No such entity" in line and GREEK.search(line) for line in remark_lines)
+        assert any(
+            "No such entity" in line and GREEK.search(line)
+            for line in remark_lines
+        )
         dialog.close()
         win.close()
     finally:

@@ -1,4 +1,5 @@
-"""Tests of the named slice form on the Dictionary tab: groups "or", rows "and", a row is a state
+"""Tests of the named slice form on the Dictionary tab: groups "or", rows
+"and", a row is a state
 (entity, axis, value) or a parameter (variant parameter, executor)."""
 
 import os
@@ -16,7 +17,8 @@ from PySide6.QtWidgets import QApplication
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
-# Made-up project: a chair is primed, painted and its legs fixed; a table is sanded.
+# Made-up project: a chair is primed, painted and its legs fixed; a table is
+# sanded.
 WORKSHOP = json.loads("""
 {
   "format": 1,
@@ -32,10 +34,14 @@ WORKSHOP = json.loads("""
     ]}
   ],
   "kinds": [
-    {"name": "Prime", "entity": "Chair", "axis": "paint", "from": "bare", "to": "primed"},
-    {"name": "Paint", "entity": "Chair", "axis": "paint", "from": "primed", "to": "painted"},
-    {"name": "Fix legs", "entity": "Chair", "axis": "legs", "from": "loose", "to": "fixed"},
-    {"name": "Sand", "entity": "Table", "axis": "surface", "from": "rough", "to": "smooth"}
+    {"name": "Prime", "entity": "Chair", "axis": "paint", "from": "bare",
+        "to": "primed"},
+    {"name": "Paint", "entity": "Chair", "axis": "paint", "from": "primed",
+        "to": "painted"},
+    {"name": "Fix legs", "entity": "Chair", "axis": "legs", "from": "loose",
+        "to": "fixed"},
+    {"name": "Sand", "entity": "Table", "axis": "surface", "from": "rough",
+        "to": "smooth"}
   ],
   "executors": ["Joiner", "Painter"],
   "instruments": ["Brush"],
@@ -52,7 +58,8 @@ WORKSHOP = json.loads("""
   "variants": [
     {"code": "W1", "title": "Chair first", "side": "own", "task": "Furnish",
      "params": {"finisher": "Joiner"},
-     "calls": [["Prime", "Joiner", "Brush", "Each"], ["Paint", "Joiner", "Brush", "Each"],
+     "calls": [["Prime", "Joiner", "Brush", "Each"], ["Paint", "Joiner",
+         "Brush", "Each"],
                ["Fix legs", "Joiner", "Brush", "Each"]]}
   ],
   "normalization": {
@@ -64,7 +71,10 @@ WORKSHOP = json.loads("""
 }
 """)
 
-ROW_NOTE = "A row is either a state (entity, axis, value) or a parameter (parameter, executor)."
+ROW_NOTE = (
+    "A row is either a state (entity, axis, value) or a parameter "
+    "(parameter, executor)."
+)
 
 
 @pytest.fixture(scope="module")
@@ -122,7 +132,9 @@ def _click_add_slice(w):
     assert it is not None
     t = it.tableWidget()
     rect = t.visualItemRect(it)
-    QTest.mouseClick(t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center())
+    QTest.mouseClick(
+        t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center()
+    )
     _settle()
     form = page.slice_form()
     assert form is not None
@@ -142,7 +154,9 @@ def _click_edit(w, name):
 
 
 def _items(combo):
-    return [combo.itemText(i) for i in range(combo.count()) if combo.itemText(i)]
+    return [
+        combo.itemText(i) for i in range(combo.count()) if combo.itemText(i)
+    ]
 
 
 def _form_row(w):
@@ -170,6 +184,7 @@ def _fill_triple(row, entity, axis, value):
 
 
 # ---------- opening ----------
+
 
 def test_add_slice_row_ends_slices(win):
     page = win.dictionary
@@ -242,7 +257,9 @@ def test_one_form_at_a_time(win):
     _click_edit(win, "ready")
     _click_edit(win, "smooth")
     t = win.dictionary.slices
-    widgets = [r for r in range(t.rowCount()) if t.cellWidget(r, 0) is not None]
+    widgets = [
+        r for r in range(t.rowCount()) if t.cellWidget(r, 0) is not None
+    ]
     assert len(widgets) == 1
     assert win.dictionary.slice_form().name.text() == "smooth"
 
@@ -280,6 +297,7 @@ def test_esc_closes_form(win, store):
 
 # ---------- lists follow the choice ----------
 
+
 def test_first_list_has_entities_then_parameters(win):
     form = _click_add_slice(win)
     row = form.group_boxes()[0].rows()[0]
@@ -312,6 +330,7 @@ def test_parameter_makes_a_pair_row(win):
 
 
 # ---------- rows and groups ----------
+
 
 def test_rows_added_and_removed(win):
     form = _click_add_slice(win)
@@ -361,6 +380,7 @@ def test_form_row_grows_with_groups(win):
 
 # ---------- add and apply ----------
 
+
 def test_add_writes_slice_and_table(win, store):
     form = _click_add_slice(win)
     QTest.keyClicks(form.name, "finished")
@@ -376,15 +396,23 @@ def test_add_writes_slice_and_table(win, store):
     _settle()
     data = _data(store, win.current_id)
     assert list(data["named_slices"]) == ["ready", "smooth", "finished"]
-    assert data["named_slices"]["finished"] == {"any": [
-        {"states": [["Chair", "paint", "painted"]], "params": [["finisher", "Painter"]]},
-        {"states": [["Table", "surface", "smooth"]]},
-    ]}
+    assert data["named_slices"]["finished"] == {
+        "any": [
+            {
+                "states": [["Chair", "paint", "painted"]],
+                "params": [["finisher", "Painter"]],
+            },
+            {"states": [["Table", "surface", "smooth"]]},
+        ]
+    }
     assert win.dictionary.slice_form() is None
     assert win.dictionary.word_item("named_slice", "finished") is not None
     assert win.dictionary.refusal_line() == ""
     cells = win.dictionary.slices.texts()
-    assert "Chair/paint = painted and finisher = Painter or Table/surface = smooth" in cells
+    assert (
+        "Chair/paint = painted and finisher = Painter or "
+        "Table/surface = smooth" in cells
+    )
 
 
 def test_enter_in_name_adds(win, store):
@@ -394,7 +422,9 @@ def test_enter_in_name_adds(win, store):
     QTest.keyClick(form.name, Qt.Key.Key_Return)
     _settle()
     data = _data(store, win.current_id)
-    assert data["named_slices"]["primed"] == {"any": [{"states": [["Chair", "paint", "primed"]]}]}
+    assert data["named_slices"]["primed"] == {
+        "any": [{"states": [["Chair", "paint", "primed"]]}]
+    }
 
 
 def test_apply_changes_slice_keeps_place(win, store):
@@ -407,14 +437,17 @@ def test_apply_changes_slice_keeps_place(win, store):
     _settle()
     data = _data(store, win.current_id)
     assert list(data["named_slices"]) == ["ready", "smooth"]
-    assert data["named_slices"]["ready"] == {"any": [
-        {"states": [["Chair", "paint", "painted"]]},
-        {"params": [["finisher", "Joiner"]]},
-    ]}
+    assert data["named_slices"]["ready"] == {
+        "any": [
+            {"states": [["Chair", "paint", "painted"]]},
+            {"params": [["finisher", "Joiner"]]},
+        ]
+    }
     assert win.dictionary.slice_form() is None
 
 
 # ---------- refusal ----------
+
 
 def test_refusal_of_empty_group_keeps_form_open_with_contents(win, store):
     before = _data(store, win.current_id)
@@ -448,7 +481,10 @@ def test_refusal_of_final(win):
     QTest.keyClicks(form.name, "final")
     form.submit_button.click()
     _settle()
-    assert win.dictionary.refusal_line() == "the name 'final' is reserved for the final slice"
+    assert (
+        win.dictionary.refusal_line()
+        == "the name 'final' is reserved for the final slice"
+    )
 
 
 def test_refusal_of_apply_without_groups(win, store):

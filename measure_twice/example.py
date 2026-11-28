@@ -3,9 +3,11 @@
 
 """The built-in example projects: seeded once on the very first start.
 
-Two examples: the tap (``example.json``) and the manufacturing company that chooses between a
+Two examples: the tap (``example.json``) and the manufacturing company that
+chooses between a
 warehouse and an import (``factory.json``). Each is a file in English and
-``<stem>_<lang>.json`` files with the same structure and numbers and the texts of another
+``<stem>_<lang>.json`` files with the same structure and numbers and the texts
+of another
 window language.
 """
 
@@ -29,7 +31,8 @@ FACTORY_FILE = DATA / f"{FACTORY}.json"
 FACTORY_NAME = "Example: Set up the warehouse or write an import?"
 SOURCE = "en"  # the language of the English files
 
-# The name of each example in English and in the other languages, as in their files.
+# The name of each example in English and in the other languages, as in their
+# files.
 NAMES = {
     TAP: {
         SOURCE: EXAMPLE_NAME,
@@ -42,7 +45,9 @@ NAMES = {
     },
 }
 
-SEEDED = "example_seeded"  # QSettings key: the examples have been offered already
+SEEDED = (
+    "example_seeded"  # QSettings key: the examples have been offered already
+)
 
 
 def example_file(lang: str = SOURCE, which: str = TAP) -> Path:
@@ -50,7 +55,8 @@ def example_file(lang: str = SOURCE, which: str = TAP) -> Path:
 
     :param lang: the window language.
     :param which: the example: :data:`TAP` or :data:`FACTORY`.
-    :return: ``<stem>_<lang>.json``, or the English file when the language has none.
+    :return: ``<stem>_<lang>.json``, or the English file when the language has
+        none.
     :rtype: Path
     """
     english = DATA / f"{which}.json"
@@ -86,7 +92,9 @@ def load_example(lang: str = SOURCE, which: str = TAP) -> Project:
     return project
 
 
-def find_example(store: Store, lang: str = SOURCE, which: str = TAP) -> int | None:
+def find_example(
+    store: Store, lang: str = SOURCE, which: str = TAP
+) -> int | None:
     """An example of a language in the store.
 
     :param store: the project store.
@@ -116,7 +124,9 @@ def add_example(store: Store, lang: str = SOURCE, which: str = TAP) -> int:
     return store.add(load_example(lang, which))
 
 
-def first_run(store: Store, settings: QSettings, lang: str = SOURCE) -> int | None:
+def first_run(
+    store: Store, settings: QSettings, lang: str = SOURCE
+) -> int | None:
     """Seed the examples on the very first start, once.
 
     :param store: the project store.

@@ -7,7 +7,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 from pathlib import Path
 
 import pytest
-from PySide6.QtWidgets import QApplication, QPushButton
+from PySide6.QtWidgets import QApplication
 
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
@@ -40,8 +40,12 @@ def win(app, store):
 
 
 def _views(page):
-    return [v for pair in page.chart_pairs() for v in pair.charts.findChildren(ChartView)
-            if not v.isHidden()]
+    return [
+        v
+        for pair in page.chart_pairs()
+        for v in pair.charts.findChildren(ChartView)
+        if not v.isHidden()
+    ]
 
 
 def test_copy_table_button_next_to_exports(win):
