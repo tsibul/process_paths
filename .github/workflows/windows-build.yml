@@ -1,6 +1,6 @@
 # Builds Measure Twice for Windows and Linux: the tests, then packaging/build.py, then the
 # .zip (Windows) or .tar.gz (Linux) as an artifact. Started by hand, or by a push to the
-# branch windows-build-ci. The file keeps its name, so the command that starts it is the same.
+# branch windows-build-ci. A push of a tag v* then also makes a GitHub Release. The file keeps its name, so the command that starts it is the same.
 
 name: Build
 
@@ -8,6 +8,9 @@ on:
   push:
     branches:
       - windows-build-ci
+    # A tag v<version> also makes a GitHub Release with both archives.
+    tags:
+      - "v*"
 
   workflow_dispatch:
     inputs:
@@ -93,3 +96,51 @@ jobs:
           name: measure_twice-linux
           path: dist/measure_twice-*-linux-*.tar.gz
           if-no-files-found: error
+
+  release:
+    # Only for a pushed tag; a push to the branch stops at the artifacts.
+    if: github.ref_type == 'tag'
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Check the tag against the project version
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          if [ "$TAG" != "v$version" ]; then
+            echo "Tag $TAG does not match the version $version of pyproject.toml" >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Download the archives
+        uses: actions/download-artifact@v5
+        with:
+          path: artifacts
+
+      - name: Give the archives stable names
+        run: |
+          mkdir release
+          cp artifacts/measure_twice-windows/*.zip \
+            "release/measure_twice-${VERSION}-windows-x86_64.zip"
+          cp artifacts/measure_twice-linux/*.tar.gz \
+            "release/measure_twice-${VERSION}-linux-x86_64.tar.gz"
+          ls -l release
+
+      - name: Create the release
+        run: |
+          gh release create "$TAG" release/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Measure Twice $VERSION" \
+            --generate-notes \
+            --verify-tag
