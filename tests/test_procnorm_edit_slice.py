@@ -5,52 +5,41 @@
 the same slice read from a file, the refusals are the refusals of the read."""
 
 import copy
-import json
 
 from measure_twice import edit
 from measure_twice.project import read_project
+from tests.project_data import (
+    axis,
+    counted,
+    entity,
+    pack,
+    send,
+    shipping,
+    shipping_variant,
+)
 
 # Made-up project: an order with a status and a flag, a variant parameter with
 # two executors.
-BASE = json.loads("""
-{
-  "format": 1,
-  "name": "Shipping",
-  "existence_axis": {"name": "presence", "absent": "none"},
-  "entities": [
-    {"name": "Order", "axes": [
-      {"name": "status", "values": ["new", "packed", "sent"]},
-      {"name": "weighed", "values": ["no", "yes"]}
-    ]}
-  ],
-  "kinds": [
-    {"name": "Pack", "entity": "Order", "axis": "status", "from": "new",
-        "to": "packed"},
-    {"name": "Send", "entity": "Order", "axis": "status", "from": "packed",
-        "to": "sent"}
-  ],
-  "executors": ["Clerk", "Robot"],
-  "instruments": ["Hands"],
-  "scopes": ["Each", "Batch"],
-  "batch_scope": "Batch",
-  "variant_params": ["carrier"],
-  "named_slices": {
-    "packed": {"any": [{"states": [["Order", "status", "packed"]]}]}
-  },
-  "variants": [
-    {"code": "V1", "title": "First", "side": "own", "task": "Ship",
-     "params": {"carrier": "Clerk"},
-     "calls": [["Pack", "Clerk", "Hands", "Each"], ["Send", "Clerk", "Hands",
-         "Each"]]}
-  ],
-  "normalization": {
-    "kind_costs": {"Pack": 3, "Send": 2},
-    "executor_coefficients": {"Clerk": 1, "Robot": 0},
-    "scope_coefficients": {"Each": 1, "Batch": 1},
-    "axis_skip_prices": {}
-  }
-}
-""")
+BASE = shipping(
+    [
+        entity(
+            "Order",
+            axis("status", "new", "packed", "sent"),
+            axis("weighed", "no", "yes"),
+        )
+    ],
+    [pack(), send()],
+    [
+        shipping_variant(
+            "V1", "First", "Pack", "Send", params={"carrier": "Clerk"}
+        )
+    ],
+    variant_params=["carrier"],
+    named_slices={
+        "packed": {"any": [{"states": [["Order", "status", "packed"]]}]}
+    },
+    normalization=counted({"Pack": 3, "Send": 2}),
+)
 
 TWO_GROUPS = [
     [("Order", "status", "sent"), ("Order", "weighed", "yes")],

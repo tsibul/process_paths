@@ -12,6 +12,15 @@ from pathlib import Path
 
 from measure_twice import edit
 from measure_twice.project import read_project
+from tests.project_data import (
+    axis,
+    counted,
+    entity,
+    pack,
+    send,
+    shipping,
+    shipping_variant,
+)
 
 LAUNDRY = json.loads(
     (Path(__file__).parent / "data" / "laundry.json").read_text("utf-8"),
@@ -19,44 +28,20 @@ LAUNDRY = json.loads(
 )
 
 # Made-up project: two entities, a variant parameter, two executors.
-BASE = json.loads("""
-{
-  "format": 1,
-  "name": "Shipping",
-  "existence_axis": {"name": "presence", "absent": "none"},
-  "entities": [
-    {"name": "Order", "axes": [
-      {"name": "status", "values": ["new", "packed", "sent"]}
-    ]},
-    {"name": "Box", "axes": [
-      {"name": "lid", "values": ["open", "closed"]}
-    ]}
-  ],
-  "kinds": [
-    {"name": "Pack", "entity": "Order", "axis": "status", "from": "new",
-        "to": "packed"},
-    {"name": "Send", "entity": "Order", "axis": "status", "from": "packed",
-        "to": "sent"}
-  ],
-  "executors": ["Clerk", "Robot"],
-  "instruments": ["Hands"],
-  "scopes": ["Each", "Batch"],
-  "batch_scope": "Batch",
-  "variant_params": ["carrier"],
-  "variants": [
-    {"code": "V1", "title": "First", "side": "own", "task": "Ship",
-     "params": {"carrier": "Robot"},
-     "calls": [["Pack", "Clerk", "Hands", "Each"], ["Send", "Clerk", "Hands",
-         "Each"]]}
-  ],
-  "normalization": {
-    "kind_costs": {"Pack": 3, "Send": 2},
-    "executor_coefficients": {"Clerk": 1, "Robot": 0},
-    "scope_coefficients": {"Each": 1, "Batch": 1},
-    "axis_skip_prices": {}
-  }
-}
-""")
+BASE = shipping(
+    [
+        entity("Order", axis("status", "new", "packed", "sent")),
+        entity("Box", axis("lid", "open", "closed")),
+    ],
+    [pack(), send()],
+    [
+        shipping_variant(
+            "V1", "First", "Pack", "Send", params={"carrier": "Robot"}
+        )
+    ],
+    variant_params=["carrier"],
+    normalization=counted({"Pack": 3, "Send": 2}),
+)
 
 
 def _refused(result):

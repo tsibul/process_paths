@@ -17,6 +17,10 @@ from decimal import Decimal
 from measure_twice.message import QT_TRANSLATE_NOOP, fill, joined
 from measure_twice.project import FINAL, VARIANT, Remark, read_project
 
+Edited = tuple[dict | None, list[Remark]]
+"""What an edit returns: ``(new data, [])``, or ``(None, remarks)`` when the
+edit is refused."""
+
 NUMBER_TABLES = (
     "kind_costs",
     "executor_coefficients",
@@ -40,7 +44,7 @@ def _parse(text: str) -> int | Decimal | None:
 
 def set_number(
     data: dict, table: str, key: str | tuple[str, str], text: str
-) -> tuple[dict | None, list[Remark]]:
+) -> Edited:
     """Set, change or clear one number of the normalization.
 
     :param data: the parsed project file; not changed.
@@ -51,9 +55,8 @@ def set_number(
         for ``axis_skip_prices``.
     :param text: the typed number, comma or point; empty text removes the
         number ("not set"; for :data:`WAITING_WEIGHT` it means 0).
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
-    :rtype: tuple[dict | None, list[Remark]]
+    :return: see :data:`Edited`.
+    :rtype: Edited
     """
     where = f"normalization, {table}"
 
@@ -138,9 +141,7 @@ def set_number(
     return new, []
 
 
-def _set_waiting_weight(
-    data: dict, text: str
-) -> tuple[dict | None, list[Remark]]:
+def _set_waiting_weight(data: dict, text: str) -> Edited:
     """Set or clear ``labour_per_waiting_hour``; see :func:`set_number`."""
     where = f"normalization, {WAITING_WEIGHT}"
     new = copy.deepcopy(data)
@@ -187,7 +188,7 @@ def _no_variant(where: str) -> tuple[None, list[Remark]]:
     return None, [Remark(where, QT_TRANSLATE_NOOP("Edit", "no such variant"))]
 
 
-def _checked(new: dict) -> tuple[dict | None, list[Remark]]:
+def _checked(new: dict) -> Edited:
     project, remarks = read_project(new, strict=False)
     if project is None:
         return None, remarks
@@ -211,7 +212,7 @@ def add_call(
     after: int,
     call: list[str] | tuple[str, ...],
     step: int | None = None,
-) -> tuple[dict | None, list[Remark]]:
+) -> Edited:
     """Add a transition to a variant.
 
     The transition joins the step of the row it is added under; ``step`` names
@@ -224,9 +225,8 @@ def add_call(
     :param call: ``(kind, executor, instrument, scope)``.
     :param step: 0-based step index; ``None`` takes the step of transition
         ``after`` (the first step for ``after`` 0).
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
-    :rtype: tuple[dict | None, list[Remark]]
+    :return: see :data:`Edited`.
+    :rtype: Edited
     """
     where = VARIANT.format(code=code)
     new, v = _copy_variant(data, code)
@@ -282,9 +282,7 @@ def add_call(
     return _checked(new)
 
 
-def remove_call(
-    data: dict, code: str, number: int
-) -> tuple[dict | None, list[Remark]]:
+def remove_call(data: dict, code: str, number: int) -> Edited:
     """Remove a transition; its step keeps its place, with one call less.
 
     :param number: 1-based number of the transition.
@@ -308,9 +306,7 @@ def remove_call(
     return _checked(new)
 
 
-def move_call(
-    data: dict, code: str, number: int, delta: int
-) -> tuple[dict | None, list[Remark]]:
+def move_call(data: dict, code: str, number: int, delta: int) -> Edited:
     """Move a transition one place up (``delta`` -1) or down (+1).
 
     Inside a step the neighbours swap. A first call of a step moved up becomes
@@ -370,7 +366,7 @@ def copy_code(code: str) -> str:
     return f"{code} (copy)"
 
 
-def copy_variant(data: dict, code: str) -> tuple[dict | None, list[Remark]]:
+def copy_variant(data: dict, code: str) -> Edited:
     """Copy a variant under the code ``<code> (copy)``, right after the
     original; all else is kept (title, side, task, calls, steps). A copy whose
     code is taken is refused.
@@ -395,7 +391,7 @@ def copy_variant(data: dict, code: str) -> tuple[dict | None, list[Remark]]:
     return _checked(new)
 
 
-def delete_variant(data: dict, code: str) -> tuple[dict | None, list[Remark]]:
+def delete_variant(data: dict, code: str) -> Edited:
     """Delete a variant."""
     new, v = _copy_variant(data, code)
     if v is None:
@@ -404,9 +400,7 @@ def delete_variant(data: dict, code: str) -> tuple[dict | None, list[Remark]]:
     return _checked(new)
 
 
-def rename_variant(
-    data: dict, code: str, new_code: str, title: str
-) -> tuple[dict | None, list[Remark]]:
+def rename_variant(data: dict, code: str, new_code: str, title: str) -> Edited:
     """Change the code and the title of a variant. Empty text and a taken code
     are refused."""
     where = VARIANT.format(code=code)
@@ -514,7 +508,7 @@ def add_variant(
     entities: list[str] | None = None,
     initial: dict[str, dict[str, str]] | None = None,
     out_of_comparison: str | None = None,
-) -> tuple[dict | None, list[Remark]]:
+) -> Edited:
     """Add a variant without transitions at the end of the variants.
 
     :param data: the parsed project file; not changed.
@@ -533,7 +527,7 @@ def add_variant(
         refused: a taken or empty code, an empty title, a wrong side, or what
         the lenient read refuses (unknown entity, axis, value, executor or
         variant parameter).
-    :rtype: tuple[dict | None, list[Remark]]
+    :rtype: Edited
     """
     where = QT_TRANSLATE_NOOP("Edit", "add variant")
     new = copy.deepcopy(data)
@@ -580,7 +574,7 @@ def set_variant(
     entities=_KEEP,
     initial=_KEEP,
     out_of_comparison=_KEEP,
-) -> tuple[dict | None, list[Remark]]:
+) -> Edited:
     """Change the header of a variant; the code, title, transitions and steps
     stay.
 
@@ -593,7 +587,7 @@ def set_variant(
     :param code: the existing variant code.
     :return: ``(new data, [])``, or ``(None, remarks)`` when there is no such
         variant or the edit is refused as in :func:`add_variant`.
-    :rtype: tuple[dict | None, list[Remark]]
+    :rtype: Edited
     """
     where = VARIANT.format(code=code)
     new, v = _copy_variant(data, code)
@@ -956,7 +950,7 @@ def _rename_simple(new: dict, what: str, old: str, name: str) -> str | None:
 
 def rename(
     data: dict, what: str, old: str | tuple[str, ...], name: str
-) -> tuple[dict | None, list[Remark]]:
+) -> Edited:
     """Rename a dictionary word everywhere in the project.
 
     Changes the word in the dictionary, kinds and their conditions, inherit
@@ -976,9 +970,8 @@ def rename(
     :param old: the name; ``(entity, axis)`` for an axis, ``(entity, axis,
         value)`` for a value.
     :param name: the new name; spaces around it are dropped.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
-    :rtype: tuple[dict | None, list[Remark]]
+    :return: see :data:`Edited`.
+    :rtype: Edited
     """
     size = {"axis": 2, "value": 3}.get(what)
     shaped = (
@@ -1214,9 +1207,7 @@ def _shape(what: str, old) -> str | None:
     return old if isinstance(old, str) else None
 
 
-def delete(
-    data: dict, what: str, old: str | tuple[str, ...]
-) -> tuple[dict | None, list[Remark]]:
+def delete(data: dict, what: str, old: str | tuple[str, ...]) -> Edited:
     """Delete a dictionary word that is not used anywhere, with its
     normalization number.
 
@@ -1228,9 +1219,8 @@ def delete(
     :param data: the parsed project file; not changed.
     :param what: one of :data:`WORDS`.
     :param old: the name, as in :func:`rename`.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
-    :rtype: tuple[dict | None, list[Remark]]
+    :return: see :data:`Edited`.
+    :rtype: Edited
     """
     label = _shape(what, old)
     where = _word_place(what, label if label is not None else old)
@@ -1284,7 +1274,7 @@ def delete(
     return _checked(new)
 
 
-def empty_project(name: str) -> tuple[dict | None, list[Remark]]:
+def empty_project(name: str) -> Edited:
     """Make the data of a project with no variants and no kinds, the start of
     the manual input.
 
@@ -1293,9 +1283,8 @@ def empty_project(name: str) -> tuple[dict | None, list[Remark]]:
     is also the batch scope.
 
     :param name: the project name; empty or blank is refused.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
-    :rtype: tuple[dict | None, list[Remark]]
+    :return: see :data:`Edited`.
+    :rtype: Edited
     """
     name = name.strip()
     if not name:
@@ -1402,7 +1391,7 @@ def add_word(
     name: str | tuple[str, ...],
     first_value: str | None = None,
     executor: str | None = None,
-) -> tuple[dict | None, list[Remark]]:
+) -> Edited:
     """Add a dictionary word at the end of its list.
 
     An axis comes with its first value (an axis with no values does not exist).
@@ -1418,9 +1407,8 @@ def add_word(
     :param first_value: the first value of the new axis; only for ``axis``.
     :param executor: the executor all variants take for the new parameter; only
         for ``variant_param``.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
-    :rtype: tuple[dict | None, list[Remark]]
+    :return: see :data:`Edited`.
+    :rtype: Edited
     """
     if what not in ADDED_WORDS:
         return _add_refuse(
@@ -1559,7 +1547,7 @@ def _cannot_move(delta: int) -> str:
 
 def move_word(
     data: dict, what: str, name: str | tuple[str, ...], delta: int
-) -> tuple[dict | None, list[Remark]]:
+) -> Edited:
     """Move a dictionary word one place up (``delta`` -1) or down (+1) in its
     own list.
 
@@ -1576,9 +1564,8 @@ def move_word(
     :param what: one of :data:`WORDS`.
     :param name: the name, as ``old`` in :func:`rename`.
     :param delta: -1 for up, +1 for down.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
-    :rtype: tuple[dict | None, list[Remark]]
+    :return: see :data:`Edited`.
+    :rtype: Edited
     """
     label = _shape(what, name)
     where = _word_place(what, label)
@@ -1611,16 +1598,14 @@ def move_word(
     return _checked(new)
 
 
-def set_batch_scope(
-    data: dict, scope: str
-) -> tuple[dict | None, list[Remark]]:
+def set_batch_scope(data: dict, scope: str) -> Edited:
     """Choose which scope of the dictionary is the "per batch" scope.
 
     :param data: the parsed project file; not changed.
     :param scope: a scope of the project.
     :return: ``(new data, [])``, or ``(None, remarks)`` when the scope is
         unknown.
-    :rtype: tuple[dict | None, list[Remark]]
+    :rtype: Edited
     """
     where = QT_TRANSLATE_NOOP("Edit", "batch scope")
     if not isinstance(scope, str) or scope not in data["scopes"]:
@@ -1637,9 +1622,7 @@ def set_batch_scope(
     return _checked(new)
 
 
-def set_existence_axis(
-    data: dict, name: str, absent: str
-) -> tuple[dict | None, list[Remark]]:
+def set_existence_axis(data: dict, name: str, absent: str) -> Edited:
     """Set the name of the existence axis and its "does not exist" value.
 
     Both words change everywhere they stand: in every entity that has the axis,
@@ -1653,7 +1636,7 @@ def set_existence_axis(
         dropped.
     :return: ``(new data, [])``, or ``(None, remarks)`` when a word is empty or
         taken.
-    :rtype: tuple[dict | None, list[Remark]]
+    :rtype: Edited
     """
     where = QT_TRANSLATE_NOOP("Edit", "existence axis")
     name = name.strip() if isinstance(name, str) else ""
@@ -1808,7 +1791,7 @@ def _drop_numbers(
 
 def _put_kind(
     data: dict, what: str, name: object, structure: object, adding: bool
-) -> tuple[dict | None, list[Remark]]:
+) -> Edited:
     if not isinstance(name, str) or not name.strip():
         return _kind_refuse(
             what,
@@ -1845,9 +1828,7 @@ def _put_kind(
     return _checked(new)
 
 
-def add_kind(
-    data: dict, name: str, structure: dict
-) -> tuple[dict | None, list[Remark]]:
+def add_kind(data: dict, name: str, structure: dict) -> Edited:
     """Add a transition kind at the end of the kinds.
 
     :param data: the parsed project file; not changed.
@@ -1862,16 +1843,14 @@ def add_kind(
         refuses (unknown names, "from" equal to "to", a condition on the own
         axis, the same entity, axis, "from" and "to" as another kind, a kind
         repeating a chain of other kinds).
-    :rtype: tuple[dict | None, list[Remark]]
+    :rtype: Edited
     """
     return _put_kind(
         data, QT_TRANSLATE_NOOP("Edit", "add kind"), name, structure, True
     )
 
 
-def set_kind(
-    data: dict, name: str, structure: dict
-) -> tuple[dict | None, list[Remark]]:
+def set_kind(data: dict, name: str, structure: dict) -> Edited:
     """Change the whole structure of a kind in one edit; the name and the place
     stay.
 
@@ -1885,7 +1864,7 @@ def set_kind(
     :param structure: see :func:`add_kind`.
     :return: ``(new data, [])``, or ``(None, remarks)`` when there is no such
         kind or the edit is refused as in :func:`add_kind`.
-    :rtype: tuple[dict | None, list[Remark]]
+    :rtype: Edited
     """
     return _put_kind(
         data, QT_TRANSLATE_NOOP("Edit", "set kind"), name, structure, False
@@ -1952,7 +1931,7 @@ def _slice_group(group: object) -> tuple[dict | None, str | None]:
 
 def _put_slice(
     data: dict, what: str, name: object, groups: object, adding: bool
-) -> tuple[dict | None, list[Remark]]:
+) -> Edited:
     if not isinstance(name, str) or not name.strip():
         return _slice_refuse(
             what,
@@ -1996,9 +1975,7 @@ def _put_slice(
     return _checked(new)
 
 
-def add_slice(
-    data: dict, name: str, groups: list
-) -> tuple[dict | None, list[Remark]]:
+def add_slice(data: dict, name: str, groups: list) -> Edited:
     """Add a named slice at the end of the named slices.
 
     :param data: the parsed project file; not changed.
@@ -2012,16 +1989,14 @@ def add_slice(
         refused: a taken, empty or reserved name, no groups, an empty group, a
         wrong row, or what the lenient read refuses (unknown entity, axis,
         value, variant parameter or executor).
-    :rtype: tuple[dict | None, list[Remark]]
+    :rtype: Edited
     """
     return _put_slice(
         data, QT_TRANSLATE_NOOP("Edit", "add slice"), name, groups, True
     )
 
 
-def set_slice(
-    data: dict, name: str, groups: list
-) -> tuple[dict | None, list[Remark]]:
+def set_slice(data: dict, name: str, groups: list) -> Edited:
     """Change all the groups of a named slice; the name and the place stay.
 
     :param data: the parsed project file; not changed.
@@ -2029,7 +2004,7 @@ def set_slice(
     :param groups: see :func:`add_slice`.
     :return: ``(new data, [])``, or ``(None, remarks)`` when there is no such
         slice or the edit is refused as in :func:`add_slice`.
-    :rtype: tuple[dict | None, list[Remark]]
+    :rtype: Edited
     """
     return _put_slice(
         data, QT_TRANSLATE_NOOP("Edit", "set slice"), name, groups, False

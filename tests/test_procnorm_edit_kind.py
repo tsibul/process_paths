@@ -12,52 +12,37 @@ import pytest
 
 from measure_twice import edit
 from measure_twice.project import read_project
+from tests.project_data import (
+    axis,
+    box,
+    counted,
+    entity,
+    kind,
+    pack,
+    send,
+    shipping,
+    shipping_variant,
+)
 
 # Made-up project: an order with a status and a check axis, a box with the
 # existence axis.
-BASE = json.loads("""
-{
-  "format": 1,
-  "name": "Shipping",
-  "existence_axis": {"name": "presence", "absent": "none"},
-  "entities": [
-    {"name": "Order", "axes": [
-      {"name": "status", "values": ["new", "packed", "sent", "lost"]},
-      {"name": "weighed", "values": ["no", "yes"]},
-      {"name": "labelled", "values": ["no", "yes"]}
-    ]},
-    {"name": "Box", "axes": [
-      {"name": "presence", "values": ["none", "present"]}
-    ]}
-  ],
-  "kinds": [
-    {"name": "Pack", "entity": "Order", "axis": "status", "from": "new",
-        "to": "packed"},
-    {"name": "Send", "entity": "Order", "axis": "status", "from": "packed",
-        "to": "sent"},
-    {"name": "Weigh", "entity": "Order", "axis": "weighed", "from": "no",
-        "to": "yes",
-     "check": true}
-  ],
-  "executors": ["Clerk", "Robot"],
-  "instruments": ["Hands"],
-  "scopes": ["Each", "Batch"],
-  "batch_scope": "Batch",
-  "variant_params": [],
-  "variants": [
-    {"code": "V1", "title": "First", "side": "own", "task": "Ship",
-     "params": {},
-     "calls": [["Pack", "Clerk", "Hands", "Each"], ["Send", "Clerk", "Hands",
-         "Each"]]}
-  ],
-  "normalization": {
-    "kind_costs": {"Pack": 3, "Send": 2, "Weigh": 1},
-    "executor_coefficients": {"Clerk": 1, "Robot": 0},
-    "scope_coefficients": {"Each": 1, "Batch": 1},
-    "axis_skip_prices": {"Order": {"weighed": 5}}
-  }
-}
-""")
+BASE = shipping(
+    [
+        entity(
+            "Order",
+            axis("status", "new", "packed", "sent", "lost"),
+            axis("weighed", "no", "yes"),
+            axis("labelled", "no", "yes"),
+        ),
+        box(),
+    ],
+    [pack(), send(), kind("Weigh", "Order/weighed", "no", "yes", check=True)],
+    [shipping_variant("V1", "First", "Pack", "Send", params={})],
+    normalization=counted(
+        {"Pack": 3, "Send": 2, "Weigh": 1},
+        axis_skip_prices={"Order": {"weighed": 5}},
+    ),
+)
 
 
 def _structure(**changes):
@@ -365,13 +350,7 @@ def test_zero_weight_off_does_not_invent_a_cost():
 
 
 def test_unchecking_removes_axis_price_when_no_check_kind_is_left():
-    structure = {
-        "entity": "Order",
-        "axis": "weighed",
-        "from": "no",
-        "to": "yes",
-    }
-    new, remarks = edit.set_kind(BASE, "Weigh", structure)
+    new, remarks = edit.set_kind(BASE, "Weigh", _structure(axis="weighed"))
     assert remarks == []
     assert "check" not in _kind(new, "Weigh")
     assert new["normalization"]["axis_skip_prices"] == {}
@@ -381,23 +360,10 @@ def test_unchecking_removes_axis_price_when_no_check_kind_is_left():
 def test_unchecking_keeps_axis_price_when_another_kind_checks_the_axis():
     base = copy.deepcopy(BASE)
     base["kinds"].append(
-        {
-            "name": "Weigh back",
-            "entity": "Order",
-            "axis": "weighed",
-            "from": "yes",
-            "to": "no",
-            "check": True,
-        }
+        kind("Weigh back", "Order/weighed", "yes", "no", check=True)
     )
     base["normalization"]["kind_costs"]["Weigh back"] = 1
-    structure = {
-        "entity": "Order",
-        "axis": "weighed",
-        "from": "no",
-        "to": "yes",
-    }
-    new, remarks = edit.set_kind(base, "Weigh", structure)
+    new, remarks = edit.set_kind(base, "Weigh", _structure(axis="weighed"))
     assert remarks == []
     assert new["normalization"]["axis_skip_prices"] == {
         "Order": {"weighed": 5}
@@ -418,25 +384,10 @@ def test_other_entities_prices_stay_when_one_price_goes():
     base["entities"][1]["axes"].append(
         {"name": "sealed", "values": ["no", "yes"]}
     )
-    base["kinds"].append(
-        {
-            "name": "Seal",
-            "entity": "Box",
-            "axis": "sealed",
-            "from": "no",
-            "to": "yes",
-            "check": True,
-        }
-    )
+    base["kinds"].append(kind("Seal", "Box/sealed", "no", "yes", check=True))
     base["normalization"]["kind_costs"]["Seal"] = 1
     base["normalization"]["axis_skip_prices"]["Box"] = {"sealed": 7}
-    structure = {
-        "entity": "Order",
-        "axis": "weighed",
-        "from": "no",
-        "to": "yes",
-    }
-    new, remarks = edit.set_kind(base, "Weigh", structure)
+    new, remarks = edit.set_kind(base, "Weigh", _structure(axis="weighed"))
     assert remarks == []
     assert new["normalization"]["axis_skip_prices"] == {"Box": {"sealed": 7}}
 

@@ -5,52 +5,37 @@
 the data equals the data of the same word written in a file."""
 
 import copy
-import json
 
 import pytest
 
 from measure_twice import edit
 from measure_twice.project import read_project
+from tests.project_data import (
+    axis,
+    box,
+    entity,
+    pack,
+    shipping,
+    shipping_variant,
+    variant,
+)
 
 # Made-up project with one variant parameter and two variants.
-BASE = json.loads("""
-{
-  "format": 1,
-  "name": "Shipping",
-  "existence_axis": {"name": "presence", "absent": "none"},
-  "entities": [
-    {"name": "Order", "axes": [
-      {"name": "status", "values": ["new", "packed"]}
-    ]},
-    {"name": "Box", "axes": [
-      {"name": "presence", "values": ["none", "present"]}
-    ]}
-  ],
-  "kinds": [
-    {"name": "Pack", "entity": "Order", "axis": "status", "from": "new",
-        "to": "packed"}
-  ],
-  "executors": ["Clerk", "Robot"],
-  "instruments": ["Hands"],
-  "scopes": ["Each", "Batch"],
-  "batch_scope": "Batch",
-  "variant_params": ["Packer"],
-  "variants": [
-    {"code": "V1", "title": "First", "side": "own", "task": "Ship",
-     "params": {"Packer": "Clerk"},
-     "calls": [["Pack", "Clerk", "Hands", "Each"]]},
-    {"code": "V2", "title": "Second", "side": "own", "task": "Ship",
-     "params": {"Packer": "Robot"},
-     "calls": [["Pack", "Robot", "Hands", "Batch"]]}
-  ],
-  "normalization": {
-    "kind_costs": {},
-    "executor_coefficients": {},
-    "scope_coefficients": {},
-    "axis_skip_prices": {}
-  }
-}
-""")
+BASE = shipping(
+    [entity("Order", axis("status", "new", "packed")), box()],
+    [pack()],
+    [
+        shipping_variant("V1", "First", "Pack", params={"Packer": "Clerk"}),
+        variant(
+            "V2",
+            "Second",
+            ["Pack", "Robot", "Hands", "Batch"],
+            task="Ship",
+            params={"Packer": "Robot"},
+        ),
+    ],
+    variant_params=["Packer"],
+)
 
 
 def _no_variants(data):

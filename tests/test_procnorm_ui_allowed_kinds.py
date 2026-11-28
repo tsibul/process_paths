@@ -28,6 +28,7 @@ from measure_twice.project import read_project
 from measure_twice.ui.chains import obstacle_text
 from measure_twice.ui.tables import mono
 from tests.ui_helpers import click, open_window
+from tests import project_data as pd
 
 # Made-up project: K1 and K2 run, K3 has no transitions; a test breaks K2 at
 # its first transition.
@@ -36,37 +37,13 @@ KITCHEN = {
     "name": "Kitchen",
     "existence_axis": {"name": "exists", "absent": "no"},
     "entities": [
-        {
-            "name": "Cup",
-            "axes": [{"name": "state", "values": ["dirty", "clean", "dry"]}],
-        },
-        {
-            "name": "Pot",
-            "axes": [{"name": "water", "values": ["cold", "hot"]}],
-        },
+        pd.entity("Cup", pd.axis("state", "dirty", "clean", "dry")),
+        pd.entity("Pot", pd.axis("water", "cold", "hot")),
     ],
     "kinds": [
-        {
-            "name": "Wash",
-            "entity": "Cup",
-            "axis": "state",
-            "from": "dirty",
-            "to": "clean",
-        },
-        {
-            "name": "Dry",
-            "entity": "Cup",
-            "axis": "state",
-            "from": "clean",
-            "to": "dry",
-        },
-        {
-            "name": "Boil",
-            "entity": "Pot",
-            "axis": "water",
-            "from": "cold",
-            "to": "hot",
-        },
+        pd.kind("Wash", "Cup/state", "dirty", "clean"),
+        pd.kind("Dry", "Cup/state", "clean", "dry"),
+        pd.kind("Boil", "Pot/water", "cold", "hot"),
     ],
     "executors": ["Cook", "Helper"],
     "instruments": ["Hands", "Towel"],

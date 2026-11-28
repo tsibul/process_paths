@@ -13,6 +13,7 @@ import pytest
 from measure_twice.calc import allowed_kinds, slice_at
 from measure_twice.edit import add_call
 from measure_twice.project import read_project
+from tests import project_data as pd
 from process_paths.engine import initial_slice, run_variant
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
@@ -146,30 +147,12 @@ TEA = {
     "name": "Tea",
     "existence_axis": {"name": "exists", "absent": "no"},
     "entities": [
-        {
-            "name": "Cup",
-            "axes": [{"name": "state", "values": ["dirty", "clean"]}],
-        },
-        {
-            "name": "Pot",
-            "axes": [{"name": "water", "values": ["cold", "hot"]}],
-        },
+        pd.entity("Cup", pd.axis("state", "dirty", "clean")),
+        pd.entity("Pot", pd.axis("water", "cold", "hot")),
     ],
     "kinds": [
-        {
-            "name": "Wash",
-            "entity": "Cup",
-            "axis": "state",
-            "from": "dirty",
-            "to": "clean",
-        },
-        {
-            "name": "Boil",
-            "entity": "Pot",
-            "axis": "water",
-            "from": "cold",
-            "to": "hot",
-        },
+        pd.kind("Wash", "Cup/state", "dirty", "clean"),
+        pd.kind("Boil", "Pot/water", "cold", "hot"),
     ],
     "executors": ["Host"],
     "instruments": ["Hands"],
