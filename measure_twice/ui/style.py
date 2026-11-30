@@ -14,9 +14,10 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from contextlib import contextmanager
+from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QSettings, Qt
-from PySide6.QtGui import QColor, QGuiApplication, QPalette
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPalette
 from PySide6.QtWidgets import QToolTip
 
 # The light set: the palette of the mockup of version 1.
@@ -135,6 +136,13 @@ SCALE_STEPS: tuple[tuple[str, str], ...] = ()
 SCALE_OPEN = SCALE_DONE = SCALE_GRID = ""
 SERIES: tuple[str, ...] = ()
 
+# The font of the window: Inter (SIL OFL, licence in data/OFL.txt), our own copy, one variable
+# file with Latin, Cyrillic and Greek. It is set here, in one place; no system font is used.
+FONT_FAMILY = "Inter Variable"  # the name the file gives itself
+FONT_FILE = (
+    Path(__file__).resolve().parent.parent / "data" / "InterVariable-subset.woff2"
+)
+
 RADIUS = "8px"
 SIDE_MARK = {"own": "●", "other": "○"}
 
@@ -156,6 +164,18 @@ def use(dark: bool) -> None:
 
 
 use(False)
+
+
+def load_font() -> None:
+    """Make Inter known to Qt; the file is always with the program."""
+    if FONT_FAMILY not in QFontDatabase.families():
+        QFontDatabase.addApplicationFont(str(FONT_FILE))
+
+
+def base_font() -> QFont:
+    """The font of the window, without a size: every font of the code starts from it."""
+    load_font()
+    return QFont(FONT_FAMILY)
 
 
 def is_dark() -> bool:
@@ -263,6 +283,8 @@ def apply(app: QGuiApplication, theme: str) -> bool:
         hints.setColorScheme(Qt.ColorScheme.Dark if dark else Qt.ColorScheme.Light)
         _system_palette(app)  # kept for a later return to the system theme
     use(dark)
+    load_font()
+    app.setFont(base_font())
     ours = palette()
     app.setPalette(ours)
     QToolTip.setPalette(ours)

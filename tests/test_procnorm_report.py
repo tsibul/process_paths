@@ -22,7 +22,10 @@ from measure_twice.project import load_file, read_project
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 STAGES = 22
 WAYS = 11
-EXECUTORS = ["Старший специалист отдела", "Помощник руководителя группы"]
+EXECUTORS = [
+    "Старший специалист отдела закупок и поставок",
+    "Помощник руководителя группы по работе с клиентами",
+]
 
 
 @pytest.fixture(scope="module")
@@ -121,7 +124,7 @@ def test_big_example_is_as_planned(big):
         + [v.title for v in big.model.variants]
         + EXECUTORS
     )
-    assert max(len(n) for n in names) == 31
+    assert max(len(n) for n in names) == 50
 
 
 def _kinds(pages):

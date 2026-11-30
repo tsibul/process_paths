@@ -126,7 +126,7 @@ def _step_headers() -> list[str]:
 
 
 def _head_font() -> QFont:
-    f = QFont()
+    f = style.base_font()
     f.setPixelSize(13)
     f.setBold(True)
     return f

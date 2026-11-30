@@ -150,7 +150,7 @@ def _row(project: Project, r: Row, colors: dict[str, tuple[str, str]]) -> ScaleR
 
 
 def _font(px: int, bold: bool = False) -> QFont:
-    f = QFont()
+    f = style.base_font()
     f.setPixelSize(px)
     f.setBold(bold)
     return f

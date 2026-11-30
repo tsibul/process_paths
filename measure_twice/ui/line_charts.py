@@ -17,7 +17,7 @@ from PySide6.QtCore import (
     Qt,
     Signal,
 )
-from PySide6.QtGui import QColor, QFont, QFontMetricsF, QGuiApplication, QPainter, QPen
+from PySide6.QtGui import QColor, QFontMetricsF, QGuiApplication, QPainter, QPen
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
 from measure_twice import i18n
@@ -169,7 +169,7 @@ def _view(title: str, y_title: str) -> ChartView:
     """An empty chart with integer step axis and a value axis."""
     chart = QChart()
     chart.setTitle(title)
-    font = QFont()
+    font = style.base_font()
     font.setPixelSize(15)
     font.setBold(True)
     chart.setTitleFont(font)

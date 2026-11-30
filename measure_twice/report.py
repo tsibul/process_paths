@@ -26,6 +26,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QMarginsF, QRectF, QSizeF, Qt
 from PySide6.QtGui import (
+    QColor,
     QFont,
     QFontMetricsF,
     QPageLayout,
@@ -169,7 +170,7 @@ def font(size: int, bold: bool = False) -> QFont:
     :return: the font.
     :rtype: QFont
     """
-    f = QFont()
+    f = style.base_font()
     f.setPixelSize(size)
     f.setBold(bold)
     f.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
@@ -554,13 +555,13 @@ def pages(
 
 
 def _draw(painter: QPainter, page: Page) -> None:
-    pen = QPen(Qt.GlobalColor.gray)
+    pen = QPen(QColor(style.TEXT2))
     pen.setWidthF(RULE_WIDTH)
     painter.setPen(pen)
     for r in page.rules:
         painter.drawLine(r.x1, r.y, r.x2, r.y)
     for t in page.texts:
-        painter.setPen(Qt.GlobalColor.gray if t.grey else Qt.GlobalColor.black)
+        painter.setPen(QColor(style.TEXT2 if t.grey else style.TEXT))
         painter.setFont(font(t.size, t.bold))
         box = QRectF(t.x, t.y, t.width, t.height)
         painter.drawText(
