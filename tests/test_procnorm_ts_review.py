@@ -49,8 +49,8 @@ TS = """<?xml version="1.0" encoding="utf-8"?>
 
 def cells(html):
     """Return the rows of the main table as lists of unescaped-free cell texts."""
-    rows = re.findall(r"<tr>(.*?)</tr>", html, re.S)
-    return [re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.S) for row in rows]
+    rows = re.findall(r"<tr>(.*?)</tr>", html, re.DOTALL)
+    return [re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.DOTALL) for row in rows]
 
 
 def test_parse_keeps_order_and_texts():

@@ -95,8 +95,10 @@ def test_archive_holds_the_program_folder(build, tmp_path, system):
     archive = build.make_archive(folder, base, system)
     if system == "linux":
         assert archive.name.endswith(".tar.gz")
-        names = tarfile.open(archive).getnames()
+        with tarfile.open(archive) as bundle:
+            names = bundle.getnames()
     else:
         assert archive.suffix == ".zip"
-        names = zipfile.ZipFile(archive).namelist()
+        with zipfile.ZipFile(archive) as bundle:
+            names = bundle.namelist()
     assert "measure_twice/measure_twice" in names

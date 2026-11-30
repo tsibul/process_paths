@@ -18,24 +18,45 @@ from collections.abc import Callable
 from html import escape
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QEvent, QRect, QSize, Qt, Signal
-from PySide6.QtGui import (QColor, QFont, QFontMetrics, QPainter, QPen, QStandardItem,
-                           QStandardItemModel)
-from PySide6.QtWidgets import (QButtonGroup, QCheckBox, QComboBox, QFrame, QGridLayout,
-                               QHBoxLayout, QHeaderView, QLabel, QLineEdit, QPushButton,
-                               QRadioButton, QStyle, QStyledItemDelegate, QVBoxLayout, QWidget)
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QFontMetrics,
+    QPainter,
+    QPen,
+    QStandardItem,
+    QStandardItemModel,
+)
+from PySide6.QtWidgets import (
+    QButtonGroup,
+    QCheckBox,
+    QComboBox,
+    QFrame,
+    QGridLayout,
+    QHBoxLayout,
+    QHeaderView,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QRadioButton,
+    QStyle,
+    QStyledItemDelegate,
+    QVBoxLayout,
+    QWidget,
+)
 
+from measure_twice import i18n
 from measure_twice.calc import (
     Link,
     Obstacle,
     Row,
-    kind_obstacles,
     chain,
     compare,
     empty_steps,
     groups,
+    kind_obstacles,
     slice_at,
 )
-from measure_twice import i18n
 from measure_twice.project import Project
 from measure_twice.ui import style
 from measure_twice.ui.comparison import NO_PAIR, OUT, PAD_X, GroupHeader
@@ -64,7 +85,9 @@ FIELDS = ("kind", "executor", "instrument", "scope")
 TASK_HINT = QT_TRANSLATE_NOOP("ChainsPage", "variants with the same task are compared")
 SIDES = ("own", "other")
 FOLD_TITLE = QT_TRANSLATE_NOOP("ChainsPage", "Entities and initial state")
-FOLD_NOTE = QT_TRANSLATE_NOOP("ChainsPage", "no box ticked = entities of the transitions")
+FOLD_NOTE = QT_TRANSLATE_NOOP(
+    "ChainsPage", "no box ticked = entities of the transitions"
+)
 FOLD_OPEN = "▾"
 FOLD_SHUT = "▸"
 AS_DICTIONARY = QT_TRANSLATE_NOOP("ChainsPage", "as in dictionary: {}")
@@ -91,7 +114,9 @@ NO_EXECUTOR_HINT = QT_TRANSLATE_NOOP(
 )
 
 
-CLEARED_NOTE = QT_TRANSLATE_NOOP("ChainsPage", "Initial-state changes of {} were cleared.")
+CLEARED_NOTE = QT_TRANSLATE_NOOP(
+    "ChainsPage", "Initial-state changes of {} were cleared."
+)
 
 
 def new_is_off(p: Project | None) -> bool:
@@ -151,7 +176,9 @@ def obstacle_text(o: Obstacle) -> str:
     )
 
 
-def _place(p: Project, code: str, after: int) -> tuple[dict[str, str | None], list[str] | None]:
+def _place(
+    p: Project, code: str, after: int
+) -> tuple[dict[str, str | None], list[str] | None]:
     """The kinds allowed under transition ``after`` of a variant with the reason of the others,
     and ``State here`` there: ``entity / axis = value`` in the order of the slice; ``None`` when
     the run failed before."""
@@ -181,7 +208,9 @@ def _clear(layout) -> None:
 class PathItem(QFrame):
     """One path of the list: code and title; side and transitions; steps without transitions."""
 
-    def __init__(self, row: Row, empty: int, grey: bool, chosen: Callable[[str], None]) -> None:
+    def __init__(
+        self, row: Row, empty: int, grey: bool, chosen: Callable[[str], None]
+    ) -> None:
         super().__init__()
         self.setObjectName("path")
         self.code = row.code
@@ -232,7 +261,7 @@ class PathItem(QFrame):
         self.style().unpolish(self)
         self.style().polish(self)
 
-    def mousePressEvent(self, event) -> None:  # noqa: N802 (Qt name)
+    def mousePressEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
             self._chosen(self.code)
         super().mousePressEvent(event)
@@ -263,7 +292,7 @@ class SliceMark(QWidget):
         self._offset = offset
         self.setAutoFillBackground(False)
 
-    def paintEvent(self, event) -> None:  # noqa: N802 (Qt name)
+    def paintEvent(self, event) -> None:
         p = QPainter(self)
         p.fillRect(self.rect(), QColor(style.BG))
         accent = QColor(style.ACCENT_FG)
@@ -347,13 +376,20 @@ class KindDelegate(QStyledItemDelegate):
         name_metrics = QFontMetrics(option.font)
         small = self._small(option.font)
         small_metrics = QFontMetrics(small)
-        top = box.top() + (box.height() - name_metrics.height() - small_metrics.height()) // 2
+        top = (
+            box.top()
+            + (box.height() - name_metrics.height() - small_metrics.height()) // 2
+        )
         painter.setFont(option.font)
         name_box = QRect(box.left(), top, box.width(), name_metrics.height())
         painter.drawText(name_box, Qt.AlignmentFlag.AlignVCenter, index.data())
         painter.setFont(small)
-        reason_box = QRect(box.left(), name_box.bottom() + 1, box.width(), small_metrics.height())
-        text = small_metrics.elidedText(reason, Qt.TextElideMode.ElideRight, box.width())
+        reason_box = QRect(
+            box.left(), name_box.bottom() + 1, box.width(), small_metrics.height()
+        )
+        text = small_metrics.elidedText(
+            reason, Qt.TextElideMode.ElideRight, box.width()
+        )
         painter.drawText(reason_box, Qt.AlignmentFlag.AlignVCenter, text)
         painter.restore()
 
@@ -415,16 +451,18 @@ class FitBox(QComboBox):
         super().__init__()
         self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
 
-    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt name)
+    def minimumSizeHint(self) -> QSize:
         return self.sizeHint()
 
     def event(self, e) -> bool:
         done = super().event(e)
         if e.type() == QEvent.Type.Polish:
-            self.setMinimumWidth(0)  # the stylesheet's ``min-width`` would let a layout cut it
+            self.setMinimumWidth(
+                0
+            )  # the stylesheet's ``min-width`` would let a layout cut it
         return done
 
-    def showPopup(self) -> None:  # noqa: N802 (Qt name)
+    def showPopup(self) -> None:
         widen_popup(self)
         super().showPopup()
 
@@ -440,8 +478,12 @@ class InputRow(QWidget):
     they go in two lines of two, or in four lines.
     """
 
-    def __init__(self, choices: dict[str, list[str]], values: list[str],
-                 allowed: dict[str, str | None] | None = None) -> None:
+    def __init__(
+        self,
+        choices: dict[str, list[str]],
+        values: list[str],
+        allowed: dict[str, str | None] | None = None,
+    ) -> None:
         super().__init__()
         self.grid = QGridLayout(self)
         self.grid.setContentsMargins(6, 4, 6, 4)
@@ -485,9 +527,11 @@ class InputRow(QWidget):
         room = width - margins.left() - margins.right()
         gap = self.grid.horizontalSpacing()
         for n in (4, 2):
-            lines = [boxes[i:i + n] for i in range(0, len(boxes), n)]
-            need = max(sum(b.minimumSizeHint().width() for b in line) + gap * (n - 1)
-                       for line in lines)
+            lines = [boxes[i : i + n] for i in range(0, len(boxes), n)]
+            need = max(
+                sum(b.minimumSizeHint().width() for b in line) + gap * (n - 1)
+                for line in lines
+            )
             if need <= room:
                 return n
         return 1
@@ -506,17 +550,21 @@ class InputRow(QWidget):
         for c in range(n):
             self.grid.setColumnStretch(c, 2 if n == len(FIELDS) and c == 0 else 1)
 
-    def hasHeightForWidth(self) -> bool:  # noqa: N802 (Qt name)
+    def hasHeightForWidth(self) -> bool:
         return True
 
-    def heightForWidth(self, width: int) -> int:  # noqa: N802 (Qt name)
+    def heightForWidth(self, width: int) -> int:
         lines = -(-len(FIELDS) // self.per_line(width))
         line = max(b.sizeHint().height() for b in self.lists.values())
         margins = self.grid.contentsMargins()
-        return lines * line + (lines - 1) * self.grid.verticalSpacing() \
-            + margins.top() + margins.bottom()
+        return (
+            lines * line
+            + (lines - 1) * self.grid.verticalSpacing()
+            + margins.top()
+            + margins.bottom()
+        )
 
-    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
+    def resizeEvent(self, event) -> None:
         self._place_lists(self.per_line(event.size().width()))
         super().resizeEvent(event)
 
@@ -528,7 +576,9 @@ class InputRow(QWidget):
             "scope": self.tr("Scope"),
         }
 
-    def _fill_kinds(self, box: QComboBox, allowed: dict[str, str | None], value: str) -> None:
+    def _fill_kinds(
+        self, box: QComboBox, allowed: dict[str, str | None], value: str
+    ) -> None:
         """The allowed kinds, then ``Not allowed here`` and the others greyed with their reason.
         The kind given stays chosen when allowed, else the first allowed one; none when no kind
         is allowed."""
@@ -589,7 +639,10 @@ class InputRow(QWidget):
         index = box.findText(name)
         if index < 0:
             return
-        if not box.model().flags(box.model().index(index, 0)) & Qt.ItemFlag.ItemIsEnabled:
+        if (
+            not box.model().flags(box.model().index(index, 0))
+            & Qt.ItemFlag.ItemIsEnabled
+        ):
             return
         box.setCurrentIndex(index)
         if field_ == "kind":
@@ -618,14 +671,20 @@ class ChainTable(Table):
         self.input: InputRow | None = None
         self.state_label: QLabel | None = None
         self.choices: dict[str, list[str]] = {}
-        self.place: Callable[[int], tuple[dict[str, str | None], list[str] | None]] | None = None
+        self.place: (
+            Callable[[int], tuple[dict[str, str | None], list[str] | None]] | None
+        ) = None
         self._links: list[Link] = []
         self._error: tuple[int, str] | None = None
         self.setWordWrap(True)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
-    def set_chain(self, links: list[Link], error: tuple[int, str] | None = None,
-                  adding: tuple[str, int] | None = None) -> None:
+    def set_chain(
+        self,
+        links: list[Link],
+        error: tuple[int, str] | None = None,
+        adding: tuple[str, int] | None = None,
+    ) -> None:
         """Replace all rows with the links of one path.
 
         :param links: the chain.
@@ -653,7 +712,7 @@ class ChainTable(Table):
                 rows.append(("none", (k, before, step)))
                 if adding == ("none", k):
                     rows += self._input_rows(self._defaults(before), before, step)
-            marks = dict()
+            marks = {}
             for number, name in link.slices:
                 marks.setdefault(number, []).append(name)
             for c in link.calls:
@@ -703,7 +762,10 @@ class ChainTable(Table):
                 values, after, step, allowed = data
                 self.input = InputRow(self.choices, values, allowed)
                 self.input.add_button.clicked.connect(
-                    lambda _=False, a=after, s=step: self.edit.emit("add", (a, self.input.values(), s)))
+                    lambda _=False, a=after, s=step: self.edit.emit(
+                        "add", (a, self.input.values(), s)
+                    )
+                )
                 self.input.cancel_button.clicked.connect(lambda: self.open_input(None))
                 self.setSpan(r, 1, 1, 5)
                 self.setCellWidget(r, 1, self.input)
@@ -712,8 +774,16 @@ class ChainTable(Table):
                 bad = error is not None and data.number == error[0]
                 if bad:
                     self.failed.append(r)
-                for c, text in enumerate([str(data.number), data.kind, data.executor, data.instrument,
-                                          data.scope], 1):
+                for c, text in enumerate(
+                    [
+                        str(data.number),
+                        data.kind,
+                        data.executor,
+                        data.instrument,
+                        data.scope,
+                    ],
+                    1,
+                ):
                     it = item(text, c in self.numeric)
                     if bad:
                         it.setForeground(QColor(style.ERR))
@@ -725,10 +795,18 @@ class ChainTable(Table):
                 number = data.number
                 b.up.setEnabled(number > 1)
                 b.down.setEnabled(number < total)
-                b.up.clicked.connect(lambda _=False, x=number: self.edit.emit("move", (x, -1)))
-                b.down.clicked.connect(lambda _=False, x=number: self.edit.emit("move", (x, 1)))
-                b.remove.clicked.connect(lambda _=False, x=number: self.edit.emit("remove", (x,)))
-                b.add.clicked.connect(lambda _=False, x=number: self.open_input(("call", x)))
+                b.up.clicked.connect(
+                    lambda _=False, x=number: self.edit.emit("move", (x, -1))
+                )
+                b.down.clicked.connect(
+                    lambda _=False, x=number: self.edit.emit("move", (x, 1))
+                )
+                b.remove.clicked.connect(
+                    lambda _=False, x=number: self.edit.emit("remove", (x,))
+                )
+                b.add.clicked.connect(
+                    lambda _=False, x=number: self.open_input(("call", x))
+                )
                 self.setCellWidget(r, 6, b)
             elif kind == "state":
                 state = StateHere(data)
@@ -745,7 +823,9 @@ class ChainTable(Table):
                 self.setCellWidget(r, 0, SliceMark(_slice_text(data), self._kind_left))
         self.fit()
 
-    def _input_rows(self, values: list[str], after: int, step: int | None) -> list[tuple]:
+    def _input_rows(
+        self, values: list[str], after: int, step: int | None
+    ) -> list[tuple]:
         """The input row under transition ``after`` and, when there is a slice, ``State here``."""
         allowed, lines = self.place(after) if self.place is not None else (None, None)
         rows: list[tuple] = [("input", (values, after, step, allowed))]
@@ -773,8 +853,11 @@ class ChainTable(Table):
 
     def call_row(self, number: int) -> int:
         """Row of the transition with this 1-based number."""
-        return next(r for r, kind in enumerate(self.kinds)
-                    if kind == "call" and self.item(r, 1).text() == str(number))
+        return next(
+            r
+            for r, kind in enumerate(self.kinds)
+            if kind == "call" and self.item(r, 1).text() == str(number)
+        )
 
     def _kind_left(self) -> int:
         return self.columnWidth(0) + self.columnWidth(1)
@@ -792,14 +875,21 @@ class ChainTable(Table):
         head.setBold(True)
         bold = QFont(self.font())
         bold.setBold(True)
-        hm, fm, nm, bm = QFontMetrics(head), self.fontMetrics(), QFontMetrics(mono()), QFontMetrics(bold)
+        hm, fm, nm, bm = (
+            QFontMetrics(head),
+            self.fontMetrics(),
+            QFontMetrics(mono()),
+            QFontMetrics(bold),
+        )
         pad = 2 * self._pad() + SLACK
         for c in range(1, 6):
             width = hm.horizontalAdvance(_headers()[c]) + pad
             for r, kind in enumerate(self.kinds):
                 it = self.item(r, c)
                 if kind == "call" and it is not None:
-                    m = nm if c in self.numeric else bm if r in self.failed else fm  # the failed one is bold
+                    m = (
+                        nm if c in self.numeric else bm if r in self.failed else fm
+                    )  # the failed one is bold
                     width = max(width, m.horizontalAdvance(it.text()) + pad)
             hh.setSectionResizeMode(c, QHeaderView.ResizeMode.Fixed)
             self.setColumnWidth(c, width)
@@ -815,7 +905,13 @@ class ChainTable(Table):
 
     def _pad(self) -> int:
         """Space between a cell's edge and its text: stylesheet padding plus the style's text margin."""
-        return PAD_X + self.style().pixelMetric(QStyle.PixelMetric.PM_FocusFrameHMargin, None, self) + 1
+        return (
+            PAD_X
+            + self.style().pixelMetric(
+                QStyle.PixelMetric.PM_FocusFrameHMargin, None, self
+            )
+            + 1
+        )
 
     def _fit_rows(self) -> None:
         """Every row tall enough for its wrapped text; slice markers of a fixed height."""
@@ -830,8 +926,12 @@ class ChainTable(Table):
                 continue
             if kind == "input":
                 span = sum(self.columnWidth(c) for c in range(1, 6)) - 2 * PAD_X
-                more = self.input.heightForWidth(span) - self.input.heightForWidth(OPEN_WIDTH)
-                self.setRowHeight(r, INPUT_ROW + more)  # taller by the lines that wrapped
+                more = self.input.heightForWidth(span) - self.input.heightForWidth(
+                    OPEN_WIDTH
+                )
+                self.setRowHeight(
+                    r, INPUT_ROW + more
+                )  # taller by the lines that wrapped
                 continue
             if kind == "state":
                 span = sum(self.columnWidth(c) for c in range(1, self.columnCount()))
@@ -846,14 +946,19 @@ class ChainTable(Table):
                 it = self.item(r, c)
                 if it is None or not it.text():
                     continue
-                span = sum(self.columnWidth(c + i) for i in range(self.columnSpan(r, c)))
+                span = sum(
+                    self.columnWidth(c + i) for i in range(self.columnSpan(r, c))
+                )
                 m = bm if kind == "step" else fm
                 box = QRect(0, 0, max(span - pad, 1), 100000)
-                need = max(need, m.boundingRect(box, Qt.TextFlag.TextWordWrap, it.text()).height())
+                need = max(
+                    need,
+                    m.boundingRect(box, Qt.TextFlag.TextWordWrap, it.text()).height(),
+                )
             self.setRowHeight(r, need + ROW_PAD)
         self._fit_height()
 
-    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
+    def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
         self._fit_rows()
 
@@ -870,7 +975,9 @@ class ChainTable(Table):
             elif kind == "none":
                 out.append(("none", self.item(r, 2).text()))
             elif kind == "call":
-                out.append(("call",) + tuple(self.item(r, c).text() for c in range(1, 6)))
+                out.append(
+                    ("call",) + tuple(self.item(r, c).text() for c in range(1, 6))
+                )
             elif kind == "error":
                 out.append(("error", self.item(r, 1).text()))
             elif kind == "input":
@@ -915,8 +1022,12 @@ class ChainsPage(Page):
         self._items: dict[str, PathItem] = {}
         self._groups: list[tuple[str, bool, list[str]]] = []
         self._current: str | None = None
-        self._next_input: tuple[str, tuple[str, int]] | None = None  # (code, place) after Add
-        self._cleared: tuple[str, str] | None = None  # (code, line) after an untick cleared changes
+        self._next_input: tuple[str, tuple[str, int]] | None = (
+            None  # (code, place) after Add
+        )
+        self._cleared: tuple[str, str] | None = (
+            None  # (code, line) after an untick cleared changes
+        )
         split = QHBoxLayout()
         split.setSpacing(16)
         self.list = QFrame()
@@ -951,7 +1062,9 @@ class ChainsPage(Page):
         head.addWidget(self.copy_button, 0)
         head.addWidget(self.delete_button, 0)
         right.addLayout(head)
-        self.meta = QLabel("")  # on its own line under the title, wrapping in a narrow window
+        self.meta = QLabel(
+            ""
+        )  # on its own line under the title, wrapping in a narrow window
         self.meta.setObjectName("groupNote")
         self.meta.setWordWrap(True)
         self.meta.setContentsMargins(0, 0, 10, 8)
@@ -1095,7 +1208,7 @@ class ChainsPage(Page):
 
     def _show_fold(self) -> None:
         mark = FOLD_OPEN if self._fold_open else FOLD_SHUT
-        self.fold_button.setText(f"{mark} {translate("ChainsPage", FOLD_TITLE)}")
+        self.fold_button.setText(f"{mark} {translate('ChainsPage', FOLD_TITLE)}")
         self.entities_body.setVisible(self._fold_open)
 
     def _fold_clicked(self) -> None:
@@ -1128,9 +1241,16 @@ class ChainsPage(Page):
         self._rows, self._items, self._groups, self._current = {}, {}, [], None
         self.clear_refusal()
         m = p.model if p is not None else None
-        self.table.choices = {} if m is None else {
-            "kind": [k.name for k in m.kinds], "executor": [x.name for x in m.executors],
-            "instrument": list(m.instruments), "scope": list(m.scopes)}
+        self.table.choices = (
+            {}
+            if m is None
+            else {
+                "kind": [k.name for k in m.kinds],
+                "executor": [x.name for x in m.executors],
+                "instrument": list(m.instruments),
+                "scope": list(m.scopes),
+            }
+        )
         self.list.setVisible(p is not None)
         self._show_new_state()
         if p is not None:
@@ -1148,7 +1268,9 @@ class ChainsPage(Page):
                 self.list_box.addWidget(GroupHeader(title, "", None, grey))
                 for r in g.rows:
                     self._rows[r.code] = r
-                    it = PathItem(r, empty_steps(p, r.code), g.kind == "out", self.select_path)
+                    it = PathItem(
+                        r, empty_steps(p, r.code), g.kind == "out", self.select_path
+                    )
                     self._items[r.code] = it
                     self.list_box.addWidget(it)
                 self._groups.append((title, grey, [r.code for r in g.rows]))
@@ -1311,7 +1433,8 @@ class ChainsPage(Page):
                 index = box.findText(value) if value is not None else 0
                 box.setCurrentIndex(max(index, 0))
                 box.activated.connect(
-                    lambda _=0, e=name, a=ax.name: self._initial_chosen(e, a))
+                    lambda _=0, e=name, a=ax.name: self._initial_chosen(e, a)
+                )
                 self.axes_grid.addWidget(box, row, 1, Qt.AlignmentFlag.AlignLeft)
                 self.initial_boxes[(name, ax.name)] = box
                 row += 1
@@ -1344,7 +1467,8 @@ class ChainsPage(Page):
             note = translate("ChainsPage", CLEARED_NOTE).format(", ".join(cleared))
             self._cleared = (self._current, note)
             self.edit_requested.emit(
-                "variant", (self._current, {"entities": names, "initial": initial}))
+                "variant", (self._current, {"entities": names, "initial": initial})
+            )
         else:
             self._header("entities", names)
 

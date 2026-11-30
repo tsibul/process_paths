@@ -113,6 +113,7 @@ ADD_TEXTS = {
 
 # ---------- add rows ----------
 
+
 def test_add_row_ends_every_list(win):
     page = win.dictionary
     for what in ("entity", "executor", "instrument", "scope", "variant_param"):
@@ -129,12 +130,17 @@ def test_add_row_under_every_entity_and_axis(win):
     for axis in order_axes:
         it = page.add_item("value", ("Order", axis))
         assert it.text() == ADD_TEXTS["value"]
-        last_value = page.word_item("value", ("Order", axis, _values(win, "Order", axis)[-1]))
+        last_value = page.word_item(
+            "value", ("Order", axis, _values(win, "Order", axis)[-1])
+        )
         assert it.row() == last_value.row() + 1
     axis_row = page.add_item("axis", ("Order",))
     assert axis_row.text() == ADD_TEXTS["axis"]
     assert axis_row.row() == page.add_item("value", ("Order", "Spare axis")).row() + 1
-    assert t.item(axis_row.row() + 1, 0).data(Qt.ItemDataRole.UserRole + 2) == ("entity", "Box")
+    assert t.item(axis_row.row() + 1, 0).data(Qt.ItemDataRole.UserRole + 2) == (
+        "entity",
+        "Box",
+    )
 
 
 def _values(win, entity, axis):
@@ -266,9 +272,16 @@ def test_add_entity_row_shown_when_last_entity_collapsed(win):
 ORDERED = [
     ("entity", ["Order", "Box", "Spare entity"], lambda n: n),
     ("axis", ["status", "label", "wrap", "Spare axis"], lambda n: ("Order", n)),
-    ("value", ["new", "packed", "sent", "Spare value"], lambda n: ("Order", "status", n)),
-    ("kind", ["Make box", "Pack", "Send", "Check label", "Wrap", "Inspect", "Spare kind"],
-     lambda n: n),
+    (
+        "value",
+        ["new", "packed", "sent", "Spare value"],
+        lambda n: ("Order", "status", n),
+    ),
+    (
+        "kind",
+        ["Make box", "Pack", "Send", "Check label", "Wrap", "Inspect", "Spare kind"],
+        lambda n: n,
+    ),
     ("executor", ["Clerk", "Robot", "Spare executor"], lambda n: n),
     ("instrument", ["Hands", "Tape", "Spare instrument"], lambda n: n),
     ("scope", ["Each", "Batch", "Spare scope"], lambda n: n),
@@ -316,6 +329,7 @@ def test_scroll_place_kept_after_move(win):
 
 
 # ---------- existence axis and batch scope ----------
+
 
 def test_row_above_tables(win):
     page = win.dictionary
@@ -391,6 +405,7 @@ def test_existence_refusal_red_line(win, store):
 
 # ---------- new empty project ----------
 
+
 def test_empty_project_shows_add_rows_only(empty):
     page = empty.dictionary
     for what in ("entity", "executor", "instrument", "variant_param"):
@@ -414,5 +429,7 @@ def test_empty_project_add_entity_then_axis(empty, store):
     _type_enter(_open(empty, "entity"), "Shed")
     _type_enter(_open(empty, "axis", ("Shed",)), "door", "shut")
     data = _data(store, pid)
-    assert data["entities"] == [{"name": "Shed", "axes": [{"name": "door", "values": ["shut"]}]}]
+    assert data["entities"] == [
+        {"name": "Shed", "axes": [{"name": "door", "values": ["shut"]}]}
+    ]
     assert empty.dictionary.add_item("value", ("Shed", "door")) is not None

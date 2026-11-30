@@ -95,8 +95,11 @@ def load_goals(path: Path) -> list[Goal]:
         raise ModelError(f"{path}: expected an object of named goals")
     goals = []
     for name, items in data.items():
-        if not isinstance(items, list) or not items or any(
-                not isinstance(i, list) or len(i) != 3 for i in items):
+        if (
+            not isinstance(items, list)
+            or not items
+            or any(not isinstance(i, list) or len(i) != 3 for i in items)
+        ):
             raise ModelError(f"goal {name!r}: expected [[entity, axis, value], …]")
         goals.append(Goal(name, tuple(tuple(i) for i in items)))
     return goals
@@ -124,12 +127,19 @@ def dictionaries(model: Model) -> tuple:
     :rtype: tuple
     """
     return (
-        model.existence_axis, model.absent_value,
-        tuple((e.name, tuple((a.name, a.values, a.inherit) for a in e.axes)) for e in model.entities),
+        model.existence_axis,
+        model.absent_value,
+        tuple(
+            (e.name, tuple((a.name, a.values, a.inherit) for a in e.axes))
+            for e in model.entities
+        ),
         tuple((k.name, k.quadruple, k.requires) for k in model.kinds),
         tuple(x.name for x in model.executors),
-        tuple(model.instruments), tuple(model.scopes), model.batch_scope,
-        tuple(model.variant_params), tuple(model.named_slices),
+        tuple(model.instruments),
+        tuple(model.scopes),
+        model.batch_scope,
+        tuple(model.variant_params),
+        tuple(model.named_slices),
     )
 
 
@@ -153,8 +163,13 @@ def holds(s: Slice, goal: Goal) -> bool:
     return all(s.get((e, a)) == v for e, a, v in goal.items)
 
 
-def reach_variant(model: Model, variant: Variant, goal: Goal, label: str,
-                  batch: int = analysis.DEFAULT_BATCH) -> Reach:
+def reach_variant(
+    model: Model,
+    variant: Variant,
+    goal: Goal,
+    label: str,
+    batch: int = analysis.DEFAULT_BATCH,
+) -> Reach:
     """Measure the stretch of a variant up to the goal.
 
     :param model: the model.
@@ -183,15 +198,23 @@ def reach_variant(model: Model, variant: Variant, goal: Goal, label: str,
                 shifted[k] = last[k]
     ex = Counter(c.executor for c in calls)
     sc = Counter(c.scope for c in calls)
-    return Reach(label, model, variant, index, len(calls),
-                 {x.name: ex[x.name] for x in model.executors if ex[x.name]},
-                 {s: sc[s] for s in model.scopes if sc[s]},
-                 analysis.calls_cost(model, calls, batch), shifted,
-                 len(variant.calls) - len(calls) if index is not None else 0)
+    return Reach(
+        label,
+        model,
+        variant,
+        index,
+        len(calls),
+        {x.name: ex[x.name] for x in model.executors if ex[x.name]},
+        {s: sc[s] for s in model.scopes if sc[s]},
+        analysis.calls_cost(model, calls, batch),
+        shifted,
+        len(variant.calls) - len(calls) if index is not None else 0,
+    )
 
 
-def reach_all(models: list[tuple[str, Model]], goal: Goal,
-              batch: int = analysis.DEFAULT_BATCH) -> list[Reach]:
+def reach_all(
+    models: list[tuple[str, Model]], goal: Goal, batch: int = analysis.DEFAULT_BATCH
+) -> list[Reach]:
     """Measure every variant of every model.
 
     :param models: ``(name, model)`` pairs with the same dictionaries.
@@ -209,7 +232,9 @@ def reach_all(models: list[tuple[str, Model]], goal: Goal,
     return out
 
 
-def compare(base: Reach, other: Reach) -> tuple[list[str], list[str], list[str], list[str]]:
+def compare(
+    base: Reach, other: Reach
+) -> tuple[list[str], list[str], list[str], list[str]]:
     """Axes moved by the goal: only in the base, only in the other, in both alike, in both differently.
 
     :param base: the base stretch.
@@ -220,11 +245,14 @@ def compare(base: Reach, other: Reach) -> tuple[list[str], list[str], list[str],
     """
     a, b = set(base.shifted), set(other.shifted)
     order = [(e.name, x.name) for e in base.model.entities for x in e.axes]
-    fmt = lambda keys: [f"{e}/{x}" for e, x in order if (e, x) in keys]  # noqa: E731
+    fmt = lambda keys: [f"{e}/{x}" for e, x in order if (e, x) in keys]
     both = a & b
     alike = {k for k in both if base.shifted[k] == other.shifted[k]}
-    differ = [f"{e}/{x}: {base.shifted[(e, x)]} / {other.shifted[(e, x)]}"
-              for e, x in order if (e, x) in both - alike]
+    differ = [
+        f"{e}/{x}: {base.shifted[(e, x)]} / {other.shifted[(e, x)]}"
+        for e, x in order
+        if (e, x) in both - alike
+    ]
     return fmt(a - b), fmt(b - a), fmt(alike), differ
 
 
@@ -268,9 +296,13 @@ def render_text(goal: Goal, reaches: list[Reach], base: Reach | None) -> str:
             L.append(f"  {r.label}: not reached")
             continue
         cost = "not set" if r.cost is None else str(r.cost)
-        L += [f"  {r.label}: slice {r.index}; calls {r.calls} (executors: {_counts(r.by_executor)}; "
-              f"scopes: {_counts(r.by_scope)}); cost {cost}; rest {r.rest}",
-              f"    moved: {_values(r)}"]
+        L += [
+            (
+                f"  {r.label}: slice {r.index}; calls {r.calls} (executors: {_counts(r.by_executor)}; "
+                f"scopes: {_counts(r.by_scope)}); cost {cost}; rest {r.rest}"
+            ),
+            f"    moved: {_values(r)}",
+        ]
     if base is not None:
         L.append(f"  compared with {base.label}:")
         for r in reaches:
@@ -280,13 +312,17 @@ def render_text(goal: Goal, reaches: list[Reach], base: Reach | None) -> str:
                 L.append(f"    {r.label}: goal not reached")
                 continue
             a, b, alike, differ = compare(base, r)
-            L.append(f"    {r.label}: only {base.label}: {', '.join(a) or '-'}; "
-                     f"only {r.label}: {', '.join(b) or '-'}; alike: {len(alike)}; "
-                     f"differently: {'; '.join(differ) or '-'}")
+            L.append(
+                f"    {r.label}: only {base.label}: {', '.join(a) or '-'}; "
+                f"only {r.label}: {', '.join(b) or '-'}; alike: {len(alike)}; "
+                f"differently: {'; '.join(differ) or '-'}"
+            )
     return "\n".join(L) + "\n"
 
 
-def render_markdown(goals: list[tuple[Goal, list[Reach], Reach | None]], batch: int) -> str:
+def render_markdown(
+    goals: list[tuple[Goal, list[Reach], Reach | None]], batch: int
+) -> str:
     """Markdown output in Russian.
 
     :param goals: ``(goal, stretches, base)`` per goal.
@@ -294,29 +330,50 @@ def render_markdown(goals: list[tuple[Goal, list[Reach], Reach | None]], batch: 
     :return: Markdown text.
     :rtype: str
     """
-    L = ["# Участки вариантов до цели", "",
-         "Цель достигнута в срезе, если все её оси имеют указанные значения. Срез 0 — начальный. "
-         f"Стоимость — на один документ, размер пачки {batch}; если числа не заданы, указано «не задана».",
-         ""]
+    L = [
+        "# Участки вариантов до цели",
+        "",
+        (
+            "Цель достигнута в срезе, если все её оси имеют указанные значения. Срез 0 — начальный. "
+            f"Стоимость — на один документ, размер пачки {batch}; если числа не заданы, указано «не задана»."
+        ),
+        "",
+    ]
     for n, (goal, reaches, base) in enumerate(goals, 1):
-        L += [f"## {n}. Цель: {goal.name}", "",
-              "Значения цели: " + "; ".join(f"{e}/{a} = {v}" for e, a, v in goal.items) + ".", "",
-              "| Вариант | Срез цели | Переходов до цели | По исполнителям | По охватам | Стоимость | Остаток |",
-              "|---|---|---|---|---|---|---|"]
+        L += [
+            f"## {n}. Цель: {goal.name}",
+            "",
+            "Значения цели: "
+            + "; ".join(f"{e}/{a} = {v}" for e, a, v in goal.items)
+            + ".",
+            "",
+            "| Вариант | Срез цели | Переходов до цели | По исполнителям | По охватам | Стоимость | Остаток |",
+            "|---|---|---|---|---|---|---|",
+        ]
         for r in reaches:
             if r.index is None:
-                L.append(f"| {r.label} {r.variant.title} | не достигнута | — | — | — | — | — |")
+                L.append(
+                    f"| {r.label} {r.variant.title} | не достигнута | — | — | — | — | — |"
+                )
                 continue
             cost = "не задана" if r.cost is None else str(r.cost)
-            L.append(f"| {r.label} {r.variant.title} | {r.index} | {r.calls} | {_counts(r.by_executor)} | "
-                     f"{_counts(r.by_scope)} | {cost} | {r.rest} |")
+            L.append(
+                f"| {r.label} {r.variant.title} | {r.index} | {r.calls} | {_counts(r.by_executor)} | "
+                f"{_counts(r.by_scope)} | {cost} | {r.rest} |"
+            )
         L += ["", "Сделано к моменту цели сверх самой цели:", ""]
         L += [f"- **{r.label}**: {_values(r)}" for r in reaches if r.index is not None]
         L.append("")
         if base is not None:
-            L += [f"Сравнение с опорным вариантом {base.label} (оси, сдвинутые к моменту цели):", "",
-                  f"| Вариант | Только у {base.label} | Только у варианта | У обоих одинаково | "
-                  f"У обоих по-разному ({base.label} / вариант) |", "|---|---|---|---|---|"]
+            L += [
+                f"Сравнение с опорным вариантом {base.label} (оси, сдвинутые к моменту цели):",
+                "",
+                (
+                    f"| Вариант | Только у {base.label} | Только у варианта | У обоих одинаково | "
+                    f"У обоих по-разному ({base.label} / вариант) |"
+                ),
+                "|---|---|---|---|---|",
+            ]
             for r in reaches:
                 if r is base:
                     continue
@@ -324,7 +381,9 @@ def render_markdown(goals: list[tuple[Goal, list[Reach], Reach | None]], batch: 
                     L.append(f"| {r.label} | цель не достигнута | — | — | — |")
                     continue
                 a, b, alike, differ = compare(base, r)
-                L.append(f"| {r.label} | {', '.join(a) or '—'} | {', '.join(b) or '—'} | "
-                         f"{', '.join(alike) or '—'} | {'; '.join(differ) or '—'} |")
+                L.append(
+                    f"| {r.label} | {', '.join(a) or '—'} | {', '.join(b) or '—'} | "
+                    f"{', '.join(alike) or '—'} | {'; '.join(differ) or '—'} |"
+                )
             L.append("")
     return "\n".join(L)

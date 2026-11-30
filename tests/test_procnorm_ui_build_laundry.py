@@ -18,10 +18,20 @@ from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
 LAUNDRY = json.loads(
-    (Path(__file__).parent / "data" / "laundry.json").read_text(encoding="utf-8"))
+    (Path(__file__).parent / "data" / "laundry.json").read_text(encoding="utf-8")
+)
 
-DICTIONARY_PARTS = ("existence_axis", "entities", "kinds", "executors", "instruments", "scopes",
-                    "batch_scope", "variant_params", "named_slices")
+DICTIONARY_PARTS = (
+    "existence_axis",
+    "entities",
+    "kinds",
+    "executors",
+    "instruments",
+    "scopes",
+    "batch_scope",
+    "variant_params",
+    "named_slices",
+)
 
 LISTS = (("executor", "executors"), ("instrument", "instruments"), ("scope", "scopes"))
 

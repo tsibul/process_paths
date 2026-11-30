@@ -23,10 +23,27 @@ import pytest
 from PySide6.QtCharts import QChartView
 from PySide6.QtCore import QLocale, QSettings
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import (QAbstractButton, QApplication, QComboBox, QDialog, QFileDialog,
-                               QGroupBox, QInputDialog, QLabel, QLineEdit, QListWidget, QMainWindow,
-                               QMenu, QMessageBox, QPlainTextEdit, QTabWidget, QTableWidget,
-                               QTextEdit, QTreeWidget, QWidget)
+from PySide6.QtWidgets import (
+    QAbstractButton,
+    QApplication,
+    QComboBox,
+    QDialog,
+    QFileDialog,
+    QGroupBox,
+    QInputDialog,
+    QLabel,
+    QLineEdit,
+    QListWidget,
+    QMainWindow,
+    QMenu,
+    QMessageBox,
+    QPlainTextEdit,
+    QTableWidget,
+    QTabWidget,
+    QTextEdit,
+    QTreeWidget,
+    QWidget,
+)
 
 from measure_twice import ai, i18n, report
 from measure_twice.store import Store
@@ -93,7 +110,9 @@ ENGLISH = {
 def english_project() -> dict:
     """The invented project in English names."""
     text = LAUNDRY.read_text(encoding="utf-8")
-    pattern = re.compile("|".join(re.escape(k) for k in sorted(ENGLISH, key=len, reverse=True)))
+    pattern = re.compile(
+        "|".join(re.escape(k) for k in sorted(ENGLISH, key=len, reverse=True))
+    )
     data = json.loads(pattern.sub(lambda m: ENGLISH[m.group(0)], text))
     data["variants"] = [dict(v, code=code) for v, code in zip(data["variants"], "ABC")]
     return data
@@ -111,7 +130,12 @@ def leaves(value) -> list[str]:
 
 
 # What is not translated although it is Latin: the name of the program, the language switch.
-FIXED = ["Measure Twice", "English", *i18n.LANGUAGES, *[c.upper() for c in i18n.LANGUAGES]]
+FIXED = [
+    "Measure Twice",
+    "English",
+    *i18n.LANGUAGES,
+    *[c.upper() for c in i18n.LANGUAGES],
+]
 
 
 def lupdate() -> str | None:
@@ -137,6 +161,7 @@ def marked(tmp_path_factory) -> Path:
         capture_output=True,
         text=True,
         cwd=ROOT,
+        check=False,
     )
     assert done.returncode == 0, done.stderr
     tree = ET.parse(ts)
@@ -249,7 +274,9 @@ def widget_texts(root: QWidget) -> list[tuple[str, str]]:
 
     def add(widget, kind, text):
         if text:
-            found.append((f"{type(widget).__name__}.{widget.objectName()} {kind}", plain(text)))
+            found.append(
+                (f"{type(widget).__name__}.{widget.objectName()} {kind}", plain(text))
+            )
 
     for w in [root, *root.findChildren(QWidget)]:
         add(w, "window title", w.windowTitle() if w.isWindow() else "")
@@ -309,7 +336,9 @@ def data_words(win: MainWindow) -> list[str]:
     words = leaves(english_project())
     for info in win.store.list():
         words += leaves(win.store.get(info.id).data)
-    words = [w for w in words if w not in ("own", "other")]  # stored side values, not names
+    words = [
+        w for w in words if w not in ("own", "other")
+    ]  # stored side values, not names
     words += [win.projects.itemText(i) for i in range(win.projects.count())]
     return words
 
@@ -343,7 +372,8 @@ def open_inputs(win: MainWindow) -> list[tuple[str, str]]:
             table.item(r, c).text()
             for r in range(table.rowCount())
             for c in range(table.columnCount())
-            if table.item(r, c) is not None and table.word_item(what, table.item(r, c).text())
+            if table.item(r, c) is not None
+            and table.word_item(what, table.item(r, c).text())
         ][:2]
         for old in names:
             page._open_form(table, what, old)
@@ -383,7 +413,10 @@ def test_every_visible_string_is_marked(win, shown):
     win.save_path(win.settings.fileName() + ".json")
     win.load_path(Path("/nonexistent/file.json"))
     extra = []
-    dialogs = [win.ai_scenario(), ReportDialog(win.comparison._project, lambda p, w: True, win)]
+    dialogs = [
+        win.ai_scenario(),
+        ReportDialog(win.comparison._project, lambda p, w: True, win),
+    ]
     dialogs.append(PasteDialog(win.load_text, win))
     for dialog in dialogs:
         extra += widget_texts(dialog)
@@ -395,5 +428,7 @@ def test_every_visible_string_is_marked(win, shown):
         extra += open_inputs(win)
     extra += visit(win, shown)
     data = data_words(win)
-    bad = sorted({f"{where}: {text!r}" for where, text in extra if untranslated(text, data)})
+    bad = sorted(
+        {f"{where}: {text!r}" for where, text in extra if untranslated(text, data)}
+    )
     assert not bad, f"{len(bad)} unmarked strings:\n" + "\n".join(bad)

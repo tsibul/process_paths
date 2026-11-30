@@ -15,6 +15,8 @@ substitutions in braces, ``str.format`` style; a count is ``%n``.
 
 from __future__ import annotations
 
+from typing import Self
+
 
 class Message(str):
     """An English text with what it takes to translate it.
@@ -31,8 +33,14 @@ class Message(str):
     args: dict
     n: int | None
 
-    def __new__(cls, value: str, context: str | None = None, template: str | None = None,
-                args: dict | None = None, n: int | None = None) -> Message:
+    def __new__(
+        cls,
+        value: str,
+        context: str | None = None,
+        template: str | None = None,
+        args: dict | None = None,
+        n: int | None = None,
+    ) -> Self:
         self = super().__new__(cls, value)
         self.context = context
         self.template = value if template is None else template
@@ -84,7 +92,9 @@ def QT_TRANSLATE_NOOP(context: str, text: str) -> Message:
     return Message(text, context)
 
 
-def translate(context: str, text: str, disambiguation: str = "", n: int = -1) -> Message:
+def translate(
+    context: str, text: str, disambiguation: str = "", n: int = -1
+) -> Message:
     """Mark a template with a count ``%n`` for `lupdate` (a message with plural forms).
 
     :param context: the context of the translation.
@@ -107,4 +117,6 @@ def joined(sep: str, items) -> Message:
     items = list(items)
     between = sep.replace("{", "{{").replace("}", "}}")
     template = between.join(f"{{i{i}}}" for i in range(len(items)))
-    return _filled(None, template, {f"i{i}": item for i, item in enumerate(items)}, None)
+    return _filled(
+        None, template, {f"i{i}": item for i, item in enumerate(items)}, None
+    )

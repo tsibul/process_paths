@@ -76,7 +76,9 @@ def store(tmp_path):
 
 
 def _window(store, tmp_path) -> MainWindow:
-    return MainWindow(store, QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat))
+    return MainWindow(
+        store, QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
+    )
 
 
 def _translations(code: str) -> dict[str, set[str]]:
@@ -84,7 +86,9 @@ def _translations(code: str) -> dict[str, set[str]]:
     if code == "en":
         return {}
     out: dict[str, set[str]] = {}
-    root = ET.parse(ROOT / "measure_twice" / "i18n" / f"measure_twice_{code}.ts").getroot()
+    root = ET.parse(
+        ROOT / "measure_twice" / "i18n" / f"measure_twice_{code}.ts"
+    ).getroot()
     for message in root.iter("message"):
         text = message.find("translation").text
         if text:
@@ -130,9 +134,13 @@ def test_guide_file_by_language():
 def test_files_in_build():
     for lang in i18n.LANGUAGES:
         assert (DATA / f"user_guide_{lang}.md").is_file()
-    assert not list((ROOT / "docs").glob("user_guide_*"))  # one copy, in the data folder
+    assert not list(
+        (ROOT / "docs").glob("user_guide_*")
+    )  # one copy, in the data folder
     spec = (ROOT / "packaging" / "measure_twice.spec").read_text(encoding="utf-8")
-    assert '(PACKAGE / "data").iterdir()' in spec  # every file of the data folder goes in
+    assert (
+        '(PACKAGE / "data").iterdir()' in spec
+    )  # every file of the data folder goes in
 
 
 @pytest.mark.parametrize("code", list(i18n.LANGUAGES))
@@ -140,7 +148,7 @@ def test_names_match_program(code):
     text = (DATA / f"user_guide_{code}.md").read_text(encoding="utf-8")
     for line in text.splitlines():
         assert len(line) <= 100, line
-    mentioned = set(re.findall(r"\*\*(.+?)\*\*", text, flags=re.S))
+    mentioned = set(re.findall(r"\*\*(.+?)\*\*", text, flags=re.DOTALL))
     mentioned = {" ".join(m.split()) for m in mentioned}
     known = set()
     for source in NAMES:
@@ -150,7 +158,6 @@ def test_names_match_program(code):
     assert mentioned - known == set()
     for source in NAMES:
         assert _shown(code, source) & mentioned, source
-
 
 
 @pytest.mark.parametrize("code", [c for c in i18n.LANGUAGES if c != i18n.SOURCE])
@@ -169,7 +176,9 @@ FALLBACK = ("for Greek", "для греческого", "only in English", "ан
 @pytest.mark.parametrize("code", list(i18n.LANGUAGES))
 def test_language_section_is_current(code):
     text = (DATA / f"user_guide_{code}.md").read_text(encoding="utf-8")
-    section = re.split(r"^## ", text, flags=re.M)[-1]  # Language is the last section
+    section = re.split(r"^## ", text, flags=re.MULTILINE)[
+        -1
+    ]  # Language is the last section
     for name in i18n.LANGUAGES.values():
         assert name in section, name
     for phrase in FALLBACK:

@@ -11,8 +11,16 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (QCheckBox, QDialog, QHBoxLayout, QListWidget, QListWidgetItem,
-                               QPushButton, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (
+    QCheckBox,
+    QDialog,
+    QHBoxLayout,
+    QListWidget,
+    QListWidgetItem,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from measure_twice import i18n
 from measure_twice.calc import compare, groups
@@ -35,7 +43,9 @@ class ReportDialog(QDialog):
     :param parent: the parent window.
     """
 
-    def __init__(self, project: Project, save: Saver, parent: QWidget | None = None) -> None:
+    def __init__(
+        self, project: Project, save: Saver, parent: QWidget | None = None
+    ) -> None:
         super().__init__(parent)
         self._save = save
         self.setObjectName("reportChoice")
@@ -89,7 +99,9 @@ class ReportDialog(QDialog):
     def chosen_ways(self) -> list[str]:
         """Codes of the checked ways, in the list order."""
         items = [self.ways.item(i) for i in range(self.ways.count())]
-        return [i.data(CODE_ROLE) for i in items if i.checkState() == Qt.CheckState.Checked]
+        return [
+            i.data(CODE_ROLE) for i in items if i.checkState() == Qt.CheckState.Checked
+        ]
 
     def _update(self, *_args) -> None:
         self.save_button.setEnabled(bool(self.chosen()) and bool(self.chosen_ways()))

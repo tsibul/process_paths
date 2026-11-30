@@ -231,7 +231,7 @@ def test_many_remarks_are_cut_with_and_more():
     lines = [f"variant V{i}: " + "a made-up remark " * 5 for i in range(200)]
     text = remarks_prompt(lines)
     assert len(text) <= PROMPT_LIMIT
-    head, rest = text.split("Its remarks:\n", 1)
+    _head, rest = text.split("Its remarks:\n", 1)
     shown = rest.split("\n")
     kept = next(i for i, line in enumerate(shown) if line.startswith("and "))
     assert 0 < kept < 200
@@ -539,4 +539,11 @@ def test_scenario_starts_anew_after_a_load(win):
     dlg.load_button.click()
     again = win.ai_scenario()
     assert again is not dlg
-    assert _states(again) == ["current", "future", "future", "future", "future", "future"]
+    assert _states(again) == [
+        "current",
+        "future",
+        "future",
+        "future",
+        "future",
+        "future",
+    ]

@@ -8,12 +8,17 @@ The loading itself is the loader of the AI scenario screen; nothing is kept betw
 
 from __future__ import annotations
 
-from PySide6.QtWidgets import (QDialog, QHBoxLayout, QPlainTextEdit, QPushButton, QVBoxLayout,
-                               QWidget)
+from PySide6.QtWidgets import (
+    QDialog,
+    QHBoxLayout,
+    QPlainTextEdit,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
 
 from measure_twice.ui.ai_scenario import ANSWER_CAPTION, Loader
 from measure_twice.ui.tables import label, translate
-
 
 
 class PasteDialog(QDialog):

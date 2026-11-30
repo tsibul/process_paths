@@ -18,7 +18,6 @@ from PySide6.QtWidgets import QApplication
 from measure_twice import report
 from measure_twice.calc import compare, groups, series, start_point
 from measure_twice.project import read_project
-
 from tests.test_procnorm_report import _big_data
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
@@ -65,7 +64,9 @@ def _charts(pages):
 
 def _task_codes(project) -> list[str]:
     """Codes of the ways of the task groups, in the order of the table."""
-    return [r.code for g in groups(compare(project)) if g.kind == "task" for r in g.rows]
+    return [
+        r.code for g in groups(compare(project)) if g.kind == "task" for r in g.rows
+    ]
 
 
 def test_answer_page_has_all_charts_of_the_tab(app, laundry):
@@ -86,7 +87,9 @@ def test_chart_data_is_series_of_chosen_ways(app, laundry):
         assert list(c.points) == ways
         assert [r.code for r in c.rows] == ways
         for code in ways:
-            assert c.points[code] == [start_point(laundry, code)] + series(laundry, code)
+            assert c.points[code] == [start_point(laundry, code)] + series(
+                laundry, code
+            )
 
 
 def test_unchosen_way_is_absent_from_charts(app, laundry):
@@ -107,8 +110,12 @@ def test_charts_only_on_answer_pages(app, laundry):
 
 
 def _overlap(a, b) -> bool:
-    return (a.x < b.x + b.width and b.x < a.x + a.width
-            and a.y < b.y + b.height and b.y < a.y + a.height)
+    return (
+        a.x < b.x + b.width
+        and b.x < a.x + a.width
+        and a.y < b.y + b.height
+        and b.y < a.y + a.height
+    )
 
 
 @pytest.mark.parametrize("which", ["laundry", "big"])
@@ -139,7 +146,9 @@ def _pdf_pages(data: bytes) -> int:
 
 
 def _media_boxes(data: bytes) -> list[tuple[float, float]]:
-    found = re.findall(rb"/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]", data)
+    found = re.findall(
+        rb"/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]", data
+    )
     return [(float(x2) - float(x1), float(y2) - float(y1)) for x1, y1, x2, y2 in found]
 
 

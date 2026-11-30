@@ -37,6 +37,7 @@ def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     if args.command is None:
         from measure_twice.ui.app import main as ui_main
+
         ui_main()
         return 0
     project, remarks = load_file(Path(args.file))

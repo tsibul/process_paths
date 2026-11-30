@@ -6,8 +6,13 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import (QApplication, QComboBox, QHBoxLayout, QPushButton,
-                               QStyleOptionComboBox)
+from PySide6.QtWidgets import (
+    QApplication,
+    QComboBox,
+    QHBoxLayout,
+    QPushButton,
+    QStyleOptionComboBox,
+)
 
 from measure_twice import i18n
 from measure_twice.store import Store
@@ -46,7 +51,9 @@ def store(tmp_path):
 
 
 def _window(store, tmp_path, width: int, name: str | None = None) -> MainWindow:
-    w = MainWindow(store, QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat))
+    w = MainWindow(
+        store, QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
+    )
     if name is not None:
         w.new_project(name)
     w.resize(width, 700)
@@ -56,10 +63,13 @@ def _window(store, tmp_path, width: int, name: str | None = None) -> MainWindow:
 
 
 def _bar(win) -> QHBoxLayout:
-    return next(lay for lay in win.findChildren(QHBoxLayout) if lay.indexOf(win.projects) >= 0)
+    return next(
+        lay for lay in win.findChildren(QHBoxLayout) if lay.indexOf(win.projects) >= 0
+    )
 
 
 # ---------- place and look ----------
+
 
 def test_button_right_before_new(app, store, tmp_path):
     w = _window(store, tmp_path, 1100)
@@ -67,8 +77,13 @@ def test_button_right_before_new(app, store, tmp_path):
         bar = _bar(w)
         widgets = [bar.itemAt(i).widget() for i in range(bar.count())]
         controls = [x for x in widgets if isinstance(x, (QComboBox, QPushButton))]
-        assert controls == [w.projects, w.ai_button, w.new_menu_button, w.more_menu_button,
-                            w.language_button]
+        assert controls == [
+            w.projects,
+            w.ai_button,
+            w.new_menu_button,
+            w.more_menu_button,
+            w.language_button,
+        ]
         assert w.ai_button.text() == FULL["en"]
         assert w.ai_button.menu() is None
         assert w.ai_button.property("primary") is True
@@ -105,6 +120,7 @@ def test_button_opens_scenario(app, store, tmp_path, monkeypatch):
 
 # ---------- the row in three languages and three widths ----------
 
+
 def _row_whole(w: MainWindow) -> None:
     """Every button of the row whole and inside the window."""
     for b in (w.ai_button, w.new_menu_button, w.more_menu_button, w.language_button):
@@ -134,8 +150,9 @@ def test_short_label_only_when_cramped(app, lang, store, tmp_path, width):
         assert w.projects.width() >= LEAST
         if w.ai_button.text() == SHORT:
             assert w.ai_button.toolTip() == FULL[lang]
-            wider = w.ai_button.fontMetrics().horizontalAdvance(FULL[lang]) \
-                - w.ai_button.fontMetrics().horizontalAdvance(SHORT)
+            wider = w.ai_button.fontMetrics().horizontalAdvance(
+                FULL[lang]
+            ) - w.ai_button.fontMetrics().horizontalAdvance(SHORT)
             assert w.projects.width() - wider < LEAST  # the full one would not fit
     finally:
         w.close()
@@ -164,6 +181,7 @@ def test_label_comes_back_when_wider(app, store, tmp_path):
 
 
 # ---------- a long project name ----------
+
 
 def test_long_name_cut_whole_in_tooltip_and_open_list(app, store, tmp_path):
     w = _window(store, tmp_path, 760, LONG["en"])

@@ -27,7 +27,13 @@ GARDEN = {
         {"name": "Shed", "axes": [{"name": "door", "values": ["shut", "open"]}]},
     ],
     "kinds": [
-        {"name": "Fill", "entity": "Can", "axis": "water", "from": "empty", "to": "full"},
+        {
+            "name": "Fill",
+            "entity": "Can",
+            "axis": "water",
+            "from": "empty",
+            "to": "full",
+        },
         {"name": "Water", "entity": "Bed", "axis": "soil", "from": "dry", "to": "wet"},
     ],
     "executors": ["Gardener"],
@@ -40,7 +46,10 @@ GARDEN = {
             "title": "Plain watering",
             "side": "own",
             "task": "Water the bed",
-            "calls": [["Fill", "Gardener", "Hose", "Plot"], ["Water", "Gardener", "Hose", "Bed"]],
+            "calls": [
+                ["Fill", "Gardener", "Hose", "Plot"],
+                ["Water", "Gardener", "Hose", "Bed"],
+            ],
         },
         {
             "code": "G2",
@@ -49,7 +58,10 @@ GARDEN = {
             "task": "Water the bed",
             "entities": ["Bed", "Can", "Shed"],
             "initial": {"Shed": {"door": "open"}},
-            "calls": [["Fill", "Gardener", "Hose", "Plot"], ["Water", "Gardener", "Hose", "Bed"]],
+            "calls": [
+                ["Fill", "Gardener", "Hose", "Plot"],
+                ["Water", "Gardener", "Hose", "Bed"],
+            ],
         },
     ],
     "normalization": {
@@ -150,7 +162,11 @@ def test_path_with_entities_and_deviation(win):
     page.select_path("G2")
     _open(page)
     assert _ticked(page) == ["Bed", "Can", "Shed"]
-    assert list(page.initial_boxes) == [("Bed", "soil"), ("Can", "water"), ("Shed", "door")]
+    assert list(page.initial_boxes) == [
+        ("Bed", "soil"),
+        ("Can", "water"),
+        ("Shed", "door"),
+    ]
     assert page.initial_boxes[("Shed", "door")].currentText() == "open"
     assert page.initial_boxes[("Bed", "soil")].currentText() == "as in dictionary: dry"
 
@@ -286,7 +302,9 @@ def test_retick_starts_from_dictionary(win, store):
     _click(page.entity_checks["Shed"])
     assert _variant(store, pid, "G2")["entities"] == ["Bed", "Can", "Shed"]
     assert "initial" not in _variant(store, pid, "G2")
-    assert page.initial_boxes[("Shed", "door")].currentText() == "as in dictionary: shut"
+    assert (
+        page.initial_boxes[("Shed", "door")].currentText() == "as in dictionary: shut"
+    )
 
 
 def test_untick_without_deviations_shows_no_line(win, store):
@@ -295,7 +313,9 @@ def test_untick_without_deviations_shows_no_line(win, store):
     _open(page)
     _click(page.entity_checks["Bed"])
     assert _cleared(page) is None
-    assert _variant(store, win.current_id, "G2")["initial"] == {"Shed": {"door": "open"}}
+    assert _variant(store, win.current_id, "G2")["initial"] == {
+        "Shed": {"door": "open"}
+    }
 
 
 def test_untick_keeps_deviations_of_other_entities(win, store):

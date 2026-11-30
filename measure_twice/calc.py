@@ -8,12 +8,18 @@ from __future__ import annotations
 from dataclasses import dataclass, field, replace
 from decimal import ROUND_HALF_UP, Decimal
 
-from process_paths.engine import Slice, TransitionError, apply, initial_slice, run_variant, variant_entities
-from process_paths.model import Call, Variant
-from process_paths.norm import find_slice, skipped_axes, task_axes
-
 from measure_twice.message import QT_TRANSLATE_NOOP, Number, joined
 from measure_twice.project import FINAL, WAITING_UNITS, Project, check_axes
+from process_paths.engine import (
+    Slice,
+    TransitionError,
+    apply,
+    initial_slice,
+    run_variant,
+    variant_entities,
+)
+from process_paths.model import Call, Variant
+from process_paths.norm import find_slice, skipped_axes, task_axes
 
 ZERO = Decimal(0)
 DASH = "—"
@@ -201,7 +207,9 @@ class Link:
 def _cost(project: Project, kind: str) -> Decimal | None:
     """Cost of a kind; 0 for an absent zero-weight or waiting kind, ``None`` when not set."""
     cost = project.norm.kind_costs.get(kind)
-    if cost is None and (project.model.kind(kind).zero_weight or kind in project.waiting):
+    if cost is None and (
+        project.model.kind(kind).zero_weight or kind in project.waiting
+    ):
         return ZERO
     return cost
 
@@ -222,7 +230,9 @@ def waiting_hours(project: Project, kind: str) -> Decimal:
     return value * WAITING_UNITS[unit]
 
 
-def _with_waiting(project: Project, labour: Decimal | None, hours: Decimal) -> Decimal | None:
+def _with_waiting(
+    project: Project, labour: Decimal | None, hours: Decimal
+) -> Decimal | None:
     """Labour plus hours of waiting × ``labour_per_waiting_hour``."""
     if labour is None:
         return None
@@ -246,8 +256,11 @@ def _step_labour(project: Project, call) -> Decimal | None:
     if call.kind in project.waiting:
         return ZERO
     n = project.norm
-    return _product(_cost(project, call.kind), n.scope_coefficients.get(call.scope),
-                    n.executor_coefficients.get(call.executor))
+    return _product(
+        _cost(project, call.kind),
+        n.scope_coefficients.get(call.scope),
+        n.executor_coefficients.get(call.executor),
+    )
 
 
 def _task_axes(project: Project, v: Variant) -> Slice:
@@ -256,11 +269,15 @@ def _task_axes(project: Project, v: Variant) -> Slice:
     return task_axes(project.model, v, project.tasks, project.norm.skip_prices)
 
 
-def _skips(project: Project, s: Slice, outside: Slice) -> list[tuple[str, str, Decimal | None]]:
+def _skips(
+    project: Project, s: Slice, outside: Slice
+) -> list[tuple[str, str, Decimal | None]]:
     """Skipped check axes of the slice with their prices; see
     :func:`process_paths.norm.skipped_axes`."""
     prices = project.norm.skip_prices
-    return [(e, a, prices.get((e, a))) for e, a in skipped_axes(project.model, s, outside)]
+    return [
+        (e, a, prices.get((e, a))) for e, a in skipped_axes(project.model, s, outside)
+    ]
 
 
 def _sum(prices) -> Decimal | None:
@@ -270,8 +287,9 @@ def _sum(prices) -> Decimal | None:
     return total
 
 
-def _slice_result(project: Project, name: str, index: int, reached: bool, s: Slice,
-                  outside: Slice) -> SliceResult:
+def _slice_result(
+    project: Project, name: str, index: int, reached: bool, s: Slice, outside: Slice
+) -> SliceResult:
     found = _skips(project, s, outside)
     return SliceResult(name, index, reached, found, _sum(p for _, _, p in found))
 
@@ -279,8 +297,11 @@ def _slice_result(project: Project, name: str, index: int, reached: bool, s: Sli
 def _columns(project: Project) -> list[str]:
     """Executors with a set coefficient above zero used in at least one call, in dictionary order."""
     used = {c.executor for v in project.model.variants for c in v.calls}
-    return [x.name for x in project.model.executors
-            if x.name in used and project.norm.executor_coefficients.get(x.name, ZERO) > 0]
+    return [
+        x.name
+        for x in project.model.executors
+        if x.name in used and project.norm.executor_coefficients.get(x.name, ZERO) > 0
+    ]
 
 
 def _missing(project: Project, v: Variant) -> list[str]:
@@ -295,14 +316,26 @@ def _missing(project: Project, v: Variant) -> list[str]:
     executor = QT_TRANSLATE_NOOP("Calc", "coefficient of executor {name}")
     scope = QT_TRANSLATE_NOOP("Calc", "coefficient of scope {name}")
     price = QT_TRANSLATE_NOOP("Calc", "check price of {entity}/{axis}")
-    out = [cost.format(kind=k.name) for k in m.kinds
-           if k.name in kinds and _cost(project, k.name) is None]
-    out += [executor.format(name=x.name) for x in m.executors
-            if x.name in executors and x.name not in n.executor_coefficients]
-    out += [scope.format(name=x) for x in m.scopes
-            if x in scopes and x not in n.scope_coefficients]
-    out += [price.format(entity=e, axis=a) for e, a in check_axes(m)
-            if e in entities and (e, a) not in n.skip_prices]
+    out = [
+        cost.format(kind=k.name)
+        for k in m.kinds
+        if k.name in kinds and _cost(project, k.name) is None
+    ]
+    out += [
+        executor.format(name=x.name)
+        for x in m.executors
+        if x.name in executors and x.name not in n.executor_coefficients
+    ]
+    out += [
+        scope.format(name=x)
+        for x in m.scopes
+        if x in scopes and x not in n.scope_coefficients
+    ]
+    out += [
+        price.format(entity=e, axis=a)
+        for e, a in check_axes(m)
+        if e in entities and (e, a) not in n.skip_prices
+    ]
     return out
 
 
@@ -312,7 +345,9 @@ def _reason(project: Project, v: Variant, missing: list[str]) -> str | None:
         reason = QT_TRANSLATE_NOOP("Calc", "Error at transition {number}: {reason}")
         return reason.format(number=error[0], reason=error[1])
     if missing:
-        return QT_TRANSLATE_NOOP("Calc", "Not set: {items}").format(items=joined(", ", missing))
+        return QT_TRANSLATE_NOOP("Calc", "Not set: {items}").format(
+            items=joined(", ", missing)
+        )
     return v.out_of_comparison or None
 
 
@@ -321,8 +356,19 @@ def _row(project: Project, v: Variant, columns: list[str]) -> Row:
     error = project.errors.get(v.code)
     reason = _reason(project, v, missing)
     if error is not None:
-        return Row(v.code, v.title, project.sides[v.code], len(v.calls), {x: None for x in columns}, None,
-                   [], project.tasks.get(v.code), reason, missing, error)
+        return Row(
+            v.code,
+            v.title,
+            project.sides[v.code],
+            len(v.calls),
+            {x: None for x in columns},
+            None,
+            [],
+            project.tasks.get(v.code),
+            reason,
+            missing,
+            error,
+        )
     slices = run_variant(project.model, v)
     labour: dict[str, Decimal | None] = {x: ZERO for x in columns}
     total: Decimal | None = ZERO
@@ -339,11 +385,25 @@ def _row(project: Project, v: Variant, columns: list[str]) -> Row:
     for ns in project.model.named_slices:
         i = find_slice(v, slices, ns)
         idx = last if i is None else i
-        results.append(_slice_result(project, ns.name, idx, i is not None, slices[idx], outside))
+        results.append(
+            _slice_result(project, ns.name, idx, i is not None, slices[idx], outside)
+        )
     results.append(_slice_result(project, FINAL, last, True, slices[last], outside))
-    return Row(v.code, v.title, project.sides[v.code], len(v.calls), labour, total, results,
-               project.tasks.get(v.code), reason, missing, error, hours,
-               _with_waiting(project, total, hours))
+    return Row(
+        v.code,
+        v.title,
+        project.sides[v.code],
+        len(v.calls),
+        labour,
+        total,
+        results,
+        project.tasks.get(v.code),
+        reason,
+        missing,
+        error,
+        hours,
+        _with_waiting(project, total, hours),
+    )
 
 
 def compare(project: Project) -> Comparison:
@@ -365,12 +425,21 @@ def compare(project: Project) -> Comparison:
         else:
             rows.append(r)
     names = [ns.name for ns in project.model.named_slices] + [FINAL]
-    return Comparison(columns, names, rows, excluded, project.norm.uncounted_errors, excluded_rows,
-                      project.norm.labour_per_waiting_hour)
+    return Comparison(
+        columns,
+        names,
+        rows,
+        excluded,
+        project.norm.uncounted_errors,
+        excluded_rows,
+        project.norm.labour_per_waiting_hour,
+    )
 
 
 def _ordered(rows: list[Row]) -> list[Row]:
-    return sorted(rows, key=lambda r: (r.side != "own", r.total is None, r.total or ZERO, r.code))
+    return sorted(
+        rows, key=lambda r: (r.side != "own", r.total is None, r.total or ZERO, r.code)
+    )
 
 
 def groups(comparison: Comparison) -> list[Group]:
@@ -387,7 +456,10 @@ def groups(comparison: Comparison) -> list[Group]:
     for r in comparison.rows:
         if r.task is not None:
             by_task.setdefault(r.task, []).append(r)
-    paired = sorted((t for t, rs in by_task.items() if len(rs) >= 2), key=lambda t: (t.casefold(), t))
+    paired = sorted(
+        (t for t, rs in by_task.items() if len(rs) >= 2),
+        key=lambda t: (t.casefold(), t),
+    )
     out = [Group("task", t, _ordered(by_task[t])) for t in paired]
     single = [r for r in comparison.rows if r.task not in paired]
     if single:
@@ -414,14 +486,41 @@ def details(project: Project, code: str) -> list[Step]:
         changes = []
         if i < len(slices):
             before, after = slices[i - 1], slices[i]
-            changes = [(e, a, before.get((e, a)), after.get((e, a)))
-                       for (e, a) in after if before.get((e, a)) != after.get((e, a))]
+            changes = [
+                (e, a, before.get((e, a)), after.get((e, a)))
+                for (e, a) in after
+                if before.get((e, a)) != after.get((e, a))
+            ]
         if failed:
-            out.append(Step(i, c.kind, c.executor, c.instrument, c.scope, None, None, None, None, changes))
+            out.append(
+                Step(
+                    i,
+                    c.kind,
+                    c.executor,
+                    c.instrument,
+                    c.scope,
+                    None,
+                    None,
+                    None,
+                    None,
+                    changes,
+                )
+            )
         else:
-            out.append(Step(i, c.kind, c.executor, c.instrument, c.scope, _cost(project, c.kind),
-                            n.scope_coefficients.get(c.scope), n.executor_coefficients.get(c.executor),
-                            _step_labour(project, c), changes))
+            out.append(
+                Step(
+                    i,
+                    c.kind,
+                    c.executor,
+                    c.instrument,
+                    c.scope,
+                    _cost(project, c.kind),
+                    n.scope_coefficients.get(c.scope),
+                    n.executor_coefficients.get(c.executor),
+                    _step_labour(project, c),
+                    changes,
+                )
+            )
     return out
 
 
@@ -508,7 +607,9 @@ class Obstacle:
     value: str = ""
 
 
-def kind_obstacles(project: Project, code: str, after: int) -> dict[str, Obstacle | None]:
+def kind_obstacles(
+    project: Project, code: str, after: int
+) -> dict[str, Obstacle | None]:
     """The kinds of :func:`allowed_kinds` with the obstacle of each one not allowed.
 
     :param project: the project.
@@ -565,7 +666,11 @@ def _done_total(project: Project, s: Slice, outside: Slice) -> Decimal | None:
     s = {**outside, **s}
     total: Decimal | None = ZERO
     for e, a in check_axes(project.model):
-        if (e, a) in s and s[(e, a)] is not None and s[(e, a)] != project.model.entity(e).axis(a).values[0]:
+        if (
+            (e, a) in s
+            and s[(e, a)] is not None
+            and s[(e, a)] != project.model.entity(e).axis(a).values[0]
+        ):
             total = _add(total, project.norm.skip_prices.get((e, a)))
     return total
 
@@ -594,9 +699,21 @@ def series(project: Project, code: str) -> list[Point]:
         labour = _add(labour, _step_labour(project, c))
         hours += waiting_hours(project, c.kind)
         found = _skips(project, slices[i], outside)
-        out.append(Point(i, c.kind, c.executor, labour, [(e, a) for e, a, _ in found], len(found),
-                         _sum(p for _, _, p in found), _done_total(project, slices[i], outside),
-                         reached.get(i, []), hours, _with_waiting(project, labour, hours)))
+        out.append(
+            Point(
+                i,
+                c.kind,
+                c.executor,
+                labour,
+                [(e, a) for e, a, _ in found],
+                len(found),
+                _sum(p for _, _, p in found),
+                _done_total(project, slices[i], outside),
+                reached.get(i, []),
+                hours,
+                _with_waiting(project, labour, hours),
+            )
+        )
     return out
 
 
@@ -614,8 +731,17 @@ def start_point(project: Project, code: str) -> Point:
     s0 = initial_slice(project.model, v)
     outside = _task_axes(project, v)
     found = _skips(project, s0, outside)
-    return Point(0, "", "", ZERO, [(e, a) for e, a, _ in found], len(found),
-                 _sum(p for _, _, p in found), _done_total(project, s0, outside), [])
+    return Point(
+        0,
+        "",
+        "",
+        ZERO,
+        [(e, a) for e, a, _ in found],
+        len(found),
+        _sum(p for _, _, p in found),
+        _done_total(project, s0, outside),
+        [],
+    )
 
 
 def chain(project: Project, code: str) -> list[Link]:
@@ -633,7 +759,7 @@ def chain(project: Project, code: str) -> list[Link]:
     sizes = [(None, len(calls))] if steps is None else steps
     out, pos = [], 0
     for text, n in sizes:
-        part = calls[pos:pos + n]
+        part = calls[pos : pos + n]
         pos += n
         out.append(Link(text, part, [m for m in marks if pos - n < m[0] <= pos]))
     return out
@@ -681,7 +807,9 @@ def waiting_text(hours: Decimal) -> str:
     if hours == 0:
         return DASH
     if hours >= HOURS_IN_DAY and hours % HOURS_IN_DAY == 0:
-        return QT_TRANSLATE_NOOP("Calc", "{number} d").format(number=fmt(hours / HOURS_IN_DAY))
+        return QT_TRANSLATE_NOOP("Calc", "{number} d").format(
+            number=fmt(hours / HOURS_IN_DAY)
+        )
     return QT_TRANSLATE_NOOP("Calc", "{number} h").format(number=fmt(hours))
 
 

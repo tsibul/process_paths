@@ -12,12 +12,16 @@ copy made at import.
 
 from __future__ import annotations
 
+import logging
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Iterator
+from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QSettings, Qt
-from PySide6.QtGui import QColor, QGuiApplication, QPalette
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPalette
 from PySide6.QtWidgets import QToolTip
+
+log = logging.getLogger(__name__)
 
 # The light set: the palette of the mockup of version 1.
 LIGHT = {
@@ -64,7 +68,15 @@ LIGHT = {
     "SCALE_DONE": "#BBE5C8",
     "SCALE_GRID": "#F0F0F4",
     # Line colours of the variants: neutral, without the green and red that mean good and bad.
-    "SERIES": ("#4F46E5", "#0284C7", "#9333EA", "#D97706", "#475569", "#0891B2", "#C026D3"),
+    "SERIES": (
+        "#4F46E5",
+        "#0284C7",
+        "#9333EA",
+        "#D97706",
+        "#475569",
+        "#0891B2",
+        "#C026D3",
+    ),
 }
 
 # The dark set: the mockup ``dark_theme.html`` of pp-marketing, a neutral dark blue. Window,
@@ -107,7 +119,15 @@ DARK = {
     "SCALE_OPEN": "#9F4A4A",
     "SCALE_DONE": "#2F7A4B",
     "SCALE_GRID": "#262B40",
-    "SERIES": ("#A5B4FC", "#38BDF8", "#C084FC", "#F59E0B", "#94A3B8", "#22D3EE", "#E879F9"),
+    "SERIES": (
+        "#A5B4FC",
+        "#38BDF8",
+        "#C084FC",
+        "#F59E0B",
+        "#94A3B8",
+        "#22D3EE",
+        "#E879F9",
+    ),
 }
 
 # The names of the set in use; :func:`use` fills them in.
@@ -119,6 +139,15 @@ SCALE_STEPS: tuple[tuple[str, str], ...] = ()
 SCALE_OPEN = SCALE_DONE = SCALE_GRID = ""
 SERIES: tuple[str, ...] = ()
 
+# The font of the window: Inter (SIL OFL, licence in data/OFL.txt), our own copy, three static
+# files of the weights 400, 600 and 700 with Latin, Cyrillic and Greek (how they are made:
+# data/README.md). It is set here, in one place; no system font is used.
+FONT_FAMILY = "Inter"
+FONT_FILES = tuple(
+    Path(__file__).resolve().parent.parent / "data" / f"Inter-{style}.woff2"
+    for style in ("Regular", "SemiBold", "Bold")
+)
+
 RADIUS = "8px"
 SIDE_MARK = {"own": "●", "other": "○"}
 
@@ -128,6 +157,7 @@ THEMES = ("system", "light", "dark")
 SYSTEM = "system"
 
 _dark = False
+_font_loaded = False
 _system: QPalette | None = None  # the palette of the system, as it was before ours
 _ours: QPalette | None = None  # the palette this module gave the application
 
@@ -140,6 +170,23 @@ def use(dark: bool) -> None:
 
 
 use(False)
+
+
+def load_font() -> None:
+    """Make Inter known to Qt, once; a missing file is written to the log."""
+    global _font_loaded
+    if _font_loaded:
+        return
+    _font_loaded = True
+    for path in FONT_FILES:
+        if QFontDatabase.addApplicationFont(str(path)) < 0:
+            log.warning("The font file %s is not loaded; Qt takes a system font", path)
+
+
+def base_font() -> QFont:
+    """The font of the window, without a size: every font of the code starts from it."""
+    load_font()
+    return QFont(FONT_FAMILY)
 
 
 def is_dark() -> bool:
@@ -247,12 +294,15 @@ def apply(app: QGuiApplication, theme: str) -> bool:
         hints.setColorScheme(Qt.ColorScheme.Dark if dark else Qt.ColorScheme.Light)
         _system_palette(app)  # kept for a later return to the system theme
     use(dark)
+    load_font()
+    font = base_font()
+    font.setPointSizeF(app.font().pointSizeF())  # the size stays the one of the system
+    app.setFont(font)
     ours = palette()
     app.setPalette(ours)
     QToolTip.setPalette(ours)
     _ours = QPalette(app.palette())
     return dark
-
 
 
 def side_name(side: str) -> str:

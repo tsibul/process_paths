@@ -74,16 +74,25 @@ def _stored_cost(store, pid, kind):
 
 # ---------- the tab ----------
 
+
 def test_only_number_column_is_editable(win):
     n = win.norm
-    for table in ("kind_costs", "executor_coefficients", "scope_coefficients", "axis_skip_prices"):
+    for table in (
+        "kind_costs",
+        "executor_coefficients",
+        "scope_coefficients",
+        "axis_skip_prices",
+    ):
         t = n.number_table(table)
         col = t.columnCount() - 1
         assert t.rowCount() > 0
         for r in range(t.rowCount()):
             for c in range(t.columnCount()):
                 editable = bool(t.item(r, c).flags() & Qt.ItemFlag.ItemIsEditable)
-                zero = table == "kind_costs" and t.item(r, 0).text() == "Дождаться высыхания"
+                zero = (
+                    table == "kind_costs"
+                    and t.item(r, 0).text() == "Дождаться высыхания"
+                )
                 assert editable == (c == col and not zero), (table, r, c)
 
 
@@ -95,8 +104,11 @@ def test_zero_weight_kind_shows_zero_without_input(win):
 
 def test_batch_and_uncounted_errors_not_editable(win):
     t = win.norm.errors
-    assert all(not t.item(r, c).flags() & Qt.ItemFlag.ItemIsEditable
-               for r in range(t.rowCount()) for c in range(t.columnCount()))
+    assert all(
+        not t.item(r, c).flags() & Qt.ItemFlag.ItemIsEditable
+        for r in range(t.rowCount())
+        for c in range(t.columnCount())
+    )
 
 
 def test_saved_at_once_note(win):
@@ -105,6 +117,7 @@ def test_saved_at_once_note(win):
 
 
 # ---------- accepted edit ----------
+
 
 def test_typed_number_changes_database(win, store):
     pid = win.current_id
@@ -140,7 +153,10 @@ def test_number_kept_after_restart(app, win, db):
     with Store(db) as again:
         w = MainWindow(again)
         try:
-            assert w.norm.number_item("axis_skip_prices", ("Бельё", "цвета")).text() == "7.5"
+            assert (
+                w.norm.number_item("axis_skip_prices", ("Бельё", "цвета")).text()
+                == "7.5"
+            )
         finally:
             w.close()
 
@@ -155,11 +171,15 @@ def test_accepted_edit_shows_no_offer(win):
 
 # ---------- refused edit ----------
 
-@pytest.mark.parametrize("table,key,text", [
-    ("kind_costs", WASH, "-1"),
-    ("kind_costs", WASH, "abc"),
-    ("axis_skip_prices", ("Бельё", "цвета"), "0"),
-])
+
+@pytest.mark.parametrize(
+    "table,key,text",
+    [
+        ("kind_costs", WASH, "-1"),
+        ("kind_costs", WASH, "abc"),
+        ("axis_skip_prices", ("Бельё", "цвета"), "0"),
+    ],
+)
 def test_refusal_keeps_cell_and_database(win, store, table, key, text):
     pid = win.current_id
     before = store.text(pid)
@@ -169,7 +189,12 @@ def test_refusal_keeps_cell_and_database(win, store, table, key, text):
     assert win.norm.number_item(table, key).text() == old
     line = win.norm.refusal(table)
     assert not line.isHidden() and line.text()
-    for other in ("kind_costs", "executor_coefficients", "scope_coefficients", "axis_skip_prices"):
+    for other in (
+        "kind_costs",
+        "executor_coefficients",
+        "scope_coefficients",
+        "axis_skip_prices",
+    ):
         if other != table:
             assert win.norm.refusal(other).isHidden()
 
@@ -182,6 +207,7 @@ def test_refusal_line_goes_on_next_accepted_edit(win):
 
 
 # ---------- empty cell ----------
+
 
 def test_empty_cell_marked_and_counted(win, store):
     pid = win.current_id
@@ -222,6 +248,7 @@ def test_filling_empty_cell_clears_mark(win):
 
 # ---------- view kept ----------
 
+
 def test_side_sort_and_path_kept(win):
     c = win.comparison
     c.set_side("other")
@@ -237,7 +264,9 @@ def test_side_sort_and_path_kept(win):
     assert c.tree.header().sortIndicatorSection() == col
     assert c.tree.header().sortIndicatorOrder() == Qt.SortOrder.DescendingOrder
     assert c.open_codes() == ["Б"]
-    assert [k for b, (k, _) in zip(c.side_buttons.buttons(), SIDES) if b.isChecked()] == ["other"]
+    assert [
+        k for b, (k, _) in zip(c.side_buttons.buttons(), SIDES) if b.isChecked()
+    ] == ["other"]
     assert win.chains.current_code() == "Б"
     rows = win.norm.variants.selectionModel().selectedRows()
     assert rows and win.norm.variants.item(rows[0].row(), 0).text() == "В"
@@ -247,12 +276,16 @@ def test_sort_follows_new_numbers(win):
     c = win.comparison
     c.sort("Labour · total", Qt.SortOrder.AscendingOrder)
     assert c.codes() == ["А", "Б", "В"]  # ours above theirs
-    _type(win, "kind_costs", "Запустить машину", "40")  # 4 → 40 on the whole load: +3.60 for every one
+    _type(
+        win, "kind_costs", "Запустить машину", "40"
+    )  # 4 → 40 on the whole load: +3.60 for every one
     assert [c.cell(x, "Labour · total") for x in c.codes()] == ["12.00", "7.00", "9.00"]
     assert c.tree.header().sortIndicatorSection() == c.headers().index("Labour · total")
 
 
-def test_number_typed_in_cell_kept_on_language_change(win, store, monkeypatch, tmp_path):
+def test_number_typed_in_cell_kept_on_language_change(
+    win, store, monkeypatch, tmp_path
+):
     # The editor is still open with a typed number when another language is chosen.
     from measure_twice import i18n
 

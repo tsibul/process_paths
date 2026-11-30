@@ -61,7 +61,9 @@ def store(db):
 @pytest.fixture
 def win(app, store, tmp_path):
     f = tmp_path / "shipping.json"
-    f.write_text(json.dumps(_project(), default=float, ensure_ascii=False), encoding="utf-8")
+    f.write_text(
+        json.dumps(_project(), default=float, ensure_ascii=False), encoding="utf-8"
+    )
     w = MainWindow(store)
     assert w.load_path(f)
     w.resize(1200, 900)
@@ -115,10 +117,12 @@ def _numbers(w):
 def no_confirm(win, monkeypatch):
     def fail(text):
         raise AssertionError(f"asked: {text}")
+
     monkeypatch.setattr(win, "confirm", fail)
 
 
 # ---------- the tab ----------
+
 
 @pytest.mark.parametrize("what, old", WORDS)
 def test_every_word_has_editable_cell_and_remove_button(win, what, old):
@@ -138,6 +142,7 @@ def test_other_cells_not_editable(win):
 
 
 # ---------- rename ----------
+
 
 @pytest.mark.parametrize("what, old", WORDS)
 def test_rename_every_sort_changes_database(win, store, what, old):
@@ -199,6 +204,7 @@ def test_renamed_name_kept_after_restart(app, win, db):
 
 # ---------- delete ----------
 
+
 def test_unused_word_deleted_without_confirmation(win, store, no_confirm):
     pid = win.current_id
     before = _data(store, pid)
@@ -209,9 +215,16 @@ def test_unused_word_deleted_without_confirmation(win, store, no_confirm):
     assert win.dictionary.refusal_text() == ""
 
 
-@pytest.mark.parametrize("what, old", [("entity", "Spare entity"), ("axis", ("Order", "Spare axis")),
-                                       ("value", ("Order", "status", "Spare value")),
-                                       ("named_slice", "Spare slice"), ("kind", "Spare kind")])
+@pytest.mark.parametrize(
+    "what, old",
+    [
+        ("entity", "Spare entity"),
+        ("axis", ("Order", "Spare axis")),
+        ("value", ("Order", "status", "Spare value")),
+        ("named_slice", "Spare slice"),
+        ("kind", "Spare kind"),
+    ],
+)
 def test_unused_structure_words_deleted(win, store, no_confirm, what, old):
     pid = win.current_id
     before = _data(store, pid)
@@ -307,7 +320,11 @@ def test_click_on_arrow_toggles(win):
     t = page.entities
     it = page.word_item("entity", "Order")
     rect = t.visualItemRect(it)
-    QTest.mouseClick(t.viewport(), Qt.MouseButton.LeftButton, pos=rect.topLeft() + QPoint(8, rect.height() // 2))
+    QTest.mouseClick(
+        t.viewport(),
+        Qt.MouseButton.LeftButton,
+        pos=rect.topLeft() + QPoint(8, rect.height() // 2),
+    )
     _settle()
     assert page.word_item("entity", "Order").text() == "▸ Order"
 

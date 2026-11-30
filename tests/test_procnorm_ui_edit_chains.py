@@ -75,6 +75,7 @@ def _click(button):
 
 # ---------- buttons ----------
 
+
 def test_buttons_in_column_right_of_scope(win):
     t = _page(win, A).table
     last = t.columnCount() - 1
@@ -94,8 +95,13 @@ def test_buttons_in_column_right_of_scope(win):
 
 def test_up_off_on_first_down_off_on_last(win):
     t = _page(win, A).table
-    states = [(t.buttons_at(t.call_row(n)).up.isEnabled(), t.buttons_at(t.call_row(n)).down.isEnabled())
-              for n in range(1, 8)]
+    states = [
+        (
+            t.buttons_at(t.call_row(n)).up.isEnabled(),
+            t.buttons_at(t.call_row(n)).down.isEnabled(),
+        )
+        for n in range(1, 8)
+    ]
     assert states[0] == (False, True)
     assert states[-1] == (True, False)
     assert all(s == (True, True) for s in states[1:-1])
@@ -115,6 +121,7 @@ def test_path_with_empty_steps_only_has_plus(win, store):
 
 
 # ---------- input row ----------
+
 
 def test_plus_opens_input_row_with_defaults_of_row_above(win, store):
     page = _page(win, A)
@@ -182,6 +189,7 @@ def test_add_into_empty_step(win, store):
 
 # ---------- move and remove ----------
 
+
 def test_down_moves_and_crosses_step(win, store):
     pid = win.current_id
     old = _data(store, pid)
@@ -203,6 +211,7 @@ def test_remove_changes_database_and_chain(win, store):
 
 # ---------- broken run, kept view, refusal ----------
 
+
 def test_breaking_edit_marks_row_and_moves_path_out(win):
     page = _page(win, A)
     t = page.table
@@ -211,7 +220,9 @@ def test_breaking_edit_marks_row_and_moves_path_out(win):
     rows = page.rows()
     at = t.call_row(3)
     assert t.failed_rows() == [at]
-    assert rows[at + 1][0] == "error" and rows[at + 1][1].startswith("Error at transition 3")
+    assert rows[at + 1][0] == "error" and rows[at + 1][1].startswith(
+        "Error at transition 3"
+    )
     out = [codes for title, _, codes in page.groups() if title == OUT]
     assert out and A in out[0]
 
@@ -229,7 +240,9 @@ def test_refused_edit_shows_red_line_and_keeps_database(win, store):
     before = store.text(pid)
     page = _page(win, V)
     assert page.refusal.isHidden()
-    assert win.edit_chain("move", (V, 1, -1)) is False  # the first transition of the first step
+    assert (
+        win.edit_chain("move", (V, 1, -1)) is False
+    )  # the first transition of the first step
     assert store.text(pid) == before
     assert not page.refusal.isHidden() and "cannot move up" in page.refusal.text()
     assert page.current_code() == V

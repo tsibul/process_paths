@@ -76,6 +76,7 @@ def test_lrelease_finds_nothing_untranslated(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
         timeout=60,
+        check=False,
     )
     out = done.stdout + done.stderr
     assert done.returncode == 0, out
@@ -144,7 +145,9 @@ def test_pdf_report_holds_greek_text(greek, tmp_path) -> None:
 
     project, remarks = load_file(LAUNDRY)
     assert project is not None, remarks
-    heading = next(t.text for t in report.pages(project)[0].texts if GREEK.search(t.text))
+    heading = next(
+        t.text for t in report.pages(project)[0].texts if GREEK.search(t.text)
+    )
     path = tmp_path / "report.pdf"
     report.write(project, path)
     doc = QPdfDocument(None)

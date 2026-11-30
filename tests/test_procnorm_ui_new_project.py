@@ -80,7 +80,9 @@ def test_new_project_listed_selected_dictionary_open(win, store, monkeypatch):
 
 def test_new_project_beside_loaded_one(win, store, monkeypatch, tmp_path):
     f = tmp_path / "shipping.json"
-    f.write_text(json.dumps(with_spares(), default=float, ensure_ascii=False), encoding="utf-8")
+    f.write_text(
+        json.dumps(with_spares(), default=float, ensure_ascii=False), encoding="utf-8"
+    )
     assert win.load_path(f)
     _answer(win, monkeypatch, "  Garden shed  ")
     win.new_action.trigger()
@@ -144,8 +146,14 @@ def test_empty_dictionary_tables_show_dash_or_add_row(win, monkeypatch):
     _answer(win, monkeypatch, "Garden shed")
     win.new_action.trigger()
     page = win.dictionary
-    tables = (page.kinds, page.slices, page.entities, page.executors, page.instruments,
-              page.params)
+    tables = (
+        page.kinds,
+        page.slices,
+        page.entities,
+        page.executors,
+        page.instruments,
+        page.params,
+    )
     for table in tables:
         assert table.rowCount() == 1
         assert table.item(0, 0).text().startswith("+ Add ")

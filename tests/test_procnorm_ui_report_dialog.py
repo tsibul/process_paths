@@ -77,8 +77,14 @@ def written(monkeypatch):
     calls = []
 
     def write(project, path, chosen=report.PAGES, ways=None):
-        calls.append({"project": project, "path": Path(path),
-                      "chosen": list(chosen), "ways": None if ways is None else list(ways)})
+        calls.append(
+            {
+                "project": project,
+                "path": Path(path),
+                "chosen": list(chosen),
+                "ways": None if ways is None else list(ways),
+            }
+        )
 
     monkeypatch.setattr(report, "write", write)
     return calls
@@ -89,7 +95,9 @@ def _button(dialog, text) -> QPushButton:
 
 
 def _page_box(dialog, kind) -> QCheckBox:
-    return next(b for b in dialog.findChildren(QCheckBox) if b.text() == report.HEADINGS[kind])
+    return next(
+        b for b in dialog.findChildren(QCheckBox) if b.text() == report.HEADINGS[kind]
+    )
 
 
 def _way_items(dialog):
@@ -123,7 +131,10 @@ def test_window_has_pages_ways_and_two_buttons(win, opened):
     items = _way_items(dialog)
     assert len(items) == 3
     assert all(i.checkState() == Qt.CheckState.Checked for i in items)
-    assert sorted(b.text() for b in dialog.findChildren(QPushButton)) == ["Cancel", "Save PDF…"]
+    assert sorted(b.text() for b in dialog.findChildren(QPushButton)) == [
+        "Cancel",
+        "Save PDF…",
+    ]
 
 
 def test_checks_reach_report_write(win, opened, saved, written):

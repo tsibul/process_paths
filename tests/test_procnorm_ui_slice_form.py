@@ -171,6 +171,7 @@ def _fill_triple(row, entity, axis, value):
 
 # ---------- opening ----------
 
+
 def test_add_slice_row_ends_slices(win):
     page = win.dictionary
     it = page.add_item("named_slice")
@@ -280,6 +281,7 @@ def test_esc_closes_form(win, store):
 
 # ---------- lists follow the choice ----------
 
+
 def test_first_list_has_entities_then_parameters(win):
     form = _click_add_slice(win)
     row = form.group_boxes()[0].rows()[0]
@@ -312,6 +314,7 @@ def test_parameter_makes_a_pair_row(win):
 
 
 # ---------- rows and groups ----------
+
 
 def test_rows_added_and_removed(win):
     form = _click_add_slice(win)
@@ -361,6 +364,7 @@ def test_form_row_grows_with_groups(win):
 
 # ---------- add and apply ----------
 
+
 def test_add_writes_slice_and_table(win, store):
     form = _click_add_slice(win)
     QTest.keyClicks(form.name, "finished")
@@ -376,15 +380,23 @@ def test_add_writes_slice_and_table(win, store):
     _settle()
     data = _data(store, win.current_id)
     assert list(data["named_slices"]) == ["ready", "smooth", "finished"]
-    assert data["named_slices"]["finished"] == {"any": [
-        {"states": [["Chair", "paint", "painted"]], "params": [["finisher", "Painter"]]},
-        {"states": [["Table", "surface", "smooth"]]},
-    ]}
+    assert data["named_slices"]["finished"] == {
+        "any": [
+            {
+                "states": [["Chair", "paint", "painted"]],
+                "params": [["finisher", "Painter"]],
+            },
+            {"states": [["Table", "surface", "smooth"]]},
+        ]
+    }
     assert win.dictionary.slice_form() is None
     assert win.dictionary.word_item("named_slice", "finished") is not None
     assert win.dictionary.refusal_line() == ""
     cells = win.dictionary.slices.texts()
-    assert "Chair/paint = painted and finisher = Painter or Table/surface = smooth" in cells
+    assert (
+        "Chair/paint = painted and finisher = Painter or Table/surface = smooth"
+        in cells
+    )
 
 
 def test_enter_in_name_adds(win, store):
@@ -394,7 +406,9 @@ def test_enter_in_name_adds(win, store):
     QTest.keyClick(form.name, Qt.Key.Key_Return)
     _settle()
     data = _data(store, win.current_id)
-    assert data["named_slices"]["primed"] == {"any": [{"states": [["Chair", "paint", "primed"]]}]}
+    assert data["named_slices"]["primed"] == {
+        "any": [{"states": [["Chair", "paint", "primed"]]}]
+    }
 
 
 def test_apply_changes_slice_keeps_place(win, store):
@@ -407,14 +421,17 @@ def test_apply_changes_slice_keeps_place(win, store):
     _settle()
     data = _data(store, win.current_id)
     assert list(data["named_slices"]) == ["ready", "smooth"]
-    assert data["named_slices"]["ready"] == {"any": [
-        {"states": [["Chair", "paint", "painted"]]},
-        {"params": [["finisher", "Joiner"]]},
-    ]}
+    assert data["named_slices"]["ready"] == {
+        "any": [
+            {"states": [["Chair", "paint", "painted"]]},
+            {"params": [["finisher", "Joiner"]]},
+        ]
+    }
     assert win.dictionary.slice_form() is None
 
 
 # ---------- refusal ----------
+
 
 def test_refusal_of_empty_group_keeps_form_open_with_contents(win, store):
     before = _data(store, win.current_id)
@@ -448,7 +465,10 @@ def test_refusal_of_final(win):
     QTest.keyClicks(form.name, "final")
     form.submit_button.click()
     _settle()
-    assert win.dictionary.refusal_line() == "the name 'final' is reserved for the final slice"
+    assert (
+        win.dictionary.refusal_line()
+        == "the name 'final' is reserved for the final slice"
+    )
 
 
 def test_refusal_of_apply_without_groups(win, store):

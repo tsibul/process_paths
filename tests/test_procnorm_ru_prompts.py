@@ -48,7 +48,7 @@ def app():
 
 def _example(text: str) -> dict:
     """The example object of prompt 5."""
-    return json.loads(extract_json(text[text.index('{"format"'):]))
+    return json.loads(extract_json(text[text.index('{"format"') :]))
 
 
 def _keys(value, path="") -> set[str]:
@@ -56,9 +56,16 @@ def _keys(value, path="") -> set[str]:
     out = set()
     if isinstance(value, dict):
         for key, item in value.items():
-            named = path.endswith(("kind_costs", "executor_coefficients",
-                                   "scope_coefficients", "axis_skip_prices",
-                                   "axis_skip_prices/*", "named_slices"))
+            named = path.endswith(
+                (
+                    "kind_costs",
+                    "executor_coefficients",
+                    "scope_coefficients",
+                    "axis_skip_prices",
+                    "axis_skip_prices/*",
+                    "named_slices",
+                )
+            )
             if not named:
                 out.add(key)
             out |= _keys(item, path + "/" + ("*" if named else key))
@@ -82,7 +89,9 @@ def test_language_without_files_falls_back_to_english():
 
 
 def test_russian_instructions_are_the_russian_format_text():
-    assert instructions("ru") == (DOCS / "input_format_ru.md").read_text(encoding="utf-8")
+    assert instructions("ru") == (DOCS / "input_format_ru.md").read_text(
+        encoding="utf-8"
+    )
     assert instructions() == (DOCS / "input_format_en.md").read_text(encoding="utf-8")
 
 
@@ -91,8 +100,14 @@ def test_russian_prompts_have_the_same_steps_and_placeholders():
     russian = prompts("ru")
     assert [p.number for p in russian] == [p.number for p in english]
     for en, ru in zip(english, russian):
-        assert sorted(PLACEHOLDER.findall(ru.text)) == sorted(PLACEHOLDER.findall(en.text))
-        assert CYRILLIC.search(ru.name) and CYRILLIC.search(ru.note) and CYRILLIC.search(ru.text)
+        assert sorted(PLACEHOLDER.findall(ru.text)) == sorted(
+            PLACEHOLDER.findall(en.text)
+        )
+        assert (
+            CYRILLIC.search(ru.name)
+            and CYRILLIC.search(ru.note)
+            and CYRILLIC.search(ru.text)
+        )
 
 
 def test_russian_prompts_fit_the_limits():
@@ -165,7 +180,9 @@ def test_step_six_carries_the_remarks_in_russian(app, tmp_path):
         assert text.startswith(prompts("ru")[5].text.split("{remarks}")[0])
         assert "No such entity" in text
         remark_lines = text.split("\n")
-        assert any("No such entity" in line and CYRILLIC.search(line) for line in remark_lines)
+        assert any(
+            "No such entity" in line and CYRILLIC.search(line) for line in remark_lines
+        )
         dialog.close()
         win.close()
     finally:

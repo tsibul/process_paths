@@ -37,7 +37,9 @@ def project_of(d):
 
 @pytest.fixture
 def project():
-    return project_of(json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal))
+    return project_of(
+        json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
+    )
 
 
 @pytest.fixture
@@ -64,7 +66,9 @@ def test_titles(charts):
     assert charts.labour.chart().title() == "Labour by step"
     assert charts.checks.chart().title() == "Checks done by step"
     assert charts.labour.chart().axes(Qt.Vertical)[0].titleText() == "Labour"
-    assert charts.checks.chart().axes(Qt.Vertical)[0].titleText() == "Price of checks done"
+    assert (
+        charts.checks.chart().axes(Qt.Vertical)[0].titleText() == "Price of checks done"
+    )
     assert charts.labour.chart().axes(Qt.Horizontal)[0].titleText() == "Step"
 
 
@@ -80,7 +84,9 @@ def test_one_line_per_variant_named_by_code_and_side(charts, project):
 def test_labour_points(charts, project):
     charts.set_rows(project, rows(project))
     for s in charts.labour.chart().series():
-        want = [(0.0, 0.0)] + [(float(p.number), float(p.labour)) for p in series(project, code(s))]
+        want = [(0.0, 0.0)] + [
+            (float(p.number), float(p.labour)) for p in series(project, code(s))
+        ]
         assert points(s) == want
 
 
@@ -89,7 +95,9 @@ def test_checks_points(charts, project):
     for s in charts.checks.chart().series():
         start = start_point(project, code(s))
         want = [(0.0, float(start.done_total))]
-        want += [(float(p.number), float(p.done_total)) for p in series(project, code(s))]
+        want += [
+            (float(p.number), float(p.done_total)) for p in series(project, code(s))
+        ]
         assert points(s) == want
 
 
