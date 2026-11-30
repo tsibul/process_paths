@@ -284,7 +284,9 @@ def apply(app: QGuiApplication, theme: str) -> bool:
         _system_palette(app)  # kept for a later return to the system theme
     use(dark)
     load_font()
-    app.setFont(base_font())
+    font = base_font()
+    font.setPointSizeF(app.font().pointSizeF())  # the size stays the one of the system
+    app.setFont(font)
     ours = palette()
     app.setPalette(ours)
     QToolTip.setPalette(ours)
