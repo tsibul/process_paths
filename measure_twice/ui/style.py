@@ -139,11 +139,13 @@ SCALE_STEPS: tuple[tuple[str, str], ...] = ()
 SCALE_OPEN = SCALE_DONE = SCALE_GRID = ""
 SERIES: tuple[str, ...] = ()
 
-# The font of the window: Inter (SIL OFL, licence in data/OFL.txt), our own copy, one variable
-# file with Latin, Cyrillic and Greek. It is set here, in one place; no system font is used.
-FONT_FAMILY = "Inter Variable"  # the name the file gives itself
-FONT_FILE = (
-    Path(__file__).resolve().parent.parent / "data" / "InterVariable-subset.woff2"
+# The font of the window: Inter (SIL OFL, licence in data/OFL.txt), our own copy, three static
+# files of the weights 400, 600 and 700 with Latin, Cyrillic and Greek (how they are made:
+# data/README.md). It is set here, in one place; no system font is used.
+FONT_FAMILY = "Inter"
+FONT_FILES = tuple(
+    Path(__file__).resolve().parent.parent / "data" / f"Inter-{style}.woff2"
+    for style in ("Regular", "SemiBold", "Bold")
 )
 
 RADIUS = "8px"
@@ -176,8 +178,9 @@ def load_font() -> None:
     if _font_loaded:
         return
     _font_loaded = True
-    if QFontDatabase.addApplicationFont(str(FONT_FILE)) < 0:
-        log.warning("The font file %s is not loaded; Qt takes a system font", FONT_FILE)
+    for path in FONT_FILES:
+        if QFontDatabase.addApplicationFont(str(path)) < 0:
+            log.warning("The font file %s is not loaded; Qt takes a system font", path)
 
 
 def base_font() -> QFont:

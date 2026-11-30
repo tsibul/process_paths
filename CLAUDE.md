@@ -40,7 +40,7 @@ as VATelse.
   under More and the `system` mode are approved): the accent is indigo, `OK` is green, `WARN`
   is amber, `ERR` is red, the line colours of the variants are `SERIES`. A change of a colour is
   a change of a value there, not a new literal elsewhere. The report on paper uses the light set.
-- The font is Inter (the file in `measure_twice/data/`, licence `OFL.txt`), set explicitly in
+- The font is Inter (three static files 400/600/700 in `measure_twice/data/`, licence `OFL.txt`), set explicitly in
   one parameter; the font of the system or of Qt is not used for text. Numbers stay in the
   system monospace font (`mono()`), by the decision of 28 Nov.
 - New screens take their styles from the approved ones; new styles for each screen are not

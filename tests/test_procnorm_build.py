@@ -114,7 +114,12 @@ def test_spec_takes_every_data_file(qm_dir):
 def test_spec_takes_the_font_and_its_licence(qm_dir):
     datas = _datas(_run_spec(qm_dir))
     data = ROOT / "measure_twice" / "data"
-    for name in ("InterVariable-subset.woff2", "OFL.txt"):
+    for name in (
+        "Inter-Regular.woff2",
+        "Inter-SemiBold.woff2",
+        "Inter-Bold.woff2",
+        "OFL.txt",
+    ):
         assert (str(data / name), "measure_twice/data") in datas
 
 
