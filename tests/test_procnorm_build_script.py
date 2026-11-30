@@ -47,7 +47,7 @@ def test_lrelease_lies_next_to_python(build):
 
 
 def test_version_is_read_from_pyproject(build):
-    assert build.version(ROOT) == "0.1.2"
+    assert build.version(ROOT) == "0.1.3"
 
 
 def test_compile_qm_makes_one_qm_per_ts(build, tmp_path):
