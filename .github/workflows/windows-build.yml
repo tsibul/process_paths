@@ -1,6 +1,7 @@
 # Builds Measure Twice for Windows and Linux: the tests, then packaging/build.py, then the
 # .exe installer (Windows) or .tar.gz (Linux) as an artifact. Started by hand, or by a push to the
-# branch windows-build-ci. A push of a tag v* then also makes a GitHub Release. The file keeps its name, so the command that starts it is the same.
+# branch windows-build-ci. A push of a tag v* then also makes a GitHub Release. The file keeps
+# its name, so the command that starts it is the same.
 
 name: Build
 
