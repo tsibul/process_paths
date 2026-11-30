@@ -32,16 +32,16 @@ from measure_twice.message import QT_TRANSLATE_NOOP, Message, joined, translate
 from process_paths.analysis import decomposable_kinds, duplicate_kinds
 from process_paths.engine import TransitionError, run_variant, variant_entities
 from process_paths.model import (
-    Axis,
     Call,
-    Entity,
     Executor,
     Kind,
     Model,
     NamedSlice,
     SliceGroup,
     Variant,
+    build_entities,
 )
+from process_paths.norm import check_axes
 
 FORMAT = 1
 FINAL = "final"
@@ -615,20 +615,7 @@ def _check_structure(data: object, r: _Remarks) -> None:
 def _build_model(data: dict) -> Model:
     """Build the model from a file that passed stage 1."""
     ex = data["existence_axis"]
-    entities = [
-        Entity(
-            e["name"],
-            tuple(
-                Axis(
-                    a["name"],
-                    tuple(a["values"]),
-                    tuple(tuple(s) for s in a.get("inherit", [])),
-                )
-                for a in e["axes"]
-            ),
-        )
-        for e in data["entities"]
-    ]
+    entities = build_entities(data)
     kinds = [
         Kind(
             k["name"],
@@ -708,22 +695,6 @@ def _value_ok(model: Model, e: str, a: str, v: str | None = None) -> bool:
     ent = model.entity(e)
     ax = ent.axis(a) if ent else None
     return ax is not None and (v is None or v in ax.values)
-
-
-def check_axes(model: Model) -> list[tuple[str, str]]:
-    """Check axes: axes changed by a kind marked ``check``, in dictionary order.
-
-    :param model: the model.
-    :return: ``[(entity, axis)]``.
-    :rtype: list[tuple[str, str]]
-    """
-    marked = {(k.entity, k.axis) for k in model.kinds if k.check}
-    return [
-        (e.name, a.name)
-        for e in model.entities
-        for a in e.axes
-        if (e.name, a.name) in marked
-    ]
 
 
 def _check_dictionary(
