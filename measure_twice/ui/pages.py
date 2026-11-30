@@ -30,9 +30,10 @@ from PySide6.QtWidgets import (
 
 from measure_twice import i18n
 from measure_twice.calc import fmt
-from measure_twice.project import Project, check_axes
+from measure_twice.project import Project
 from measure_twice.ui import style
 from measure_twice.ui.tables import ARROW, CHECK, DASH, Table, label, plural, translate
+from process_paths.norm import check_axes
 
 NOT_SET = QT_TRANSLATE_NOOP("DictionaryPage", "not set")
 SAVED_NOTE = QT_TRANSLATE_NOOP(

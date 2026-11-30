@@ -177,16 +177,33 @@ def load_font() -> None:
     global _font_loaded
     if _font_loaded:
         return
-    _font_loaded = True
+    loaded = True
     for path in FONT_FILES:
         if QFontDatabase.addApplicationFont(str(path)) < 0:
+            loaded = False
             log.warning("The font file %s is not loaded; Qt takes a system font", path)
+    # A failure (for example, before the application exists) is tried again on the next call.
+    _font_loaded = loaded
 
 
 def base_font() -> QFont:
     """The font of the window, without a size: every font of the code starts from it."""
     load_font()
     return QFont(FONT_FAMILY)
+
+
+def font(px: int, bold: bool = False) -> QFont:
+    """The font of the window of a pixel size.
+
+    :param px: size, pixels.
+    :param bold: bold font.
+    :return: the font.
+    :rtype: QFont
+    """
+    f = base_font()
+    f.setPixelSize(px)
+    f.setBold(bold)
+    return f
 
 
 def is_dark() -> bool:
@@ -296,7 +313,9 @@ def apply(app: QGuiApplication, theme: str) -> bool:
     use(dark)
     load_font()
     font = base_font()
-    font.setPointSizeF(app.font().pointSizeF())  # the size stays the one of the system
+    size = app.font().pointSizeF()
+    if size > 0:  # a system font set in pixels has no size in points
+        font.setPointSizeF(size)  # the size stays the one of the system
     app.setFont(font)
     ours = palette()
     app.setPalette(ours)

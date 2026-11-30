@@ -170,9 +170,7 @@ def font(size: int, bold: bool = False) -> QFont:
     :return: the font.
     :rtype: QFont
     """
-    f = style.base_font()
-    f.setPixelSize(size)
-    f.setBold(bold)
+    f = style.font(size, bold)
     f.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     return f
 

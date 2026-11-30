@@ -986,7 +986,7 @@ def _exists(data: dict, what: str, old) -> bool:
 def _places(data: dict, what: str, old) -> list[str]:
     """Every place where the word is used; the normalization numbers are not among them."""
     out: list[str] = []
-    variants, _kinds = data["variants"], data["kinds"]
+    variants = data["variants"]
     slices = data.get("named_slices", {})
     if what in _CALL_FIELD:
         i = _CALL_FIELD[what]

@@ -749,9 +749,6 @@ class ChainTable(Table):
             elif kind == "none":
                 it = item(translate("ChainsPage", NO_TRANSITIONS))
                 it.setForeground(QColor(style.TEXT2))
-                f = it.font()
-                f.setItalic(True)
-                it.setFont(f)
                 self.setItem(r, 2, it)
                 self.setSpan(r, 2, 1, 4)
                 k, after, step = data
