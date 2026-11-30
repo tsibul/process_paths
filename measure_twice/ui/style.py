@@ -144,7 +144,7 @@ SERIES: tuple[str, ...] = ()
 # data/README.md). It is set here, in one place; no system font is used.
 FONT_FAMILY = "Inter"
 FONT_FILES = tuple(
-    Path(__file__).resolve().parent.parent / "data" / f"Inter-{style}.woff2"
+    Path(__file__).resolve().parent.parent / "data" / f"Inter-{style}.ttf"
     for style in ("Regular", "SemiBold", "Bold")
 )
 

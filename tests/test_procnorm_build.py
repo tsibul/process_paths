@@ -61,6 +61,13 @@ class _Recorder:
         return MagicMock()
 
 
+def _stub_ico(folder: Path) -> Path:
+    """A stand-in `.ico`: on Windows the spec stops when the file is absent."""
+    stub = folder / "stub.ico"
+    stub.write_bytes(b"ico")
+    return stub
+
+
 def _run_spec(qm_dir: Path, icon: Path | None = None) -> dict[str, list]:
     """Execute the spec with the PyInstaller classes replaced; the calls by class name.
 
@@ -74,7 +81,7 @@ def _run_spec(qm_dir: Path, icon: Path | None = None) -> dict[str, list]:
     spec_globals["__file__"] = str(SPEC)
     env = {
         "MEASURE_TWICE_QM": str(qm_dir),
-        "MEASURE_TWICE_ICO": str(icon or qm_dir / "missing.ico"),
+        "MEASURE_TWICE_ICO": str(icon or _stub_ico(qm_dir)),
     }
     old = {key: os.environ.get(key) for key in env}
     os.environ.update(env)
@@ -115,9 +122,9 @@ def test_spec_takes_the_font_and_its_licence(qm_dir):
     datas = _datas(_run_spec(qm_dir))
     data = ROOT / "measure_twice" / "data"
     for name in (
-        "Inter-Regular.woff2",
-        "Inter-SemiBold.woff2",
-        "Inter-Bold.woff2",
+        "Inter-Regular.ttf",
+        "Inter-SemiBold.ttf",
+        "Inter-Bold.ttf",
         "OFL.txt",
     ):
         assert (str(data / name), "measure_twice/data") in datas
@@ -154,7 +161,7 @@ def test_spec_gives_the_ico_to_the_windows_program(qm_dir, tmp_path, monkeypatch
 def test_spec_on_windows_needs_the_ico(qm_dir, monkeypatch):
     monkeypatch.setattr(sys, "platform", "win32")
     with pytest.raises(SystemExit):
-        _run_spec(qm_dir)
+        _run_spec(qm_dir, qm_dir / "missing.ico")
 
 
 def test_spec_on_linux_needs_no_ico(qm_dir, monkeypatch):

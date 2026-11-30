@@ -32,8 +32,7 @@ def cut(source: Path, weight: int, style: str) -> None:
         names.setName(FAMILY, 16, *platform)
         names.setName(style, 17, *platform)
     font["OS/2"].usWeightClass = weight
-    font.flavor = "woff2"
-    font.save(OUT / f"Inter-{style}.woff2")
+    font.save(OUT / f"Inter-{style}.ttf")
 
 
 if __name__ == "__main__":
