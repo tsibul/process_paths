@@ -1,0 +1,146 @@
+# Builds Measure Twice for Windows and Linux: the tests, then packaging/build.py, then the
+# .zip (Windows) or .tar.gz (Linux) as an artifact. Started by hand, or by a push to the
+# branch windows-build-ci. A push of a tag v* then also makes a GitHub Release. The file keeps its name, so the command that starts it is the same.
+
+name: Build
+
+on:
+  push:
+    branches:
+      - windows-build-ci
+    # A tag v<version> also makes a GitHub Release with both archives.
+    tags:
+      - "v*"
+
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: "Branch, tag or commit to build; empty for the chosen branch"
+        required: false
+        default: ""
+
+jobs:
+  windows:
+    runs-on: windows-latest
+
+    env:
+      # The Python of the project: requires-python in pyproject.toml and docs/design_ru.md.
+      UV_PYTHON: "3.14"
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+        with:
+          # Empty on a push and by default: then the commit that started the run.
+          ref: ${{ inputs.ref }}
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Install the project and its dev group
+        run: uv sync
+
+      - name: Run the tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+          # The offscreen plugin finds no fonts on Windows by itself and draws every letter
+          # as a box: then the text widths, the wrapping and the PDF text are all wrong.
+          QT_QPA_FONTDIR: C:\Windows\Fonts
+        run: uv run python -m pytest -q -p no:cacheprovider
+
+      - name: Build the program and its archive
+        run: uv run python packaging/build.py
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@v5
+        with:
+          name: measure_twice-windows
+          path: dist/measure_twice-*-windows-*.zip
+          if-no-files-found: error
+
+  linux:
+    runs-on: ubuntu-latest
+
+    env:
+      UV_PYTHON: "3.14"
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Install the libraries Qt needs without a screen
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3 fonts-dejavu-core
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+
+      - name: Install the project and its dev group
+        run: uv sync
+
+      - name: Run the tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: uv run python -m pytest -q -p no:cacheprovider
+
+      - name: Build the program and its archive
+        run: uv run python packaging/build.py
+
+      - name: Upload the archive
+        uses: actions/upload-artifact@v5
+        with:
+          name: measure_twice-linux
+          path: dist/measure_twice-*-linux-*.tar.gz
+          if-no-files-found: error
+
+  release:
+    # Only for a pushed tag; a push to the branch stops at the artifacts.
+    if: github.ref_type == 'tag'
+    needs: [windows, linux]
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: write
+
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ github.ref_name }}
+
+    steps:
+      - name: Check out
+        uses: actions/checkout@v5
+
+      - name: Check the tag against the project version
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          if [ "$TAG" != "v$version" ]; then
+            echo "Tag $TAG does not match the version $version of pyproject.toml" >&2
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Download the archives
+        uses: actions/download-artifact@v5
+        with:
+          path: artifacts
+
+      - name: Give the archives stable names
+        run: |
+          mkdir release
+          cp artifacts/measure_twice-windows/*.zip \
+            "release/measure_twice-${VERSION}-windows-x86_64.zip"
+          cp artifacts/measure_twice-linux/*.tar.gz \
+            "release/measure_twice-${VERSION}-linux-x86_64.tar.gz"
+          ls -l release
+
+      - name: Create the release
+        run: |
+          gh release create "$TAG" release/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Measure Twice $VERSION" \
+            --generate-notes \
+            --verify-tag

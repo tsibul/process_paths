@@ -1,15 +1,17 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Build Measure Twice for the current system: the `.qm` files, the icon, the folder, its archive.
+"""Build Measure Twice for the current system: the `.qm` files, the icon, the
+folder, its archive.
 
 Run with the Python of the project's ``.venv``::
 
-    .venv/bin/python packaging/build.py          # Linux
-    .venv\\Scripts\\python packaging\\build.py     # Windows
+    .venv/bin/python packaging/build.py          # Linux .venv\\Scripts\\python
+    packaging\\build.py     # Windows
 
-The result is ``dist/measure_twice`` and next to it ``measure_twice-<version>-<system>-<machine>``
-as ``.tar.gz`` on Linux or ``.zip`` on Windows.
+The result is ``dist/measure_twice`` and next to it
+``measure_twice-<version>-<system>-<machine>`` as ``.tar.gz`` on Linux or
+``.zip`` on Windows.
 """
 
 from __future__ import annotations
@@ -52,7 +54,8 @@ def archive_base(dist: Path, ver: str, system: str, machine: str) -> Path:
 
 
 def compile_qm(sources: Path, out: Path, tool: Path) -> list[Path]:
-    """Build a `.qm` file for every ``measure_twice_<lang>.ts``; stops on the first failure.
+    """Build a `.qm` file for every ``measure_twice_<lang>.ts``; stops on the
+    first failure.
 
     :param sources: the folder of the `.ts` files.
     :param out: the folder of the `.qm` files, emptied first.
@@ -73,8 +76,9 @@ def compile_qm(sources: Path, out: Path, tool: Path) -> list[Path]:
 def make_ico(svg: Path, out: Path, sizes: tuple[int, ...] = ICON_SIZES) -> Path:
     """Draw the SVG icon at every size and write them as one `.ico` file.
 
-    Each picture is kept in the `.ico` as PNG. Qt draws and encodes them; the `.ico` directory
-    is written here, since the `ico` writer of Qt keeps only one picture per file.
+    Each picture is kept in the `.ico` as PNG. Qt draws and encodes them; the
+    `.ico` directory is written here, since the `ico` writer of Qt keeps only
+    one picture per file.
 
     :param svg: the icon.
     :param out: the `.ico` file; its folder is made when absent.
