@@ -42,7 +42,8 @@ as VATelse.
   is Secondary:900. There are no other colours; warnings and errors use Secondary. The window
   background is white.
 - The font is Inter (the file in `measure_twice/data/`, licence `OFL.txt`), set explicitly in
-  one parameter; the font of the system or of Qt is not used.
+  one parameter; the font of the system or of Qt is not used for text. Numbers stay in the
+  system monospace font (`mono()`), by the decision of 28 Nov.
 - New screens take their styles from the approved ones; new styles for each screen are not
   written.
 
