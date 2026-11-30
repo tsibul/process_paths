@@ -36,11 +36,10 @@ as VATelse.
 
 - The look is decided in one place, `measure_twice/ui/style.py`: colours, the font, sizes.
   The rest of the code uses its tokens only; no colour literal and no font name elsewhere.
-- Palette: Primary, Secondary, Neutral, consistent with each other. In each, shade `:500` is the
-  main one and `:100` is the hover; the text, the borders and the like are Primary:900, the muted
-  text is Neutral:500, the dimming under a dialog is Neutral:900, the text of warnings and errors
-  is Secondary:900. There are no other colours; warnings and errors use Secondary. The window
-  background is white.
+- Colours are the tokens of `LIGHT` and `DARK` in `style.py` (the dark theme, the Theme switch
+  under More and the `system` mode are approved): the accent is indigo, `OK` is green, `WARN`
+  is amber, `ERR` is red, the line colours of the variants are `SERIES`. A change of a colour is
+  a change of a value there, not a new literal elsewhere. The report on paper uses the light set.
 - The font is Inter (the file in `measure_twice/data/`, licence `OFL.txt`), set explicitly in
   one parameter; the font of the system or of Qt is not used for text. Numbers stay in the
   system monospace font (`mono()`), by the decision of 28 Nov.
