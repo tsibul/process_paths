@@ -13,7 +13,9 @@ from measure_twice import edit
 from measure_twice.project import read_project
 
 LAUNDRY = json.loads(
-    (Path(__file__).parent / "data" / "laundry.json").read_text("utf-8"), parse_float=Decimal)
+    (Path(__file__).parent / "data" / "laundry.json").read_text("utf-8"),
+    parse_float=Decimal,
+)
 
 # Made-up project: two entities, a variant parameter, two executors.
 BASE = json.loads("""
@@ -71,7 +73,8 @@ def test_variant_from_edits_equals_variant_from_file():
     data["variants"].remove(_find(data, "Б"))
     before = copy.deepcopy(data)
     new, remarks = edit.add_variant(
-        data, "Б", "Быстрая стирка", side="other", task="Постирать бельё")
+        data, "Б", "Быстрая стирка", side="other", task="Постирать бельё"
+    )
     assert remarks == []
     assert data == before
     for number, call in enumerate(full["calls"]):
@@ -86,25 +89,44 @@ def test_add_variant_gives_params_the_first_executor():
     new, remarks = edit.add_variant(BASE, "V2", "Second")
     assert remarks == []
     assert _find(new, "V2") == {
-        "code": "V2", "title": "Second", "side": "own", "params": {"carrier": "Clerk"},
-        "calls": []}
+        "code": "V2",
+        "title": "Second",
+        "side": "own",
+        "params": {"carrier": "Clerk"},
+        "calls": [],
+    }
 
 
 def test_add_variant_keeps_given_params_and_header_fields():
     new, remarks = edit.add_variant(
-        BASE, " V2 ", " Second ", side="other", task="Ship", params={"carrier": "Robot"},
-        entities=["Order", "Box"], initial={"Box": {"lid": "closed"}},
-        out_of_comparison="Draft")
+        BASE,
+        " V2 ",
+        " Second ",
+        side="other",
+        task="Ship",
+        params={"carrier": "Robot"},
+        entities=["Order", "Box"],
+        initial={"Box": {"lid": "closed"}},
+        out_of_comparison="Draft",
+    )
     assert remarks == []
     assert _find(new, "V2") == {
-        "code": "V2", "title": "Second", "side": "other", "task": "Ship",
-        "params": {"carrier": "Robot"}, "entities": ["Order", "Box"],
-        "initial": {"Box": {"lid": "closed"}}, "out_of_comparison": "Draft", "calls": []}
+        "code": "V2",
+        "title": "Second",
+        "side": "other",
+        "task": "Ship",
+        "params": {"carrier": "Robot"},
+        "entities": ["Order", "Box"],
+        "initial": {"Box": {"lid": "closed"}},
+        "out_of_comparison": "Draft",
+        "calls": [],
+    }
 
 
 def test_add_variant_drops_empty_optional_fields():
     new, remarks = edit.add_variant(
-        BASE, "V2", "Second", task="  ", entities=[], initial={}, out_of_comparison="")
+        BASE, "V2", "Second", task="  ", entities=[], initial={}, out_of_comparison=""
+    )
     assert remarks == []
     v = _find(new, "V2")
     for key in ("task", "entities", "initial", "out_of_comparison"):
@@ -122,17 +144,27 @@ def test_add_variant_refuses_unknown_things():
     assert _refused(edit.add_variant(BASE, "V2", "S", params={"carrier": "Ghost"}))
     assert _refused(edit.add_variant(BASE, "V2", "S", params={"speed": "Clerk"}))
     assert _refused(edit.add_variant(BASE, "V2", "S", entities=["Ghost"]))
-    assert _refused(edit.add_variant(BASE, "V2", "S", initial={"Ghost": {"lid": "open"}}))
-    assert _refused(edit.add_variant(BASE, "V2", "S", initial={"Box": {"ghost": "open"}}))
+    assert _refused(
+        edit.add_variant(BASE, "V2", "S", initial={"Ghost": {"lid": "open"}})
+    )
+    assert _refused(
+        edit.add_variant(BASE, "V2", "S", initial={"Box": {"ghost": "open"}})
+    )
     assert _refused(edit.add_variant(BASE, "V2", "S", initial={"Box": {"lid": "ajar"}}))
 
 
 def test_set_variant_changes_header_and_keeps_the_rest():
     before = copy.deepcopy(BASE)
     new, remarks = edit.set_variant(
-        BASE, "V1", side="other", task="Deliver", params={"carrier": "Clerk"},
-        entities=["Order", "Box"], initial={"Box": {"lid": "closed"}},
-        out_of_comparison="Draft")
+        BASE,
+        "V1",
+        side="other",
+        task="Deliver",
+        params={"carrier": "Clerk"},
+        entities=["Order", "Box"],
+        initial={"Box": {"lid": "closed"}},
+        out_of_comparison="Draft",
+    )
     assert remarks == []
     assert BASE == before
     v = _find(new, "V1")
@@ -156,9 +188,12 @@ def test_set_variant_leaves_fields_not_given():
 
 
 def test_set_variant_empty_task_and_reason_remove_the_key():
-    data, _ = edit.set_variant(BASE, "V1", out_of_comparison="Draft", entities=["Order"])
+    data, _ = edit.set_variant(
+        BASE, "V1", out_of_comparison="Draft", entities=["Order"]
+    )
     new, remarks = edit.set_variant(
-        data, "V1", task="", out_of_comparison=" ", entities=[], initial={})
+        data, "V1", task="", out_of_comparison=" ", entities=[], initial={}
+    )
     assert remarks == []
     v = _find(new, "V1")
     for key in ("task", "out_of_comparison", "entities", "initial"):

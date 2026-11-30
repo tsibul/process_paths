@@ -8,12 +8,22 @@ Done steps fold into one line, the current one is open, the future ones are grey
 
 from __future__ import annotations
 
-from typing import Callable
+from collections.abc import Callable
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PySide6.QtGui import QGuiApplication, QPainter, QTextCursor
-from PySide6.QtWidgets import (QDialog, QFrame, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton,
-                               QScrollArea, QSizePolicy, QVBoxLayout, QWidget)
+from PySide6.QtWidgets import (
+    QDialog,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QPlainTextEdit,
+    QPushButton,
+    QScrollArea,
+    QSizePolicy,
+    QVBoxLayout,
+    QWidget,
+)
 
 from measure_twice import i18n
 from measure_twice.ai import Prompt, prompts, remarks_prompt, task_limit, task_prompt
@@ -32,7 +42,9 @@ NOTES = {
         "AiScenarioDialog",
         "Describe the job in one or two sentences, then copy the prompt into your AI chat.",
     ),
-    2: QT_TRANSLATE_NOOP("AiScenarioDialog", "Use it when you have agreed on the list of ways."),
+    2: QT_TRANSLATE_NOOP(
+        "AiScenarioDialog", "Use it when you have agreed on the list of ways."
+    ),
     3: QT_TRANSLATE_NOOP(
         "AiScenarioDialog", "Use it when you have agreed on the steps of each way."
     ),
@@ -40,7 +52,8 @@ NOTES = {
         "AiScenarioDialog", "Use it when you have agreed on the actions and the checks."
     ),
     5: QT_TRANSLATE_NOOP(
-        "AiScenarioDialog", "Use it when you have agreed who does what and how long it takes."
+        "AiScenarioDialog",
+        "Use it when you have agreed who does what and how long it takes.",
     ),
     6: QT_TRANSLATE_NOOP(
         "AiScenarioDialog",
@@ -75,7 +88,9 @@ class ElidedLabel(QLabel):
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
         metrics = self.fontMetrics()
-        shown = metrics.elidedText(self.text(), Qt.TextElideMode.ElideRight, self.width())
+        shown = metrics.elidedText(
+            self.text(), Qt.TextElideMode.ElideRight, self.width()
+        )
         painter.drawText(self.rect(), int(self.alignment()), shown)
 
 
@@ -109,8 +124,12 @@ class StepCard(QFrame):
         self.summary.setObjectName("aiSummary")
         head.addWidget(self.summary, 1)
         note = NOTES.get(prompt.number)
-        self.note = label(translate("AiScenarioDialog", note) if note else prompt.note, "note")
-        self.note.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        self.note = label(
+            translate("AiScenarioDialog", note) if note else prompt.note, "note"
+        )
+        self.note.setAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        )
         head.addWidget(self.note, 1)
         self.again_button = QPushButton(translate("AiScenarioDialog", SHOW_AGAIN))
         self.again_button.setObjectName("aiLink")
@@ -205,7 +224,9 @@ class AiScenarioDialog(QDialog):
         for card in self.cards:
             card.copy_button.clicked.connect(lambda _=False, c=card: self.copy(c))
             card.next_button.clicked.connect(lambda _=False, c=card: self.next_step(c))
-            card.again_button.clicked.connect(lambda _=False, c=card: self.toggle_again(c))
+            card.again_button.clicked.connect(
+                lambda _=False, c=card: self.toggle_again(c)
+            )
         self.close_button.clicked.connect(self.reject)
         self._go(1)
 
@@ -227,7 +248,7 @@ class AiScenarioDialog(QDialog):
     def _task_changed(self, card: StepCard) -> None:
         text = self.task.toPlainText()
         if len(text) > self._task_limit:
-            self.task.setPlainText(text[:self._task_limit])
+            self.task.setPlainText(text[: self._task_limit])
             self.task.moveCursor(QTextCursor.MoveOperation.End)
             return
         self._show_left()
@@ -308,14 +329,17 @@ class AiScenarioDialog(QDialog):
         if card.number == FILE_STEP:
             self.error.setVisible(current and bool(self.error.text()))
         card.copied.setVisible(card.was_copied)
-        card.next_button.setVisible(current and card.forward is card.next_button
-                                    and card.was_copied)
+        card.next_button.setVisible(
+            current and card.forward is card.next_button and card.was_copied
+        )
         if card.number == REMARKS_STEP:
             self.back_button.setVisible(current)
         text = self.prompt_text(card.number)
         if card.prompt_view.toPlainText() != text:
             card.prompt_view.setPlainText(text)
-        card.copy_button.setEnabled(card.number != 1 or bool(self.task.toPlainText().strip()))
+        card.copy_button.setEnabled(
+            card.number != 1 or bool(self.task.toPlainText().strip())
+        )
         # One primary button: Copy prompt until it is pressed, then the button that moves on.
         primary = current and not card.was_copied
         if card.number == FILE_STEP:
@@ -325,7 +349,13 @@ class AiScenarioDialog(QDialog):
             self.back_button.setProperty("primary", card.was_copied)
         for w in (card, card.head, card.title):
             w.setProperty("state", card.state)
-        _repolish(card, card.head, card.title, card.copy_button, card.forward or card.copy_button)
+        _repolish(
+            card,
+            card.head,
+            card.title,
+            card.copy_button,
+            card.forward or card.copy_button,
+        )
 
     def _go(self, number: int) -> None:
         for card in self.cards:

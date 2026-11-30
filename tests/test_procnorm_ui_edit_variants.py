@@ -94,7 +94,9 @@ def test_second_copy_refused_with_red_line(win, store):
     before = store.text(pid)
     _click(page.copy_button)
     assert store.text(pid) == before
-    assert not page.refusal.isHidden() and "variant code is taken" in page.refusal.text()
+    assert (
+        not page.refusal.isHidden() and "variant code is taken" in page.refusal.text()
+    )
     assert page.current_code() == B
 
 

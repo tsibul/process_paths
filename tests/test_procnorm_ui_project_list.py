@@ -25,6 +25,7 @@ NOW = datetime(2026, 11, 19, 12, 0, tzinfo=PLUS_2)
 
 # ---------- the text of the grey column ----------
 
+
 def test_note_this_year_shows_time():
     assert project_note(6, "2026-11-18T12:32:00+00:00", NOW) == "6 ways · 18 Nov 14:32"
 
@@ -52,6 +53,7 @@ def test_note_has_no_groups():
 
 
 # ---------- the window ----------
+
 
 @pytest.fixture(scope="module")
 def app():

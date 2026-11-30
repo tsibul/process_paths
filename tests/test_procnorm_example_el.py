@@ -32,12 +32,46 @@ from measure_twice.ui.app import MainWindow
 GREEK = re.compile(r"[\u0370-\u03ff\u1f00-\u1fff]")
 # The keys of the file format; every other object key is a name of the project.
 FORMAT_KEYS = {
-    "format", "name", "description", "existence_axis", "absent", "entities", "axes", "values",
-    "kinds", "entity", "axis", "from", "to", "check", "requires", "zero_weight",
-    "zero_weight_note", "waiting", "waiting_unit", "executors", "instruments", "scopes",
-    "batch_scope", "named_slices", "any", "states", "variants", "code", "title", "side", "task",
-    "calls", "steps", "text", "normalization", "batch_size", "kind_costs",
-    "executor_coefficients", "scope_coefficients", "axis_skip_prices",
+    "format",
+    "name",
+    "description",
+    "existence_axis",
+    "absent",
+    "entities",
+    "axes",
+    "values",
+    "kinds",
+    "entity",
+    "axis",
+    "from",
+    "to",
+    "check",
+    "requires",
+    "zero_weight",
+    "zero_weight_note",
+    "waiting",
+    "waiting_unit",
+    "executors",
+    "instruments",
+    "scopes",
+    "batch_scope",
+    "named_slices",
+    "any",
+    "states",
+    "variants",
+    "code",
+    "title",
+    "side",
+    "task",
+    "calls",
+    "steps",
+    "text",
+    "normalization",
+    "batch_size",
+    "kind_costs",
+    "executor_coefficients",
+    "scope_coefficients",
+    "axis_skip_prices",
 }
 # Texts that are values of the format, not names: they stay as they are.
 FIXED = {"own", "other", "days", "T1", "T2", "T3", "T4"}
@@ -64,7 +98,10 @@ def _same_skeleton(en, el, where="") -> None:
             if key_en in FORMAT_KEYS:
                 assert key_el == key_en, where
             else:
-                assert key_el not in FORMAT_KEYS and GREEK.search(key_el), (where, key_el)
+                assert key_el not in FORMAT_KEYS and GREEK.search(key_el), (
+                    where,
+                    key_el,
+                )
             _same_skeleton(item_en, item_el, where + "/" + key_en)
     elif isinstance(en, list):
         assert len(en) == len(el), where
@@ -103,7 +140,11 @@ def test_greek_tap_compares_as_the_english_one():
     en = calc.compare(load_example("en"))
     el = calc.compare(load_example("el"))
     assert len(el.executors) == len(en.executors)
-    assert [r.code for r in el.rows] == [r.code for r in en.rows] == ["T1", "T2", "T3", "T4"]
+    assert (
+        [r.code for r in el.rows]
+        == [r.code for r in en.rows]
+        == ["T1", "T2", "T3", "T4"]
+    )
     for row_en, row_el in zip(en.rows, el.rows):
         assert row_el.side == row_en.side
         assert row_el.steps == row_en.steps

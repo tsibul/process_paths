@@ -58,6 +58,7 @@ def extract(files: list[Path], ts: Path) -> ET.ElementTree:
         capture_output=True,
         text=True,
         cwd=ROOT,
+        check=False,
     )
     assert done.returncode == 0, done.stderr
     return ET.parse(ts)
@@ -138,7 +139,9 @@ def test_lupdate_finds_core_templates(tmp_path):
 
 def test_numerus_template_is_found(tmp_path):
     tree = extract(CORE, tmp_path / "core.ts")
-    numerus = {m.find("source").text for m in tree.iter("message") if m.get("numerus") == "yes"}
+    numerus = {
+        m.find("source").text for m in tree.iter("message") if m.get("numerus") == "yes"
+    }
     assert "steps cover %n calls, the variant has {count}" in numerus
     assert "%n variants" in numerus
 
@@ -159,7 +162,10 @@ def test_nested_place_is_translated(russian):
     data["variants"][0]["steps"] = [{"text": "Wash", "calls": "a"}]
     remark = next(r for r in remarks_of(data) if "calls must be" in r.text)
     assert str(remark).startswith("variant А, step 1: ")
-    assert i18n.remark(remark) == "««variant А», step 1»: «calls must be an integer, 0 or more»"
+    assert (
+        i18n.remark(remark)
+        == "««variant А», step 1»: «calls must be an integer, 0 or more»"
+    )
 
 
 def test_plural_template(russian):
@@ -176,7 +182,8 @@ def test_edit_refusal_translated(russian):
     _, remarks = edit.set_number(data, "kind_costs", "Постирать", "abc")
     assert str(remarks[0]) == "normalization, kind_costs: Постирать: not a number: abc"
     assert i18n.shown(remarks[0].text) == "«{name}: not a number: {text}»".format(
-        name="Постирать", text="abc")
+        name="Постирать", text="abc"
+    )
 
 
 def test_delete_places_translated(russian):
@@ -193,7 +200,7 @@ def test_panel_shows_translated_remarks(russian, tmp_path):
     data = laundry()
     data["entities"][0]["colour"] = 1
     panel = RemarksPanel()
-    project, remarks = read_project(data)
+    _project, remarks = read_project(data)
     panel.show_remarks(tmp_path / "bad.json", remarks)
     assert panel.lines() and all(MARK in line for line in panel.lines())
 
@@ -203,7 +210,9 @@ def test_reason_translated(russian):
     del data["normalization"]["kind_costs"]["Постирать"]
     project, remarks = read_project(data, strict=False)
     assert project is not None, remarks
-    row = next(r for r in compare(project).rows + compare(project).excluded_rows if r.missing)
+    row = next(
+        r for r in compare(project).rows + compare(project).excluded_rows if r.missing
+    )
     assert str(row.reason).startswith("Not set: cost of ")
     assert i18n.shown(row.reason).startswith("«Not set: «cost of ")
 

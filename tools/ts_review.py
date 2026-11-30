@@ -204,7 +204,9 @@ def build_parser():
     parser.add_argument("ts", nargs="?", help="Qt .ts file (messages view)")
     parser.add_argument("--english", help="English text file (paragraph view)")
     parser.add_argument("--translated", help="translated text file (paragraph view)")
-    parser.add_argument("--comments", help="optional comments file, one paragraph per row")
+    parser.add_argument(
+        "--comments", help="optional comments file, one paragraph per row"
+    )
     parser.add_argument("-o", "--output", required=True, help="HTML file to write")
     parser.add_argument("--title", help="page title (default: input file name)")
     return parser

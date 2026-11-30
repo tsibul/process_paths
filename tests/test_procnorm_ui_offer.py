@@ -8,11 +8,10 @@ import json
 
 import pytest
 from PySide6.QtWidgets import QApplication
+from test_procnorm_ui_chains import _chains_file
 
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
-
-from test_procnorm_ui_chains import _chains_file
 
 REST = "Check how your steps were split into transitions before you compare."
 
@@ -71,7 +70,9 @@ def test_load_shows_bar_with_counts(win, tmp_path):
     assert win.load_path(_chains_file(tmp_path))
     name = win.projects.currentText()
     assert win.offer_visible()
-    assert win.offer_text() == f"{name} loaded: 5 paths. {REST} 1 step has no transitions."
+    assert (
+        win.offer_text() == f"{name} loaded: 5 paths. {REST} 1 step has no transitions."
+    )
     assert win.tabs.currentWidget() is win.comparison
     assert win.chains_dot()
 

@@ -12,8 +12,8 @@ copy made at import.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from contextlib import contextmanager
-from typing import Iterator
 
 from PySide6.QtCore import QCoreApplication, QSettings, Qt
 from PySide6.QtGui import QColor, QGuiApplication, QPalette
@@ -64,7 +64,15 @@ LIGHT = {
     "SCALE_DONE": "#BBE5C8",
     "SCALE_GRID": "#F0F0F4",
     # Line colours of the variants: neutral, without the green and red that mean good and bad.
-    "SERIES": ("#4F46E5", "#0284C7", "#9333EA", "#D97706", "#475569", "#0891B2", "#C026D3"),
+    "SERIES": (
+        "#4F46E5",
+        "#0284C7",
+        "#9333EA",
+        "#D97706",
+        "#475569",
+        "#0891B2",
+        "#C026D3",
+    ),
 }
 
 # The dark set: the mockup ``dark_theme.html`` of pp-marketing, a neutral dark blue. Window,
@@ -107,7 +115,15 @@ DARK = {
     "SCALE_OPEN": "#9F4A4A",
     "SCALE_DONE": "#2F7A4B",
     "SCALE_GRID": "#262B40",
-    "SERIES": ("#A5B4FC", "#38BDF8", "#C084FC", "#F59E0B", "#94A3B8", "#22D3EE", "#E879F9"),
+    "SERIES": (
+        "#A5B4FC",
+        "#38BDF8",
+        "#C084FC",
+        "#F59E0B",
+        "#94A3B8",
+        "#22D3EE",
+        "#E879F9",
+    ),
 }
 
 # The names of the set in use; :func:`use` fills them in.
@@ -252,7 +268,6 @@ def apply(app: QGuiApplication, theme: str) -> bool:
     QToolTip.setPalette(ours)
     _ours = QPalette(app.palette())
     return dark
-
 
 
 def side_name(side: str) -> str:

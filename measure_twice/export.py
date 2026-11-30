@@ -12,12 +12,22 @@ from __future__ import annotations
 
 import csv
 import io
+from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
-from typing import Callable
 
-from measure_twice.calc import (Comparison, Group, Row, Step, compare, details, fmt, groups, money,
-                                waiting_text)
+from measure_twice.calc import (
+    Comparison,
+    Group,
+    Row,
+    Step,
+    compare,
+    details,
+    fmt,
+    groups,
+    money,
+    waiting_text,
+)
 from measure_twice.message import QT_TRANSLATE_NOOP, translate, with_point
 from measure_twice.project import FINAL, Project
 
@@ -95,15 +105,22 @@ def _cell(text: object) -> str:
 
 
 def _table(rows: list[list[str]], tr: Tr = str) -> list[str]:
-    lines = ["| " + " | ".join(_cell(tr(c)) for c in rows[0]) + " |",
-             "|" + "|".join(" --- " for _ in rows[0]) + "|"]
+    lines = [
+        "| " + " | ".join(_cell(tr(c)) for c in rows[0]) + " |",
+        "|" + "|".join(" --- " for _ in rows[0]) + "|",
+    ]
     lines += ["| " + " | ".join(_cell(tr(c)) for c in r) + " |" for r in rows[1:]]
     return lines
 
 
-SIDES = {"own": QT_TRANSLATE_NOOP("Export", "Ours"), "other": QT_TRANSLATE_NOOP("Export", "Theirs")}
+SIDES = {
+    "own": QT_TRANSLATE_NOOP("Export", "Ours"),
+    "other": QT_TRANSLATE_NOOP("Export", "Theirs"),
+}
 NO_PAIR = QT_TRANSLATE_NOOP("Export", "No comparable variant")
-NO_PAIR_NOTE = QT_TRANSLATE_NOOP("Export", "Not compared: no other variant has the same task")
+NO_PAIR_NOTE = QT_TRANSLATE_NOOP(
+    "Export", "Not compared: no other variant has the same task"
+)
 OUT = QT_TRANSLATE_NOOP("Export", "Out of comparison")
 GROUP = QT_TRANSLATE_NOOP("Export", "Group")
 REASON = QT_TRANSLATE_NOOP("Export", "Reason")
@@ -121,9 +138,13 @@ def _header(cmp: Comparison) -> list[str]:
         QT_TRANSLATE_NOOP("Export", "Side"),
         QT_TRANSLATE_NOOP("Export", "Steps"),
     ]
-    return (head + [labour.format(executor=x) for x in cmp.executors]
-            + [QT_TRANSLATE_NOOP("Export", "Labour · total")] + waiting_headers(cmp)
-            + [risk.format(slice=end if n == FINAL else n) for n in cmp.slice_names])
+    return (
+        head
+        + [labour.format(executor=x) for x in cmp.executors]
+        + [QT_TRANSLATE_NOOP("Export", "Labour · total")]
+        + waiting_headers(cmp)
+        + [risk.format(slice=end if n == FINAL else n) for n in cmp.slice_names]
+    )
 
 
 def _row(cmp: Comparison, r: Row) -> list[str]:
@@ -143,8 +164,9 @@ def _grid(cmp: Comparison) -> list[list[str]]:
     return out
 
 
-def shown_table(cmp: Comparison, shown: list[tuple[Group, list[Row]]], tr: Tr = str
-                ) -> list[list[str]]:
+def shown_table(
+    cmp: Comparison, shown: list[tuple[Group, list[Row]]], tr: Tr = str
+) -> list[list[str]]:
     """The comparison table as the window shows it: a header line and a line per shown row.
 
     :param cmp: the table.
@@ -183,7 +205,9 @@ def markdown(project: Project, tr: Tr = str) -> str:
         elif g.kind == "no-pair":
             out += [tr(NO_PAIR_NOTE), ""]
         head = _header(cmp) + ([REASON] if g.kind == "out" else [])
-        body = [_row(cmp, r) + ([r.reason or ""] if g.kind == "out" else []) for r in g.rows]
+        body = [
+            _row(cmp, r) + ([r.reason or ""] if g.kind == "out" else []) for r in g.rows
+        ]
         out += _table([head] + body, tr) + [""]
     if cmp.uncounted_errors:
         out += [f"## {tr(UNCOUNTED)}", ""]
@@ -206,8 +230,11 @@ def markdown(project: Project, tr: Tr = str) -> str:
         out += [f"### {r.code}: {r.title}", ""]
         rows = [head]
         for s in details(project, r.code):
-            rows.append([str(s.number), s.kind, s.executor, s.instrument, s.scope]
-                        + step_numbers(s, r.error is not None) + ["; ".join(_change(c) for c in s.changes)])
+            rows.append(
+                [str(s.number), s.kind, s.executor, s.instrument, s.scope]
+                + step_numbers(s, r.error is not None)
+                + ["; ".join(_change(c) for c in s.changes)]
+            )
         out += _table(rows, tr) + [""]
     return "\n".join(out)
 

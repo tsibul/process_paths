@@ -26,7 +26,9 @@ def tap():
         if (k.get("zero_weight") or k.get("waiting")) and k["name"] not in costs:
             costs[k["name"]] = 0
     prices = {a: p for axes in n["axis_skip_prices"].values() for a, p in axes.items()}
-    nrm = norm.parse_normalization({**n, "kind_costs": costs, "axis_skip_prices": prices})
+    nrm = norm.parse_normalization(
+        {**n, "kind_costs": costs, "axis_skip_prices": prices}
+    )
     return parse_model(data), nrm
 
 
@@ -44,50 +46,119 @@ def tea() -> dict:
     return {
         "existence_axis": {"name": "exists", "absent": "no"},
         "entities": [
-            {"name": "Kettle", "axes": [
-                {"name": "water", "values": ["empty", "filled"]},
-                {"name": "boil check", "values": ["not checked", "checked"]},
-            ]},
-            {"name": "Cup", "axes": [
-                {"name": "exists", "values": ["yes", "no"]},
-                {"name": "crack check", "values": ["not checked", "checked"]},
-            ]},
-            {"name": "Teabag", "axes": [{"name": "state", "values": ["dry", "brewed"]}]},
+            {
+                "name": "Kettle",
+                "axes": [
+                    {"name": "water", "values": ["empty", "filled"]},
+                    {"name": "boil check", "values": ["not checked", "checked"]},
+                ],
+            },
+            {
+                "name": "Cup",
+                "axes": [
+                    {"name": "exists", "values": ["yes", "no"]},
+                    {"name": "crack check", "values": ["not checked", "checked"]},
+                ],
+            },
+            {
+                "name": "Teabag",
+                "axes": [{"name": "state", "values": ["dry", "brewed"]}],
+            },
         ],
         "kinds": [
-            {"name": "Fill kettle", "entity": "Kettle", "axis": "water",
-             "from": "empty", "to": "filled"},
-            {"name": "Check boil", "entity": "Kettle", "axis": "boil check",
-             "from": "not checked", "to": "checked", "check": True},
-            {"name": "Check crack", "entity": "Cup", "axis": "crack check",
-             "from": "not checked", "to": "checked", "check": True},
-            {"name": "Break cup", "entity": "Cup", "axis": "exists", "from": "yes", "to": "no"},
-            {"name": "Brew", "entity": "Teabag", "axis": "state", "from": "dry", "to": "brewed"},
+            {
+                "name": "Fill kettle",
+                "entity": "Kettle",
+                "axis": "water",
+                "from": "empty",
+                "to": "filled",
+            },
+            {
+                "name": "Check boil",
+                "entity": "Kettle",
+                "axis": "boil check",
+                "from": "not checked",
+                "to": "checked",
+                "check": True,
+            },
+            {
+                "name": "Check crack",
+                "entity": "Cup",
+                "axis": "crack check",
+                "from": "not checked",
+                "to": "checked",
+                "check": True,
+            },
+            {
+                "name": "Break cup",
+                "entity": "Cup",
+                "axis": "exists",
+                "from": "yes",
+                "to": "no",
+            },
+            {
+                "name": "Brew",
+                "entity": "Teabag",
+                "axis": "state",
+                "from": "dry",
+                "to": "brewed",
+            },
         ],
         "executors": [{"name": "Host"}],
         "instruments": ["hands"],
         "scopes": ["pot"],
         "batch_scope": "pot",
         "variants": [
-            {"code": "A", "title": "Kettle only", "task": "Make tea", "calls": [
-                ["Fill kettle", "Host", "hands", "pot"],
-                ["Check boil", "Host", "hands", "pot"]]},
-            {"code": "B", "title": "Cup and teabag", "task": "Make tea", "calls": [
-                ["Check crack", "Host", "hands", "pot"],
-                ["Brew", "Host", "hands", "pot"]]},
-            {"code": "C", "title": "Break the cup", "task": "Make tea", "calls": [
-                ["Break cup", "Host", "hands", "pot"],
-                ["Check boil", "Host", "hands", "pot"]]},
-            {"code": "D", "title": "Brew, no task", "calls": [
-                ["Brew", "Host", "hands", "pot"]]},
-            {"code": "E", "title": "Check the cup", "task": "Wash up", "calls": [
-                ["Check crack", "Host", "hands", "pot"]]},
+            {
+                "code": "A",
+                "title": "Kettle only",
+                "task": "Make tea",
+                "calls": [
+                    ["Fill kettle", "Host", "hands", "pot"],
+                    ["Check boil", "Host", "hands", "pot"],
+                ],
+            },
+            {
+                "code": "B",
+                "title": "Cup and teabag",
+                "task": "Make tea",
+                "calls": [
+                    ["Check crack", "Host", "hands", "pot"],
+                    ["Brew", "Host", "hands", "pot"],
+                ],
+            },
+            {
+                "code": "C",
+                "title": "Break the cup",
+                "task": "Make tea",
+                "calls": [
+                    ["Break cup", "Host", "hands", "pot"],
+                    ["Check boil", "Host", "hands", "pot"],
+                ],
+            },
+            {
+                "code": "D",
+                "title": "Brew, no task",
+                "calls": [["Brew", "Host", "hands", "pot"]],
+            },
+            {
+                "code": "E",
+                "title": "Check the cup",
+                "task": "Wash up",
+                "calls": [["Check crack", "Host", "hands", "pot"]],
+            },
         ],
     }
 
 
 TEA_NORM = {
-    "kind_costs": {"Fill kettle": 1, "Check boil": 1, "Check crack": 1, "Break cup": 1, "Brew": 1},
+    "kind_costs": {
+        "Fill kettle": 1,
+        "Check boil": 1,
+        "Check crack": 1,
+        "Break cup": 1,
+        "Brew": 1,
+    },
     "executor_coefficients": {"Host": 1},
     "scope_coefficients": {"pot": 1},
     "axis_skip_prices": {"boil check": 5, "crack check": 2},

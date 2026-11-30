@@ -31,19 +31,24 @@ def from_file(table: str, key, number: str) -> dict:
     return d
 
 
-@pytest.mark.parametrize("table,key,text,number", [
-    ("kind_costs", "Постирать", "5", "5"),
-    ("kind_costs", "Постирать", "2.5", "2.5"),
-    ("executor_coefficients", "Человек", "0", "0"),
-    ("executor_coefficients", "Машина", "0.25", "0.25"),
-    ("scope_coefficients", "вся загрузка", "3", "3"),
-    ("axis_skip_prices", ("Бельё", "цвета"), "7.5", "7.5"),
-])
+@pytest.mark.parametrize(
+    "table,key,text,number",
+    [
+        ("kind_costs", "Постирать", "5", "5"),
+        ("kind_costs", "Постирать", "2.5", "2.5"),
+        ("executor_coefficients", "Человек", "0", "0"),
+        ("executor_coefficients", "Машина", "0.25", "0.25"),
+        ("scope_coefficients", "вся загрузка", "3", "3"),
+        ("axis_skip_prices", ("Бельё", "цвета"), "7.5", "7.5"),
+    ],
+)
 def test_number_equals_number_in_file(table, key, text, number):
     data, remarks = set_number(base(), table, key, text)
     assert remarks == []
     assert data == from_file(table, key, number)
-    assert json.dumps(data, default=str) == json.dumps(from_file(table, key, number), default=str)
+    assert json.dumps(data, default=str) == json.dumps(
+        from_file(table, key, number), default=str
+    )
 
 
 def test_comma_and_point_both_accepted():
@@ -60,18 +65,21 @@ def test_spaces_around_are_ignored():
 def test_input_is_not_changed_and_result_is_a_read_project():
     d = base()
     before = copy.deepcopy(d)
-    data, remarks = set_number(d, "kind_costs", "Постирать", "9")
+    data, _remarks = set_number(d, "kind_costs", "Постирать", "9")
     assert d == before and data is not d
     project, rem = read_project(data, strict=False)
     assert project is not None and rem == []
 
 
-@pytest.mark.parametrize("table,key", [
-    ("kind_costs", "Постирать"),
-    ("executor_coefficients", "Машина"),
-    ("scope_coefficients", "вся загрузка"),
-    ("axis_skip_prices", ("Бельё", "цвета")),
-])
+@pytest.mark.parametrize(
+    "table,key",
+    [
+        ("kind_costs", "Постирать"),
+        ("executor_coefficients", "Машина"),
+        ("scope_coefficients", "вся загрузка"),
+        ("axis_skip_prices", ("Бельё", "цвета")),
+    ],
+)
 def test_empty_text_removes_the_key(table, key):
     data, remarks = set_number(base(), table, key, "  ")
     assert remarks == []
@@ -91,7 +99,10 @@ def test_empty_text_on_absent_key_is_fine():
     assert remarks == [] and again == data
 
 
-@pytest.mark.parametrize("text", ["abc", "1.2.3", "1,2,3", "nan", "inf", "-inf", "1e400000000", "--1", "5 kg"])
+@pytest.mark.parametrize(
+    "text",
+    ["abc", "1.2.3", "1,2,3", "nan", "inf", "-inf", "1e400000000", "--1", "5 kg"],
+)
 def test_not_a_number_refused(text):
     d = base()
     data, remarks = set_number(d, "kind_costs", "Постирать", text)
@@ -99,11 +110,14 @@ def test_not_a_number_refused(text):
     assert d == base()
 
 
-@pytest.mark.parametrize("table,key", [
-    ("kind_costs", "Постирать"),
-    ("executor_coefficients", "Машина"),
-    ("scope_coefficients", "вся загрузка"),
-])
+@pytest.mark.parametrize(
+    "table,key",
+    [
+        ("kind_costs", "Постирать"),
+        ("executor_coefficients", "Машина"),
+        ("scope_coefficients", "вся загрузка"),
+    ],
+)
 def test_below_zero_refused(table, key):
     data, remarks = set_number(base(), table, key, "-1")
     assert data is None and "below zero" in str(remarks[0])
@@ -122,14 +136,17 @@ def test_zero_weight_kind_refused():
         assert data is None and "zero weight" in str(remarks[0])
 
 
-@pytest.mark.parametrize("table,key", [
-    ("kind_costs", "Нет такого"),
-    ("executor_coefficients", "Нет такого"),
-    ("scope_coefficients", "нет такого"),
-    ("axis_skip_prices", ("Бельё", "состояние")),
-    ("axis_skip_prices", ("Нет", "цвета")),
-    ("no_such_table", "x"),
-])
+@pytest.mark.parametrize(
+    "table,key",
+    [
+        ("kind_costs", "Нет такого"),
+        ("executor_coefficients", "Нет такого"),
+        ("scope_coefficients", "нет такого"),
+        ("axis_skip_prices", ("Бельё", "состояние")),
+        ("axis_skip_prices", ("Нет", "цвета")),
+        ("no_such_table", "x"),
+    ],
+)
 def test_unknown_place_refused(table, key):
     data, remarks = set_number(base(), table, key, "1")
     assert data is None and remarks

@@ -30,11 +30,20 @@ KITCHEN = {
     "name": "Kitchen",
     "existence_axis": {"name": "exists", "absent": "no"},
     "entities": [
-        {"name": "Cup", "axes": [{"name": "state", "values": ["dirty", "clean", "dry"]}]},
+        {
+            "name": "Cup",
+            "axes": [{"name": "state", "values": ["dirty", "clean", "dry"]}],
+        },
         {"name": "Pot", "axes": [{"name": "water", "values": ["cold", "hot"]}]},
     ],
     "kinds": [
-        {"name": "Wash", "entity": "Cup", "axis": "state", "from": "dirty", "to": "clean"},
+        {
+            "name": "Wash",
+            "entity": "Cup",
+            "axis": "state",
+            "from": "dirty",
+            "to": "clean",
+        },
         {"name": "Dry", "entity": "Cup", "axis": "state", "from": "clean", "to": "dry"},
         {"name": "Boil", "entity": "Pot", "axis": "water", "from": "cold", "to": "hot"},
     ],
@@ -48,16 +57,28 @@ KITCHEN = {
             "title": "Wash and boil",
             "side": "own",
             "task": "Tea",
-            "calls": [["Wash", "Cook", "Hands", "Cup"], ["Boil", "Helper", "Hands", "All"]],
+            "calls": [
+                ["Wash", "Cook", "Hands", "Cup"],
+                ["Boil", "Helper", "Hands", "All"],
+            ],
         },
         {
             "code": "K2",
             "title": "Wash and dry",
             "side": "other",
             "task": "Tea",
-            "calls": [["Wash", "Cook", "Hands", "Cup"], ["Dry", "Cook", "Towel", "Cup"]],
+            "calls": [
+                ["Wash", "Cook", "Hands", "Cup"],
+                ["Dry", "Cook", "Towel", "Cup"],
+            ],
         },
-        {"code": "K3", "title": "Nothing yet", "side": "own", "task": "Task K3", "calls": []},
+        {
+            "code": "K3",
+            "title": "Nothing yet",
+            "side": "own",
+            "task": "Task K3",
+            "calls": [],
+        },
     ],
     "normalization": {
         "kind_costs": {"Wash": 1, "Dry": 1, "Boil": 2},
@@ -149,6 +170,7 @@ def _check_place(win, store, t, code, after):
 
 # ---------- the list Kind ----------
 
+
 @pytest.mark.parametrize("number", [1, 2])
 def test_kind_list_equals_allowed_kinds_under_a_call(win, store, number):
     t = _open_under_call(win, "K1", number)
@@ -178,7 +200,8 @@ def test_grey_kind_shows_its_reason_and_cannot_be_chosen(win, store):
     t = _open_under_call(win, "K1", 1)
     inp = t.input
     assert kind_obstacles(_project(store, win.current_id), "K1", 1)["Wash"] == Obstacle(
-        "already", "Cup", "state", "clean")
+        "already", "Cup", "state", "clean"
+    )
     box = inp.lists["kind"]
     grey = box.model().item(box.findText("Wash"))
     assert grey.toolTip() == "state is already clean"
@@ -208,6 +231,7 @@ def test_place_after_an_error_allows_all_kinds_without_reasons_or_state(win, sto
 
 
 # ---------- State here ----------
+
 
 @pytest.mark.parametrize("number", [1, 2])
 def test_state_here_is_the_slice_at_the_place(win, store, number):
@@ -244,6 +268,7 @@ def test_state_here_is_monospace_and_wraps(win):
 
 
 # ---------- after Add ----------
+
 
 def test_add_moves_the_input_under_the_new_transition_and_recomputes(win, store):
     t = _open_under_call(win, "K1", 1)
@@ -283,31 +308,51 @@ def test_other_path_does_not_keep_the_input_open(win):
 
 # ---------- the reason of a grey kind ----------
 
+
 def _with_condition(store):
     """Kitchen where Boil needs a clean cup, and a variant where the pot is gone."""
     data = copy.deepcopy(KITCHEN)
     data["kinds"][2]["requires"] = [["Cup", "state", "clean"]]
     data["entities"][1]["axes"].insert(0, {"name": "exists", "values": ["yes", "no"]})
-    data["kinds"].append({"name": "Throw away", "entity": "Pot", "axis": "exists",
-                          "from": "yes", "to": "no"})
-    data["variants"].append({"code": "K4", "title": "No pot", "side": "own", "task": "Tea",
-                             "calls": [["Throw away", "Cook", "Hands", "All"]]})
+    data["kinds"].append(
+        {
+            "name": "Throw away",
+            "entity": "Pot",
+            "axis": "exists",
+            "from": "yes",
+            "to": "no",
+        }
+    )
+    data["variants"].append(
+        {
+            "code": "K4",
+            "title": "No pot",
+            "side": "own",
+            "task": "Tea",
+            "calls": [["Throw away", "Cook", "Hands", "All"]],
+        }
+    )
     project, _ = read_project(data, strict=False)
     return project
 
 
 def test_obstacles_name_each_cause(store):
     project = _with_condition(store)
-    assert kind_obstacles(project, "K1", 0)["Boil"] == Obstacle("needs", "Cup", "state", "clean")
+    assert kind_obstacles(project, "K1", 0)["Boil"] == Obstacle(
+        "needs", "Cup", "state", "clean"
+    )
     assert kind_obstacles(project, "K4", 1)["Boil"] == Obstacle("absent", "Pot")
     assert kind_obstacles(project, "K1", 1)["Dry"] is None
 
 
-@pytest.mark.parametrize("obstacle,text", [
-    (Obstacle("already", "Cup", "state", "clean"), "state is already clean"),
-    (Obstacle("needs", "Cup", "state", "clean"), "needs state clean"),
-    (Obstacle("absent", "Pot"), "no Pot here"),
-])
+@pytest.mark.parametrize(
+    "obstacle,text",
+    [
+        (Obstacle("already", "Cup", "state", "clean"), "state is already clean"),
+        (Obstacle("needs", "Cup", "state", "clean"), "needs state clean"),
+        (Obstacle("absent", "Pot"), "no Pot here"),
+    ],
+)
 def test_reason_words(obstacle, text):
     assert obstacle_text(obstacle) == text
 
@@ -329,24 +374,34 @@ def test_grey_kind_takes_two_lines(win):
     delegate = box.itemDelegate()
     option = QStyleOptionViewItem()
     option.font = view.font()
-    grey = delegate.sizeHint(option, box.model().index(box.findText("Wash"), 0)).height()
+    grey = delegate.sizeHint(
+        option, box.model().index(box.findText("Wash"), 0)
+    ).height()
     free = delegate.sizeHint(option, box.model().index(box.findText("Dry"), 0)).height()
     assert grey >= free + view.fontMetrics().height() // 2
 
 
-@pytest.mark.parametrize("lang,text", [
-    ("ru", ["state уже clean", "нужно: state clean", "здесь нет: Pot"]),
-    ("el", ["state ήδη clean", "χρειάζεται: state clean", "δεν υπάρχει εδώ: Pot"]),
-])
+@pytest.mark.parametrize(
+    "lang,text",
+    [
+        ("ru", ["state уже clean", "нужно: state clean", "здесь нет: Pot"]),
+        ("el", ["state ήδη clean", "χρειάζεται: state clean", "δεν υπάρχει εδώ: Pot"]),
+    ],
+)
 def test_reason_in_language_of_window(app, tmp_path, lang, text):
     from measure_twice import i18n
 
     i18n.build_qm(out=tmp_path)
     i18n.apply_language(app, lang, tmp_path)
     try:
-        got = [obstacle_text(o) for o in (Obstacle("already", "Cup", "state", "clean"),
-                                          Obstacle("needs", "Cup", "state", "clean"),
-                                          Obstacle("absent", "Pot"))]
+        got = [
+            obstacle_text(o)
+            for o in (
+                Obstacle("already", "Cup", "state", "clean"),
+                Obstacle("needs", "Cup", "state", "clean"),
+                Obstacle("absent", "Pot"),
+            )
+        ]
         assert got == text
     finally:
         i18n.apply_language(app, "en", tmp_path)

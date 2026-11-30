@@ -112,7 +112,9 @@ def test_test_translation_changes_strings_and_dates(app, tmp_path):
     i18n.build_qm(src, out)
     assert "18 Nov 14:32" in project_note(6, UPDATED, NOW)
     i18n.apply_language(app, "ru", out)
-    assert QCoreApplication.translate("MainWindow", "Restart now") == MARK + "Restart now"
+    assert (
+        QCoreApplication.translate("MainWindow", "Restart now") == MARK + "Restart now"
+    )
     note = project_note(6, UPDATED, NOW)
     assert "Nov" not in note
     assert "18 нояб." in note

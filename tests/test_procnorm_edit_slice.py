@@ -53,10 +53,12 @@ TWO_GROUPS = [
     [("carrier", "Robot")],
 ]
 
-TWO_GROUPS_IN_FILE = {"any": [
-    {"states": [["Order", "status", "sent"], ["Order", "weighed", "yes"]]},
-    {"params": [["carrier", "Robot"]]},
-]}
+TWO_GROUPS_IN_FILE = {
+    "any": [
+        {"states": [["Order", "status", "sent"], ["Order", "weighed", "yes"]]},
+        {"params": [["carrier", "Robot"]]},
+    ]
+}
 
 
 def _refused(result):
@@ -84,7 +86,8 @@ def test_add_slice_to_project_without_slices():
     new, remarks = edit.add_slice(data, "sent", [[("Order", "status", "sent")]])
     assert remarks == []
     assert new["named_slices"] == {
-        "sent": {"any": [{"states": [["Order", "status", "sent"]]}]}}
+        "sent": {"any": [{"states": [["Order", "status", "sent"]]}]}
+    }
 
 
 def test_add_slice_accepts_group_as_dictionary_and_lists():
@@ -109,7 +112,8 @@ def test_set_slice_replaces_groups_and_keeps_place():
     assert data == before
     assert list(new["named_slices"]) == ["packed", "shipped"]
     assert new["named_slices"]["packed"] == {
-        "any": [{"states": [["Order", "weighed", "yes"]]}]}
+        "any": [{"states": [["Order", "weighed", "yes"]]}]
+    }
     assert new["named_slices"]["shipped"] == TWO_GROUPS_IN_FILE
 
 
@@ -127,8 +131,12 @@ def test_refuse_empty_name():
 
 
 def test_refuse_empty_group():
-    assert "empty" in _refused(edit.add_slice(BASE, "x", [[("Order", "status", "sent")], []]))
-    assert "empty" in _refused(edit.add_slice(BASE, "x", [{"states": [], "params": []}]))
+    assert "empty" in _refused(
+        edit.add_slice(BASE, "x", [[("Order", "status", "sent")], []])
+    )
+    assert "empty" in _refused(
+        edit.add_slice(BASE, "x", [{"states": [], "params": []}])
+    )
 
 
 def test_refuse_no_groups():
@@ -143,8 +151,12 @@ def test_refuse_bad_rows():
 
 
 def test_refuse_unknown_names():
-    assert "unknown" in _refused(edit.add_slice(BASE, "x", [[("Box", "status", "sent")]]))
-    assert "unknown" in _refused(edit.add_slice(BASE, "x", [[("Order", "status", "lost")]]))
+    assert "unknown" in _refused(
+        edit.add_slice(BASE, "x", [[("Box", "status", "sent")]])
+    )
+    assert "unknown" in _refused(
+        edit.add_slice(BASE, "x", [[("Order", "status", "lost")]])
+    )
     assert "unknown" in _refused(edit.add_slice(BASE, "x", [[("size", "Robot")]]))
     assert "unknown" in _refused(edit.add_slice(BASE, "x", [[("carrier", "Nobody")]]))
 
@@ -154,4 +166,6 @@ def test_set_slice_refusals():
     assert "final" in _refused(edit.set_slice(BASE, "final", TWO_GROUPS))
     assert "empty" in _refused(edit.set_slice(BASE, "packed", [[]]))
     assert "group" in _refused(edit.set_slice(BASE, "packed", []))
-    assert "unknown" in _refused(edit.set_slice(BASE, "packed", [[("Order", "status", "no")]]))
+    assert "unknown" in _refused(
+        edit.set_slice(BASE, "packed", [[("Order", "status", "no")]])
+    )

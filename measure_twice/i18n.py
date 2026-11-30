@@ -17,7 +17,13 @@ import sys
 import tempfile
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QLibraryInfo, QLocale, QSettings, QTranslator
+from PySide6.QtCore import (
+    QCoreApplication,
+    QLibraryInfo,
+    QLocale,
+    QSettings,
+    QTranslator,
+)
 
 from measure_twice.message import Message, Number
 
@@ -85,8 +91,9 @@ def _lrelease() -> str | None:
     return shutil.which("pyside6-lrelease")
 
 
-def build_qm(sources: Path = SOURCES, out: Path = BUILD,
-             frozen: bool | None = None) -> list[Path]:
+def build_qm(
+    sources: Path = SOURCES, out: Path = BUILD, frozen: bool | None = None
+) -> list[Path]:
     """Build the `.qm` files from the `.ts` sources.
 
     :param sources: the folder with ``measure_twice_<lang>.ts``.
@@ -113,6 +120,7 @@ def build_qm(sources: Path = SOURCES, out: Path = BUILD,
             [tool, "-silent", str(ts), "-qm", str(qm)],
             capture_output=True,
             timeout=60,
+            check=False,
         )
         if done.returncode == 0 and qm.exists():
             built.append(qm)
@@ -135,7 +143,10 @@ def apply_language(app: QCoreApplication, lang: str, qm_dir: Path = BUILD) -> No
     _translators.clear()
     if lang != SOURCE:
         qt_dir = QLibraryInfo.path(QLibraryInfo.LibraryPath.TranslationsPath)
-        for name, folder in (("qtbase_" + lang, qt_dir), ("measure_twice_" + lang, str(qm_dir))):
+        for name, folder in (
+            ("qtbase_" + lang, qt_dir),
+            ("measure_twice_" + lang, str(qm_dir)),
+        ):
             translator = QTranslator(app)
             if translator.load(name, folder):
                 app.installTranslator(translator)
@@ -199,7 +210,7 @@ def shown(text: object) -> str:
         return template
     try:
         return template.format_map({k: shown(v) for k, v in text.args.items()})
-    except (KeyError, IndexError, ValueError):
+    except KeyError, IndexError, ValueError:
         return str(text)
 
 

@@ -40,6 +40,7 @@ def test_lrelease_finds_nothing_untranslated(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
         timeout=60,
+        check=False,
     )
     out = done.stdout + done.stderr
     assert done.returncode == 0, out

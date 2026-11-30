@@ -92,12 +92,15 @@ def test_move_kind():
     assert _names(new["kinds"]) == ["Take box", "Pack"]
 
 
-@pytest.mark.parametrize("what, name, key", [
-    ("executor", "Robot", "executors"),
-    ("instrument", "Tape", "instruments"),
-    ("scope", "Batch", "scopes"),
-    ("variant_param", "Checker", "variant_params"),
-])
+@pytest.mark.parametrize(
+    "what, name, key",
+    [
+        ("executor", "Robot", "executors"),
+        ("instrument", "Tape", "instruments"),
+        ("scope", "Batch", "scopes"),
+        ("variant_param", "Checker", "variant_params"),
+    ],
+)
 def test_move_simple_lists_up(what, name, key):
     new = _moved(what, name, -1)
     assert new[key] == [name] + [x for x in BASE[key] if x != name]
@@ -115,32 +118,38 @@ def test_move_keeps_the_argument():
     assert BASE == before
 
 
-@pytest.mark.parametrize("what, name, delta", [
-    ("entity", "Order", -1),
-    ("entity", "Label", 1),
-    ("axis", ("Order", "status"), -1),
-    ("axis", ("Order", "priority"), 1),
-    ("value", ("Order", "status", "sent"), 1),
-    ("kind", "Pack", -1),
-    ("scope", "Batch", 1),
-])
+@pytest.mark.parametrize(
+    "what, name, delta",
+    [
+        ("entity", "Order", -1),
+        ("entity", "Label", 1),
+        ("axis", ("Order", "status"), -1),
+        ("axis", ("Order", "priority"), 1),
+        ("value", ("Order", "status", "sent"), 1),
+        ("kind", "Pack", -1),
+        ("scope", "Batch", 1),
+    ],
+)
 def test_move_past_the_edge_is_refused(what, name, delta):
     new, remarks = edit.move_word(BASE, what, name, delta)
     assert new is None
     assert remarks
 
 
-@pytest.mark.parametrize("what, name, delta", [
-    ("entity", "Nobody", 1),
-    ("axis", ("Order", "none"), 1),
-    ("value", ("Order", "status", "gone"), 1),
-    ("axis", "Order", 1),
-    ("kind", ("a",), 1),
-    ("colour", "Red", 1),
-    ("entity", "Order", 0),
-    ("entity", "Order", 2),
-    ("entity", "Order", "up"),
-])
+@pytest.mark.parametrize(
+    "what, name, delta",
+    [
+        ("entity", "Nobody", 1),
+        ("axis", ("Order", "none"), 1),
+        ("value", ("Order", "status", "gone"), 1),
+        ("axis", "Order", 1),
+        ("kind", ("a",), 1),
+        ("colour", "Red", 1),
+        ("entity", "Order", 0),
+        ("entity", "Order", 2),
+        ("entity", "Order", "up"),
+    ],
+)
 def test_bad_move_is_refused(what, name, delta):
     new, remarks = edit.move_word(BASE, what, name, delta)
     assert new is None
@@ -185,7 +194,9 @@ def test_existence_axis_changes_everywhere_and_compare_is_the_same():
         assert entity["axes"] == [{"name": "exists", "values": ["gone", "present"]}]
     assert new["kinds"][1]["axis"] == "exists"
     assert new["kinds"][1]["from"] == "gone"
-    assert new["named_slices"]["boxed"]["any"][0]["states"] == [["Box", "exists", "present"]]
+    assert new["named_slices"]["boxed"]["any"][0]["states"] == [
+        ["Box", "exists", "present"]
+    ]
     before, _ = read_project(BASE, strict=False)
     after, remarks = read_project(new, strict=False)
     assert remarks == []
@@ -205,8 +216,9 @@ def test_existence_axis_taken_name_is_refused():
     assert remarks
 
 
-@pytest.mark.parametrize("name, value", [("", "none"), ("presence", "  "), (None, "none"),
-                                         ("presence", 5)])
+@pytest.mark.parametrize(
+    "name, value", [("", "none"), ("presence", "  "), (None, "none"), ("presence", 5)]
+)
 def test_existence_axis_empty_or_not_text_is_refused(name, value):
     new, remarks = edit.set_existence_axis(BASE, name, value)
     assert new is None

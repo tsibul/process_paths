@@ -33,12 +33,46 @@ from measure_twice.ui.app import MainWindow
 CYRILLIC = re.compile(r"[А-Яа-яЁё]")
 # The keys of the file format; every other object key is a name of the project.
 FORMAT_KEYS = {
-    "format", "name", "description", "existence_axis", "absent", "entities", "axes", "values",
-    "kinds", "entity", "axis", "from", "to", "check", "requires", "zero_weight",
-    "zero_weight_note", "waiting", "waiting_unit", "executors", "instruments", "scopes",
-    "batch_scope", "named_slices", "any", "states", "variants", "code", "title", "side", "task",
-    "calls", "steps", "text", "normalization", "batch_size", "kind_costs",
-    "executor_coefficients", "scope_coefficients", "axis_skip_prices",
+    "format",
+    "name",
+    "description",
+    "existence_axis",
+    "absent",
+    "entities",
+    "axes",
+    "values",
+    "kinds",
+    "entity",
+    "axis",
+    "from",
+    "to",
+    "check",
+    "requires",
+    "zero_weight",
+    "zero_weight_note",
+    "waiting",
+    "waiting_unit",
+    "executors",
+    "instruments",
+    "scopes",
+    "batch_scope",
+    "named_slices",
+    "any",
+    "states",
+    "variants",
+    "code",
+    "title",
+    "side",
+    "task",
+    "calls",
+    "steps",
+    "text",
+    "normalization",
+    "batch_size",
+    "kind_costs",
+    "executor_coefficients",
+    "scope_coefficients",
+    "axis_skip_prices",
 }
 # Texts that are values of the format, not names: they stay as they are.
 FIXED = {"own", "other", "days", "T1", "T2", "T3", "T4"}
@@ -65,7 +99,10 @@ def _same_skeleton(en, ru, where="") -> None:
             if key_en in FORMAT_KEYS:
                 assert key_ru == key_en, where
             else:
-                assert key_ru not in FORMAT_KEYS and CYRILLIC.search(key_ru), (where, key_ru)
+                assert key_ru not in FORMAT_KEYS and CYRILLIC.search(key_ru), (
+                    where,
+                    key_ru,
+                )
             _same_skeleton(item_en, item_ru, where + "/" + key_en)
     elif isinstance(en, list):
         assert len(en) == len(ru), where
@@ -106,7 +143,11 @@ def test_russian_tap_compares_as_the_english_one():
     en = calc.compare(load_example("en"))
     ru = calc.compare(load_example("ru"))
     assert len(ru.executors) == len(en.executors)
-    assert [r.code for r in ru.rows] == [r.code for r in en.rows] == ["T1", "T2", "T3", "T4"]
+    assert (
+        [r.code for r in ru.rows]
+        == [r.code for r in en.rows]
+        == ["T1", "T2", "T3", "T4"]
+    )
     for row_en, row_ru in zip(en.rows, ru.rows):
         assert row_ru.side == row_en.side
         assert row_ru.steps == row_en.steps
@@ -120,7 +161,9 @@ def test_english_example_unchanged():
     project = load_example()
     assert project.name == "Fix a leaking tap"
     assert [r.title for r in calc.compare(project).rows] == [
-        "Replace the washer", "Replace the whole tap", "Tighten the nut and wrap tape",
+        "Replace the washer",
+        "Replace the whole tap",
+        "Tighten the nut and wrap tape",
         "Call a plumber",
     ]
 
@@ -131,7 +174,9 @@ def test_add_russian_example_leaves_the_english_one(store):
     russian = add_example(store, "ru")
     assert russian != english
     assert add_example(store, "ru") == russian
-    assert sorted(i.name for i in store.list()) == sorted([EXAMPLE_NAME, example_name("ru")])
+    assert sorted(i.name for i in store.list()) == sorted(
+        [EXAMPLE_NAME, example_name("ru")]
+    )
     assert store.get(english) == before
 
 

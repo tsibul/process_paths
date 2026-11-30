@@ -9,9 +9,21 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import pytest
 from PySide6.QtCore import QObject, QPoint, QSettings, Qt, Signal
 from PySide6.QtGui import QColor, QPalette
-from PySide6.QtWidgets import (QAbstractItemView, QApplication, QComboBox, QLabel, QLineEdit,
-                               QMenu, QMessageBox, QPlainTextEdit, QPushButton, QTabBar,
-                               QTextEdit, QToolTip, QWidget)
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QApplication,
+    QComboBox,
+    QLabel,
+    QLineEdit,
+    QMenu,
+    QMessageBox,
+    QPlainTextEdit,
+    QPushButton,
+    QTabBar,
+    QTextEdit,
+    QToolTip,
+    QWidget,
+)
 
 from measure_twice import i18n
 from measure_twice.example import add_example
@@ -28,14 +40,32 @@ LEAST = 4.5
 
 # The system palettes Qt reads on GNOME: light (Yaru) and dark (Yaru-dark).
 SYSTEM = {
-    "light": {"Window": "#fafafa", "WindowText": "#000000", "Base": "#ffffff",
-              "Text": "#000000", "Button": "#f0f0f0", "ButtonText": "#000000",
-              "ToolTipBase": "#ffffdc", "ToolTipText": "#000000", "Highlight": "#e95420",
-              "HighlightedText": "#ffffff", "AlternateBase": "#f5f5f5"},
-    "dark": {"Window": "#2a2a2a", "WindowText": "#ffffff", "Base": "#2a2a2a",
-             "Text": "#ffffff", "Button": "#2a2a2a", "ButtonText": "#ffffff",
-             "ToolTipBase": "#333333", "ToolTipText": "#ffffff", "Highlight": "#e95420",
-             "HighlightedText": "#ffffff", "AlternateBase": "#333333"},
+    "light": {
+        "Window": "#fafafa",
+        "WindowText": "#000000",
+        "Base": "#ffffff",
+        "Text": "#000000",
+        "Button": "#f0f0f0",
+        "ButtonText": "#000000",
+        "ToolTipBase": "#ffffdc",
+        "ToolTipText": "#000000",
+        "Highlight": "#e95420",
+        "HighlightedText": "#ffffff",
+        "AlternateBase": "#f5f5f5",
+    },
+    "dark": {
+        "Window": "#2a2a2a",
+        "WindowText": "#ffffff",
+        "Base": "#2a2a2a",
+        "Text": "#ffffff",
+        "Button": "#2a2a2a",
+        "ButtonText": "#ffffff",
+        "ToolTipBase": "#333333",
+        "ToolTipText": "#ffffff",
+        "Highlight": "#e95420",
+        "HighlightedText": "#ffffff",
+        "AlternateBase": "#333333",
+    },
 }
 
 
@@ -89,7 +119,9 @@ def _settings(tmp_path, theme: str | None = None) -> QSettings:
     return s
 
 
-def _window(app, store, tmp_path, theme: str | None, sys_kind: str = "light") -> MainWindow:
+def _window(
+    app, store, tmp_path, theme: str | None, sys_kind: str = "light"
+) -> MainWindow:
     app.setPalette(system_palette(sys_kind))
     w = MainWindow(store, _settings(tmp_path, theme))
     w.resize(1100, 700)
@@ -104,11 +136,13 @@ THEMES = [(t, s) for t in ("light", "dark") for s in ("light", "dark")]
 # ---------- tokens in one place ----------
 
 HEX = re.compile(r"#[0-9A-Fa-f]{3,8}\b")
-NAMED = re.compile(r"Qt\.GlobalColor\.(?!transparent\b)\w+"
-                   r"|QColor\(\s*['\"\d]"
-                   r"|\brgba?\(|\bhsla?\("
-                   r"|[\"';{]\s*(?:color|background|background-color)\s*:\s*"
-                   r"(?!transparent|none)[a-z]+\b")
+NAMED = re.compile(
+    r"Qt\.GlobalColor\.(?!transparent\b)\w+"
+    r"|QColor\(\s*['\"\d]"
+    r"|\brgba?\(|\bhsla?\("
+    r"|[\"';{]\s*(?:color|background|background-color)\s*:\s*"
+    r"(?!transparent|none)[a-z]+\b"
+)
 
 
 def test_no_colours_outside_tokens():
@@ -124,7 +158,7 @@ def test_no_colours_outside_tokens():
 
 def test_stylesheet_only_from_tokens():
     source = Path(style.__file__).read_text(encoding="utf-8")
-    template = source[source.index("def stylesheet"):]
+    template = source[source.index("def stylesheet") :]
     assert HEX.findall(template) == []
 
 
@@ -139,8 +173,12 @@ def test_light_and_dark_sets_alike():
 
 def test_dark_tokens_of_mockup():
     d = style.DARK
-    assert d["BG"] == "#14161F" and d["FIELD"] == "#1B1E2B" and d["POPUP_BG"] == "#2D3350"
-    assert d["TEXT"] == "#E6E8F2" and d["TEXT2"] == "#A3A9C2" and d["BORDER"] == "#3A405A"
+    assert (
+        d["BG"] == "#14161F" and d["FIELD"] == "#1B1E2B" and d["POPUP_BG"] == "#2D3350"
+    )
+    assert (
+        d["TEXT"] == "#E6E8F2" and d["TEXT2"] == "#A3A9C2" and d["BORDER"] == "#3A405A"
+    )
     assert d["ACCENT"] == "#4F46E5" and d["ACCENT_FG"] == "#A5B4FC"
     assert d["SELECT_BG"] == "#3A4291" and d["SELECT_TEXT"] == "#FFFFFF"
     assert d["POPUP_BORDER"] == "#5A63A8" and d["TINT"] == "#242A4D"
@@ -151,21 +189,47 @@ def test_use_switches_tokens():
         style.use(True)
         assert style.BG == style.DARK["BG"] and style.DARK["BG"] in style.stylesheet()
         style.use(False)
-        assert style.BG == style.LIGHT["BG"] and style.DARK["BG"] not in style.stylesheet()
+        assert (
+            style.BG == style.LIGHT["BG"] and style.DARK["BG"] not in style.stylesheet()
+        )
     finally:
         style.use(False)
 
 
 # The text on its ground, as the stylesheet and the drawing put them together.
-PAIRS = [("TEXT", "BG"), ("TEXT", "FIELD"), ("TEXT", "SUB"), ("TEXT", "HEAD"), ("TEXT", "TINT"),
-         ("TEXT", "STEP_BG"), ("TEXT", "HOVER"), ("TEXT", "PANEL"), ("TEXT", "POPUP_BG"),
-         ("TEXT2", "BG"), ("TEXT2", "FIELD"), ("TEXT2", "SUB"), ("TEXT2", "HEAD"),
-         ("TEXT2", "TINT"), ("TEXT2", "POPUP_BG"), ("TEXT2", "PANEL"),
-         ("SELECT_TEXT", "SELECT_BG"), ("ON_ACCENT", "ACCENT"),
-         ("ACCENT_FG", "BG"), ("ACCENT_FG", "FIELD"), ("ACCENT_FG", "TINT"),
-         ("ACCENT_FG", "STEP_BG"), ("ERR", "BG"), ("ERR", "FIELD"), ("OK", "FIELD"),
-         ("WARN", "FIELD"), ("WARN", "MISSING_BG"), ("AMBER_TEXT", "AMBER_BG"),
-         ("NOT_ALLOWED", "FIELD"), ("NOT_ALLOWED", "POPUP_BG"), ("NOT_ALLOWED", "PANEL")]
+PAIRS = [
+    ("TEXT", "BG"),
+    ("TEXT", "FIELD"),
+    ("TEXT", "SUB"),
+    ("TEXT", "HEAD"),
+    ("TEXT", "TINT"),
+    ("TEXT", "STEP_BG"),
+    ("TEXT", "HOVER"),
+    ("TEXT", "PANEL"),
+    ("TEXT", "POPUP_BG"),
+    ("TEXT2", "BG"),
+    ("TEXT2", "FIELD"),
+    ("TEXT2", "SUB"),
+    ("TEXT2", "HEAD"),
+    ("TEXT2", "TINT"),
+    ("TEXT2", "POPUP_BG"),
+    ("TEXT2", "PANEL"),
+    ("SELECT_TEXT", "SELECT_BG"),
+    ("ON_ACCENT", "ACCENT"),
+    ("ACCENT_FG", "BG"),
+    ("ACCENT_FG", "FIELD"),
+    ("ACCENT_FG", "TINT"),
+    ("ACCENT_FG", "STEP_BG"),
+    ("ERR", "BG"),
+    ("ERR", "FIELD"),
+    ("OK", "FIELD"),
+    ("WARN", "FIELD"),
+    ("WARN", "MISSING_BG"),
+    ("AMBER_TEXT", "AMBER_BG"),
+    ("NOT_ALLOWED", "FIELD"),
+    ("NOT_ALLOWED", "POPUP_BG"),
+    ("NOT_ALLOWED", "PANEL"),
+]
 
 
 @pytest.mark.parametrize("dark", [False, True])
@@ -182,6 +246,7 @@ def test_dark_scale_labels_readable():
 
 # ---------- what the window shows ----------
 
+
 def _ground(w: QWidget) -> QColor:
     """The colour a widget stands on: its own ground, else the first opaque one above it."""
     while w is not None:
@@ -192,7 +257,16 @@ def _ground(w: QWidget) -> QColor:
     return QColor(style.BG)
 
 
-TEXTED = (QLabel, QPushButton, QComboBox, QLineEdit, QPlainTextEdit, QTextEdit, QTabBar, QMenu)
+TEXTED = (
+    QLabel,
+    QPushButton,
+    QComboBox,
+    QLineEdit,
+    QPlainTextEdit,
+    QTextEdit,
+    QTabBar,
+    QMenu,
+)
 
 
 def _bad_pairs(root: QWidget) -> list[str]:
@@ -203,7 +277,9 @@ def _bad_pairs(root: QWidget) -> list[str]:
             continue
         p = w.palette()
         if isinstance(w, QAbstractItemView):
-            pairs = [(p.color(QPalette.ColorRole.Text), p.color(QPalette.ColorRole.Base))]
+            pairs = [
+                (p.color(QPalette.ColorRole.Text), p.color(QPalette.ColorRole.Base))
+            ]
             pairs += _item_pairs(w)
         elif isinstance(w, (QLineEdit, QPlainTextEdit, QTextEdit)):
             base = p.color(QPalette.ColorRole.Base)
@@ -215,7 +291,9 @@ def _bad_pairs(root: QWidget) -> list[str]:
             continue
         for fg, bg in pairs:
             if contrast(fg, bg) < LEAST:
-                bad.append(f"{type(w).__name__}#{w.objectName()} {fg.name()} on {bg.name()}")
+                bad.append(
+                    f"{type(w).__name__}#{w.objectName()} {fg.name()} on {bg.name()}"
+                )
     return bad
 
 
@@ -236,8 +314,20 @@ def _item_pairs(view: QAbstractItemView) -> list[tuple[QColor, QColor]]:
             bg = i.data(Qt.ItemDataRole.BackgroundRole)
             if fg is None and bg is None:
                 continue
-            fg = fg.color() if hasattr(fg, "color") else QColor(fg) if fg is not None else text
-            bg = bg.color() if hasattr(bg, "color") else QColor(bg) if bg is not None else base
+            fg = (
+                fg.color()
+                if hasattr(fg, "color")
+                else QColor(fg)
+                if fg is not None
+                else text
+            )
+            bg = (
+                bg.color()
+                if hasattr(bg, "color")
+                else QColor(bg)
+                if bg is not None
+                else base
+            )
             out.append((fg, bg))
     return out
 
@@ -265,9 +355,15 @@ def test_system_palette_not_mixed(system, store, tmp_path, theme, sys_kind):
         assert p.color(QPalette.ColorRole.Window).name() == tokens["BG"].lower()
         assert p.color(QPalette.ColorRole.Base).name() == tokens["FIELD"].lower()
         assert p.color(QPalette.ColorRole.Text).name() == tokens["TEXT"].lower()
-        assert p.color(QPalette.ColorRole.Highlight).name() == tokens["SELECT_BG"].lower()
-        assert p.color(QPalette.ColorRole.ToolTipBase).name() == tokens["POPUP_BG"].lower()
-        assert w.palette().color(QPalette.ColorRole.Window).name() == tokens["BG"].lower()
+        assert (
+            p.color(QPalette.ColorRole.Highlight).name() == tokens["SELECT_BG"].lower()
+        )
+        assert (
+            p.color(QPalette.ColorRole.ToolTipBase).name() == tokens["POPUP_BG"].lower()
+        )
+        assert (
+            w.palette().color(QPalette.ColorRole.Window).name() == tokens["BG"].lower()
+        )
     finally:
         w.close()
 
@@ -288,7 +384,10 @@ def test_menus_contrast(system, store, tmp_path, theme, sys_kind):
     try:
         for m in _menus(w):
             p = _shown(m).palette()
-            fg, bg = p.color(QPalette.ColorRole.WindowText), p.color(QPalette.ColorRole.Window)
+            fg, bg = (
+                p.color(QPalette.ColorRole.WindowText),
+                p.color(QPalette.ColorRole.Window),
+            )
             assert bg.name() == style.POPUP_BG.lower(), m
             assert contrast(fg, bg) >= LEAST, m
         assert _bad_pairs(w.export_hint.defaultWidget()) == []
@@ -310,12 +409,19 @@ def test_lists_contrast_and_opaque(system, store, tmp_path, theme, sys_kind):
             QApplication.processEvents()
             view = c.view()
             p = view.palette()
-            assert contrast(p.color(QPalette.ColorRole.Text),
-                            p.color(QPalette.ColorRole.Base)) >= LEAST, c
+            assert (
+                contrast(
+                    p.color(QPalette.ColorRole.Text), p.color(QPalette.ColorRole.Base)
+                )
+                >= LEAST
+            ), c
             img = view.window().grab().toImage()
             c.hidePopup()
-            assert {img.pixelColor(x, y).alpha() for y in range(0, img.height(), 3)
-                    for x in range(0, img.width(), 3)} == {255}, c
+            assert {
+                img.pixelColor(x, y).alpha()
+                for y in range(0, img.height(), 3)
+                for x in range(0, img.width(), 3)
+            } == {255}, c
     finally:
         w.close()
 
@@ -326,10 +432,16 @@ def test_menus_opaque_and_framed(system, store, tmp_path, theme, sys_kind):
     try:
         for m in _menus(w):
             img = _shown(m).grab().toImage()
-            alpha = {img.pixelColor(x, y).alpha()
-                     for y in range(0, img.height(), 2) for x in range(0, img.width(), 2)}
+            alpha = {
+                img.pixelColor(x, y).alpha()
+                for y in range(0, img.height(), 2)
+                for x in range(0, img.width(), 2)
+            }
             assert alpha == {255}, m
-            assert img.pixelColor(0, img.height() // 2).name() == style.POPUP_BORDER.lower()
+            assert (
+                img.pixelColor(0, img.height() // 2).name()
+                == style.POPUP_BORDER.lower()
+            )
             assert img.pixelColor(img.width() // 2, 3).name() == style.POPUP_BG.lower()
     finally:
         w.close()
@@ -341,11 +453,17 @@ def test_tooltip_contrast(system, store, tmp_path, theme, sys_kind):
     try:
         QToolTip.showText(w.mapToGlobal(QPoint(40, 40)), "A tip", w.projects)
         QApplication.processEvents()
-        tips = [t for t in QApplication.topLevelWidgets()
-                if t.inherits("QTipLabel") and t.isVisible()]
+        tips = [
+            t
+            for t in QApplication.topLevelWidgets()
+            if t.inherits("QTipLabel") and t.isVisible()
+        ]
         assert tips
         p = tips[0].palette()
-        fg, bg = p.color(QPalette.ColorRole.ToolTipText), p.color(QPalette.ColorRole.ToolTipBase)
+        fg, bg = (
+            p.color(QPalette.ColorRole.ToolTipText),
+            p.color(QPalette.ColorRole.ToolTipBase),
+        )
         assert bg.name() == style.POPUP_BG.lower()
         assert contrast(fg, bg) >= LEAST
         QToolTip.hideText()
@@ -358,26 +476,40 @@ def test_dialogs_and_guide_contrast(system, store, tmp_path, theme, sys_kind):
     w = _window(system, store, tmp_path, theme, sys_kind)
     try:
         project = w.store.get(w.current_id)
-        dialogs = [GuideDialog("Guide", w), PasteDialog(lambda text: True, w),
-                   AiScenarioDialog(lambda text: True, w),
-                   ReportDialog(project, lambda pages, ways: True, w),
-                   QMessageBox(QMessageBox.Icon.Warning, "Measure Twice", "Text",
-                               QMessageBox.StandardButton.Ok, w)]
+        dialogs = [
+            GuideDialog("Guide", w),
+            PasteDialog(lambda text: True, w),
+            AiScenarioDialog(lambda text: True, w),
+            ReportDialog(project, lambda pages, ways: True, w),
+            QMessageBox(
+                QMessageBox.Icon.Warning,
+                "Measure Twice",
+                "Text",
+                QMessageBox.StandardButton.Ok,
+                w,
+            ),
+        ]
         for d in dialogs:
             d.show()
             QApplication.processEvents()
-            assert d.palette().color(QPalette.ColorRole.Window).name() == style.BG.lower(), d
+            assert (
+                d.palette().color(QPalette.ColorRole.Window).name() == style.BG.lower()
+            ), d
             assert _bad_pairs(d) == [], d
             d.close()
         guide = dialogs[0].browser
         p = guide.palette()
         assert p.color(QPalette.ColorRole.Base).name() == style.FIELD.lower()
-        assert contrast(p.color(QPalette.ColorRole.Link), p.color(QPalette.ColorRole.Base)) >= LEAST
+        assert (
+            contrast(p.color(QPalette.ColorRole.Link), p.color(QPalette.ColorRole.Base))
+            >= LEAST
+        )
     finally:
         w.close()
 
 
 # ---------- the switch ----------
+
 
 def _theme_actions(w: MainWindow) -> dict[str, object]:
     return {a.data(): a for a in w.theme_menu.actions()}
@@ -390,15 +522,21 @@ def test_switch_in_more_menu(system, store, tmp_path):
         assert len(theme) == 1 and theme[0].text() == "Theme"
         acts = _theme_actions(w)
         assert list(acts) == ["system", "light", "dark"]
-        assert [a.text() for a in acts.values()] == ["As in the system", "Light", "Dark"]
+        assert [a.text() for a in acts.values()] == [
+            "As in the system",
+            "Light",
+            "Dark",
+        ]
         assert all(a.isCheckable() for a in acts.values())
         assert acts["system"].isChecked()  # the default
     finally:
         w.close()
 
 
-WORDS = {"ru": ["Тема", "Как в системе", "Светлая", "Тёмная"],
-         "el": ["Θέμα", "Όπως στο σύστημα", "Ανοιχτό", "Σκούρο"]}
+WORDS = {
+    "ru": ["Тема", "Как в системе", "Светлая", "Тёмная"],
+    "el": ["Θέμα", "Όπως στο σύστημα", "Ανοιχτό", "Σκούρο"],
+}
 
 
 @pytest.mark.parametrize("lang", ["ru", "el"])
@@ -421,7 +559,9 @@ def test_system_follows_system_palette(system, store, tmp_path, sys_kind):
     try:
         tokens = style.DARK if sys_kind == "dark" else style.LIGHT
         assert style.BG == tokens["BG"]
-        assert w.palette().color(QPalette.ColorRole.Window).name() == tokens["BG"].lower()
+        assert (
+            w.palette().color(QPalette.ColorRole.Window).name() == tokens["BG"].lower()
+        )
     finally:
         w.close()
 
@@ -433,10 +573,17 @@ def test_choice_applies_at_once_and_is_kept(system, store, tmp_path):
     try:
         assert new is not w and new.isVisible() and not w.isVisible()
         assert new.tabs.currentIndex() == tab and new.current_id == w.current_id
-        assert new.palette().color(QPalette.ColorRole.Window).name() == style.DARK["BG"].lower()
+        assert (
+            new.palette().color(QPalette.ColorRole.Window).name()
+            == style.DARK["BG"].lower()
+        )
         assert _theme_actions(new)["dark"].isChecked()
-        assert QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat).value(
-            style.THEME_KEY) == "dark"
+        assert (
+            QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat).value(
+                style.THEME_KEY
+            )
+            == "dark"
+        )
         again = MainWindow(store, _settings(tmp_path))
         assert style.BG == style.DARK["BG"]
         assert _theme_actions(again)["dark"].isChecked()
@@ -499,15 +646,20 @@ def dark_system(system, monkeypatch):
 
 def _visible_windows(app) -> list[MainWindow]:
     QApplication.processEvents()
-    return [w for w in app.topLevelWidgets() if isinstance(w, MainWindow) and w.isVisible()]
+    return [
+        w for w in app.topLevelWidgets() if isinstance(w, MainWindow) and w.isVisible()
+    ]
 
 
-@pytest.mark.parametrize("start, chosen", [
-    ("system", "light"),
-    ("system", "dark"),
-    ("light", "system"),
-    ("dark", "light"),
-])
+@pytest.mark.parametrize(
+    "start, chosen",
+    [
+        ("system", "light"),
+        ("system", "dark"),
+        ("light", "system"),
+        ("dark", "light"),
+    ],
+)
 def test_choice_over_dark_system_scheme(dark_system, store, tmp_path, start, chosen):
     w = MainWindow(store, _settings(tmp_path, start))
     w.show()
@@ -519,7 +671,9 @@ def test_choice_over_dark_system_scheme(dark_system, store, tmp_path, start, cho
     tokens = style.LIGHT if chosen == "light" else style.DARK
     assert style.BG == tokens["BG"]
     assert window.theme == chosen
-    assert window.palette().color(QPalette.ColorRole.Window).name() == tokens["BG"].lower()
+    assert (
+        window.palette().color(QPalette.ColorRole.Window).name() == tokens["BG"].lower()
+    )
     assert window.styleSheet() == style.stylesheet()
     assert _theme_actions(window)[chosen].isChecked()
 
@@ -531,6 +685,7 @@ def test_unknown_stored_theme_is_system(tmp_path):
 
 
 # ---------- paper stays light ----------
+
 
 def test_report_charts_light_in_dark_theme(app, store):
     from PySide6.QtGui import QImage, QPainter
@@ -549,8 +704,11 @@ def test_report_charts_light_in_dark_theme(app, store):
             painter = QPainter(img)
             report._draw_chart(painter, c)
             painter.end()
-            seen = {img.pixelColor(x, y).name() for y in range(int(c.y), img.height(), 4)
-                    for x in range(int(c.x), img.width(), 4)}
+            seen = {
+                img.pixelColor(x, y).name()
+                for y in range(int(c.y), img.height(), 4)
+                for x in range(int(c.x), img.width(), 4)
+            }
             assert style.LIGHT["BG"].lower() in seen, c.kind
             assert style.DARK["BG"].lower() not in seen, c.kind
         assert style.is_dark()  # the window keeps its theme

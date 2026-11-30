@@ -19,7 +19,9 @@ from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.pages import CELL_PAD, WORD, WordTable
 
-LONG = "Kitchen tap with a ceramic cartridge and a long swivel spout over the double sink"
+LONG = (
+    "Kitchen tap with a ceramic cartridge and a long swivel spout over the double sink"
+)
 
 
 @pytest.fixture(scope="module")
@@ -64,8 +66,9 @@ def _text_rect(t, r: int, c: int) -> QRect:
 
 
 def _shown(t) -> list[QWidget]:
-    return [w for w in t.viewport().children()
-            if isinstance(w, QWidget) and w.isVisible()]
+    return [
+        w for w in t.viewport().children() if isinstance(w, QWidget) and w.isVisible()
+    ]
 
 
 def test_first_row_buttons_keep_to_their_column(app, store):
@@ -89,10 +92,16 @@ def test_word_tables_hold_only_their_row_widgets(app, store):
     w = _window(store)
     try:
         for t in w.dictionary.findChildren(WordTable):
-            own = {t.cellWidget(r, c)
-                   for r in range(t.rowCount()) for c in range(t.columnCount())} - {None}
+            own = {
+                t.cellWidget(r, c)
+                for r in range(t.rowCount())
+                for c in range(t.columnCount())
+            } - {None}
             for widget in _shown(t):
-                assert widget in own, (t.horizontalHeaderItem(0).text(), widget.geometry())
+                assert widget in own, (
+                    t.horizontalHeaderItem(0).text(),
+                    widget.geometry(),
+                )
     finally:
         w.close()
 
@@ -109,7 +118,9 @@ def test_long_name_is_elided_with_full_tooltip(app, store):
         assert LONG in it.toolTip()
         name = _text_rect(t, r, 0)
         last = t.columnCount() - 1
-        buttons = [b for b in t.cellWidget(r, last).findChildren(QWidget) if b.isVisible()]
+        buttons = [
+            b for b in t.cellWidget(r, last).findChildren(QWidget) if b.isVisible()
+        ]
         assert buttons
         for b in buttons:
             rect = QRect(b.mapTo(t.viewport(), b.rect().topLeft()), b.size())

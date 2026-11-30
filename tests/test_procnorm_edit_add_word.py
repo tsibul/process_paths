@@ -81,7 +81,9 @@ def test_entity_equals_file():
 def test_axis_with_first_value_equals_file():
     expected = copy.deepcopy(BASE)
     expected["entities"][0]["axes"].append({"name": "label", "values": ["unchecked"]})
-    _same_as_file(_edited("axis", ("Order", "label"), first_value="unchecked"), expected)
+    _same_as_file(
+        _edited("axis", ("Order", "label"), first_value="unchecked"), expected
+    )
 
 
 def test_value_equals_file():
@@ -90,11 +92,14 @@ def test_value_equals_file():
     _same_as_file(_edited("value", ("Order", "status", "sent")), expected)
 
 
-@pytest.mark.parametrize("what, key", [
-    ("executor", "executors"),
-    ("instrument", "instruments"),
-    ("scope", "scopes"),
-])
+@pytest.mark.parametrize(
+    "what, key",
+    [
+        ("executor", "executors"),
+        ("instrument", "instruments"),
+        ("scope", "scopes"),
+    ],
+)
 def test_simple_words_equal_file(what, key):
     expected = copy.deepcopy(BASE)
     expected[key].append("Newcomer")
@@ -102,12 +107,18 @@ def test_simple_words_equal_file(what, key):
 
 
 def test_words_go_to_the_end():
-    assert _edited("executor", "Newcomer")["executors"] == ["Clerk", "Robot", "Newcomer"]
+    assert _edited("executor", "Newcomer")["executors"] == [
+        "Clerk",
+        "Robot",
+        "Newcomer",
+    ]
     assert _edited("scope", "Newcomer")["scopes"][-1] == "Newcomer"
     assert _edited("entity", "Parcel")["entities"][-1]["name"] == "Parcel"
     axes = _edited("axis", ("Order", "label"), first_value="x")["entities"][0]["axes"]
     assert [a["name"] for a in axes] == ["status", "label"]
-    values = _edited("value", ("Order", "status", "sent"))["entities"][0]["axes"][0]["values"]
+    values = _edited("value", ("Order", "status", "sent"))["entities"][0]["axes"][0][
+        "values"
+    ]
     assert values == ["new", "packed", "sent"]
 
 
@@ -115,32 +126,38 @@ def test_name_is_trimmed():
     assert _edited("executor", "  Newcomer ")["executors"][-1] == "Newcomer"
 
 
-@pytest.mark.parametrize("what, name, kwargs", [
-    ("entity", "Order", {}),
-    ("axis", ("Order", "status"), {"first_value": "new"}),
-    ("value", ("Order", "status", "new"), {}),
-    ("executor", "Clerk", {}),
-    ("instrument", "Hands", {}),
-    ("scope", "Each", {}),
-    ("variant_param", "Packer", {"executor": "Clerk"}),
-])
+@pytest.mark.parametrize(
+    "what, name, kwargs",
+    [
+        ("entity", "Order", {}),
+        ("axis", ("Order", "status"), {"first_value": "new"}),
+        ("value", ("Order", "status", "new"), {}),
+        ("executor", "Clerk", {}),
+        ("instrument", "Hands", {}),
+        ("scope", "Each", {}),
+        ("variant_param", "Packer", {"executor": "Clerk"}),
+    ],
+)
 def test_repeat_refused(what, name, kwargs):
     new, remarks = edit.add_word(BASE, what, name, **kwargs)
     assert new is None
     assert remarks
 
 
-@pytest.mark.parametrize("what, name, kwargs", [
-    ("entity", "", {}),
-    ("entity", "   ", {}),
-    ("axis", ("Order", " "), {"first_value": "x"}),
-    ("axis", ("Order", "label"), {"first_value": " "}),
-    ("value", ("Order", "status", ""), {}),
-    ("executor", "", {}),
-    ("instrument", " ", {}),
-    ("scope", "", {}),
-    ("variant_param", "", {"executor": "Clerk"}),
-])
+@pytest.mark.parametrize(
+    "what, name, kwargs",
+    [
+        ("entity", "", {}),
+        ("entity", "   ", {}),
+        ("axis", ("Order", " "), {"first_value": "x"}),
+        ("axis", ("Order", "label"), {"first_value": " "}),
+        ("value", ("Order", "status", ""), {}),
+        ("executor", "", {}),
+        ("instrument", " ", {}),
+        ("scope", "", {}),
+        ("variant_param", "", {"executor": "Clerk"}),
+    ],
+)
 def test_empty_name_refused(what, name, kwargs):
     new, remarks = edit.add_word(BASE, what, name, **kwargs)
     assert new is None
@@ -149,7 +166,9 @@ def test_empty_name_refused(what, name, kwargs):
 
 @pytest.mark.parametrize("first_value", [None, ""])
 def test_axis_without_first_value_refused(first_value):
-    new, remarks = edit.add_word(BASE, "axis", ("Order", "label"), first_value=first_value)
+    new, remarks = edit.add_word(
+        BASE, "axis", ("Order", "label"), first_value=first_value
+    )
     assert new is None
     assert remarks
 
@@ -167,10 +186,14 @@ def test_unknown_kind_and_bad_shape_refused():
 
 
 def test_existence_axis_needs_absent_value():
-    new, remarks = edit.add_word(BASE, "axis", ("Order", "presence"), first_value="present")
+    new, remarks = edit.add_word(
+        BASE, "axis", ("Order", "presence"), first_value="present"
+    )
     assert new is None
     assert remarks
-    new, remarks = edit.add_word(BASE, "axis", ("Order", "presence"), first_value="none")
+    new, remarks = edit.add_word(
+        BASE, "axis", ("Order", "presence"), first_value="none"
+    )
     assert remarks == []
     assert new is not None
 

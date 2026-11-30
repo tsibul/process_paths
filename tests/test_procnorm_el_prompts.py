@@ -49,7 +49,7 @@ def app():
 
 def _example(text: str) -> dict:
     """The example object of prompt 5."""
-    return json.loads(extract_json(text[text.index('{"format"'):]))
+    return json.loads(extract_json(text[text.index('{"format"') :]))
 
 
 def _keys(value, path="") -> set[str]:
@@ -57,10 +57,17 @@ def _keys(value, path="") -> set[str]:
     out = set()
     if isinstance(value, dict):
         for key, item in value.items():
-            named = path.endswith(("kind_costs", "executor_coefficients",
-                                   "scope_coefficients", "axis_skip_prices",
-                                   "axis_skip_prices/*", "named_slices",
-                                   "uncounted_errors"))
+            named = path.endswith(
+                (
+                    "kind_costs",
+                    "executor_coefficients",
+                    "scope_coefficients",
+                    "axis_skip_prices",
+                    "axis_skip_prices/*",
+                    "named_slices",
+                    "uncounted_errors",
+                )
+            )
             if not named:
                 out.add(key)
             out |= _keys(item, path + "/" + ("*" if named else key))
@@ -115,7 +122,9 @@ def test_greek_prompts_have_the_same_steps_and_placeholders():
     greek = prompts("el")
     assert [p.number for p in greek] == [p.number for p in english]
     for en, el in zip(english, greek):
-        assert sorted(PLACEHOLDER.findall(el.text)) == sorted(PLACEHOLDER.findall(en.text))
+        assert sorted(PLACEHOLDER.findall(el.text)) == sorted(
+            PLACEHOLDER.findall(en.text)
+        )
         assert GREEK.search(el.name) and GREEK.search(el.note) and GREEK.search(el.text)
 
 
@@ -187,7 +196,9 @@ def test_step_six_carries_the_remarks_in_greek(app, tmp_path):
         text = dialog.prompt_text(6)
         assert text.startswith(prompts("el")[5].text.split("{remarks}")[0])
         remark_lines = text.split("\n")
-        assert any("No such entity" in line and GREEK.search(line) for line in remark_lines)
+        assert any(
+            "No such entity" in line and GREEK.search(line) for line in remark_lines
+        )
         dialog.close()
         win.close()
     finally:

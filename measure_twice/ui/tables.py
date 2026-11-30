@@ -7,11 +7,28 @@ from __future__ import annotations
 
 from datetime import datetime
 
-from PySide6.QtCore import (QCoreApplication, QDate, QDateTime, QModelIndex, QPersistentModelIndex,
-                            QSize, Qt, QTime)
+from PySide6.QtCore import (
+    QCoreApplication,
+    QDate,
+    QDateTime,
+    QModelIndex,
+    QPersistentModelIndex,
+    QSize,
+    Qt,
+    QTime,
+)
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QFontMetrics, QPainter
-from PySide6.QtWidgets import (QAbstractItemView, QLabel, QPushButton, QStyle, QStyledItemDelegate,
-                               QStyleOptionViewItem, QTableWidget, QTableWidgetItem, QWidget)
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QLabel,
+    QPushButton,
+    QStyle,
+    QStyledItemDelegate,
+    QStyleOptionViewItem,
+    QTableWidget,
+    QTableWidgetItem,
+    QWidget,
+)
 
 from measure_twice import i18n
 from measure_twice.ui import style
@@ -32,10 +49,10 @@ class CheckButton(QPushButton):
     a button is reckoned from its normal font: the bold text would be cut at the sides.
     """
 
-    def sizeHint(self) -> QSize:  # noqa: N802 (Qt name)
+    def sizeHint(self) -> QSize:
         return self._wider(super().sizeHint())
 
-    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt name)
+    def minimumSizeHint(self) -> QSize:
         return self._wider(super().minimumSizeHint())
 
     def _wider(self, size: QSize) -> QSize:
@@ -43,8 +60,9 @@ class CheckButton(QPushButton):
             return size
         bold = QFont(self.font())
         bold.setWeight(QFont.Weight.DemiBold)
-        extra = (QFontMetrics(bold).horizontalAdvance(self.text())
-                 - self.fontMetrics().horizontalAdvance(self.text()))
+        extra = QFontMetrics(bold).horizontalAdvance(
+            self.text()
+        ) - self.fontMetrics().horizontalAdvance(self.text())
         return QSize(size.width() + max(0, extra), size.height())
 
 
@@ -86,10 +104,14 @@ def project_note(ways: int, updated: str, now: datetime | None = None) -> str:
         now = datetime.now().astimezone()
     local = datetime.fromisoformat(updated).astimezone(now.tzinfo)
     # The month name and the order come from the locale of the window language.
-    stamp = QDateTime(QDate(local.year, local.month, local.day), QTime(local.hour, local.minute))
+    stamp = QDateTime(
+        QDate(local.year, local.month, local.day), QTime(local.hour, local.minute)
+    )
     shape = "d MMM HH:mm" if local.year == now.year else "d MMM yyyy"
     when = i18n.locale().toString(stamp, shape)
-    count = plural(translate("Project list", "%n way", "", ways), "%n way", "%n ways", ways)
+    count = plural(
+        translate("Project list", "%n way", "", ways), "%n way", "%n ways", ways
+    )
     return f"{count} · {when}"
 
 
@@ -124,7 +146,9 @@ class NoteDelegate(QStyledItemDelegate):
         size = super().sizeHint(option, index)
         note = index.data(NOTE_ROLE)
         if note:
-            size.setWidth(size.width() + NOTE_GAP + option.fontMetrics.horizontalAdvance(note))
+            size.setWidth(
+                size.width() + NOTE_GAP + option.fontMetrics.horizontalAdvance(note)
+            )
         return size
 
 
@@ -148,13 +172,20 @@ def item(text: str, numeric: bool = False) -> QTableWidgetItem:
 class Table(QTableWidget):
     """A read-only table that takes the height of its rows (the page scrolls, not the table)."""
 
-    def __init__(self, headers: list[str], numeric: set[int] = frozenset(), parent: QWidget | None = None):
+    def __init__(
+        self,
+        headers: list[str],
+        numeric: set[int] = frozenset(),
+        parent: QWidget | None = None,
+    ):
         super().__init__(0, len(headers), parent)
         self.numeric = set(numeric)
         self.setHorizontalHeaderLabels(headers)
         for c in self.numeric:
             h = self.horizontalHeaderItem(c)
-            h.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            h.setTextAlignment(
+                Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+            )
         self.verticalHeader().hide()
         self.setShowGrid(False)
         self.setWordWrap(False)
@@ -165,7 +196,9 @@ class Table(QTableWidget):
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._content_width = 0
         self.horizontalHeader().setHighlightSections(False)
-        self.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+        self.horizontalHeader().setDefaultAlignment(
+            Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter
+        )
         self.fit()
 
     def set_rows(self, rows: list[list[str]]) -> None:
@@ -206,25 +239,32 @@ class Table(QTableWidget):
             head = fm.horizontalAdvance(self.horizontalHeaderItem(c).text()) + extra
             self.setColumnWidth(c, max(self.sizeHintForColumn(c), head))
         self.resizeRowsToContents()
-        self._content_width = sum(self.columnWidth(c) for c in range(self.columnCount()))
+        self._content_width = sum(
+            self.columnWidth(c) for c in range(self.columnCount())
+        )
         hh.setStretchLastSection(True)
         self._fit_height()
 
     def _fit_height(self) -> None:
-        rows = sum(self.rowHeight(r) for r in range(self.rowCount()) if not self.isRowHidden(r))
+        rows = sum(
+            self.rowHeight(r) for r in range(self.rowCount()) if not self.isRowHidden(r)
+        )
         h = self.horizontalHeader().sizeHint().height() + rows + 2 * self.frameWidth()
         if self._content_width > self.width() - 2 * self.frameWidth():
             h += self.horizontalScrollBar().sizeHint().height()
         self.setFixedHeight(h)
 
-    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
+    def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
         self._fit_height()
 
     def texts(self) -> list[str]:
         """All header and cell texts, for tests."""
         out = [self.horizontalHeaderItem(c).text() for c in range(self.columnCount())]
-        out += [self.item(r, c).text() for r in range(self.rowCount()) for c in range(self.columnCount())
-                if self.item(r, c)]
+        out += [
+            self.item(r, c).text()
+            for r in range(self.rowCount())
+            for c in range(self.columnCount())
+            if self.item(r, c)
+        ]
         return out
-

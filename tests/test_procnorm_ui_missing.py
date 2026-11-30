@@ -99,10 +99,14 @@ def _csv(project):
 
 # ---------- Comparison table ----------
 
+
 def test_groups_put_both_out(win):
     c = win.comparison
     assert c.codes() == ["Б", "В", "А", "Е"]
-    assert [h.title.text() for h in c.group_headers()] == [f"Task: {TASK}", "Out of comparison"]
+    assert [h.title.text() for h in c.group_headers()] == [
+        f"Task: {TASK}",
+        "Out of comparison",
+    ]
 
 
 def test_missing_cells_not_set(win):
@@ -124,7 +128,10 @@ def test_error_cells_dash(win):
 
 def test_compared_rows_as_before(win):
     c = win.comparison
-    assert c.cell("Б", "Labour · total") == "3.40" and c.cell("В", "Labour · total") == "5.40"
+    assert (
+        c.cell("Б", "Labour · total") == "3.40"
+        and c.cell("В", "Labour · total") == "5.40"
+    )
     assert c.is_bold("Б", "Labour · total")
 
 
@@ -134,11 +141,14 @@ def test_missing_price_sum_not_set(price_win):
     assert c.cell("Б", "Labour · total") == "3.40"
     assert c.cell("Б", "Risk left, end") == NOT_SET
     assert c.cell("А", "Risk left, end") == "0.00"
-    assert c.cell("Б", "Title").endswith("\nReason: Not set: check price of Бельё/цвета")
+    assert c.cell("Б", "Title").endswith(
+        "\nReason: Not set: check price of Бельё/цвета"
+    )
     c.toggle("Б")
     assert [w.text() for w in c.skipped_labels("Б")] == [
         "Not checked, постирано: Бельё/карманы (5), Бельё/цвета (not set)",
-        "Not checked, end: Бельё/карманы (5), Бельё/цвета (not set)"]
+        "Not checked, end: Бельё/карманы (5), Бельё/цвета (not set)",
+    ]
 
 
 def test_sort_with_numbers_not_set(win):
@@ -162,7 +172,9 @@ def test_steps_of_error_variant_show_all_transitions(win):
     c.toggle("Е")
     t = c.steps("Е")
     assert t.rowCount() == 5
-    assert [t.item(r, 1).text() for r in range(5)] == [x[0] for x in _data()["variants"][-1]["calls"]]
+    assert [t.item(r, 1).text() for r in range(5)] == [
+        x[0] for x in _data()["variants"][-1]["calls"]
+    ]
     for r in range(5):
         assert [t.item(r, i).text() for i in (5, 6, 7, 8, 9)] == [DASH] * 5
     assert t.item(0, 10).text() and t.item(4, 10).text() == ""
@@ -170,10 +182,14 @@ def test_steps_of_error_variant_show_all_transitions(win):
 
 # ---------- Compare steps, line charts, labour scale ----------
 
+
 def test_compare_steps_without_such_variants(win):
     c = win.comparison
     [pair] = c.chart_pairs()
-    assert [s.name().split(" · ")[0] for s in pair.charts.labour.chart().series()] == ["Б", "В"]
+    assert [s.name().split(" · ")[0] for s in pair.charts.labour.chart().series()] == [
+        "Б",
+        "В",
+    ]
     c.open_steps(c._groups[0])
     v = c.steps_view
     assert v.codes() == ["Б", "В"]
@@ -203,9 +219,13 @@ def test_no_line_without_a_price(app):
 
 # ---------- Step chains ----------
 
+
 def test_chains_list_has_both(win):
     page = win.chains
-    assert page.groups() == [(f"Task: {TASK}", False, ["Б", "В"]), ("Out of comparison", True, ["А", "Е"])]
+    assert page.groups() == [
+        (f"Task: {TASK}", False, ["Б", "В"]),
+        ("Out of comparison", True, ["А", "Е"]),
+    ]
 
 
 def test_chain_of_error_variant_marks_transition(win):
@@ -218,7 +238,9 @@ def test_chain_of_error_variant_marks_transition(win):
     assert rows[at + 1] == ("error", REASON_E)
     assert page.table.failed_rows() == [at]
     it = page.table.item(at, 2)
-    assert it.foreground().color().name().upper() == style.ERR.upper() and it.font().bold()
+    assert (
+        it.foreground().color().name().upper() == style.ERR.upper() and it.font().bold()
+    )
     before = rows.index(next(r for r in calls if r[1] == "3"))
     assert page.table.item(before, 2).font().bold() is False
 
@@ -232,6 +254,7 @@ def test_chain_of_good_variant_has_no_mark(win):
 
 
 # ---------- export equals what is shown ----------
+
 
 def test_csv_equals_table(win):
     p = lenient(_data())
@@ -256,16 +279,23 @@ def test_csv_equals_table_without_a_price(price_win):
 
 def test_markdown_out_table_and_details(win):
     md = export.markdown(lenient(_data()))
-    out = md[md.index("## Out of comparison"):md.index("## Uncounted errors")]
-    assert f"| А | Аккуратная стирка | Ours | 7 | {NOT_SET} | {NOT_SET} | {DASH} | 0.00 | 0.00 | {REASON_A} |" in out
-    assert (f"| Е | Без развешивания | Theirs | 5 | {DASH} | {DASH} | {DASH} | {DASH} | {DASH} | "
-            f"{REASON_E.replace('|', chr(92) + '|')} |") in out
+    out = md[md.index("## Out of comparison") : md.index("## Uncounted errors")]
+    assert (
+        f"| А | Аккуратная стирка | Ours | 7 | {NOT_SET} | {NOT_SET} | {DASH} | 0.00 | 0.00 | {REASON_A} |"
+        in out
+    )
+    assert (
+        f"| Е | Без развешивания | Theirs | 5 | {DASH} | {DASH} | {DASH} | {DASH} | {DASH} | "
+        f"{REASON_E.replace('|', chr(92) + '|')} |"
+    ) in out
     c = win.comparison
     for code in ("А", "Е"):
         c.toggle(code)
         t = c.steps(code)
-        part = md[md.index(f"### {code}: "):]
-        lines = [ln for ln in part.splitlines()[4:] if ln.startswith("| ")][:t.rowCount()]
+        part = md[md.index(f"### {code}: ") :]
+        lines = [ln for ln in part.splitlines()[4:] if ln.startswith("| ")][
+            : t.rowCount()
+        ]
         for r, ln in enumerate(lines):
             cells = [x.strip() for x in ln.strip("|").split(" | ")]
             assert cells[5:9] == [t.item(r, i).text() for i in (5, 6, 7, 8)], (code, r)
@@ -282,6 +312,7 @@ def test_not_checked_line_with_one_slice(app, store):
         assert not any(h.startswith("Risk left") for h in c.headers()[:-1])
         c.toggle("Б")
         assert [x.text() for x in c.skipped_labels("Б")] == [
-            "Not checked: Бельё/карманы (5), Бельё/цвета (3)"]
+            "Not checked: Бельё/карманы (5), Бельё/цвета (3)"
+        ]
     finally:
         w.close()

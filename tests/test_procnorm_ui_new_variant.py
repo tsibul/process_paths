@@ -26,7 +26,13 @@ TEA = {
         {"name": "Cup", "axes": [{"name": "tea", "values": ["empty", "full"]}]},
     ],
     "kinds": [
-        {"name": "Boil", "entity": "Kettle", "axis": "water", "from": "cold", "to": "hot"},
+        {
+            "name": "Boil",
+            "entity": "Kettle",
+            "axis": "water",
+            "from": "cold",
+            "to": "hot",
+        },
         {"name": "Pour", "entity": "Cup", "axis": "tea", "from": "empty", "to": "full"},
     ],
     "executors": ["Host", "Guest"],
@@ -41,7 +47,10 @@ TEA = {
             "side": "own",
             "task": "Make tea",
             "params": {"server": "Host"},
-            "calls": [["Boil", "Host", "Hands", "Pot"], ["Pour", "Host", "Hands", "Cup"]],
+            "calls": [
+                ["Boil", "Host", "Hands", "Pot"],
+                ["Pour", "Host", "Hands", "Cup"],
+            ],
         },
         {
             "code": "T2",
@@ -49,7 +58,10 @@ TEA = {
             "side": "other",
             "task": "Make tea",
             "params": {"server": "Guest"},
-            "calls": [["Boil", "Host", "Hands", "Pot"], ["Pour", "Guest", "Hands", "Cup"]],
+            "calls": [
+                ["Boil", "Host", "Hands", "Pot"],
+                ["Pour", "Guest", "Hands", "Cup"],
+            ],
         },
     ],
     "normalization": {
@@ -128,7 +140,10 @@ def test_new_gives_new_1_then_new_2(win, store):
     _click(page.new_button)
     assert page.current_code() == "New 2"
     assert _group_of(page, "New 2") == NO_PAIR
-    assert [v["code"] for v in store.get(pid).data["variants"]][-2:] == ["New 1", "New 2"]
+    assert [v["code"] for v in store.get(pid).data["variants"]][-2:] == [
+        "New 1",
+        "New 2",
+    ]
 
 
 def test_header_of_new_variant(win):
@@ -194,7 +209,9 @@ def test_out_of_comparison(win, store):
     page.out_check.click()
     QApplication.processEvents()
     assert page.reason_edit.isEnabled()
-    assert "out_of_comparison" not in _variant(store, pid, "T1")  # nothing yet without a reason
+    assert "out_of_comparison" not in _variant(
+        store, pid, "T1"
+    )  # nothing yet without a reason
     _type(page.reason_edit, "draft")
     assert _variant(store, pid, "T1")["out_of_comparison"] == "draft"
     assert _group_of(page, "T1") == OUT

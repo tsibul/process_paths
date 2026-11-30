@@ -254,20 +254,32 @@ def _parse_named_slices(data: object) -> list[NamedSlice]:
     result = []
     for name, spec in data.items():
         where = f"named slice {name!r}"
-        if not isinstance(spec, dict) or not isinstance(spec.get("any"), list) or not spec["any"]:
-            raise ModelError(f"{where}: expected {{\"any\": [group, …]}}")
+        if (
+            not isinstance(spec, dict)
+            or not isinstance(spec.get("any"), list)
+            or not spec["any"]
+        ):
+            raise ModelError(f'{where}: expected {{"any": [group, …]}}')
         groups = []
         for g in spec["any"]:
             if not isinstance(g, dict):
                 raise ModelError(f"{where}: group must be an object")
             states, params = g.get("states", []), g.get("params", [])
-            if not isinstance(states, list) or any(not isinstance(s, list) or len(s) != 3 for s in states):
+            if not isinstance(states, list) or any(
+                not isinstance(s, list) or len(s) != 3 for s in states
+            ):
                 raise ModelError(f"{where}: states must be [[entity, axis, value], …]")
-            if not isinstance(params, list) or any(not isinstance(c, list) or len(c) != 2 for c in params):
+            if not isinstance(params, list) or any(
+                not isinstance(c, list) or len(c) != 2 for c in params
+            ):
                 raise ModelError(f"{where}: params must be [[parameter, executor], …]")
             if not states and not params:
                 raise ModelError(f"{where}: empty group")
-            groups.append(SliceGroup(tuple(tuple(s) for s in states), tuple(tuple(c) for c in params)))
+            groups.append(
+                SliceGroup(
+                    tuple(tuple(s) for s in states), tuple(tuple(c) for c in params)
+                )
+            )
         result.append(NamedSlice(name, tuple(groups)))
     return result
 
@@ -282,40 +294,75 @@ def parse_model(data: dict) -> Model:
     try:
         ex = data["existence_axis"]
         entities = [
-            Entity(e["name"], tuple(
-                Axis(a["name"], tuple(a["values"]), tuple(tuple(s) for s in a.get("inherit", [])))
-                for a in e["axes"]))
+            Entity(
+                e["name"],
+                tuple(
+                    Axis(
+                        a["name"],
+                        tuple(a["values"]),
+                        tuple(tuple(s) for s in a.get("inherit", [])),
+                    )
+                    for a in e["axes"]
+                ),
+            )
             for e in data["entities"]
         ]
         kinds = [
-            Kind(k["name"], k["entity"], k["axis"], k["from"], k["to"],
-                 _dec(k.get("cost"), f"kind {k['name']}: cost"),
-                 {i: _dec(c, f"kind {k['name']}: instrument cost") for i, c in
-                  k.get("instrument_costs", {}).items()},
-                 k.get("check"),
-                 tuple(tuple(r) for r in k.get("requires", [])),
-                 k.get("zero_weight"), k.get("zero_weight_note"))
+            Kind(
+                k["name"],
+                k["entity"],
+                k["axis"],
+                k["from"],
+                k["to"],
+                _dec(k.get("cost"), f"kind {k['name']}: cost"),
+                {
+                    i: _dec(c, f"kind {k['name']}: instrument cost")
+                    for i, c in k.get("instrument_costs", {}).items()
+                },
+                k.get("check"),
+                tuple(tuple(r) for r in k.get("requires", [])),
+                k.get("zero_weight"),
+                k.get("zero_weight_note"),
+            )
             for k in data["kinds"]
         ]
         executors = [
-            Executor(x, None) if isinstance(x, str) else
-            Executor(x["name"], _dec(x.get("factor"), f"executor {x['name']}: factor"))
+            Executor(x, None)
+            if isinstance(x, str)
+            else Executor(
+                x["name"], _dec(x.get("factor"), f"executor {x['name']}: factor")
+            )
             for x in data["executors"]
         ]
         variants = [
-            Variant(v["code"], v["title"], tuple(Call(*c) for c in v["calls"]),
-                    tuple(v.get("entities", [])), v.get("initial", {}),
-                    v.get("out_of_comparison"), dict(v.get("params", {})),
-                    v.get("task"))
+            Variant(
+                v["code"],
+                v["title"],
+                tuple(Call(*c) for c in v["calls"]),
+                tuple(v.get("entities", [])),
+                v.get("initial", {}),
+                v.get("out_of_comparison"),
+                dict(v.get("params", {})),
+                v.get("task"),
+            )
             for v in data["variants"]
         ]
-        model = Model(entities, ex["name"], ex["absent"], kinds, executors,
-                      list(data["instruments"]), list(data["scopes"]),
-                      data["batch_scope"], variants, dict(data.get("texts", {})),
-                      list(data.get("forbidden_words", [])),
-                      list(data.get("forbidden_exceptions", [])),
-                      list(data.get("variant_params", [])),
-                      _parse_named_slices(data.get("named_slices", {})))
+        model = Model(
+            entities,
+            ex["name"],
+            ex["absent"],
+            kinds,
+            executors,
+            list(data["instruments"]),
+            list(data["scopes"]),
+            data["batch_scope"],
+            variants,
+            dict(data.get("texts", {})),
+            list(data.get("forbidden_words", [])),
+            list(data.get("forbidden_exceptions", [])),
+            list(data.get("variant_params", [])),
+            _parse_named_slices(data.get("named_slices", {})),
+        )
     except (KeyError, TypeError) as exc:
         raise ModelError(f"malformed model: {exc!r}") from exc
     validate_model(model)
@@ -362,7 +409,9 @@ def validate_model(model: Model) -> None:
             for se, sa in a.inherit:
                 src = model.entity(se)
                 if src is None or src.axis(sa) is None:
-                    raise ModelError(f"axis {e.name}/{a.name}: unknown inherit source {se}/{sa}")
+                    raise ModelError(
+                        f"axis {e.name}/{a.name}: unknown inherit source {se}/{sa}"
+                    )
         ex = e.axis(model.existence_axis)
         if ex is not None and model.absent_value not in ex.values:
             raise ModelError(f"existence axis of {e.name} lacks {model.absent_value!r}")
@@ -392,12 +441,18 @@ def validate_model(model: Model) -> None:
         if k.zero_weight is not None and not isinstance(k.zero_weight, bool):
             raise ModelError(f"kind {k.name}: zero_weight must be true or false")
         if k.zero_weight_note is not None and (
-                not isinstance(k.zero_weight_note, str) or not k.zero_weight_note.strip()
-                or k.zero_weight is not True):
-            raise ModelError(f"kind {k.name}: zero_weight_note needs zero_weight true and text")
+            not isinstance(k.zero_weight_note, str)
+            or not k.zero_weight_note.strip()
+            or k.zero_weight is not True
+        ):
+            raise ModelError(
+                f"kind {k.name}: zero_weight_note needs zero_weight true and text"
+            )
         for r in k.requires:
             if len(r) != 3:
-                raise ModelError(f"kind {k.name}: condition must be [entity, axis, value]")
+                raise ModelError(
+                    f"kind {k.name}: condition must be [entity, axis, value]"
+                )
             re_, ra, rv = r
             rent = model.entity(re_)
             rax = rent.axis(ra) if rent else None
@@ -416,7 +471,9 @@ def validate_model(model: Model) -> None:
                     raise ModelError(f"named slice {ns.name!r}: unknown {e}/{a}={val}")
             for prm, x in g.params:
                 if prm not in model.variant_params:
-                    raise ModelError(f"named slice {ns.name!r}: unknown variant parameter {prm}")
+                    raise ModelError(
+                        f"named slice {ns.name!r}: unknown variant parameter {prm}"
+                    )
                 if model.executor(x) is None:
                     raise ModelError(f"named slice {ns.name!r}: unknown executor {x}")
     _unique([v.code for v in model.variants], "variant code")
@@ -428,10 +485,15 @@ def validate_model(model: Model) -> None:
             if prm not in model.variant_params:
                 raise ModelError(f"variant {v.code}: unknown variant parameter {prm}")
             if model.executor(x) is None:
-                raise ModelError(f"variant {v.code}: parameter {prm}: unknown executor {x}")
+                raise ModelError(
+                    f"variant {v.code}: parameter {prm}: unknown executor {x}"
+                )
         if v.out_of_comparison is not None and (
-                not isinstance(v.out_of_comparison, str) or not v.out_of_comparison.strip()):
-            raise ModelError(f"variant {v.code}: out_of_comparison must be a reason text")
+            not isinstance(v.out_of_comparison, str) or not v.out_of_comparison.strip()
+        ):
+            raise ModelError(
+                f"variant {v.code}: out_of_comparison must be a reason text"
+            )
         for n in v.entities:
             if model.entity(n) is None:
                 raise ModelError(f"variant {v.code}: unknown entity {n}")
@@ -442,7 +504,9 @@ def validate_model(model: Model) -> None:
             for an, val in axes.items():
                 ax = ent.axis(an)
                 if ax is None or val not in ax.values:
-                    raise ModelError(f"variant {v.code}: initial: unknown {en}/{an}={val}")
+                    raise ModelError(
+                        f"variant {v.code}: initial: unknown {en}/{an}={val}"
+                    )
         for i, c in enumerate(v.calls, 1):
             where = f"variant {v.code}, call {i}"
             if model.kind(c.kind) is None:

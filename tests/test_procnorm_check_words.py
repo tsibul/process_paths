@@ -7,14 +7,13 @@ import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from PySide6.QtWidgets import QApplication, QLabel, QTableWidget
 
 from measure_twice import report
-from dataclasses import replace
-
 from measure_twice.calc import _missing
 from measure_twice.project import load_file
 from measure_twice.ui.pages import NormPage
@@ -37,8 +36,11 @@ def laundry():
 def _visible_texts(page) -> list[str]:
     out = [w.text() for w in page.findChildren(QLabel)]
     for t in page.findChildren(QTableWidget):
-        out += [t.horizontalHeaderItem(c).text() for c in range(t.columnCount())
-                if t.horizontalHeaderItem(c) is not None]
+        out += [
+            t.horizontalHeaderItem(c).text()
+            for c in range(t.columnCount())
+            if t.horizontalHeaderItem(c) is not None
+        ]
     return out
 
 
@@ -62,7 +64,8 @@ def test_assumptions_page_check_prices_and_sentence(app, laundry):
     assert "Check prices" in lines
     assert "Check price" in lines
     assert report.CHECK_PRICE_NOTE == (
-        "Check price is added to Risk left when a way does not do the check.")
+        "Check price is added to Risk left when a way does not do the check."
+    )
     assert report.CHECK_PRICE_NOTE in lines
     ys = {t.text: t.y for t in page.texts}
     assert ys[report.CHECK_PRICE_NOTE] > ys["Check price"]

@@ -10,8 +10,8 @@ from decimal import Decimal
 
 import pytest
 
-from measure_twice.calc import compare
 from measure_twice import edit
+from measure_twice.calc import compare
 from measure_twice.project import read_project
 
 # Made-up project; every word is written once in the dictionary and spelled unlike any other
@@ -130,9 +130,16 @@ def numbers(d: dict) -> list:
     project, remarks = read_project(d)
     assert remarks == [] and project is not None
     c = compare(project)
-    return [(r.code, r.reason, r.total, [r.labour[x] for x in c.executors],
-             [(s.index, s.reached, s.total, len(s.skips)) for s in r.slices])
-            for r in c.rows + c.excluded_rows]
+    return [
+        (
+            r.code,
+            r.reason,
+            r.total,
+            [r.labour[x] for x in c.executors],
+            [(s.index, s.reached, s.total, len(s.skips)) for s in r.slices],
+        )
+        for r in c.rows + c.excluded_rows
+    ]
 
 
 def test_base_is_complete_and_uses_inheritance():
@@ -149,8 +156,13 @@ CASES = [
     ("entity", "Box", "Crate", ["Box"]),
     ("axis", ("Order", "label"), "tag", ["label"]),
     ("axis", ("Order", "wrap"), "film", ["wrap"]),
-    ("axis", ("Box", "presence"), "exists", ["presence"]),   # the existence axis
-    ("value", ("Order", "wrap", "wrapped"), "covered", ["wrapped"]),  # inherited by Box/cover
+    ("axis", ("Box", "presence"), "exists", ["presence"]),  # the existence axis
+    (
+        "value",
+        ("Order", "wrap", "wrapped"),
+        "covered",
+        ["wrapped"],
+    ),  # inherited by Box/cover
     ("value", ("Order", "status", "packed"), "boxed", ["packed"]),
     ("value", ("Box", "presence", "none"), "missing", ["none"]),  # "does not exist"
     ("kind", "Pack", "Put in", ["Pack"]),
@@ -169,7 +181,7 @@ def test_rename_changes_every_place_and_keeps_the_result(what, old, new_name, go
     d = base()
     before = copy.deepcopy(d)
     new = ok(edit.rename(d, what, old, new_name))
-    assert d == before                               # the argument is not changed
+    assert d == before  # the argument is not changed
     words = strings(new)
     for w in gone:
         assert w not in words
@@ -178,14 +190,29 @@ def test_rename_changes_every_place_and_keeps_the_result(what, old, new_name, go
 
 
 def test_nine_kinds_are_covered():
-    assert {c[0] for c in CASES} == {"entity", "axis", "value", "kind", "executor", "instrument",
-                                     "scope", "variant_param", "named_slice"}
+    assert {c[0] for c in CASES} == {
+        "entity",
+        "axis",
+        "value",
+        "kind",
+        "executor",
+        "instrument",
+        "scope",
+        "variant_param",
+        "named_slice",
+    }
 
 
 def test_rename_keeps_order_of_dictionary_and_normalization():
     new = ok(edit.rename(base(), "kind", "Pack", "Put in"))
     assert list(new["normalization"]["kind_costs"]) == [
-        "Make box", "Put in", "Send", "Check label", "Wrap", "Inspect"]
+        "Make box",
+        "Put in",
+        "Send",
+        "Check label",
+        "Wrap",
+        "Inspect",
+    ]
     new = ok(edit.rename(base(), "named_slice", "Ready", "Packed up"))
     assert list(new["named_slices"]) == ["Packed up", "Done"]
     new = ok(edit.rename(base(), "entity", "Order", "Parcel"))
@@ -207,8 +234,12 @@ def test_rename_trims_spaces():
 TAKEN = [
     ("entity", "Order", "Box"),
     ("axis", ("Order", "label"), "status"),
-    ("axis", ("Order", "label"), "presence"),     # the existence axis name is taken
-    ("axis", ("Box", "presence"), "label"),       # an axis of another entity would turn existence
+    ("axis", ("Order", "label"), "presence"),  # the existence axis name is taken
+    (
+        "axis",
+        ("Box", "presence"),
+        "label",
+    ),  # an axis of another entity would turn existence
     ("value", ("Order", "status", "new"), "sent"),
     ("value", ("Order", "wrap", "wrapped"), "plain"),  # taken in the inheriting axis
     ("kind", "Pack", "Send"),
@@ -238,11 +269,21 @@ def test_empty_name_is_refused(what, old, empty):
     refused(edit.rename(base(), what, old, empty))
 
 
-@pytest.mark.parametrize("what, old", [
-    ("entity", "Nobody"), ("axis", ("Order", "colour")), ("value", ("Order", "status", "lost")),
-    ("kind", "Fly"), ("executor", "Nobody"), ("instrument", "Saw"), ("scope", "Half"),
-    ("variant_param", "Owner"), ("named_slice", "Never"), ("word", "Order"),
-])
+@pytest.mark.parametrize(
+    "what, old",
+    [
+        ("entity", "Nobody"),
+        ("axis", ("Order", "colour")),
+        ("value", ("Order", "status", "lost")),
+        ("kind", "Fly"),
+        ("executor", "Nobody"),
+        ("instrument", "Saw"),
+        ("scope", "Half"),
+        ("variant_param", "Owner"),
+        ("named_slice", "Never"),
+        ("word", "Order"),
+    ],
+)
 def test_unknown_word_is_refused(what, old):
     refused(edit.rename(base(), what, old, "Anything"))
 

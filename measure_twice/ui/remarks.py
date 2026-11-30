@@ -9,15 +9,24 @@ from pathlib import Path
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QPlainTextEdit, QPushButton, QVBoxLayout
+from PySide6.QtWidgets import (
+    QFrame,
+    QHBoxLayout,
+    QPlainTextEdit,
+    QPushButton,
+    QVBoxLayout,
+)
 
 from measure_twice import i18n
 from measure_twice.project import Remark
 from measure_twice.ui.tables import label, translate
 
-
-FILE_NOTE = QT_TRANSLATE_NOOP("RemarksPanel", "Nothing was stored. Fix the file and load it again.")
-NAME_NOTE = QT_TRANSLATE_NOOP("RemarksPanel", "Nothing was stored. Enter a name and try again.")
+FILE_NOTE = QT_TRANSLATE_NOOP(
+    "RemarksPanel", "Nothing was stored. Fix the file and load it again."
+)
+NAME_NOTE = QT_TRANSLATE_NOOP(
+    "RemarksPanel", "Nothing was stored. Enter a name and try again."
+)
 
 
 class RemarksPanel(QFrame):

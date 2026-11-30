@@ -9,10 +9,10 @@ from pathlib import Path
 
 import pytest
 
-from process_paths.engine import initial_slice, run_variant
 from measure_twice.calc import allowed_kinds, slice_at
 from measure_twice.edit import add_call
 from measure_twice.project import read_project
+from process_paths.engine import initial_slice, run_variant
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 CODES = ["А", "Б", "В"]
@@ -142,7 +142,13 @@ TEA = {
         {"name": "Pot", "axes": [{"name": "water", "values": ["cold", "hot"]}]},
     ],
     "kinds": [
-        {"name": "Wash", "entity": "Cup", "axis": "state", "from": "dirty", "to": "clean"},
+        {
+            "name": "Wash",
+            "entity": "Cup",
+            "axis": "state",
+            "from": "dirty",
+            "to": "clean",
+        },
         {"name": "Boil", "entity": "Pot", "axis": "water", "from": "cold", "to": "hot"},
     ],
     "executors": ["Host"],
@@ -150,7 +156,12 @@ TEA = {
     "scopes": ["All"],
     "batch_scope": "All",
     "variants": [
-        {"code": "T", "title": "Tea", "side": "own", "calls": [["Wash", "Host", "Hands", "All"]]},
+        {
+            "code": "T",
+            "title": "Tea",
+            "side": "own",
+            "calls": [["Wash", "Host", "Hands", "All"]],
+        },
         {"code": "E", "title": "Empty", "side": "own", "calls": []},
     ],
     "normalization": {

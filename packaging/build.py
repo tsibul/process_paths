@@ -161,7 +161,7 @@ def main() -> int:
         str(ROOT / "build" / "pyinstaller"),
         str(ROOT / "packaging" / f"{NAME}.spec"),
     ]
-    done = subprocess.run(command, env=env)
+    done = subprocess.run(command, env=env, check=False)
     if done.returncode != 0:
         return done.returncode
     folder = dist / NAME

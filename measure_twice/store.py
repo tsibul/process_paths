@@ -11,9 +11,10 @@ import re
 import sqlite3
 import sys
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
+from typing import Self
 
 from measure_twice.project import Project, read_project
 
@@ -96,7 +97,7 @@ def default_path() -> Path:
 
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 @dataclass
@@ -127,12 +128,18 @@ class Store:
         """
         self._db = sqlite3.connect(str(path))
         with self._db:
-            self._db.execute("CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT)")
-            self._db.execute("CREATE TABLE IF NOT EXISTS project(id INTEGER PRIMARY KEY, "
-                             "name TEXT NOT NULL, description TEXT NOT NULL, created TEXT NOT NULL, "
-                             "updated TEXT NOT NULL, data TEXT NOT NULL)")
-            self._db.execute("INSERT OR IGNORE INTO meta(key, value) VALUES('schema_version', ?)",
-                             (SCHEMA_VERSION,))
+            self._db.execute(
+                "CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT)"
+            )
+            self._db.execute(
+                "CREATE TABLE IF NOT EXISTS project(id INTEGER PRIMARY KEY, "
+                "name TEXT NOT NULL, description TEXT NOT NULL, created TEXT NOT NULL, "
+                "updated TEXT NOT NULL, data TEXT NOT NULL)"
+            )
+            self._db.execute(
+                "INSERT OR IGNORE INTO meta(key, value) VALUES('schema_version', ?)",
+                (SCHEMA_VERSION,),
+            )
 
     def _free_name(self, name: str, own_id: int | None = None) -> str:
         """The name itself when no other project has it, else ``"<name> (2)"``, ``(3)``, ...
@@ -145,8 +152,12 @@ class Store:
         :return: the first free name.
         :rtype: str
         """
-        taken = {row[0] for row in self._db.execute(
-            "SELECT name FROM project WHERE id IS NOT ?", (own_id,))}
+        taken = {
+            row[0]
+            for row in self._db.execute(
+                "SELECT name FROM project WHERE id IS NOT ?", (own_id,)
+            )
+        }
         match = re.fullmatch(r"(.*) \(\d+\)", name)
         if match and match.group(1) in taken:
             name = match.group(1)
@@ -171,7 +182,8 @@ class Store:
         with self._db:
             cur = self._db.execute(
                 "INSERT INTO project(name, description, created, updated, data) VALUES(?, ?, ?, ?, ?)",
-                (name, project.description, now, now, dumps(data)))
+                (name, project.description, now, now, dumps(data)),
+            )
         return int(cur.lastrowid)
 
     def replace(self, id: int, project: Project) -> None:
@@ -188,7 +200,8 @@ class Store:
         with self._db:
             cur = self._db.execute(
                 "UPDATE project SET name = ?, description = ?, updated = ?, data = ? WHERE id = ?",
-                (name, project.description, _now(), dumps(data), id))
+                (name, project.description, _now(), dumps(data), id),
+            )
         if cur.rowcount == 0:
             raise KeyError(id)
 
@@ -205,7 +218,8 @@ class Store:
         with self._db:
             cur = self._db.execute(
                 "UPDATE project SET name = ?, description = ?, updated = ?, data = ? WHERE id = ?",
-                (data["name"], data.get("description", ""), _now(), dumps(data), id))
+                (data["name"], data.get("description", ""), _now(), dumps(data), id),
+            )
         if cur.rowcount == 0:
             raise KeyError(id)
 
@@ -216,12 +230,17 @@ class Store:
         :rtype: list[ProjectInfo]
         """
         rows = self._db.execute(
-            "SELECT id, name, description, updated, data FROM project ORDER BY name, id").fetchall()
-        return [ProjectInfo(r[0], r[1], r[2], r[3], len(json.loads(r[4])["variants"]))
-                for r in rows]
+            "SELECT id, name, description, updated, data FROM project ORDER BY name, id"
+        ).fetchall()
+        return [
+            ProjectInfo(r[0], r[1], r[2], r[3], len(json.loads(r[4])["variants"]))
+            for r in rows
+        ]
 
     def _data_text(self, id: int) -> str:
-        row = self._db.execute("SELECT data FROM project WHERE id = ?", (id,)).fetchone()
+        row = self._db.execute(
+            "SELECT data FROM project WHERE id = ?", (id,)
+        ).fetchone()
         if row is None:
             raise KeyError(id)
         return row[0]
@@ -235,10 +254,13 @@ class Store:
         :rtype: Project
         :raises KeyError: no such id.
         """
-        project, remarks = read_project(json.loads(self._data_text(id), parse_float=Decimal),
-                                        strict=False)
+        project, remarks = read_project(
+            json.loads(self._data_text(id), parse_float=Decimal), strict=False
+        )
         if project is None:
-            raise ValueError("stored project is not valid: " + "; ".join(str(r) for r in remarks))
+            raise ValueError(
+                "stored project is not valid: " + "; ".join(str(r) for r in remarks)
+            )
         return project
 
     def text(self, id: int) -> str:
@@ -266,7 +288,8 @@ class Store:
         with self._db:
             cur = self._db.execute(
                 "INSERT INTO project(name, description, created, updated, data) VALUES(?, ?, ?, ?, ?)",
-                (data["name"], desc, now, now, dumps(data)))
+                (data["name"], desc, now, now, dumps(data)),
+            )
         return int(cur.lastrowid)
 
     def delete(self, id: int) -> None:
@@ -281,7 +304,7 @@ class Store:
         """Close the database."""
         self._db.close()
 
-    def __enter__(self) -> Store:
+    def __enter__(self) -> Self:
         return self
 
     def __exit__(self, *exc: object) -> None:

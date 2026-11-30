@@ -73,7 +73,10 @@ def test_window_has_one_field_load_cancel(win, opened):
     win.paste_action.trigger()
     dialog = opened["dialogs"][0]
     assert len(dialog.findChildren(QPlainTextEdit)) == 1
-    assert sorted(b.text() for b in dialog.findChildren(QPushButton)) == ["Cancel", "Load"]
+    assert sorted(b.text() for b in dialog.findChildren(QPushButton)) == [
+        "Cancel",
+        "Load",
+    ]
 
 
 def test_text_without_json_shows_remark_and_adds_nothing(win, store, opened):

@@ -103,6 +103,7 @@ def test_norm_cells(win, lang):
 
 def edit_role():
     from measure_twice.ui.pages import RAW
+
     return RAW
 
 
@@ -119,8 +120,12 @@ def test_compare_steps_view(win, lang):
     group = next(g for g in groups(compare(c._project)) if g.kind == "task")
     c.open_steps(group)
     view = c.steps_view
-    texts = [view.cell(n, code).labour.text() for code in view.codes()
-             for n in range(1, view.step_count() + 1) if view.cell(n, code) is not None]
+    texts = [
+        view.cell(n, code).labour.text()
+        for code in view.codes()
+        for n in range(1, view.step_count() + 1)
+        if view.cell(n, code) is not None
+    ]
     check(texts, lang)
 
 
@@ -153,7 +158,11 @@ def test_chart_axis_labels(lang):
         view = charts.labour
         view.resize(700, 400)
         view.grab()
-        texts = [i.toPlainText() for i in view.scene().items() if isinstance(i, QGraphicsTextItem)]
+        texts = [
+            i.toPlainText()
+            for i in view.scene().items()
+            if isinstance(i, QGraphicsTextItem)
+        ]
         check(texts, lang)
         assert {"1", "2"} <= set(texts)  # the step axis keeps whole numbers
     finally:
@@ -196,6 +205,7 @@ def test_csv_waiting_keeps_point(lang):
         kind["waiting"] = Decimal("1.5")
         kind["waiting_unit"] = "hours"
         d["normalization"]["kind_costs"].pop(kind["name"])
+
     rows = list(csv.reader(io.StringIO(export.csv_text(project(waiting), i18n.shown))))
     cells = [c for r in rows[1:] for c in r]
     assert any("1.5" in c for c in cells), cells

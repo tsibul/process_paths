@@ -80,8 +80,9 @@ def test_checked_compare_button_fits_bold_text(app, win):
     group = next(g for g in groups(compare(c._project)) if g.kind == "task")
     c.open_steps(group)
     settle(app)
-    button = next(b for b in c.steps_view.findChildren(type(c.steps_view.back))
-                  if b.isCheckable())
+    button = next(
+        b for b in c.steps_view.findChildren(type(c.steps_view.back)) if b.isCheckable()
+    )
     assert button.isChecked()
     bold = QFont(button.font())
     bold.setWeight(QFont.Weight.DemiBold)

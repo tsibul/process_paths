@@ -8,8 +8,15 @@ from __future__ import annotations
 from collections.abc import Callable, Sequence
 
 from PySide6.QtCharts import QChart, QChartView, QLegend, QLineSeries, QValueAxis
-from PySide6.QtCore import (QT_TRANSLATE_NOOP, QCoreApplication, QMargins, QRectF, QSizeF, Qt,
-                            Signal)
+from PySide6.QtCore import (
+    QT_TRANSLATE_NOOP,
+    QCoreApplication,
+    QMargins,
+    QRectF,
+    QSizeF,
+    Qt,
+    Signal,
+)
 from PySide6.QtGui import QColor, QFont, QFontMetricsF, QGuiApplication, QPainter, QPen
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
@@ -20,7 +27,9 @@ from measure_twice.ui import style
 
 HEIGHT = 260  # least height of a chart, pixels
 LEGEND_ITEM_MARGIN = 4  # Qt puts this margin above and below a legend entry, pixels
-LEGEND_PAD = 10  # room Qt leaves above the first legend entry and below the last, pixels
+LEGEND_PAD = (
+    10  # room Qt leaves above the first legend entry and below the last, pixels
+)
 
 LABOUR = "labour"
 LABOUR_WAITING = "labour_waiting"
@@ -59,7 +68,9 @@ def drawn(rows: Sequence[Row]) -> list[Row]:
 
 def points(project: Project, rows: Sequence[Row]) -> dict[str, list[Point]]:
     """The points of each line: point 0 (the initial slice), then the steps of the path."""
-    return {r.code: [start_point(project, r.code)] + series(project, r.code) for r in rows}
+    return {
+        r.code: [start_point(project, r.code)] + series(project, r.code) for r in rows
+    }
 
 
 def kinds(project: Project) -> list[str]:
@@ -69,8 +80,9 @@ def kinds(project: Project) -> list[str]:
     return [LABOUR, CHECKS]
 
 
-def chart(kind: str, project: Project, rows: Sequence[Row],
-          pts: dict[str, list[Point]]) -> QChartView:
+def chart(
+    kind: str, project: Project, rows: Sequence[Row], pts: dict[str, list[Point]]
+) -> QChartView:
     """One chart as the window shows it, with the lines of ``rows``.
 
     :param kind: :data:`LABOUR`, :data:`LABOUR_WAITING` or :data:`CHECKS`.
@@ -143,7 +155,7 @@ class ChartView(QChartView):
         QGuiApplication.clipboard().setImage(image)
         self.copied.emit(self.tr("Copied chart"))
 
-    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
+    def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
         self._place()
 
@@ -172,7 +184,10 @@ def _view(title: str, y_title: str) -> ChartView:
     chart.setLocale(i18n.locale())
     chart.setLocalizeNumbers(True)
     step = QCoreApplication.translate("LineCharts", "Step")
-    for title_, align, fmt in ((step, Qt.AlignBottom, "%.0f"), (y_title, Qt.AlignLeft, "%.6g")):
+    for title_, align, fmt in (
+        (step, Qt.AlignBottom, "%.0f"),
+        (y_title, Qt.AlignLeft, "%.6g"),
+    ):
         axis = QValueAxis()
         axis.setTitleText(title_)
         axis.setLabelFormat(fmt)
@@ -226,13 +241,23 @@ class LineCharts(QWidget):
         self._fill(self.labour, rows, pts, order, CHARTS[LABOUR][2])
         weighted = project is not None and LABOUR_WAITING in kinds(project)
         self.labour_waiting.setVisible(weighted)
-        self._fill(self.labour_waiting, rows if weighted else [], pts, order,
-                   CHARTS[LABOUR_WAITING][2])
+        self._fill(
+            self.labour_waiting,
+            rows if weighted else [],
+            pts,
+            order,
+            CHARTS[LABOUR_WAITING][2],
+        )
         self._fill(self.checks, rows, pts, order, CHARTS[CHECKS][2])
 
     @staticmethod
-    def _fill(view: QChartView, rows: Sequence[Row], pts: dict[str, list[Point]],
-              order: list[str], value: Callable[[Point], object]) -> None:
+    def _fill(
+        view: QChartView,
+        rows: Sequence[Row],
+        pts: dict[str, list[Point]],
+        order: list[str],
+        value: Callable[[Point], object],
+    ) -> None:
         view.copy_button.setEnabled(bool(rows))
         chart = view.chart()
         chart.removeAllSeries()

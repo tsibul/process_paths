@@ -18,7 +18,6 @@ from measure_twice.store import Store
 from measure_twice.ui import pages
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.pages import KindForm
-
 from tests.test_procnorm_waiting import data, project_of, with_weight
 
 WAITING_NOTE = "Waiting kinds have no labour cost and are not checks"
@@ -84,8 +83,11 @@ def _settle():
 
 # ---------- norm page ----------
 
+
 def test_norm_field_texts(win):
-    assert pages.WAITING_WEIGHT_LABEL == "Labour per hour of waiting (in your cost unit)"
+    assert (
+        pages.WAITING_WEIGHT_LABEL == "Labour per hour of waiting (in your cost unit)"
+    )
     assert pages.WAITING_WEIGHT_HINT == "0 = waiting is shown but not added to labour"
     text = win.norm.all_text()
     assert pages.WAITING_WEIGHT_LABEL in text
@@ -130,12 +132,14 @@ def test_waiting_kind_cost_not_editable(win):
 
 # ---------- kind form ----------
 
+
 def test_kind_form_has_waiting_field(forms):
     p = project_of(data())
     form = forms(p.model)
     assert form.waiting.text() == ""
-    assert [form.waiting_unit.itemText(i) for i in range(form.waiting_unit.count())] == [
-        "hours", "days"]
+    assert [
+        form.waiting_unit.itemText(i) for i in range(form.waiting_unit.count())
+    ] == ["hours", "days"]
     assert form.waiting_note.text() == WAITING_NOTE
     assert "waiting" not in form.structure()
 
@@ -180,12 +184,15 @@ def test_kind_form_edit_keeps_waiting(win, store):
     form.waiting.setText("4")
     form.submit_button.click()
     _settle()
-    k = next(x for x in store.get(win.current_id).data["kinds"] if x["name"] == "Settle")
+    k = next(
+        x for x in store.get(win.current_id).data["kinds"] if x["name"] == "Settle"
+    )
     assert k["waiting"] == 4
     assert k["waiting_unit"] == "hours"
 
 
 # ---------- comparison table and charts ----------
+
 
 def test_table_waiting_column(win):
     c = win.comparison
@@ -218,5 +225,8 @@ def test_charts_with_setting(weighted):
     pair = weighted.comparison.chart_pairs()[0]
     view = pair.charts.labour_waiting
     assert not view.isHidden()
-    lines = {s.name().split(" · ")[0]: [p.y() for p in s.points()] for s in view.chart().series()}
+    lines = {
+        s.name().split(" · ")[0]: [p.y() for p in s.points()]
+        for s in view.chart().series()
+    }
     assert lines["P1"] == [0, 2, 8, 12, 60, 61]
