@@ -29,7 +29,8 @@ as VATelse.
 - `ruff` (`uvx ruff@0.17.6`) is clean for the whole repository: `check` and `format --check`.
   Errors are fixed, not silenced by blanket ignores.
 - No duplicate code: look for a ready function before writing a new one; a repeated piece goes
-  to a common function. Before a merge, `jscpd` runs and the agent reads its report.
+  to a common function. Before a merge, `jscpd` (`npx jscpd@5.4.3`, config `.jscpd.json`) runs and the agent
+  reads its report.
 - Tests with `pytest` (`QT_QPA_PLATFORM=offscreen`).
 
 ## Interface style

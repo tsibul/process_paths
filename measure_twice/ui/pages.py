@@ -342,7 +342,36 @@ class _Words:
         return self.values.get((entity, axis), [])
 
 
-class ConditionRow(QWidget):
+class _EntityAxisLists:
+    """The entity and axis lists of a form, which fill the lists after them: the axes follow the
+    entity, the values follow the axis. The form has ``words``, ``entity`` and ``axis``, and says
+    in ``_values_changed`` what to do with the values of the chosen axis."""
+
+    words: _Words
+    entity: QComboBox
+    axis: QComboBox
+
+    def _link_lists(self) -> None:
+        """Fill the entity list and let the lists follow each other."""
+        _refill(self.entity, self.words.entities())
+        self._entity_changed()
+        self.entity.currentIndexChanged.connect(self._entity_changed)
+        self.axis.currentIndexChanged.connect(self._axis_changed)
+
+    def _entity_changed(self) -> None:
+        _refill(self.axis, self.words.axes_of(self.entity.currentText()))
+        self._axis_changed()
+
+    def _axis_changed(self) -> None:
+        self._values_changed(
+            self.words.values_of(self.entity.currentText(), self.axis.currentText())
+        )
+
+    def _values_changed(self, values: list[str]) -> None:
+        raise NotImplementedError
+
+
+class ConditionRow(_EntityAxisLists, QWidget):
     """A row of a kind's condition: entity, axis and value lists, and ``✕``. The axis list
     follows the entity, the value list follows the axis."""
 
@@ -365,24 +394,14 @@ class ConditionRow(QWidget):
         self.remove_button.clicked.connect(self.removed)
         lay.addWidget(self.remove_button)
         lay.addStretch(1)
-        _refill(self.entity, words.entities())
-        self._entity_changed()
-        self.entity.currentIndexChanged.connect(self._entity_changed)
-        self.axis.currentIndexChanged.connect(self._axis_changed)
+        self._link_lists()
         if triple is not None:
             entity, axis, value = triple
             _choose(self.entity, entity)
             _choose(self.axis, axis)
             _choose(self.value, value)
 
-    def _entity_changed(self) -> None:
-        _refill(self.axis, self.words.axes_of(self.entity.currentText()))
-        self._axis_changed()
-
-    def _axis_changed(self) -> None:
-        values = self.words.values_of(
-            self.entity.currentText(), self.axis.currentText()
-        )
+    def _values_changed(self, values: list[str]) -> None:
         _refill(self.value, values)
 
     def values(self) -> tuple[str, str, str]:
@@ -394,7 +413,64 @@ class ConditionRow(QWidget):
         )
 
 
-class KindForm(QFrame):
+class _AddForm(QFrame):
+    """What the forms of a kind and of a named slice share: the signals, the grid with the name
+    field, the ``Add`` or ``Apply`` and ``Cancel`` buttons, Esc cancels."""
+
+    submitted = Signal()
+    cancelled = Signal()
+    resized = Signal()
+
+    @staticmethod
+    def _line(widgets: list[QWidget]) -> QHBoxLayout:
+        """Widgets side by side, left-aligned."""
+        lay = QHBoxLayout()
+        lay.setContentsMargins(0, 0, 0, 0)
+        lay.setSpacing(8)
+        for w in widgets:
+            lay.addWidget(w)
+        lay.addStretch(1)
+        return lay
+
+    def _start_grid(self, placeholder: str) -> QGridLayout:
+        """The grid of the form with the name field in its first row."""
+        grid = QGridLayout(self)
+        grid.setContentsMargins(12, 10, 12, 10)
+        grid.setHorizontalSpacing(10)
+        grid.setVerticalSpacing(6)
+        grid.setColumnStretch(1, 1)
+        self.name = QLineEdit()
+        self.name.setObjectName("addField")
+        self.name.setPlaceholderText(placeholder)
+        self.name.setMinimumWidth(150)
+        self.name.returnPressed.connect(self.submitted)
+        grid.addWidget(_form_label(self.tr("Name")), 0, 0)
+        grid.addLayout(self._line([self.name]), 0, 1)
+        return grid
+
+    def _add_buttons(self, grid: QGridLayout, row: int) -> None:
+        """``Add`` (a new item) or ``Apply`` and ``Cancel`` in the row of the grid."""
+        self.submit_button = QPushButton(
+            self.tr("Add") if self.adding else self.tr("Apply")
+        )
+        self.submit_button.setObjectName("small")
+        self.submit_button.setProperty("primary", True)
+        self.submit_button.clicked.connect(self.submitted)
+        self.cancel_button = QPushButton(self.tr("Cancel"))
+        self.cancel_button.setObjectName("small")
+        self.cancel_button.clicked.connect(self.cancelled)
+        buttons = self._line([self.submit_button, self.cancel_button])
+        grid.addLayout(buttons, row, 0, 1, 2)
+
+    def keyPressEvent(self, event) -> None:
+        if event.key() == Qt.Key.Key_Escape:
+            self.cancelled.emit()
+            event.accept()
+            return
+        super().keyPressEvent(event)
+
+
+class KindForm(_EntityAxisLists, _AddForm):
     """The form of a transition kind: name; entity, axis, "from" and "to" lists, each filled by
     the one before; condition rows; ``Check``; ``Zero weight`` with its note; ``Waiting`` (a
     number and a unit; when set, ``Check`` and ``Zero weight`` are not offered); ``Add`` (a new
@@ -406,10 +482,6 @@ class KindForm(QFrame):
     :param waiting: ``(waiting, unit)`` of the kind to change; ``None`` when it is not waiting.
     """
 
-    submitted = Signal()
-    cancelled = Signal()
-    resized = Signal()
-
     def __init__(
         self, model, kind=None, waiting: tuple[Decimal, str] | None = None
     ) -> None:
@@ -418,19 +490,7 @@ class KindForm(QFrame):
         self.words = _Words(model)
         self.adding = kind is None
         self._rows: list[ConditionRow] = []
-        grid = QGridLayout(self)
-        grid.setContentsMargins(12, 10, 12, 10)
-        grid.setHorizontalSpacing(10)
-        grid.setVerticalSpacing(6)
-        grid.setColumnStretch(1, 1)
-
-        self.name = QLineEdit()
-        self.name.setObjectName("addField")
-        self.name.setPlaceholderText(self.tr("kind name"))
-        self.name.setMinimumWidth(150)
-        self.name.returnPressed.connect(self.submitted)
-        grid.addWidget(_form_label(self.tr("Name")), 0, 0)
-        grid.addLayout(self._line([self.name]), 0, 1)
+        grid = self._start_grid(self.tr("kind name"))
 
         self.entity = _pick(150)
         self.axis = _pick(150)
@@ -486,21 +546,9 @@ class KindForm(QFrame):
         grid.addWidget(self.waiting_note, 8, 1)
         self.waiting.textChanged.connect(self._waiting_changed)
 
-        self.submit_button = QPushButton(
-            self.tr("Add") if self.adding else self.tr("Apply")
-        )
-        self.submit_button.setObjectName("small")
-        self.submit_button.setProperty("primary", True)
-        self.submit_button.clicked.connect(self.submitted)
-        self.cancel_button = QPushButton(self.tr("Cancel"))
-        self.cancel_button.setObjectName("small")
-        self.cancel_button.clicked.connect(self.cancelled)
-        grid.addLayout(self._line([self.submit_button, self.cancel_button]), 9, 0, 1, 2)
+        self._add_buttons(grid, 9)
 
-        _refill(self.entity, self.words.entities())
-        self._entity_changed()
-        self.entity.currentIndexChanged.connect(self._entity_changed)
-        self.axis.currentIndexChanged.connect(self._axis_changed)
+        self._link_lists()
         if kind is not None:
             self._fill(kind)
         if waiting is not None:
@@ -512,17 +560,6 @@ class KindForm(QFrame):
 
     def _unit_names(self) -> dict[str, str]:
         return {"hours": self.tr("hours"), "days": self.tr("days")}
-
-    @staticmethod
-    def _line(widgets: list[QWidget]) -> QHBoxLayout:
-        """Widgets side by side, left-aligned."""
-        lay = QHBoxLayout()
-        lay.setContentsMargins(0, 0, 0, 0)
-        lay.setSpacing(8)
-        for w in widgets:
-            lay.addWidget(w)
-        lay.addStretch(1)
-        return lay
 
     def _fill(self, kind) -> None:
         """Show a kind of the dictionary; its name cannot be changed here."""
@@ -541,14 +578,7 @@ class KindForm(QFrame):
         self.zero_weight.setChecked(bool(kind.zero_weight))
         self.note.setText(kind.zero_weight_note or "")
 
-    def _entity_changed(self) -> None:
-        _refill(self.axis, self.words.axes_of(self.entity.currentText()))
-        self._axis_changed()
-
-    def _axis_changed(self) -> None:
-        values = self.words.values_of(
-            self.entity.currentText(), self.axis.currentText()
-        )
+    def _values_changed(self, values: list[str]) -> None:
         _refill(self.source, values)
         _refill(self.target, values)
         if len(values) > 1:
@@ -593,13 +623,6 @@ class KindForm(QFrame):
     def conditions(self) -> list[ConditionRow]:
         """The condition rows, top to bottom."""
         return list(self._rows)
-
-    def keyPressEvent(self, event) -> None:
-        if event.key() == Qt.Key.Key_Escape:
-            self.cancelled.emit()
-            event.accept()
-            return
-        super().keyPressEvent(event)
 
     def structure(self) -> dict:
         """Everything but the name, in the shape ``edit.add_kind`` takes; the note only with
@@ -800,7 +823,7 @@ class SliceGroupBox(QWidget):
         return list(self._rows)
 
 
-class SliceForm(QFrame):
+class SliceForm(_AddForm):
     """The form of a named slice: name; groups "or", each with rows "and"; ``+ Add group``;
     ``Add`` (a new slice) or ``Apply`` (a changed slice) and ``Cancel``. A new slice starts with
     one group of one row. Enter in the name submits, Esc cancels; ``resized`` is emitted when a
@@ -810,29 +833,13 @@ class SliceForm(QFrame):
     :param named: the named slice to change; ``None`` for a new slice.
     """
 
-    submitted = Signal()
-    cancelled = Signal()
-    resized = Signal()
-
     def __init__(self, model, named=None) -> None:
         super().__init__()
         self.setObjectName("sliceForm")
         self.words = _SliceWords(model)
         self.adding = named is None
         self._boxes: list[SliceGroupBox] = []
-        grid = QGridLayout(self)
-        grid.setContentsMargins(12, 10, 12, 10)
-        grid.setHorizontalSpacing(10)
-        grid.setVerticalSpacing(6)
-        grid.setColumnStretch(1, 1)
-
-        self.name = QLineEdit()
-        self.name.setObjectName("addField")
-        self.name.setPlaceholderText(self.tr("slice name"))
-        self.name.setMinimumWidth(150)
-        self.name.returnPressed.connect(self.submitted)
-        grid.addWidget(_form_label(self.tr("Name")), 0, 0)
-        grid.addLayout(KindForm._line([self.name]), 0, 1)
+        grid = self._start_grid(self.tr("slice name"))
 
         self.group_box = QVBoxLayout()
         self.group_box.setContentsMargins(0, 0, 0, 0)
@@ -846,17 +853,7 @@ class SliceForm(QFrame):
         self.row_note = label(translate("DictionaryPage", ROW_NOTE), "note")
         grid.addWidget(self.row_note, 3, 0, 1, 2)
 
-        self.submit_button = QPushButton(
-            self.tr("Add") if self.adding else self.tr("Apply")
-        )
-        self.submit_button.setObjectName("small")
-        self.submit_button.setProperty("primary", True)
-        self.submit_button.clicked.connect(self.submitted)
-        self.cancel_button = QPushButton(self.tr("Cancel"))
-        self.cancel_button.setObjectName("small")
-        self.cancel_button.clicked.connect(self.cancelled)
-        buttons = KindForm._line([self.submit_button, self.cancel_button])
-        grid.addLayout(buttons, 4, 0, 1, 2)
+        self._add_buttons(grid, 4)
 
         if named is None:
             self._add_group([None])
@@ -904,13 +901,6 @@ class SliceForm(QFrame):
     def groups(self) -> list[list[tuple[str, ...]]]:
         """The groups in the shape ``edit.add_slice`` takes: a list of rows each."""
         return [[row.values() for row in box.rows()] for box in self._boxes]
-
-    def keyPressEvent(self, event) -> None:
-        if event.key() == Qt.Key.Key_Escape:
-            self.cancelled.emit()
-            event.accept()
-            return
-        super().keyPressEvent(event)
 
 
 class FormCell(QWidget):

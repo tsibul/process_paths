@@ -162,6 +162,21 @@ def _variant(new: dict, code: str) -> dict | None:
     return next((v for v in new["variants"] if v["code"] == code), None)
 
 
+def _open_variant(data: dict, code: str) -> tuple[str, dict, dict | None, tuple | None]:
+    """Copy the data and find the variant in the copy.
+
+    :return: ``(where, new data, variant, refusal)``; the refusal is the result of the edit when
+        there is no such variant, else ``None``.
+    """
+    where = VARIANT.format(code=code)
+    new = copy.deepcopy(data)
+    v = _variant(new, code)
+    if v is None:
+        remark = Remark(where, QT_TRANSLATE_NOOP("Edit", "no such variant"))
+        return where, new, None, (None, [remark])
+    return where, new, v, None
+
+
 def _checked(new: dict) -> tuple[dict | None, list[Remark]]:
     project, remarks = read_project(new, strict=False)
     if project is None:
@@ -200,11 +215,9 @@ def add_call(
     :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
-    where = VARIANT.format(code=code)
-    new = copy.deepcopy(data)
-    v = _variant(new, code)
-    if v is None:
-        return None, [Remark(where, QT_TRANSLATE_NOOP("Edit", "no such variant"))]
+    where, new, v, missing = _open_variant(data, code)
+    if missing:
+        return missing
     n = len(v["calls"])
     if not isinstance(after, int) or not 0 <= after <= n:
         return None, [
@@ -256,11 +269,9 @@ def remove_call(data: dict, code: str, number: int) -> tuple[dict | None, list[R
 
     :param number: 1-based number of the transition.
     """
-    where = VARIANT.format(code=code)
-    new = copy.deepcopy(data)
-    v = _variant(new, code)
-    if v is None:
-        return None, [Remark(where, QT_TRANSLATE_NOOP("Edit", "no such variant"))]
+    where, new, v, missing = _open_variant(data, code)
+    if missing:
+        return missing
     if not isinstance(number, int) or not 1 <= number <= len(v["calls"]):
         return None, [
             Remark(
@@ -287,11 +298,9 @@ def move_call(
 
     :param number: 1-based number of the transition.
     """
-    where = VARIANT.format(code=code)
-    new = copy.deepcopy(data)
-    v = _variant(new, code)
-    if v is None:
-        return None, [Remark(where, QT_TRANSLATE_NOOP("Edit", "no such variant"))]
+    where, new, v, missing = _open_variant(data, code)
+    if missing:
+        return missing
     calls = v["calls"]
     if not isinstance(number, int) or not 1 <= number <= len(calls):
         return None, [
@@ -336,11 +345,9 @@ def copy_code(code: str) -> str:
 def copy_variant(data: dict, code: str) -> tuple[dict | None, list[Remark]]:
     """Copy a variant under the code ``<code> (copy)``, right after the original; all else is kept
     (title, side, task, calls, steps). A copy whose code is taken is refused."""
-    where = VARIANT.format(code=code)
-    new = copy.deepcopy(data)
-    v = _variant(new, code)
-    if v is None:
-        return None, [Remark(where, QT_TRANSLATE_NOOP("Edit", "no such variant"))]
+    where, new, v, missing = _open_variant(data, code)
+    if missing:
+        return missing
     name = copy_code(code)
     if _variant(new, name) is not None:
         return None, [
@@ -359,11 +366,9 @@ def copy_variant(data: dict, code: str) -> tuple[dict | None, list[Remark]]:
 
 def delete_variant(data: dict, code: str) -> tuple[dict | None, list[Remark]]:
     """Delete a variant."""
-    new = copy.deepcopy(data)
-    v = _variant(new, code)
-    if v is None:
-        where = VARIANT.format(code=code)
-        return None, [Remark(where, QT_TRANSLATE_NOOP("Edit", "no such variant"))]
+    _where, new, v, missing = _open_variant(data, code)
+    if missing:
+        return missing
     new["variants"].remove(v)
     return _checked(new)
 
@@ -372,11 +377,9 @@ def rename_variant(
     data: dict, code: str, new_code: str, title: str
 ) -> tuple[dict | None, list[Remark]]:
     """Change the code and the title of a variant. Empty text and a taken code are refused."""
-    where = VARIANT.format(code=code)
-    new = copy.deepcopy(data)
-    v = _variant(new, code)
-    if v is None:
-        return None, [Remark(where, QT_TRANSLATE_NOOP("Edit", "no such variant"))]
+    where, new, v, missing = _open_variant(data, code)
+    if missing:
+        return missing
     new_code, title = new_code.strip(), title.strip()
     if not new_code or not title:
         return None, [
@@ -453,6 +456,20 @@ def _set_header(new: dict, v: dict, fields: dict) -> str | None:
     return None
 
 
+_HEADER_FIELDS = ("side", "task", "params", "entities", "initial", "out_of_comparison")
+
+
+def _apply_header(new: dict, v: dict, where: str, values: tuple) -> tuple | None:
+    """Write the header values, in the order of ``_HEADER_FIELDS``, into the variant ``v``.
+
+    :return: the result of the edit when a field is refused, else ``None``.
+    """
+    reason = _set_header(new, v, dict(zip(_HEADER_FIELDS, values, strict=True)))
+    if reason:
+        return None, [Remark(where, reason)]
+    return None
+
+
 def add_variant(
     data: dict,
     code: str,
@@ -503,17 +520,11 @@ def add_variant(
             )
         ]
     v = {"code": code, "title": title}
-    fields = {
-        "side": side,
-        "task": task,
-        "params": params,
-        "entities": entities,
-        "initial": initial,
-        "out_of_comparison": out_of_comparison,
-    }
-    reason = _set_header(new, v, fields)
-    if reason:
-        return None, [Remark(where, reason)]
+    refused = _apply_header(
+        new, v, where, (side, task, params, entities, initial, out_of_comparison)
+    )
+    if refused:
+        return refused
     v["calls"] = []
     new["variants"].append(v)
     return _checked(new)
@@ -541,22 +552,14 @@ def set_variant(
         is refused as in :func:`add_variant`.
     :rtype: tuple[dict | None, list[Remark]]
     """
-    where = VARIANT.format(code=code)
-    new = copy.deepcopy(data)
-    v = _variant(new, code)
-    if v is None:
-        return None, [Remark(where, QT_TRANSLATE_NOOP("Edit", "no such variant"))]
-    fields = {
-        "side": side,
-        "task": task,
-        "params": params,
-        "entities": entities,
-        "initial": initial,
-        "out_of_comparison": out_of_comparison,
-    }
-    reason = _set_header(new, v, fields)
-    if reason:
-        return None, [Remark(where, reason)]
+    where, new, v, missing = _open_variant(data, code)
+    if missing:
+        return missing
+    refused = _apply_header(
+        new, v, where, (side, task, params, entities, initial, out_of_comparison)
+    )
+    if refused:
+        return refused
     return _checked(new)
 
 
@@ -1104,8 +1107,7 @@ def usages(data: dict, what: str, old: str | tuple[str, ...]) -> list[str]:
     number is not a place. An unknown word, or a name of a wrong shape, has none.
 
     :param data: the parsed project file; not changed.
-    :param what: one of :data:`WORDS`.
-    :param old: the name; ``(entity, axis)`` for an axis, ``(entity, axis, value)`` for a value.
+    :param what, old: the word, as in :func:`rename`.
     :return: the places, in the order of variants, kinds, slices.
     :rtype: list[str]
     """
@@ -1141,7 +1143,7 @@ def delete(
 
     :param data: the parsed project file; not changed.
     :param what: one of :data:`WORDS`.
-    :param old: the name; ``(entity, axis)`` for an axis, ``(entity, axis, value)`` for a value.
+    :param old: the word to delete, in the shape of :func:`rename`.
     :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
