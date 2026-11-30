@@ -284,6 +284,29 @@ def _parse_named_slices(data: object) -> list[NamedSlice]:
     return result
 
 
+def build_entities(data: dict) -> list[Entity]:
+    """Build the entities with their axes from parsed JSON.
+
+    :param data: parsed JSON with the key ``entities``.
+    :return: the entities, in the order of the file.
+    :rtype: list[Entity]
+    """
+    return [
+        Entity(
+            e["name"],
+            tuple(
+                Axis(
+                    a["name"],
+                    tuple(a["values"]),
+                    tuple(tuple(s) for s in a.get("inherit", [])),
+                )
+                for a in e["axes"]
+            ),
+        )
+        for e in data["entities"]
+    ]
+
+
 def parse_model(data: dict) -> Model:
     """Build a model from parsed JSON and validate it.
 
@@ -293,20 +316,7 @@ def parse_model(data: dict) -> Model:
     """
     try:
         ex = data["existence_axis"]
-        entities = [
-            Entity(
-                e["name"],
-                tuple(
-                    Axis(
-                        a["name"],
-                        tuple(a["values"]),
-                        tuple(tuple(s) for s in a.get("inherit", [])),
-                    )
-                    for a in e["axes"]
-                ),
-            )
-            for e in data["entities"]
-        ]
+        entities = build_entities(data)
         kinds = [
             Kind(
                 k["name"],
