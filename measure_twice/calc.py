@@ -9,7 +9,7 @@ from dataclasses import dataclass, field, replace
 from decimal import ROUND_HALF_UP, Decimal
 
 from measure_twice.message import QT_TRANSLATE_NOOP, Number, joined
-from measure_twice.project import FINAL, WAITING_UNITS, Project, check_axes
+from measure_twice.project import FINAL, WAITING_UNITS, Project
 from process_paths.engine import (
     Slice,
     TransitionError,
@@ -19,7 +19,7 @@ from process_paths.engine import (
     variant_entities,
 )
 from process_paths.model import Call, Variant
-from process_paths.norm import find_slice, skipped_axes, task_axes
+from process_paths.norm import check_axes, find_slice, skipped_axes, task_axes
 
 ZERO = Decimal(0)
 DASH = "—"
