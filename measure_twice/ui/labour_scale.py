@@ -24,7 +24,7 @@ from PySide6.QtCore import (
     QSize,
     Qt,
 )
-from PySide6.QtGui import QColor, QFont, QFontMetrics, QPainter, QPen, QStaticText
+from PySide6.QtGui import QColor, QFontMetrics, QPainter, QPen, QStaticText
 from PySide6.QtWidgets import QSizePolicy, QToolTip, QWidget
 
 from measure_twice import i18n
@@ -149,13 +149,6 @@ def _row(project: Project, r: Row, colors: dict[str, tuple[str, str]]) -> ScaleR
     return out
 
 
-def _font(px: int, bold: bool = False) -> QFont:
-    f = style.base_font()
-    f.setPixelSize(px)
-    f.setBold(bold)
-    return f
-
-
 class LabourScale(QWidget):
     """Labour scale of a group: rows are the given variants in the given order.
 
@@ -256,7 +249,7 @@ class LabourScale(QWidget):
 
     def _legend_layout(self, width: int) -> tuple[list[tuple[float, float, int]], int]:
         """Positions of the legend items and of the end note; the legend height."""
-        fm = QFontMetrics(_font(13))
+        fm = QFontMetrics(style.font(13))
         x, y, out = 0.0, 0.0, []
         for k, (_, text, _c) in enumerate(self._legend):
             w = 21 + fm.horizontalAdvance(text)
@@ -317,7 +310,7 @@ class LabourScale(QWidget):
 
     def _paint_axis(self, p: QPainter) -> None:
         body = self._body_h()
-        p.setFont(_font(11))
+        p.setFont(style.font(11))
         for t, text in zip(self._ticks, self.tick_texts()):
             x = self.x_of(t)
             p.setPen(QPen(QColor(style.BORDER), 1))
@@ -344,7 +337,7 @@ class LabourScale(QWidget):
             p.fillRect(QRectF(0, top, 3, ROW_H), QColor(style.ACCENT_FG))
         # labels
         p.setPen(QColor(style.TEXT))
-        p.setFont(_font(14))
+        p.setFont(style.font(14))
         head = QStaticText(f"<b>{html.escape(r.code)}</b> {html.escape(r.title)}")
         head.setTextFormat(Qt.TextFormat.RichText)
         head.setTextWidth(LABEL_W - 24)
@@ -355,11 +348,11 @@ class LabourScale(QWidget):
             f'<span style="color:{style.TEXT2}">{html.escape(word)}</span>'
         )
         side.setTextFormat(Qt.TextFormat.RichText)
-        p.setFont(_font(13))
+        p.setFont(style.font(13))
         p.drawStaticText(QPointF(12, top + 8 + head.size().height()), side)
         # segments
         seg_y = top + SEG_TOP
-        p.setFont(_font(11))
+        p.setFont(style.font(11))
         fm = p.fontMetrics()
         for s in r.segments:
             x0, x1 = self.x_of(s.start), self.x_of(s.end)
@@ -381,7 +374,7 @@ class LabourScale(QWidget):
                 p.drawRoundedRect(QRectF(x0, top + STRIP_TOP, x1 - x0, STRIP_H), 3, 3)
         p.setBrush(Qt.BrushStyle.NoBrush)
         # checks
-        p.setFont(_font(12, True))
+        p.setFont(style.font(12, True))
         p.setPen(QColor(style.TEXT))
         for c in r.checks:
             x = self.x_of(c.at)
@@ -391,7 +384,7 @@ class LabourScale(QWidget):
                 CHECK,
             )
         # slice dashes
-        p.setFont(_font(11))
+        p.setFont(style.font(11))
         nfm = p.fontMetrics()
         for m in r.slices:
             x = self.x_of(m.at)
@@ -430,7 +423,7 @@ class LabourScale(QWidget):
         y0 = self._body_h() + 12
         x0 = 2.0
         items, _ = self._legend_layout(self.width() - 4)
-        p.setFont(_font(13))
+        p.setFont(style.font(13))
         for x, y, k in items:
             bx, by = x0 + x, y0 + y
             if k < 0:

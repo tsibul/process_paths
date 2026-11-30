@@ -169,10 +169,7 @@ def _view(title: str, y_title: str) -> ChartView:
     """An empty chart with integer step axis and a value axis."""
     chart = QChart()
     chart.setTitle(title)
-    font = style.base_font()
-    font.setPixelSize(15)
-    font.setBold(True)
-    chart.setTitleFont(font)
+    chart.setTitleFont(style.font(15, bold=True))
     chart.setTitleBrush(QColor(style.TEXT))
     chart.setBackgroundBrush(QColor(style.BG))
     chart.setMargins(QMargins(4, 4, 4, 4))

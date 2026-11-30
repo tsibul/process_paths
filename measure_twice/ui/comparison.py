@@ -125,13 +125,6 @@ def _step_headers() -> list[str]:
     ]
 
 
-def _head_font() -> QFont:
-    f = style.base_font()
-    f.setPixelSize(13)
-    f.setBold(True)
-    return f
-
-
 def _task_title(group: Group) -> str:
     """``Task: <task>`` over a group."""
     return translate("ComparisonPage", "Task: {task}").format(task=group.task)
@@ -703,7 +696,7 @@ class GroupTree(QTreeWidget):
         Title is never narrower than its content: it takes the spare width, and when there is
         none the tree scrolls sideways (a stretched section would shrink to its header).
         """
-        fm = QFontMetrics(_head_font())
+        fm = QFontMetrics(style.font(13, True))
         extra = 16 + 16
         hh = self.header()
         hh.setStretchLastSection(False)
@@ -913,7 +906,7 @@ class ComparisonPage(Page):
         if not cmp:
             labour_shown = []
         skips_shown = [(self.tr("Risk left"), n) for n in shown_names]
-        fm = QFontMetrics(_head_font())
+        fm = QFontMetrics(style.font(13, True))
 
         def two_lines(a: str, b: str) -> str:
             return f"{a}\n{fm.elidedText(b, Qt.TextElideMode.ElideRight, HEAD_LINE)}"

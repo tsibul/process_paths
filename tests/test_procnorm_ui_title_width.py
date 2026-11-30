@@ -20,8 +20,9 @@ from PySide6.QtWidgets import QApplication
 
 from measure_twice import i18n
 from measure_twice.store import Store
+from measure_twice.ui import style
 from measure_twice.ui.app import MainWindow
-from measure_twice.ui.comparison import PAD_X, _head_font
+from measure_twice.ui.comparison import PAD_X
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 LONG_TITLE = (
@@ -87,7 +88,9 @@ def test_title_column_fits_the_titles(win, lang):
 
 def test_title_column_fits_its_header(win, lang):
     tree = win.comparison.tree
-    head = QFontMetrics(_head_font()).horizontalAdvance(tree.headerItem().text(1))
+    head = QFontMetrics(style.font(13, True)).horizontalAdvance(
+        tree.headerItem().text(1)
+    )
     assert tree.columnWidth(1) >= head + 2 * PAD_X
 
 
