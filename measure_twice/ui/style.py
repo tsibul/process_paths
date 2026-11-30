@@ -12,6 +12,7 @@ copy made at import.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -19,6 +20,8 @@ from pathlib import Path
 from PySide6.QtCore import QCoreApplication, QSettings, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPalette
 from PySide6.QtWidgets import QToolTip
+
+log = logging.getLogger(__name__)
 
 # The light set: the palette of the mockup of version 1.
 LIGHT = {
@@ -152,6 +155,7 @@ THEMES = ("system", "light", "dark")
 SYSTEM = "system"
 
 _dark = False
+_font_loaded = False
 _system: QPalette | None = None  # the palette of the system, as it was before ours
 _ours: QPalette | None = None  # the palette this module gave the application
 
@@ -167,9 +171,13 @@ use(False)
 
 
 def load_font() -> None:
-    """Make Inter known to Qt; the file is always with the program."""
-    if FONT_FAMILY not in QFontDatabase.families():
-        QFontDatabase.addApplicationFont(str(FONT_FILE))
+    """Make Inter known to Qt, once; a missing file is written to the log."""
+    global _font_loaded
+    if _font_loaded:
+        return
+    _font_loaded = True
+    if QFontDatabase.addApplicationFont(str(FONT_FILE)) < 0:
+        log.warning("The font file %s is not loaded; Qt takes a system font", FONT_FILE)
 
 
 def base_font() -> QFont:

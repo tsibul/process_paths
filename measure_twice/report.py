@@ -555,42 +555,41 @@ def pages(
 
 
 def _draw(painter: QPainter, page: Page) -> None:
-    pen = QPen(QColor(style.TEXT2))
-    pen.setWidthF(RULE_WIDTH)
-    painter.setPen(pen)
-    for r in page.rules:
-        painter.drawLine(r.x1, r.y, r.x2, r.y)
-    for t in page.texts:
-        painter.setPen(QColor(style.TEXT2 if t.grey else style.TEXT))
-        painter.setFont(font(t.size, t.bold))
-        box = QRectF(t.x, t.y, t.width, t.height)
-        painter.drawText(
-            box, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, t.text
-        )
-    for c in page.charts:
-        painter.save()
-        _draw_chart(painter, c)
-        painter.restore()
+    # Paper is white: the light set of colours, whatever theme the window shows.
+    with style.light():
+        pen = QPen(QColor(style.TEXT2))
+        pen.setWidthF(RULE_WIDTH)
+        painter.setPen(pen)
+        for r in page.rules:
+            painter.drawLine(r.x1, r.y, r.x2, r.y)
+        for t in page.texts:
+            painter.setPen(QColor(style.TEXT2 if t.grey else style.TEXT))
+            painter.setFont(font(t.size, t.bold))
+            box = QRectF(t.x, t.y, t.width, t.height)
+            painter.drawText(
+                box, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, t.text
+            )
+        for c in page.charts:
+            painter.save()
+            _draw_chart(painter, c)
+            painter.restore()
 
 
 def _draw_chart(painter: QPainter, c: Chart) -> None:
     """A chart painted by the code of the window, scaled from its size to its box.
 
-    The paper is white: the chart takes the light colours whatever theme the window shows.
+    :func:`_draw` holds the light colours, since the paper is white.
     """
     w, h = c.size
-    with style.light():
-        if c.kind == SCALE:
-            scale = LabourScale(c.project, c.rows)
-            scale.resize(w, h)
-            painter.translate(c.x, c.y)
-            painter.scale(c.width / w, c.height / h)
-            scale.paint(painter)
-            return
-        view = line_charts.chart(c.kind, c.project, c.rows, c.points)
-        line_charts.render(
-            view, painter, QRectF(c.x, c.y, c.width, c.height), QSizeF(w, h)
-        )
+    if c.kind == SCALE:
+        scale = LabourScale(c.project, c.rows)
+        scale.resize(w, h)
+        painter.translate(c.x, c.y)
+        painter.scale(c.width / w, c.height / h)
+        scale.paint(painter)
+        return
+    view = line_charts.chart(c.kind, c.project, c.rows, c.points)
+    line_charts.render(view, painter, QRectF(c.x, c.y, c.width, c.height), QSizeF(w, h))
 
 
 def draw(laid: list[Page], path: Path, title: str = "") -> None:

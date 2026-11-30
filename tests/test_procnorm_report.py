@@ -18,6 +18,7 @@ from measure_twice import report
 from measure_twice.calc import compare
 from measure_twice.export import _header
 from measure_twice.project import load_file, read_project
+from measure_twice.ui import style
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 STAGES = 22
@@ -258,3 +259,25 @@ def test_step_heading_above_its_actions(app, laundry):
 def test_no_headings_without_steps(app, big):
     for page in report.pages(big, chosen=["steps"]):
         assert not [t for t in page.texts if t.grey]
+
+
+def test_pdf_is_drawn_with_the_light_colours_in_the_dark_theme(
+    app, laundry, tmp_path, monkeypatch
+):
+    seen = []
+    real = report.font
+
+    def spy(size, bold=False):
+        seen.append((style.is_dark(), style.TEXT))
+        return real(size, bold)
+
+    monkeypatch.setattr(report, "font", spy)
+    style.use(True)
+    try:
+        report.write(laundry, tmp_path / "r.pdf")
+        assert style.is_dark()  # the window keeps its theme
+    finally:
+        style.use(False)
+    assert seen
+    assert (True, style.DARK["TEXT"]) not in seen[-5:]
+    assert seen[-1] == (False, style.LIGHT["TEXT"])

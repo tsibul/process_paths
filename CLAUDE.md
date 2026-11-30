@@ -50,10 +50,11 @@ as VATelse.
 
 - Commit message: `<type>(<block>): <what is done>`, in English, up to 72 characters, no final
   dot. Example: `feat(ui): Inter font set in one place`.
-- Types: `feat`, `fix`, `refactor` (no change of behaviour), `test`, `docs`, `chore`
-  (environment, dependencies), `style` (formatting only).
-- The block is a functional part, not a file name: `ui`, `calc`, `project`, `export`, `report`,
-  `i18n`, `ai`, `env`, `docs`. If several are touched, the main one is written.
+- Types: `feat`, `fix`, `refactor` (no change of behaviour), `test`, `docs`, `build`
+  (packaging, dependencies), `style` (formatting only), `chore` (environment).
+- The block is a functional part, not a file name; those in the history are `ui`, `core`,
+  `calc`, `edit`, `store`, `report`, `export`, `i18n`, `ai`, `packaging`, `docs`, `env`. If
+  several are touched, the main one is written.
 - The body is only the "why", when it is not seen from the code; no lists of files.
 - No `Co-Authored-By` lines and no other marks of AI authorship.
 - Small, meaningful commits.

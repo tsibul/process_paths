@@ -693,24 +693,27 @@ def test_report_charts_light_in_dark_theme(app, store):
     from measure_twice import report
 
     project = store.get(store.list()[0].id)
-    charts = [c for page in report.pages(project) for c in page.charts]
-    assert charts
+    laid = [page for page in report.pages(project) if page.charts]
+    assert laid
     try:
         style.use(True)
-        for c in charts:
-            size = (int(c.x + c.width) + 2, int(c.y + c.height) + 2)
-            img = QImage(*size, QImage.Format.Format_RGB32)
+        for page in laid:
+            img = QImage(
+                int(report.PAGE_WIDTH),
+                int(report.PAGE_HEIGHT),
+                QImage.Format.Format_RGB32,
+            )
             img.fill(QColor("#808080"))
             painter = QPainter(img)
-            report._draw_chart(painter, c)
+            report._draw(painter, page)
             painter.end()
             seen = {
                 img.pixelColor(x, y).name()
-                for y in range(int(c.y), img.height(), 4)
-                for x in range(int(c.x), img.width(), 4)
+                for y in range(0, img.height(), 4)
+                for x in range(0, img.width(), 4)
             }
-            assert style.LIGHT["BG"].lower() in seen, c.kind
-            assert style.DARK["BG"].lower() not in seen, c.kind
+            assert style.LIGHT["BG"].lower() in seen
+            assert style.DARK["BG"].lower() not in seen
         assert style.is_dark()  # the window keeps its theme
     finally:
         style.use(False)
