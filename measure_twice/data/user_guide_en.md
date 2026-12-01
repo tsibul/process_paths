@@ -36,7 +36,7 @@ Under **+ New ▾**:
 
 - **Empty** makes a project with nothing in it. Fill it on the tabs, start with
   **Dictionary**.
-- **Example** adds a ready project to look at and to try.
+- **Example: production** and **Example: tap** add ready projects to look at and to try.
 - **From file…** loads a project from a `.json` file.
 
 ## The tabs

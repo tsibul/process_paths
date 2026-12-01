@@ -54,7 +54,14 @@ from measure_twice.edit import (
     rename_variant,
     set_number,
 )
-from measure_twice.example import add_example, example_name, find_example, first_run
+from measure_twice.example import (
+    FACTORY,
+    TAP,
+    add_example,
+    example_name,
+    find_example,
+    first_run,
+)
 from measure_twice.project import Project, load_file, parse_text, read_project
 from measure_twice.store import Store, default_path
 from measure_twice.ui import style
@@ -450,13 +457,10 @@ class MainWindow(QMainWindow):
             self.new_menu, self.tr("From file…"), self.on_load
         )
         self.new_action = self._item(self.new_menu, self.tr("Empty"), self.on_new)
-        self.example_action = self._item(
-            self.new_menu, self.tr("Example"), self.show_example
+        self.factory_action = self._example_item(
+            self.tr("Example: production"), FACTORY
         )
-        tip = self.tr("Add the {name} example").format(
-            name=example_name(i18n.current())
-        )
-        self.example_action.setToolTip(tip)
+        self.example_action = self._example_item(self.tr("Example: tap"), TAP)
         self.new_menu_button = self._menu_button(bar, self.tr("+ New ▾"), self.new_menu)
 
         self.more_menu = WindowMenu(self)
@@ -660,6 +664,19 @@ class MainWindow(QMainWindow):
         delegate.commitData.emit(editor)
         delegate.closeEditor.emit(editor, QAbstractItemDelegate.EndEditHint.NoHint)
         QApplication.processEvents()  # the tables pass a committed value on by a zero timer
+
+    def _example_item(self, text: str, which: str) -> QAction:
+        """An item of `+ New` that adds an example in the language of the window.
+
+        :param text: the item text, already translated.
+        :param which: the example: :data:`FACTORY` or :data:`TAP`.
+        :return: the item; its tooltip names the example.
+        :rtype: QAction
+        """
+        action = self._item(self.new_menu, text, lambda: self.show_example(which))
+        tip = self.tr("Add the {name} example")
+        action.setToolTip(tip.format(name=example_name(i18n.current(), which)))
+        return action
 
     @staticmethod
     def _item(menu: QMenu, text: str, slot) -> QAction:
@@ -1154,13 +1171,17 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(message)
         return True, message
 
-    def show_example(self) -> None:
-        """Add the example unless it is in the list, select it and open the Comparison tab."""
+    def show_example(self, which: str = TAP) -> None:
+        """Add an example unless it is in the list, select it and open the Comparison tab.
+
+        :param which: the example: the manufacturing company or the tap.
+        """
         lang = i18n.current()
-        present = find_example(self.store, lang)
+        present = find_example(self.store, lang, which)
         if present is None:
-            self.refresh(add_example(self.store, lang))
-            message = self.tr("Added {name}").format(name=example_name(lang))
+            self.refresh(add_example(self.store, lang, which))
+            name = example_name(lang, which)
+            message = self.tr("Added {name}").format(name=name)
         else:
             self.refresh(present)
             message = self.tr("Example is already in the list")

@@ -96,7 +96,13 @@ def test_ai_item_left_the_new_menu(app, store, tmp_path):
     w = _window(store, tmp_path, 1100)
     try:
         texts = [a.text() for a in w.new_menu.actions() if a.text()]
-        assert texts == ["Paste AI answer…", "From file…", "Empty", "Example"]
+        assert texts == [
+            "Paste AI answer…",
+            "From file…",
+            "Empty",
+            "Example: production",
+            "Example: tap",
+        ]
         assert not hasattr(w, "ai_action")
     finally:
         w.close()
