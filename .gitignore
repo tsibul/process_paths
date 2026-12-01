@@ -5,3 +5,13 @@ __pycache__/
 /build/
 /dist/
 /uv.lock
+.serena/
+docs/mockups/
+docs/charts_plan_ru.md
+docs/comparison_screen_plan_ru.md
+docs/comparison_screen_ru.md
+docs/decomposition_view_ru.md
+docs/editing_plan_ru.md
+docs/manual_input_plan_ru.md
+docs/marketing_ru.md
+docs/site_search_ru.md
