@@ -88,6 +88,9 @@ from measure_twice.ui.tables import (
     project_note,
     translate,
 )
+from measure_twice.ui.updates import Updater
+from measure_twice.ui.updates import enabled as updates_enabled
+from measure_twice.update import install
 
 LAST = "last_project"
 _SHOWN: list[MainWindow] = []  # the window built after a language change, kept alive
@@ -494,6 +497,15 @@ class MainWindow(QMainWindow):
         self.guide_action = self._item(
             self.more_menu, translate("MainWindow", GUIDE_TITLE), self.show_guide
         )
+        self.updater = None
+        self.update_action = None
+        if updates_enabled(self.settings):
+            self.updater = Updater(self, default_path().parent / "updates")
+            self.update_action = self._item(
+                self.more_menu,
+                self.tr("Check for updates…"),
+                lambda: self.updater.start(quiet=False),
+            )
         self._wrap_hint(hint, self.more_menu)
         self.more_menu_button = self._menu_button(
             bar, self.tr("More ▾"), self.more_menu
@@ -1408,6 +1420,9 @@ def main() -> int:
     window = build_window(store, settings, first_run(store, settings, lang))
     window.show()
     window.intro = show_intro(settings, window)
+    install.remove_old(install.program_dir())
+    if window.updater is not None:
+        window.updater.start(quiet=True)
     try:
         return app.exec()
     finally:

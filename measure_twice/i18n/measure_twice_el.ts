@@ -1945,7 +1945,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../ui/app.py" line="+110"/>
+        <location filename="../ui/app.py" line="+113"/>
         <source>Theme</source>
         <translation>Θέμα</translation>
     </message>
@@ -2062,12 +2062,17 @@
         <translation>Παράδειγμα</translation>
     </message>
     <message>
-        <location line="+217"/>
+        <location line="+36"/>
+        <source>Check for updates…</source>
+        <translation>Έλεγχος για ενημερώσεις…</translation>
+    </message>
+    <message>
+        <location line="+190"/>
         <source>Add the {name} example</source>
         <translation>Προσθήκη του παραδείγματος «{name}»</translation>
     </message>
     <message>
-        <location line="-213"/>
+        <location line="-222"/>
         <source>+ New ▾</source>
         <translatorcomment>Средний род — по слову «έργο» (проект). Меню: с AI, вставка ответа, из файла, пустой, пример.</translatorcomment>
         <translation>+ Νέο ▾</translation>
@@ -2094,7 +2099,7 @@
         <translation>Διαγραφή…</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+18"/>
         <source>More ▾</source>
         <translatorcomment>Меню прочих действий с проектом. Короче: «Άλλα ▾».</translatorcomment>
         <translation>Περισσότερα ▾</translation>
@@ -2154,12 +2159,12 @@
         <translation>Διαγραφή {code};</translation>
     </message>
     <message>
-        <location line="-717"/>
+        <location line="-726"/>
         <source>New project</source>
         <translation>Νέο έργο</translation>
     </message>
     <message>
-        <location line="+1194"/>
+        <location line="+1203"/>
         <source>Load project file</source>
         <translation>Φόρτωση αρχείου έργου</translation>
     </message>
@@ -2836,7 +2841,7 @@
 <context>
     <name>QGnomeTheme</name>
     <message>
-        <location filename="../ui/app.py" line="-1260"/>
+        <location filename="../ui/app.py" line="-1269"/>
         <source>&amp;OK</source>
         <translatorcomment>Кнопки окон Qt: греческого перевода Qt нет.</translatorcomment>
         <translation>&amp;OK</translation>
@@ -3161,6 +3166,51 @@
         <location line="+75"/>
         <source>Back to table</source>
         <translation>Πίσω στον πίνακα</translation>
+    </message>
+</context>
+<context>
+    <name>Updater</name>
+    <message>
+        <location filename="../ui/updates.py" line="+89"/>
+        <location line="+40"/>
+        <location line="+19"/>
+        <source>Updates</source>
+        <translation>Ενημερώσεις</translation>
+    </message>
+    <message>
+        <location line="-54"/>
+        <source>The update failed: %1</source>
+        <translation>Η ενημέρωση απέτυχε: %1</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>You have the latest version, %1.</source>
+        <translation>Έχετε την τελευταία έκδοση, %1.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Version %1 is available; you have %2. Download it?</source>
+        <translation>Διατίθεται η έκδοση %1· έχετε την %2. Να γίνει λήψη;</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Downloading version %1…</source>
+        <translation>Λήψη της έκδοσης %1…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cancel</source>
+        <translation>Ακύρωση</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Version %1 is downloaded. The program will close to install it.</source>
+        <translation>Η έκδοση %1 λήφθηκε. Το πρόγραμμα θα κλείσει για να την εγκαταστήσει.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>A program run from the sources is not updated.</source>
+        <translation>Το πρόγραμμα που εκτελείται από τον πηγαίο κώδικα δεν ενημερώνεται.</translation>
     </message>
 </context>
 <context>

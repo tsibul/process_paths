@@ -1927,7 +1927,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../ui/app.py" line="+110"/>
+        <location filename="../ui/app.py" line="+113"/>
         <source>Theme</source>
         <translation>Тема</translation>
     </message>
@@ -2041,12 +2041,17 @@
         <translation>Пример</translation>
     </message>
     <message>
-        <location line="+217"/>
+        <location line="+36"/>
+        <source>Check for updates…</source>
+        <translation>Проверить обновления…</translation>
+    </message>
+    <message>
+        <location line="+190"/>
         <source>Add the {name} example</source>
         <translation>Добавить пример «{name}»</translation>
     </message>
     <message>
-        <location line="-213"/>
+        <location line="-222"/>
         <source>+ New ▾</source>
         <translatorcomment>Меню: с AI, вставка ответа, из файла, пустой, пример.</translatorcomment>
         <translation>+ Создать ▾</translation>
@@ -2073,7 +2078,7 @@
         <translation>Удалить…</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+18"/>
         <source>More ▾</source>
         <translatorcomment>Меню прочих действий с проектом.</translatorcomment>
         <translation>Ещё ▾</translation>
@@ -2131,12 +2136,12 @@
         <translation>Удалить {code}?</translation>
     </message>
     <message>
-        <location line="-717"/>
+        <location line="-726"/>
         <source>New project</source>
         <translation>Новый проект</translation>
     </message>
     <message>
-        <location line="+1194"/>
+        <location line="+1203"/>
         <source>Load project file</source>
         <translation>Загрузить файл проекта</translation>
     </message>
@@ -2813,7 +2818,7 @@
 <context>
     <name>QGnomeTheme</name>
     <message>
-        <location filename="../ui/app.py" line="-1260"/>
+        <location filename="../ui/app.py" line="-1269"/>
         <source>&amp;OK</source>
         <translatorcomment>Как в qtbase_ru: наш перевод стоит над ним.</translatorcomment>
         <translation>&amp;OK</translation>
@@ -3141,6 +3146,51 @@
         <location line="+75"/>
         <source>Back to table</source>
         <translation>Назад к таблице</translation>
+    </message>
+</context>
+<context>
+    <name>Updater</name>
+    <message>
+        <location filename="../ui/updates.py" line="+89"/>
+        <location line="+40"/>
+        <location line="+19"/>
+        <source>Updates</source>
+        <translation>Обновления</translation>
+    </message>
+    <message>
+        <location line="-54"/>
+        <source>The update failed: %1</source>
+        <translation>Обновление не удалось: %1</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>You have the latest version, %1.</source>
+        <translation>У вас последняя версия, %1.</translation>
+    </message>
+    <message>
+        <location line="+10"/>
+        <source>Version %1 is available; you have %2. Download it?</source>
+        <translation>Доступна версия %1, у вас %2. Скачать её?</translation>
+    </message>
+    <message>
+        <location line="+9"/>
+        <source>Downloading version %1…</source>
+        <translation>Скачивается версия %1…</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Cancel</source>
+        <translation>Отмена</translation>
+    </message>
+    <message>
+        <location line="+43"/>
+        <source>Version %1 is downloaded. The program will close to install it.</source>
+        <translation>Версия %1 скачана. Программа закроется, чтобы установить её.</translation>
+    </message>
+    <message>
+        <location line="+14"/>
+        <source>A program run from the sources is not updated.</source>
+        <translation>Программа, запущенная из исходников, не обновляется.</translation>
     </message>
 </context>
 <context>
