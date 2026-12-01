@@ -76,6 +76,19 @@ def example_name(lang: str = SOURCE, which: str = TAP) -> str:
     return NAMES[which][lang]
 
 
+def example_names(lang: str = SOURCE, which: str = TAP) -> set[str]:
+    """The names an example of a language may have in the store.
+
+    :param lang: the window language.
+    :param which: the example.
+    :return: the name of :func:`example_name` and the same name without its first word
+        ("Example: "), which the examples had before.
+    :rtype: set[str]
+    """
+    name = example_name(lang, which)
+    return {name, name.split(": ", 1)[1]}
+
+
 def load_example(lang: str = SOURCE, which: str = TAP) -> Project:
     """Read the file of an example.
 
@@ -97,11 +110,11 @@ def find_example(store: Store, lang: str = SOURCE, which: str = TAP) -> int | No
     :param store: the project store.
     :param lang: the window language.
     :param which: the example.
-    :return: id of the project named as the example, or ``None``.
+    :return: id of the project named as the example, now or before, or ``None``.
     :rtype: int | None
     """
-    name = example_name(lang, which)
-    return next((info.id for info in store.list() if info.name == name), None)
+    names = example_names(lang, which)
+    return next((info.id for info in store.list() if info.name in names), None)
 
 
 def add_example(store: Store, lang: str = SOURCE, which: str = TAP) -> int:
@@ -129,8 +142,10 @@ def shown(infos: list[ProjectInfo], lang: str = SOURCE) -> list[ProjectInfo]:
     :return: ``infos`` without the examples of the other languages.
     :rtype: list[ProjectInfo]
     """
-    own = {example_name(lang, which) for which in EXAMPLES}
-    others = {example_name(code, which) for code in LANGUAGES for which in EXAMPLES}
+    own = set().union(*(example_names(lang, which) for which in EXAMPLES))
+    others = set().union(
+        *(example_names(code, which) for code in LANGUAGES for which in EXAMPLES)
+    )
     return [i for i in infos if i.name in own or i.name not in others]
 
 

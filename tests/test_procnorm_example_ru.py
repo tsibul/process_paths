@@ -11,6 +11,7 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import json
 import re
+from dataclasses import replace
 
 import pytest
 from PySide6.QtCore import QSettings
@@ -214,3 +215,13 @@ def test_example_menu_in_english_adds_the_english_tap(app, store):
         assert [i.name for i in store.list()] == [EXAMPLE_NAME]
     finally:
         win.close()
+
+
+def test_examples_named_before_the_prefix_are_recognised(store):
+    old_tap = store.add(replace(load_example("en"), name="Fix a leaking tap"))
+    old_ru = store.add(replace(load_example("ru"), name="Починить подтекающий кран"))
+    assert add_example(store) == old_tap
+    assert add_example(store, "ru") == old_ru
+    assert len(store.list()) == 2
+    assert [i.id for i in shown(store.list(), "en")] == [old_tap]
+    assert [i.id for i in shown(store.list(), "ru")] == [old_ru]
