@@ -83,4 +83,4 @@ The button at the right end of the top row shows the language: **EN ▾**, **RU 
 project, the tab and the size stay. The user guide is shown in the language of the window:
 English, Russian or Greek.
 
-The guide opens from **More ▾**, **User guide**.
+The guide opens from the **?** button in the header or from **More ▾**, **Help**.

@@ -1723,7 +1723,7 @@
 <context>
     <name>GuideDialog</name>
     <message>
-        <location filename="../ui/guide.py" line="+60"/>
+        <location filename="../ui/guide.py" line="+101"/>
         <source>Close</source>
         <translation>Κλείσιμο</translation>
     </message>
@@ -1761,6 +1761,19 @@
         <source>Scope</source>
         <translatorcomment>«Εύρος» — охват: сколько вещей за раз (каждая, пачка). Сомнительно. Синонимы: «κλίμακα», «κάλυψη», «μονάδα εφαρμογής». Стоит в столбцах таблиц и справочнике.</translatorcomment>
         <translation>Εύρος</translation>
+    </message>
+</context>
+<context>
+    <name>IntroDialog</name>
+    <message>
+        <location filename="../ui/guide.py" line="+30"/>
+        <source>Got it</source>
+        <translation>Κατάλαβα</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Don&apos;t show again</source>
+        <translation>Να μην εμφανιστεί ξανά</translation>
     </message>
 </context>
 <context>
@@ -1932,11 +1945,6 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../ui/guide.py" line="-33"/>
-        <source>User guide</source>
-        <translation>Οδηγός χρήσης</translation>
-    </message>
-    <message>
         <location filename="../ui/app.py" line="+110"/>
         <source>Theme</source>
         <translation>Θέμα</translation>
@@ -1979,7 +1987,7 @@
         <translation>&lt;b&gt;Συγκρίνονται:&lt;/b&gt;</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+23"/>
         <source>Dictionary</source>
         <translatorcomment>Вкладка «Λεξικό» (справочник). Синонимы: «Κατάλογοι», «Ονοματολογία», «Πίνακες αναφοράς».</translatorcomment>
         <translation>Λεξικό</translation>
@@ -2146,12 +2154,12 @@
         <translation>Διαγραφή {code};</translation>
     </message>
     <message>
-        <location line="-712"/>
+        <location line="-717"/>
         <source>New project</source>
         <translation>Νέο έργο</translation>
     </message>
     <message>
-        <location line="+1189"/>
+        <location line="+1194"/>
         <source>Load project file</source>
         <translation>Φόρτωση αρχείου έργου</translation>
     </message>
@@ -2206,6 +2214,11 @@
         <location line="+10"/>
         <source>Cannot write the report: {error}</source>
         <translation>Δεν είναι δυνατή η εγγραφή της αναφοράς: {error}</translation>
+    </message>
+    <message>
+        <location filename="../ui/guide.py" line="-105"/>
+        <source>Help</source>
+        <translation>Βοήθεια</translation>
     </message>
 </context>
 <context>
@@ -2823,7 +2836,7 @@
 <context>
     <name>QGnomeTheme</name>
     <message>
-        <location filename="../ui/app.py" line="-1255"/>
+        <location filename="../ui/app.py" line="-1260"/>
         <source>&amp;OK</source>
         <translatorcomment>Кнопки окон Qt: греческого перевода Qt нет.</translatorcomment>
         <translation>&amp;OK</translation>

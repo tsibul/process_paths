@@ -1706,7 +1706,7 @@
 <context>
     <name>GuideDialog</name>
     <message>
-        <location filename="../ui/guide.py" line="+60"/>
+        <location filename="../ui/guide.py" line="+101"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
@@ -1745,6 +1745,19 @@
         <source>Scope</source>
         <translatorcomment>Слово проекта «охват»: сколько вещей за раз (каждая, пачка).</translatorcomment>
         <translation>Охват</translation>
+    </message>
+</context>
+<context>
+    <name>IntroDialog</name>
+    <message>
+        <location filename="../ui/guide.py" line="+30"/>
+        <source>Got it</source>
+        <translation>Понятно</translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>Don&apos;t show again</source>
+        <translation>Больше не показывать</translation>
     </message>
 </context>
 <context>
@@ -1914,11 +1927,6 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../ui/guide.py" line="-33"/>
-        <source>User guide</source>
-        <translation>Руководство</translation>
-    </message>
-    <message>
         <location filename="../ui/app.py" line="+110"/>
         <source>Theme</source>
         <translation>Тема</translation>
@@ -1960,7 +1968,7 @@
         <translation>&lt;b&gt;Сравниваем:&lt;/b&gt;</translation>
     </message>
     <message>
-        <location line="+18"/>
+        <location line="+23"/>
         <source>Dictionary</source>
         <translation>Справочник</translation>
     </message>
@@ -2123,12 +2131,12 @@
         <translation>Удалить {code}?</translation>
     </message>
     <message>
-        <location line="-712"/>
+        <location line="-717"/>
         <source>New project</source>
         <translation>Новый проект</translation>
     </message>
     <message>
-        <location line="+1189"/>
+        <location line="+1194"/>
         <source>Load project file</source>
         <translation>Загрузить файл проекта</translation>
     </message>
@@ -2182,6 +2190,11 @@
         <location line="+10"/>
         <source>Cannot write the report: {error}</source>
         <translation>Не удалось записать отчёт: {error}</translation>
+    </message>
+    <message>
+        <location filename="../ui/guide.py" line="-105"/>
+        <source>Help</source>
+        <translation>Справка</translation>
     </message>
 </context>
 <context>
@@ -2800,7 +2813,7 @@
 <context>
     <name>QGnomeTheme</name>
     <message>
-        <location filename="../ui/app.py" line="-1255"/>
+        <location filename="../ui/app.py" line="-1260"/>
         <source>&amp;OK</source>
         <translatorcomment>Как в qtbase_ru: наш перевод стоит над ним.</translatorcomment>
         <translation>&amp;OK</translation>

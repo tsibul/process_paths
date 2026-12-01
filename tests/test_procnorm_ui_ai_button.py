@@ -83,6 +83,7 @@ def test_button_right_before_new(app, store, tmp_path):
             w.new_menu_button,
             w.more_menu_button,
             w.language_button,
+            w.help_button,
         ]
         assert w.ai_button.text() == FULL["en"]
         assert w.ai_button.menu() is None

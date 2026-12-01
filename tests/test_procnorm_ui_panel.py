@@ -33,7 +33,7 @@ MORE_ITEMS = [
     "Replace from file…",
     "Delete…",
     "Theme",
-    "User guide",
+    "Help",
 ]
 HINT = (
     "The program keeps your projects by itself. This makes a file to send or archive."
@@ -95,7 +95,7 @@ def _bar(win) -> QHBoxLayout:
     )
 
 
-def test_row_has_exactly_five_controls(win):
+def test_row_has_exactly_six_controls(win):
     bar = _bar(win)
     widgets = [bar.itemAt(i).widget() for i in range(bar.count())]
     controls = [w for w in widgets if isinstance(w, (QComboBox, QPushButton))]
@@ -105,6 +105,7 @@ def test_row_has_exactly_five_controls(win):
         win.new_menu_button,
         win.more_menu_button,
         win.language_button,
+        win.help_button,
     ]
     assert win.new_menu_button.text() == "+ New ▾"
     assert win.more_menu_button.text() == "More ▾"

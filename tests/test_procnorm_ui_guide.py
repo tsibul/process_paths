@@ -19,7 +19,12 @@ from measure_twice.ui.app import MainWindow
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "measure_twice" / "data"
-ITEM = {"en": "User guide", "ru": "Руководство", "el": "Οδηγός χρήσης"}
+ITEM = {"en": "Help", "ru": "Справка", "el": "Βοήθεια"}
+# The title of the text "what it is and how it works", which Help shows before the guide.
+ABOUT = {
+    lang: (DATA / f"about_{lang}.md").read_text(encoding="utf-8").splitlines()[0][2:]
+    for lang in ("en", "ru", "el")
+}
 HEADING = {"en": "user guide", "ru": "руководство", "el": "οδηγός χρήσης"}
 # The names of buttons, tabs and menu items the guide mentions, as the program has them.
 NAMES = (
@@ -119,6 +124,7 @@ def test_window_text(lang, store, tmp_path):
     text = dialog.browser.toMarkdown()
     assert HEADING[lang] in text.lower()
     assert len(text) > 2000  # the whole guide, not a part
+    assert text.index(ABOUT[lang]) < text.lower().index(HEADING[lang])  # about first
     assert dialog.windowTitle() == ITEM[lang]
     dialog.close()
     w.close()
@@ -154,7 +160,7 @@ def test_names_match_program(code):
     for source in NAMES:
         known |= _shown(code, source)
     known |= {code.upper() + " ▾" for code in ("en", "ru", "el")}
-    known |= {ITEM[code], {"en": "New", "ru": "Новый", "el": "Νέα"}[code]}
+    known |= {ITEM[code], "?", {"en": "New", "ru": "Новый", "el": "Νέα"}[code]}
     assert mentioned - known == set()
     for source in NAMES:
         assert _shown(code, source) & mentioned, source
@@ -183,3 +189,21 @@ def test_language_section_is_current(code):
         assert name in section, name
     for phrase in FALLBACK:
         assert phrase not in section, phrase
+
+
+@pytest.mark.parametrize("lang", ["en", "ru", "el"], indirect=True)
+def test_help_button(lang, store, tmp_path):
+    w = _window(store, tmp_path)
+    assert w.help_button.text() == "?"
+    assert w.help_button.toolTip() == ITEM[lang]
+    w.help_button.click()
+    assert w.guide_dialog.isVisible()
+    assert w.guide_dialog.windowTitle() == ITEM[lang]
+    w.guide_dialog.close()
+    w.close()
+
+
+def test_about_file_by_language():
+    for lang in i18n.LANGUAGES:
+        assert guide.about_file(lang) == DATA / f"about_{lang}.md"
+    assert guide.about_file("xx") == DATA / "about_en.md"

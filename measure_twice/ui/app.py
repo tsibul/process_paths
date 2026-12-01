@@ -75,7 +75,7 @@ from measure_twice.ui.chains import (
 )
 from measure_twice.ui.comparison import ComparisonPage
 from measure_twice.ui.guide import TITLE as GUIDE_TITLE
-from measure_twice.ui.guide import GuideDialog
+from measure_twice.ui.guide import GuideDialog, show_intro
 from measure_twice.ui.pages import DictionaryPage, NormPage
 from measure_twice.ui.paste import PasteDialog
 from measure_twice.ui.remarks import RemarksPanel
@@ -311,6 +311,11 @@ class MainWindow(QMainWindow):
         bar.addWidget(self.projects, 1)
         self._build_menus(bar)
         self._build_language(bar)
+        self.help_button = QPushButton("?")
+        self.help_button.setObjectName("menuButton")
+        self.help_button.setToolTip(translate("MainWindow", GUIDE_TITLE))
+        self.help_button.clicked.connect(self.show_guide)
+        bar.addWidget(self.help_button)
         self.panel_bar = bar
         head.addLayout(bar)
         self.remarks_panel = RemarksPanel()
@@ -495,7 +500,7 @@ class MainWindow(QMainWindow):
         )
 
     def show_guide(self) -> None:
-        """Open the user guide of the language of the window; it stays beside the window."""
+        """Open Help in the language of the window; it stays beside the window."""
         dialog = GuideDialog(translate("MainWindow", GUIDE_TITLE), self)
         dialog.setWindowModality(Qt.WindowModality.NonModal)
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
@@ -1402,6 +1407,7 @@ def main() -> int:
     i18n.apply_language(app, lang)
     window = build_window(store, settings, first_run(store, settings, lang))
     window.show()
+    window.intro = show_intro(settings, window)
     try:
         return app.exec()
     finally:
