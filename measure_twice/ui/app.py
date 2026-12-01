@@ -61,6 +61,7 @@ from measure_twice.example import (
     example_name,
     find_example,
     first_run,
+    shown,
 )
 from measure_twice.project import Project, load_file, parse_text, read_project
 from measure_twice.store import Store, default_path
@@ -696,7 +697,7 @@ class MainWindow(QMainWindow):
 
     def refresh(self, select: int | None = None) -> None:
         """Reread the project list and select a project (the first one if ``select`` is absent)."""
-        infos = self.store.list()
+        infos = shown(self.store.list(), i18n.current())
         ids = [i.id for i in infos]
         if select not in ids:
             select = ids[0] if ids else None

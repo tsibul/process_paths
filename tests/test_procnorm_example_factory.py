@@ -116,10 +116,15 @@ def test_factory_numbers(lang):
     }
 
 
-def test_first_run_seeds_the_tap_and_the_factory(store, settings):
+def test_first_run_seeds_both_examples_in_every_language(store, settings):
     pid = first_run(store, settings)
-    assert sorted(names(store)) == sorted([EXAMPLE_NAME, FACTORY_NAME])
+    assert sorted(names(store)) == sorted(
+        example_name(lang, which)
+        for lang in ("en", "ru", "el")
+        for which in (FACTORY, "example")
+    )
     assert pid == find_example(store, which=FACTORY)
+    assert EXAMPLE_NAME in names(store)
 
 
 def test_add_factory_twice_gives_one_project(store):

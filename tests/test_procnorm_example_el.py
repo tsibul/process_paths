@@ -24,6 +24,7 @@ from measure_twice.example import (
     example_name,
     first_run,
     load_example,
+    shown,
 )
 from measure_twice.project import load_file
 from measure_twice.store import Store
@@ -166,9 +167,11 @@ def test_add_greek_example_leaves_the_others(store):
 
 def test_first_run_seeds_the_greek_tap(store, tmp_path):
     settings = QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
-    first_run(store, settings, "el")
+    pid = first_run(store, settings, "el")
     tap, factory = example_name("el"), example_name("el", "factory")
-    assert sorted(i.name for i in store.list()) == sorted([tap, factory])
+    assert len(store.list()) == 6
+    assert sorted(i.name for i in shown(store.list(), "el")) == sorted([tap, factory])
+    assert store.get(pid).name == factory
 
 
 def test_example_menu_adds_the_tap_in_greek(app, store, monkeypatch):

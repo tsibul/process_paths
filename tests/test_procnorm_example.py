@@ -15,10 +15,13 @@ from measure_twice.example import (
     FACTORY,
     FACTORY_NAME,
     SEEDED,
+    TAP,
     add_example,
+    example_name,
     find_example,
     first_run,
     load_example,
+    shown,
 )
 from measure_twice.project import load_file
 from measure_twice.store import Store
@@ -55,8 +58,21 @@ def test_example_file_loads_strictly():
 
 def test_first_run_seeds_empty_store(store, settings):
     pid = first_run(store, settings)
-    assert sorted(names(store)) == sorted([EXAMPLE_NAME, FACTORY_NAME])
+    assert len(names(store)) == 6  # two examples in each of the three languages
+    assert sorted(i.name for i in shown(store.list())) == sorted(
+        [EXAMPLE_NAME, FACTORY_NAME]
+    )
     assert pid == find_example(store, which=FACTORY)  # the main example opens first
+
+
+def test_shown_leaves_out_the_examples_of_other_languages(store, settings):
+    first_run(store, settings)
+    other, _ = load_file(EXAMPLE_FILE)
+    other.name = "Mine"
+    store.add(other)
+    for lang in ("en", "ru", "el"):
+        own = {example_name(lang, which) for which in (FACTORY, TAP)}
+        assert {i.name for i in shown(store.list(), lang)} == own | {"Mine"}
 
 
 def test_deleted_example_does_not_return(store, settings):

@@ -7,6 +7,9 @@ Two examples: the manufacturing company that chooses between a warehouse and an 
 (``factory.json``), the main one, and the tap (``example.json``). Each is a file in English
 and ``<stem>_<lang>.json`` files with the same structure and numbers and the texts of another
 window language.
+
+The first start seeds the examples of every window language; the list shows only those of the
+window language (:func:`shown`).
 """
 
 from __future__ import annotations
@@ -15,8 +18,9 @@ from pathlib import Path
 
 from PySide6.QtCore import QSettings
 
+from measure_twice.i18n import LANGUAGES
 from measure_twice.project import Project, load_file
-from measure_twice.store import Store
+from measure_twice.store import ProjectInfo, Store
 
 DATA = Path(__file__).parent / "data"
 TAP = "example"  # the stem of the tap files
@@ -117,13 +121,26 @@ def add_example(store: Store, lang: str = SOURCE, which: str = TAP) -> int:
     return store.add(load_example(lang, which))
 
 
+def shown(infos: list[ProjectInfo], lang: str = SOURCE) -> list[ProjectInfo]:
+    """The projects to show in a window language: the examples of the others are left out.
+
+    :param infos: the projects of the store.
+    :param lang: the window language.
+    :return: ``infos`` without the examples of the other languages.
+    :rtype: list[ProjectInfo]
+    """
+    own = {example_name(lang, which) for which in EXAMPLES}
+    others = {example_name(code, which) for code in LANGUAGES for which in EXAMPLES}
+    return [i for i in infos if i.name in own or i.name not in others]
+
+
 def first_run(store: Store, settings: QSettings, lang: str = SOURCE) -> int | None:
     """Seed the examples on the very first start, once.
 
     :param store: the project store.
     :param settings: application settings holding the ``SEEDED`` mark.
-    :param lang: the window language: the language of the examples.
-    :return: id of the added main example, or ``None`` if nothing was added.
+    :param lang: the window language: its main example is opened.
+    :return: id of the main example of ``lang``, or ``None`` if nothing was added.
     :rtype: int | None
     """
     if settings.value(SEEDED) is not None:
@@ -132,5 +149,7 @@ def first_run(store: Store, settings: QSettings, lang: str = SOURCE) -> int | No
     settings.sync()
     if store.list():
         return None
-    ids = [add_example(store, lang, which) for which in EXAMPLES]
-    return ids[0]
+    for which in EXAMPLES:
+        for code in LANGUAGES:
+            add_example(store, code, which)
+    return find_example(store, lang, EXAMPLES[0])
