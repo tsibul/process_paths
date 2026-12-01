@@ -458,10 +458,11 @@ class MainWindow(QMainWindow):
             self.new_menu, self.tr("From file…"), self.on_load
         )
         self.new_action = self._item(self.new_menu, self.tr("Empty"), self.on_new)
-        self.factory_action = self._example_item(
-            self.tr("Example: production"), FACTORY
-        )
-        self.example_action = self._example_item(self.tr("Example: tap"), TAP)
+        self.example_menu = WindowMenu(self)
+        self.example_menu.setTitle(self.tr("Example"))
+        self.factory_action = self._example_item(FACTORY)
+        self.example_action = self._example_item(TAP)
+        self.new_menu.addMenu(self.example_menu)
         self.new_menu_button = self._menu_button(bar, self.tr("+ New ▾"), self.new_menu)
 
         self.more_menu = WindowMenu(self)
@@ -666,17 +667,16 @@ class MainWindow(QMainWindow):
         delegate.closeEditor.emit(editor, QAbstractItemDelegate.EndEditHint.NoHint)
         QApplication.processEvents()  # the tables pass a committed value on by a zero timer
 
-    def _example_item(self, text: str, which: str) -> QAction:
-        """An item of `+ New` that adds an example in the language of the window.
+    def _example_item(self, which: str) -> QAction:
+        """An item of `+ New ▸ Example`: the name of an example in the window language.
 
-        :param text: the item text, already translated.
         :param which: the example: :data:`FACTORY` or :data:`TAP`.
-        :return: the item; its tooltip names the example.
+        :return: the item; it adds the example or selects it.
         :rtype: QAction
         """
-        action = self._item(self.new_menu, text, lambda: self.show_example(which))
-        tip = self.tr("Add the {name} example")
-        action.setToolTip(tip.format(name=example_name(i18n.current(), which)))
+        name = example_name(i18n.current(), which)
+        action = self._item(self.example_menu, name, lambda: self.show_example(which))
+        action.setToolTip(self.tr("Add the {name} example").format(name=name))
         return action
 
     @staticmethod

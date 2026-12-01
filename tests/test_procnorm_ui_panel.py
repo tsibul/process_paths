@@ -25,8 +25,7 @@ NEW_ITEMS = [
     "Paste AI answer…",
     "From file…",
     "Empty",
-    "Example: production",
-    "Example: tap",
+    "Example",
 ]
 MORE_ITEMS = [
     "Export to file…",

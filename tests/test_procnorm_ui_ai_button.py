@@ -100,8 +100,7 @@ def test_ai_item_left_the_new_menu(app, store, tmp_path):
             "Paste AI answer…",
             "From file…",
             "Empty",
-            "Example: production",
-            "Example: tap",
+            "Example",
         ]
         assert not hasattr(w, "ai_action")
     finally:

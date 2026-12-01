@@ -1919,7 +1919,7 @@
         <translation>Руководство</translation>
     </message>
     <message>
-        <location filename="../ui/app.py" line="+109"/>
+        <location filename="../ui/app.py" line="+110"/>
         <source>Theme</source>
         <translation>Тема</translation>
     </message>
@@ -2028,7 +2028,12 @@
         <translation>Пустой</translation>
     </message>
     <message>
-        <location line="+218"/>
+        <location line="+2"/>
+        <source>Example</source>
+        <translation>Пример</translation>
+    </message>
+    <message>
+        <location line="+217"/>
         <source>Add the {name} example</source>
         <translation>Добавить пример «{name}»</translation>
     </message>
@@ -2039,17 +2044,7 @@
         <translation>+ Создать ▾</translation>
     </message>
     <message>
-        <location line="-3"/>
-        <source>Example: production</source>
-        <translation>Пример: производство</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Example: tap</source>
-        <translation>Пример: кран</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>Export to file…</source>
         <translation>Выгрузить в файл…</translation>
     </message>
@@ -2076,7 +2071,7 @@
         <translation>Ещё ▾</translation>
     </message>
     <message>
-        <location line="+639"/>
+        <location line="+638"/>
         <location line="+39"/>
         <source>Loaded {name}</source>
         <translation>Загружено: {name}</translation>

@@ -1937,7 +1937,7 @@
         <translation>Οδηγός χρήσης</translation>
     </message>
     <message>
-        <location filename="../ui/app.py" line="+109"/>
+        <location filename="../ui/app.py" line="+110"/>
         <source>Theme</source>
         <translation>Θέμα</translation>
     </message>
@@ -2049,7 +2049,12 @@
         <translation>Κενό</translation>
     </message>
     <message>
-        <location line="+218"/>
+        <location line="+2"/>
+        <source>Example</source>
+        <translation>Παράδειγμα</translation>
+    </message>
+    <message>
+        <location line="+217"/>
         <source>Add the {name} example</source>
         <translation>Προσθήκη του παραδείγματος «{name}»</translation>
     </message>
@@ -2060,17 +2065,7 @@
         <translation>+ Νέο ▾</translation>
     </message>
     <message>
-        <location line="-3"/>
-        <source>Example: production</source>
-        <translation>Παράδειγμα: παραγωγή</translation>
-    </message>
-    <message>
-        <location line="+2"/>
-        <source>Example: tap</source>
-        <translation>Παράδειγμα: βρύση</translation>
-    </message>
-    <message>
-        <location line="+5"/>
+        <location line="+4"/>
         <source>Export to file…</source>
         <translation>Εξαγωγή σε αρχείο…</translation>
     </message>
@@ -2097,7 +2092,7 @@
         <translation>Περισσότερα ▾</translation>
     </message>
     <message>
-        <location line="+639"/>
+        <location line="+638"/>
         <location line="+39"/>
         <source>Loaded {name}</source>
         <translation>Φορτώθηκε: {name}</translation>
