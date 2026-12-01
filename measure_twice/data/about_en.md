@@ -14,7 +14,7 @@ The program does not choose for the person. For each variant it shows two things
 What the program does not do:
 
 - it does not invent variants or judge them itself: the numbers come only from what the user entered;
-- it does not use the network and has no accounts, server or shared work; exchange is by files;
+- it does not use the network except to check for a new version, and the model data never leaves the computer; it has no accounts, server or shared work; exchange is by files;
 - it does not draw process diagrams (there are two charts);
 - it does not handle forks: a variant is a chain of steps without branches; a fork is written as two variants;
 - time and money are not part of the calculation. Waiting is shown separately.
