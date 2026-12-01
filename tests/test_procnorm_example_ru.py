@@ -122,7 +122,7 @@ def test_file_by_language_with_english_fallback():
     assert example_file("en") == EXAMPLE_FILE
     assert example_file("ru") == EXAMPLE_FILE.with_name("example_ru.json")
     assert example_file("xx") == EXAMPLE_FILE
-    assert example_name("en") == EXAMPLE_NAME == "Fix a leaking tap"
+    assert example_name("en") == EXAMPLE_NAME == "Example: Fix a leaking tap"
     assert example_name("xx") == EXAMPLE_NAME
 
 
@@ -160,7 +160,7 @@ def test_russian_tap_compares_as_the_english_one():
 
 def test_english_example_unchanged():
     project = load_example()
-    assert project.name == "Fix a leaking tap"
+    assert project.name == "Example: Fix a leaking tap"
     assert [r.title for r in calc.compare(project).rows] == [
         "Replace the washer",
         "Replace the whole tap",

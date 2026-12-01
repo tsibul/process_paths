@@ -31,8 +31,8 @@ from measure_twice.project import load_file
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
-FACTORY_RU = "Настраивать склад или писать импорт?"
-FACTORY_EL = "Να στηθεί η αποθήκη ή να γραφτεί εισαγωγή;"
+FACTORY_RU = "Пример: Настраивать склад или писать импорт?"
+FACTORY_EL = "Παράδειγμα: Να στηθεί η αποθήκη ή να γραφτεί εισαγωγή;"
 
 
 @pytest.fixture(scope="module")
@@ -68,7 +68,7 @@ def test_factory_names():
     assert (
         example_name("en", FACTORY)
         == FACTORY_NAME
-        == "Set up the warehouse or write an import?"
+        == "Example: Set up the warehouse or write an import?"
     )
     assert example_name("ru", FACTORY) == FACTORY_RU
     assert example_name("el", FACTORY) == FACTORY_EL
@@ -78,7 +78,8 @@ def test_factory_names():
 def test_factory_starts_with_the_question():
     for lang in ("en", "ru", "el"):
         project = load_example(lang, FACTORY)
-        assert project.description.startswith(project.name + " ")
+        question = project.name.split(": ", 1)[1]
+        assert project.description.startswith(question + " ")
 
 
 def test_factory_never_names_the_accounting_product():
@@ -147,3 +148,14 @@ def test_factory_item_adds_factory_in_the_window_language(app, store, monkeypatc
         assert names(store) == [FACTORY_RU]
     finally:
         win.close()
+
+
+PREFIX = {"en": "Example: ", "ru": "Пример: ", "el": "Παράδειγμα: "}
+
+
+@pytest.mark.parametrize("lang", ["en", "ru", "el"])
+@pytest.mark.parametrize("which", ["example", FACTORY])
+def test_example_names_start_with_the_word_example(lang, which):
+    name = example_name(lang, which)
+    assert name.startswith(PREFIX[lang])
+    assert load_example(lang, which).name == name

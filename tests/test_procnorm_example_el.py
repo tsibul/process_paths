@@ -119,7 +119,7 @@ def _same_skeleton(en, el, where="") -> None:
 
 def test_greek_file_and_name_by_language():
     assert example_file("el") == EXAMPLE_FILE.with_name("example_el.json")
-    assert example_name("el") == "Επισκευή βρύσης που στάζει"
+    assert example_name("el") == "Παράδειγμα: Επισκευή βρύσης που στάζει"
     assert example_name("en") == EXAMPLE_NAME
 
 

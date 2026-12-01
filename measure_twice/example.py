@@ -28,22 +28,22 @@ FACTORY = "factory"  # the stem of the manufacturing company files
 EXAMPLES = (FACTORY, TAP)  # the main one first: the order of seeding and of the menu
 
 EXAMPLE_FILE = DATA / f"{TAP}.json"
-EXAMPLE_NAME = "Fix a leaking tap"
+EXAMPLE_NAME = "Example: Fix a leaking tap"
 FACTORY_FILE = DATA / f"{FACTORY}.json"
-FACTORY_NAME = "Set up the warehouse or write an import?"
+FACTORY_NAME = "Example: Set up the warehouse or write an import?"
 SOURCE = "en"  # the language of the English files
 
 # The name of each example in English and in the other languages, as in their files.
 NAMES = {
     TAP: {
         SOURCE: EXAMPLE_NAME,
-        "ru": "Починить подтекающий кран",
-        "el": "Επισκευή βρύσης που στάζει",
+        "ru": "Пример: Починить подтекающий кран",
+        "el": "Παράδειγμα: Επισκευή βρύσης που στάζει",
     },
     FACTORY: {
         SOURCE: FACTORY_NAME,
-        "ru": "Настраивать склад или писать импорт?",
-        "el": "Να στηθεί η αποθήκη ή να γραφτεί εισαγωγή;",
+        "ru": "Пример: Настраивать склад или писать импорт?",
+        "el": "Παράδειγμα: Να στηθεί η αποθήκη ή να γραφτεί εισαγωγή;",
     },
 }
 

@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "name": "Fix a leaking tap",
+  "name": "Example: Fix a leaking tap",
   "description": "Four ways to stop a dripping kitchen tap: replace the washer, replace the whole tap, tighten the nut and wrap tape, or call a plumber.",
   "existence_axis": {
     "name": "exists",
