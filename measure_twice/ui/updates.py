@@ -63,13 +63,20 @@ class Updater(QObject):
 
     @staticmethod
     def _run(work: Callable[[], object], signal: Signal) -> None:
-        """Run the work in a thread and send its result, or its error, by the signal."""
+        """Run the work in a thread and send its result, or its error, by the signal.
+
+        The signal is sent always, so the dialogs never wait for a thread that failed.
+        """
 
         def target() -> None:
             try:
                 result = work()
             except UpdateError as error:
                 result = error
+            except OSError as error:
+                result = UpdateError("disk", str(error))
+            except Exception as error:  # noqa: BLE001 - any failure ends the wait
+                result = UpdateError("error", str(error))
             signal.emit(result)
 
         threading.Thread(target=target, daemon=True).start()
@@ -118,6 +125,7 @@ class Updater(QObject):
         if not self._ask(text):
             self.busy = False
             return
+        self.quiet = False  # the user waits for this download now
         self.stop.clear()
         self.progress = QProgressDialog(
             self.tr("Downloading version %1…").replace("%1", offer.version),
@@ -162,7 +170,6 @@ class Updater(QObject):
                 return
             self._fail(result)
             return
-        self.quiet = False  # the user is waiting for this answer now
         text = self.tr(
             "Version %1 is downloaded. The program will close to install it."
         )
@@ -183,8 +190,11 @@ class Updater(QObject):
             return
         try:
             command = install.install(path, folder)
+            install.start(command)
         except UpdateError as error:
             self._fail(error)
             return
-        install.start(command)
+        except OSError as error:
+            self._fail(UpdateError("disk", str(error)))
+            return
         QApplication.quit()

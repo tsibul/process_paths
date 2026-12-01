@@ -49,11 +49,26 @@ def _remove_tree(folder: Path) -> None:
     """Remove a folder with everything in it; a missing one is nothing to do.
 
     :param folder: the folder.
+    :raises UpdateError: ``disk`` if it cannot be removed.
     """
-    if folder.is_symlink() or folder.is_file():
-        folder.unlink()
-    elif folder.exists():
-        shutil.rmtree(folder)
+    try:
+        if folder.is_symlink() or folder.is_file():
+            folder.unlink()
+        elif folder.exists():
+            shutil.rmtree(folder)
+    except OSError as error:
+        raise UpdateError("disk", f"cannot remove {folder}: {error}") from error
+
+
+def _clean(folder: Path) -> None:
+    """Remove a folder left by an attempt, as far as possible; what is left stays.
+
+    :param folder: the folder.
+    """
+    try:
+        _remove_tree(folder)
+    except UpdateError:
+        pass
 
 
 def remove_old(folder: Path | None) -> None:
@@ -62,7 +77,7 @@ def remove_old(folder: Path | None) -> None:
     :param folder: the program folder, or ``None``.
     """
     if folder is not None:
-        _remove_tree(_beside(folder, OLD_SUFFIX))
+        _clean(_beside(folder, OLD_SUFFIX))
 
 
 def _extract(archive: Path, target: Path) -> None:
@@ -107,7 +122,7 @@ def prepare(archive: Path, folder: Path) -> Path:
                 "content", f"no {PROGRAM_NAME}/{PROGRAM_NAME} in the update"
             )
     except BaseException:
-        _remove_tree(target)
+        _clean(target)
         raise
     return target / PROGRAM_NAME
 
@@ -116,7 +131,8 @@ def swap(folder: Path) -> None:
     """Put the unpacked program in place of the program folder.
 
     :param folder: the program folder.
-    :raises UpdateError: ``content`` if nothing is unpacked, ``swap`` if a rename fails.
+    :raises UpdateError: ``content`` if nothing is unpacked, ``disk`` if the folder of
+        the program before cannot be removed, ``swap`` if a rename fails.
     """
     unpacked = _beside(folder, NEW_SUFFIX)
     prepared = unpacked / PROGRAM_NAME
@@ -132,10 +148,13 @@ def swap(folder: Path) -> None:
         try:
             prepared.rename(folder)
         except OSError as error:
-            previous.rename(folder)
+            try:
+                previous.rename(folder)
+            except OSError:
+                pass  # the program stays in the folder of the program before
             raise UpdateError("swap", f"cannot rename {prepared}: {error}") from error
     finally:
-        _remove_tree(unpacked)
+        _clean(unpacked)
 
 
 def install(path: Path, folder: Path, platform: str = sys.platform) -> list[str]:
@@ -147,7 +166,7 @@ def install(path: Path, folder: Path, platform: str = sys.platform) -> list[str]
     :return: the command to start after the program closes: the installer on Windows,
         the new program on Linux.
     :rtype: list[str]
-    :raises UpdateError: ``archive``, ``content`` or ``swap``.
+    :raises UpdateError: ``archive``, ``content``, ``disk`` or ``swap``.
     """
     if platform == "win32":
         return [str(path)]

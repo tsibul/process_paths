@@ -391,3 +391,86 @@ def test_offer_shows_version_and_notes(app, signer, tmp_path, monkeypatch):
     assert "9.0.0" in shown[0] and "Faster." in shown[0]
     assert updater.progress is None  # declined: nothing is downloaded
     assert not updater.busy
+
+
+class _Catch:
+    """Stands for a signal: keeps what is sent and tells when it came."""
+
+    def __init__(self) -> None:
+        self.sent = []
+        self.came = threading.Event()
+
+    def emit(self, value) -> None:
+        self.sent.append(value)
+        self.came.set()
+
+
+@pytest.mark.parametrize(
+    ("failure", "code"),
+    [(OSError("disk full"), "disk"), (ValueError("bad"), "error")],
+)
+def test_thread_failure_still_ends_the_wait(failure, code):
+    catch = _Catch()
+
+    def work():
+        raise failure
+
+    updates.Updater._run(work, catch)
+    assert catch.came.wait(5)
+    assert isinstance(catch.sent[0], UpdateError)
+    assert catch.sent[0].code == code
+
+
+def test_failed_download_closes_the_progress_and_is_shown(
+    app, signer, tmp_path, monkeypatch
+):
+    private, keys = signer
+    raw = _manifest()
+    offer = find_update(raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys)
+    updater, shown = _updater(tmp_path, monkeypatch)
+    monkeypatch.setattr(updates.Updater, "_ask", lambda self, text: True)
+    monkeypatch.setattr(
+        updates.Updater, "_run", staticmethod(lambda work, signal: None)
+    )
+    updater.quiet = True  # asked at start
+    updater.busy = True
+    updater._on_checked(offer)
+    assert updater.progress is not None
+    updater._on_loaded(UpdateError("disk", "full"))
+    assert updater.progress is None
+    assert not updater.busy
+    assert shown == ["The update failed: disk"]
+
+
+def test_folder_that_cannot_be_removed_leaves_the_program(
+    program, tmp_path, monkeypatch
+):
+    archive = _archive(tmp_path / "u.tar.gz", {"measure_twice/measure_twice": b"new"})
+    install.prepare(archive, program)
+    program.with_name("measure_twice.old").mkdir()
+
+    def refuse(path, *args, **kwargs):
+        raise PermissionError(path)
+
+    monkeypatch.setattr(install.shutil, "rmtree", refuse)
+    with pytest.raises(UpdateError) as caught:
+        install.swap(program)
+    assert caught.value.code == "disk"
+    assert (program / "measure_twice").read_bytes() == b"old"
+    install.remove_old(program)  # at start: what cannot be removed stays
+
+
+def test_install_failure_is_shown_not_raised(app, program, tmp_path, monkeypatch):
+    updater, shown = _updater(tmp_path, monkeypatch)
+    updater.busy = True
+    updater.quiet = False  # the user agreed to the download
+    monkeypatch.setattr(install, "program_dir", lambda: program)
+    monkeypatch.setattr(install, "install", lambda path, folder: ["x"])
+
+    def refuse(command):
+        raise PermissionError("no")
+
+    monkeypatch.setattr(install, "start", refuse)
+    updater.install(tmp_path / "u.tar.gz")
+    assert shown == ["The update failed: disk"]
+    assert not updater.busy
