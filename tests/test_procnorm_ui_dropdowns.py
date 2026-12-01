@@ -44,7 +44,8 @@ def _text_room(box) -> int:
 @pytest.mark.parametrize("lang", ["en", "ru", "el"], indirect=True)
 def test_title_and_buttons_on_their_row_meta_below(app, lang, tmp_path):
     store = Store(tmp_path / "p.db")
-    add_example(store, "ru")
+    # a copy: the example itself is shown only in a Russian window
+    store.copy(add_example(store, "ru"))
     w = MainWindow(
         store, QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
     )
@@ -167,7 +168,7 @@ def test_parameter_hint_short_field_wide(app, lang, hint, tmp_path):
 )
 def test_delete_variant_question_translated(app, lang, text, monkeypatch, tmp_path):
     store = Store(tmp_path / "p.db")
-    add_example(store, "en")
+    add_example(store, lang)
     w = MainWindow(
         store, QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
     )

@@ -78,8 +78,9 @@ def test_button_shows_only_the_code(win):
 
 def test_button_at_the_end_of_the_panel_row(win):
     row = win.panel_bar
-    assert row.indexOf(win.language_button) == row.count() - 1
-    assert row.indexOf(win.more_menu_button) == row.count() - 2
+    assert row.indexOf(win.help_button) == row.count() - 1
+    assert row.indexOf(win.language_button) == row.count() - 2
+    assert row.indexOf(win.more_menu_button) == row.count() - 3
 
 
 def test_list_has_three_rows_without_flags(win):
