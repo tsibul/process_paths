@@ -82,8 +82,10 @@ def test_runtime_version_is_the_project_version():
     assert __version__ == project["project"]["version"]
 
 
-def test_no_release_key_built_in_yet():
-    assert RELEASE_PUBLIC_KEYS == {}
+def test_release_key_is_built_in():
+    assert list(RELEASE_PUBLIC_KEYS) == ["mt1"]
+    raw = base64.urlsafe_b64decode(RELEASE_PUBLIC_KEYS["mt1"] + "=")
+    assert len(raw) == 32
 
 
 def test_file_keys():

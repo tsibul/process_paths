@@ -34,8 +34,11 @@ SYSTEMS = {"linux": "linux", "win32": "windows"}
 # ``platform.machine()``, lowercased, to the machine in the names of the files.
 MACHINES = {"x86_64": "x86_64", "amd64": "x86_64"}
 # The release keys: ``key_id`` to the raw Ed25519 public key, base64url. A description
-# signed by a key that is not listed is refused, so with none listed nothing is offered.
-RELEASE_PUBLIC_KEYS: dict[str, str] = {}
+# signed by a key that is not listed is refused. ``mt1``: made on 2 Dec 2026; its private
+# half is kept outside any repository and signs with ``packaging/sign_latest.py``.
+RELEASE_PUBLIC_KEYS: dict[str, str] = {
+    "mt1": "sn6RROAzGnkHPBmrC3tGQq3onXFmiYxAhzU2FNP35PM",
+}
 
 _VERSION = re.compile(r"^(\d+)\.(\d+)\.(\d+)$")
 _SIGNATURE = re.compile(r"^([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$")
