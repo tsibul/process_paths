@@ -3,6 +3,7 @@
 import importlib.util
 import os
 import tarfile
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -47,7 +48,8 @@ def test_lrelease_lies_next_to_python(build):
 
 
 def test_version_is_read_from_pyproject(build):
-    assert build.version(ROOT) == "0.1.3"
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert build.version(ROOT) == project["project"]["version"]
 
 
 def test_compile_qm_makes_one_qm_per_ts(build, tmp_path):
