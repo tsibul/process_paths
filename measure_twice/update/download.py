@@ -2,8 +2,11 @@
 
 The update file grows as ``<name>.part`` in the updates folder; a broken connection keeps
 it, and the next attempt asks only for the rest (``Range``). Every request carries only
-``User-Agent: MeasureTwice``: no cookies, no parameters; redirects are not followed. The
-file appears under its name only when its size and SHA-256 match the release description.
+``User-Agent: MeasureTwice``: no cookies, no parameters. The release description and its
+signature are taken only from their own address: redirects are refused. The update file,
+a GitHub release asset, may be redirected a few times, only to HTTPS hosts under
+``githubusercontent.com``. The file appears under its name only when its size and
+SHA-256 match the signed release description.
 """
 
 from __future__ import annotations
@@ -25,6 +28,8 @@ CHUNK_SIZE = 64 * 1024
 TIMEOUT = 15.0
 SMALL_FILE_LIMIT = 1024 * 1024  # the largest release description or signature taken
 NETWORK_ERRORS = (urllib.error.URLError, OSError, http.client.HTTPException)
+REDIRECT_LIMIT = 5  # the most redirects of the update file
+ASSET_HOST = "githubusercontent.com"  # where GitHub serves release assets
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -38,7 +43,40 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         """
 
 
+def redirect_allowed(url: str) -> bool:
+    """Whether the update file may be taken from this address after a redirect.
+
+    :param url: the address the server points to.
+    :return: ``True`` for HTTPS on ``githubusercontent.com`` or a host under it.
+    :rtype: bool
+    """
+    parts = urlsplit(url)
+    host = (parts.hostname or "").lower()
+    if parts.scheme != "https" or parts.username or parts.password:
+        return False
+    return host == ASSET_HOST or host.endswith("." + ASSET_HOST)
+
+
+class _AssetRedirect(urllib.request.HTTPRedirectHandler):
+    """Follows a few redirects of a release asset, only to the asset hosts."""
+
+    max_redirections = REDIRECT_LIMIT
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        """The request to the new address, if it is allowed.
+
+        :return: the new request, with the same headers (``Range`` included).
+        :rtype: urllib.request.Request
+        :raises UpdateError: ``url`` for an address that is not allowed.
+        """
+        if not redirect_allowed(newurl):
+            fp.close()
+            raise UpdateError("url", f"redirect to {urlsplit(newurl).hostname!r}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
 _OPENER = urllib.request.build_opener(_NoRedirect)
+_ASSET_OPENER = urllib.request.build_opener(_AssetRedirect)
 
 
 def _check_request(url: str, name: str) -> None:
@@ -55,19 +93,20 @@ def _check_request(url: str, name: str) -> None:
         raise UpdateError("url", f"not a plain file name {name!r}")
 
 
-def _open(url: str, headers: dict[str, str], timeout: float):
+def _open(url: str, headers: dict[str, str], timeout: float, opener=_OPENER):
     """Send a request.
 
     :param url: the address.
     :param headers: the headers besides ``User-Agent``.
     :param timeout: seconds of waiting for the server.
+    :param opener: :data:`_ASSET_OPENER` for the update file, which may be redirected.
     :return: the answer.
     :raises UpdateError: ``http`` for an error answer (its code in the message),
         ``network`` when the site is not reached.
     """
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **headers})
     try:
-        return _OPENER.open(request, timeout=timeout)
+        return opener.open(request, timeout=timeout)
     except urllib.error.HTTPError as error:
         error.close()
         raise UpdateError("http", f"answer {error.code}") from error
@@ -165,7 +204,7 @@ def _fetch(url: str, part: Path, size: int, progress, cancel, timeout: float) ->
     have = part.stat().st_size if part.exists() else 0
     headers = {"Range": f"bytes={have}-"} if have else {}
     try:
-        with _open(url, headers, timeout) as response:
+        with _open(url, headers, timeout, _ASSET_OPENER) as response:
             if have and response.status == 206:
                 answer_range = response.headers.get("Content-Range") or ""
                 if not answer_range.startswith(f"bytes {have}-"):

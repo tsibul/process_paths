@@ -4,12 +4,13 @@
 
     {"format": 1, "version": "0.1.4", "date": "2026-12-01",
      "notes": {"en": "...", "ru": "...", "el": "..."},
-     "files": {"linux-x86_64": {"url": "0.1.4/measure_twice-0.1.4-linux-x86_64.tar.gz",
+     "files": {"linux-x86_64": {"url": "<RELEASES_URL>v0.1.4/<file name>",
                                 "sha256": "<64 hex>", "size": 123456789}, ...}}
 
 ``latest.json.sig`` holds one line ``<key_id>.<base64url Ed25519 signature>`` over the
-exact bytes of ``latest.json``. The ``url`` of a file is relative to :data:`UPDATES_URL`;
-nothing is taken from another place.
+exact bytes of ``latest.json``. The description and its signature are taken from
+:data:`UPDATES_URL`; the ``url`` of a file is an asset of a release of the project on
+GitHub, under :data:`RELEASES_URL`, and nothing is taken from another place.
 """
 
 from __future__ import annotations
@@ -26,6 +27,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from measure_twice.update.errors import UpdateError
 
 UPDATES_URL = "https://vatelse.eu/updates/measure-twice/"
+# The release files: the assets of the GitHub releases, ``<tag>/<file name>`` under it.
+RELEASES_URL = "https://github.com/tsibul/process_paths/releases/download/"
 MANIFEST_FILE = "latest.json"
 SIGNATURE_FILE = "latest.json.sig"
 MANIFEST_FORMAT = 1
@@ -52,7 +55,7 @@ class ReleaseFile:
     """The file of a release for this system.
 
     :ivar name: the file name, the last part of the url.
-    :ivar url: the full address under :data:`UPDATES_URL`.
+    :ivar url: the full address under :data:`RELEASES_URL`.
     :ivar sha256: the content hash, lowercase hex.
     :ivar size: the size in bytes.
     """
@@ -193,20 +196,24 @@ def file_key(platform: str, machine: str) -> str | None:
     return f"{system}-{machine}"
 
 
-def _site_url(url: object) -> str:
-    """The full address of a file under :data:`UPDATES_URL`.
+def _release_url(url: object) -> str:
+    """Check that the address of a file is an asset of a release of the project.
 
-    :param url: the ``url`` of the entry: plain names separated by ``/``.
+    :param url: the ``url`` of the entry: :data:`RELEASES_URL`, then the tag and the
+        file name, plain names.
     :return: the address.
     :rtype: str
-    :raises UpdateError: ``url`` for an address that may lead out of the folder.
+    :raises UpdateError: ``url`` for any other address.
     """
-    if not isinstance(url, str) or not url:
-        raise UpdateError("url", "empty url")
-    for segment in url.split("/"):
-        if segment in ("", ".", "..") or not _SEGMENT.match(segment):
-            raise UpdateError("url", f"url outside the updates folder {url!r}")
-    return UPDATES_URL + url
+    if not isinstance(url, str) or not url.startswith(RELEASES_URL):
+        raise UpdateError("url", f"not a release asset {url!r}")
+    segments = url.removeprefix(RELEASES_URL).split("/")
+    if len(segments) != 2:
+        raise UpdateError("url", f"not a release asset {url!r}")
+    for segment in segments:
+        if segment in (".", "..") or not _SEGMENT.match(segment):
+            raise UpdateError("url", f"not a release asset {url!r}")
+    return url
 
 
 def release_file(files: dict, key: str | None) -> ReleaseFile | None:
@@ -216,8 +223,8 @@ def release_file(files: dict, key: str | None) -> ReleaseFile | None:
     :param key: the key from :func:`file_key`.
     :return: the file; ``None`` if the release has none under the key.
     :rtype: ReleaseFile | None
-    :raises UpdateError: ``format`` for a wrong entry, ``url`` for an address out of
-        the folder.
+    :raises UpdateError: ``format`` for a wrong entry, ``url`` for an address that is
+        not a release asset.
     """
     if key is None or key not in files:
         return None
@@ -230,7 +237,7 @@ def release_file(files: dict, key: str | None) -> ReleaseFile | None:
         raise UpdateError("format", f"bad sha256 of {key}")
     if isinstance(size, bool) or not isinstance(size, int) or size <= 0:
         raise UpdateError("format", f"bad size of {key}")
-    url = _site_url(entry.get("url"))
+    url = _release_url(entry.get("url"))
     return ReleaseFile(name=url.rsplit("/", 1)[1], url=url, sha256=sha256, size=size)
 
 

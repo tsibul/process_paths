@@ -14,6 +14,7 @@ import threading
 import tomllib
 from functools import partial
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -25,13 +26,21 @@ from measure_twice import __version__
 from measure_twice.store import Store
 from measure_twice.ui import updates
 from measure_twice.ui.app import MainWindow
+from measure_twice.update import download as download_module
 from measure_twice.update import install
 from measure_twice.update.check import check
-from measure_twice.update.download import PART_SUFFIX, download, fetch_bytes
+from measure_twice.update.download import (
+    PART_SUFFIX,
+    REDIRECT_LIMIT,
+    download,
+    fetch_bytes,
+    redirect_allowed,
+)
 from measure_twice.update.errors import UpdateError
 from measure_twice.update.manifest import (
     MANIFEST_FILE,
     RELEASE_PUBLIC_KEYS,
+    RELEASES_URL,
     SIGNATURE_FILE,
     UPDATES_URL,
     file_key,
@@ -58,7 +67,7 @@ def _manifest(version="9.0.0", files=None) -> bytes:
     if files is None:
         files = {
             "linux-x86_64": {
-                "url": f"{version}/measure_twice-{version}-linux-x86_64.tar.gz",
+                "url": _asset(version),
                 "sha256": hashlib.sha256(CONTENT).hexdigest(),
                 "size": len(CONTENT),
             }
@@ -71,6 +80,10 @@ def _manifest(version="9.0.0", files=None) -> bytes:
         "files": files,
     }
     return json.dumps(data).encode("utf-8")
+
+
+def _asset(version: str) -> str:
+    return f"{RELEASES_URL}v{version}/measure_twice-{version}-linux-x86_64.tar.gz"
 
 
 def _sign(private, raw: bytes) -> str:
@@ -100,9 +113,7 @@ def test_signed_newer_release_is_offered(signer):
     offer = find_update(raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys)
     assert offer.version == "9.0.0"
     assert offer.notes["ru"] == "Быстрее."
-    assert (
-        offer.file.url == UPDATES_URL + "9.0.0/measure_twice-9.0.0-linux-x86_64.tar.gz"
-    )
+    assert offer.file.url == _asset("9.0.0")
     assert offer.file.name == "measure_twice-9.0.0-linux-x86_64.tar.gz"
     assert offer.file.size == len(CONTENT)
 
@@ -143,8 +154,21 @@ def test_built_in_keys_refuse_everything_while_empty(signer):
     assert caught.value.code == "unknown_key"
 
 
-@pytest.mark.parametrize("url", ["../x.tar.gz", "/abs.tar.gz", "a//b", "a/b?c"])
-def test_file_out_of_the_folder_is_refused(signer, url):
+@pytest.mark.parametrize(
+    "url",
+    [
+        "v9.0.0/x.tar.gz",
+        UPDATES_URL + "v9.0.0/x.tar.gz",
+        "https://github.com/other/repo/releases/download/v9.0.0/x.tar.gz",
+        "http://github.com/tsibul/process_paths/releases/download/v9.0.0/x.tar.gz",
+        RELEASES_URL + "x.tar.gz",
+        RELEASES_URL + "v9.0.0/../x.tar.gz",
+        RELEASES_URL + "v9.0.0/a/x.tar.gz",
+        RELEASES_URL + "v9.0.0//x.tar.gz",
+        RELEASES_URL + "v9.0.0/x.tar.gz?c",
+    ],
+)
+def test_file_that_is_not_a_release_asset_is_refused(signer, url):
     private, keys = signer
     raw = _manifest(files={"linux-x86_64": {"url": url, "sha256": "0" * 64, "size": 1}})
     with pytest.raises(UpdateError) as caught:
@@ -166,13 +190,17 @@ def test_check_reads_the_two_files(signer):
 class _Handler(http.server.SimpleHTTPRequestHandler):
     """Serves a folder; answers a Range request from its start byte."""
 
+    ranges: ClassVar[list[str]] = []  # the Range headers that reached the file
+
     def log_message(self, *args) -> None:
         pass
 
     def do_GET(self) -> None:
-        if self.path == "/moved":
+        if self.path.startswith("/moved"):
+            # /moved3 is redirected three times before the file.
+            left = int(self.path.removeprefix("/moved") or "1") - 1
             self.send_response(302)
-            self.send_header("Location", "/file.bin")
+            self.send_header("Location", f"/moved{left}" if left else "/file.bin")
             self.end_headers()
             return
         path = Path(self.translate_path(self.path))
@@ -183,6 +211,7 @@ class _Handler(http.server.SimpleHTTPRequestHandler):
         start = 0
         wanted = self.headers.get("Range")
         if wanted:
+            _Handler.ranges.append(wanted)
             start = int(wanted.split("=")[1].split("-")[0])
             self.send_response(206)
             self.send_header(
@@ -247,6 +276,70 @@ def test_download_with_a_wrong_hash_keeps_nothing(server, tmp_path):
 def test_redirect_is_refused(server):
     with pytest.raises(UpdateError) as caught:
         fetch_bytes(server + "moved")
+    assert caught.value.code == "http"
+
+
+@pytest.mark.parametrize(
+    ("url", "allowed"),
+    [
+        ("https://release-assets.githubusercontent.com/a/b?sig=1", True),
+        ("https://objects.githubusercontent.com/a", True),
+        ("https://githubusercontent.com/a", True),
+        ("http://release-assets.githubusercontent.com/a", False),
+        ("https://githubusercontent.com.example.org/a", False),
+        ("https://evilgithubusercontent.com/a", False),
+        ("https://github.com/tsibul/process_paths/releases/download/v1/x", False),
+        ("https://user@objects.githubusercontent.com/a", False),
+        ("file:///etc/passwd", False),
+    ],
+)
+def test_asset_redirect_only_to_github_asset_hosts(url, allowed):
+    assert redirect_allowed(url) is allowed
+
+
+def _download(url: str, folder: Path, sha256: str | None = None) -> Path:
+    return download(
+        url,
+        folder,
+        "file.bin",
+        len(CONTENT),
+        sha256 or hashlib.sha256(CONTENT).hexdigest(),
+    )
+
+
+def test_asset_redirect_to_other_host_is_refused(server, tmp_path):
+    with pytest.raises(UpdateError) as caught:
+        _download(server + "moved", tmp_path)
+    assert caught.value.code == "url"
+    assert not (tmp_path / "file.bin").exists()
+
+
+@pytest.fixture
+def local_asset_host(monkeypatch):
+    # The test server stands for the asset host: its plain-HTTP address is allowed.
+    monkeypatch.setattr(
+        download_module, "redirect_allowed", lambda url: url.startswith("http://127.")
+    )
+
+
+def test_asset_redirect_is_followed_and_checked(server, tmp_path, local_asset_host):
+    target = _download(server + f"moved{REDIRECT_LIMIT}", tmp_path)
+    assert target.read_bytes() == CONTENT
+    with pytest.raises(UpdateError) as caught:
+        _download(server + "moved", tmp_path / "other", "0" * 64)
+    assert caught.value.code == "sha256"
+
+
+def test_asset_redirect_resumes_the_part(server, tmp_path, local_asset_host):
+    (tmp_path / ("file.bin" + PART_SUFFIX)).write_bytes(CONTENT[:1000])
+    _Handler.ranges.clear()
+    assert _download(server + "moved2", tmp_path).read_bytes() == CONTENT
+    assert _Handler.ranges == ["bytes=1000-"]
+
+
+def test_too_many_asset_redirects_are_refused(server, tmp_path, local_asset_host):
+    with pytest.raises(UpdateError) as caught:
+        _download(server + f"moved{REDIRECT_LIMIT + 1}", tmp_path)
     assert caught.value.code == "http"
 
 

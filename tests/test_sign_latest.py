@@ -15,7 +15,7 @@ from cryptography.hazmat.primitives.serialization import (
 )
 
 from measure_twice.update.errors import UpdateError
-from measure_twice.update.manifest import find_update, verify_manifest
+from measure_twice.update.manifest import RELEASES_URL, find_update, verify_manifest
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "packaging" / "sign_latest.py"
@@ -55,7 +55,7 @@ def _latest(folder: Path, version: str = "9.0.0") -> Path:
         "notes": {"en": "New."},
         "files": {
             "linux-x86_64": {
-                "url": f"{version}/measure_twice-{version}-linux-x86_64.tar.gz",
+                "url": f"{RELEASES_URL}v{version}/measure_twice-{version}.tar.gz",
                 "sha256": SHA,
                 "size": 10,
             }
