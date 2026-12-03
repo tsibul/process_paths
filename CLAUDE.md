@@ -16,7 +16,7 @@ as VATelse.
 6. Technical decisions that do not change the agreed behaviour (fixing errors, internals of the
    code, tests, formatting) are made without a question; one line about them goes in the report.
    A change of behaviour is the customer's decision.
-7. Внешние модели (API, `ext-llm`) берутся вместо Claude для открытого материала: тексты сайта, руководства, переводы, код открытых репозиториев. Закрытое (код закрытых проектов, ТЗ, данные клиентов, секреты, сервер, выпуски) — только Claude. Ступени: Haiku → qwen3.8-27b, Sonnet → glm-5.3 (запасная deepseek-v4.1-flash), Opus → kimi-k3.1-pro; Fable — нет. Итог внешней модели проверяет Claude. Кончился лимит API (ошибка 429) — спросить пользователя, можно ли отдать работу Claude; без ответа ждать.
+7. Внешние модели (`ext-llm`) берутся вместо Claude для открытого материала: тексты сайта, руководства, переводы, код открытых репозиториев. Закрытое (код закрытых проектов, ТЗ, данные клиентов, секреты, сервер, выпуски) — только Claude. Порядок по ступеням, следующий — при отказе или лимите (429, 503) предыдущего: чтение и поиск — gemini-flash-lite-latest → qwen3.8-27b → Haiku; рутина и перевод — gemini-flash-latest → glm-5.3 (запасная deepseek-v4.1-flash) → Sonnet; сложное — gemini-4-hydrogen → kimi-k3.1-pro → Opus; Fable — только Claude. Gemini — только бесплатные модели (`ext-llm -p gemini`). Перед переходом на Claude спросить пользователя; без ответа ждать. Итог внешней модели проверяет Claude. Порядок пробный, меняется по опыту.
 
 ## Code
 
