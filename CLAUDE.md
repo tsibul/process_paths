@@ -16,6 +16,7 @@ as VATelse.
 6. Technical decisions that do not change the agreed behaviour (fixing errors, internals of the
    code, tests, formatting) are made without a question; one line about them goes in the report.
    A change of behaviour is the customer's decision.
+7. Внешние модели (API, `ext-llm`) берутся вместо Claude для открытого материала: тексты сайта, руководства, переводы, код открытых репозиториев. Закрытое (код закрытых проектов, ТЗ, данные клиентов, секреты, сервер, выпуски) — только Claude. Ступени: Haiku → qwen3.8-27b, Sonnet → glm-5.3 (запасная deepseek-v4.1-flash), Opus → kimi-k3.1-pro; Fable — нет. Итог внешней модели проверяет Claude. Кончился лимит API (ошибка 429) — спросить пользователя, можно ли отдать работу Claude; без ответа ждать.
 
 ## Code
 
