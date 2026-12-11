@@ -9,7 +9,7 @@ on:
   push:
     branches:
       - windows-build-ci
-    # A tag v<version> also makes a GitHub Release with the installer, the archive and the .deb.
+    # A tag v<version> also makes a GitHub Release with the installer and the .deb.
     tags:
       - "v*"
 
