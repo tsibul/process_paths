@@ -13,6 +13,7 @@ from PySide6.QtCore import QSettings
 from PySide6.QtWidgets import QApplication
 
 from measure_twice import i18n
+from measure_twice.example import FACTORY, example_name
 from measure_twice.store import Store
 from measure_twice.ui import guide
 from measure_twice.ui.app import MainWindow
@@ -20,6 +21,11 @@ from measure_twice.ui.app import MainWindow
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "measure_twice" / "data"
 ITEM = {"en": "Help", "ru": "Справка", "el": "Βοήθεια"}
+OPEN_EXAMPLE = {
+    "en": "Open example",
+    "ru": "Открыть пример",
+    "el": "Άνοιγμα παραδείγματος",
+}
 # The title of the text "what it is and how it works", which Help shows before the guide.
 ABOUT = {
     lang: (DATA / f"about_{lang}.md").read_text(encoding="utf-8").splitlines()[0][2:]
@@ -200,6 +206,20 @@ def test_help_button(lang, store, tmp_path):
     assert w.guide_dialog.isVisible()
     assert w.guide_dialog.windowTitle() == ITEM[lang]
     w.guide_dialog.close()
+    w.close()
+
+
+@pytest.mark.parametrize("lang", ["en", "ru", "el"], indirect=True)
+def test_help_opens_the_main_example(lang, store, tmp_path):
+    w = _window(store, tmp_path)
+    w.help_button.click()
+    dialog = w.guide_dialog
+    assert dialog.example_button.text() == OPEN_EXAMPLE[lang]
+    dialog.example_button.click()
+    assert store.get(w.current_id).name == example_name(lang, FACTORY)
+    assert w.tabs.currentWidget() is w.comparison
+    assert dialog.isVisible()  # Help stays beside the window
+    dialog.close()
     w.close()
 
 

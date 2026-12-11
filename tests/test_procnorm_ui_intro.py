@@ -19,6 +19,11 @@ BUTTONS = {
     "ru": ("Понятно", "Больше не показывать"),
     "el": ("Κατάλαβα", "Να μην εμφανιστεί ξανά"),
 }
+OPEN_EXAMPLE = {
+    "en": "Open example",
+    "ru": "Открыть пример",
+    "el": "Άνοιγμα παραδείγματος",
+}
 
 
 @pytest.fixture(scope="module")
@@ -70,3 +75,20 @@ def test_dont_show_again_is_kept(app, settings, tmp_path):
     assert not dialog.isVisible()
     later = QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
     assert guide.show_intro(later) is None
+
+
+@pytest.mark.parametrize("lang", ["en", "ru", "el"], indirect=True)
+def test_open_example_opens_it_and_closes_the_window(lang, settings):
+    opened = []
+    dialog = guide.show_intro(settings, on_example=lambda: opened.append(True))
+    assert dialog.example_button.text() == OPEN_EXAMPLE[lang]
+    dialog.example_button.click()
+    assert opened == [True]
+    assert not dialog.isVisible()
+    assert settings.value(guide.INTRO_HIDDEN) is None  # it comes again next time
+
+
+def test_no_open_example_without_an_action(app, settings):
+    dialog = guide.show_intro(settings)
+    assert dialog.example_button is None
+    dialog.close()

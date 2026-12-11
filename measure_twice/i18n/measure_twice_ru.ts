@@ -1706,7 +1706,12 @@
 <context>
     <name>GuideDialog</name>
     <message>
-        <location filename="../ui/guide.py" line="+101"/>
+        <location filename="../ui/guide.py" line="+30"/>
+        <source>Open example</source>
+        <translation>Открыть пример</translation>
+    </message>
+    <message>
+        <location line="+78"/>
         <source>Close</source>
         <translation>Закрыть</translation>
     </message>
@@ -1750,12 +1755,12 @@
 <context>
     <name>IntroDialog</name>
     <message>
-        <location filename="../ui/guide.py" line="+30"/>
+        <location filename="../ui/guide.py" line="+46"/>
         <source>Got it</source>
         <translation>Понятно</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Don&apos;t show again</source>
         <translation>Больше не показывать</translation>
     </message>
@@ -2046,12 +2051,12 @@
         <translation>Проверить обновления…</translation>
     </message>
     <message>
-        <location line="+190"/>
+        <location line="+191"/>
         <source>Add the {name} example</source>
         <translation>Добавить пример «{name}»</translation>
     </message>
     <message>
-        <location line="-222"/>
+        <location line="-223"/>
         <source>+ New ▾</source>
         <translatorcomment>Меню: с AI, вставка ответа, из файла, пустой, пример.</translatorcomment>
         <translation>+ Создать ▾</translation>
@@ -2084,7 +2089,7 @@
         <translation>Ещё ▾</translation>
     </message>
     <message>
-        <location line="+638"/>
+        <location line="+639"/>
         <location line="+39"/>
         <source>Loaded {name}</source>
         <translation>Загружено: {name}</translation>
@@ -2105,7 +2110,7 @@
         <translation>Пример уже есть в списке</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+39"/>
         <source>Created {name}</source>
         <translation>Создано: {name}</translation>
     </message>
@@ -2131,17 +2136,17 @@
         <translation>Название проекта:</translation>
     </message>
     <message>
-        <location line="-454"/>
+        <location line="-458"/>
         <source>Delete {code}?</source>
         <translation>Удалить {code}?</translation>
     </message>
     <message>
-        <location line="-726"/>
+        <location line="-727"/>
         <source>New project</source>
         <translation>Новый проект</translation>
     </message>
     <message>
-        <location line="+1203"/>
+        <location line="+1208"/>
         <source>Load project file</source>
         <translation>Загрузить файл проекта</translation>
     </message>
@@ -2197,7 +2202,7 @@
         <translation>Не удалось записать отчёт: {error}</translation>
     </message>
     <message>
-        <location filename="../ui/guide.py" line="-105"/>
+        <location filename="../ui/guide.py" line="-128"/>
         <source>Help</source>
         <translation>Справка</translation>
     </message>
@@ -2818,7 +2823,7 @@
 <context>
     <name>QGnomeTheme</name>
     <message>
-        <location filename="../ui/app.py" line="-1269"/>
+        <location filename="../ui/app.py" line="-1274"/>
         <source>&amp;OK</source>
         <translatorcomment>Как в qtbase_ru: наш перевод стоит над ним.</translatorcomment>
         <translation>&amp;OK</translation>
@@ -3151,14 +3156,14 @@
 <context>
     <name>Updater</name>
     <message>
-        <location filename="../ui/updates.py" line="+89"/>
-        <location line="+40"/>
+        <location filename="../ui/updates.py" line="+96"/>
+        <location line="+41"/>
         <location line="+19"/>
         <source>Updates</source>
         <translation>Обновления</translation>
     </message>
     <message>
-        <location line="-54"/>
+        <location line="-55"/>
         <source>The update failed: %1</source>
         <translation>Обновление не удалось: %1</translation>
     </message>
@@ -3173,7 +3178,7 @@
         <translation>Доступна версия %1, у вас %2. Скачать её?</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Downloading version %1…</source>
         <translation>Скачивается версия %1…</translation>
     </message>
@@ -3183,7 +3188,7 @@
         <translation>Отмена</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+42"/>
         <source>Version %1 is downloaded. The program will close to install it.</source>
         <translation>Версия %1 скачана. Программа закроется, чтобы установить её.</translation>
     </message>

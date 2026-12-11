@@ -1723,7 +1723,12 @@
 <context>
     <name>GuideDialog</name>
     <message>
-        <location filename="../ui/guide.py" line="+101"/>
+        <location filename="../ui/guide.py" line="+30"/>
+        <source>Open example</source>
+        <translation>Άνοιγμα παραδείγματος</translation>
+    </message>
+    <message>
+        <location line="+78"/>
         <source>Close</source>
         <translation>Κλείσιμο</translation>
     </message>
@@ -1766,12 +1771,12 @@
 <context>
     <name>IntroDialog</name>
     <message>
-        <location filename="../ui/guide.py" line="+30"/>
+        <location filename="../ui/guide.py" line="+46"/>
         <source>Got it</source>
         <translation>Κατάλαβα</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+3"/>
         <source>Don&apos;t show again</source>
         <translation>Να μην εμφανιστεί ξανά</translation>
     </message>
@@ -2067,12 +2072,12 @@
         <translation>Έλεγχος για ενημερώσεις…</translation>
     </message>
     <message>
-        <location line="+190"/>
+        <location line="+191"/>
         <source>Add the {name} example</source>
         <translation>Προσθήκη του παραδείγματος «{name}»</translation>
     </message>
     <message>
-        <location line="-222"/>
+        <location line="-223"/>
         <source>+ New ▾</source>
         <translatorcomment>Средний род — по слову «έργο» (проект). Меню: с AI, вставка ответа, из файла, пустой, пример.</translatorcomment>
         <translation>+ Νέο ▾</translation>
@@ -2105,7 +2110,7 @@
         <translation>Περισσότερα ▾</translation>
     </message>
     <message>
-        <location line="+638"/>
+        <location line="+639"/>
         <location line="+39"/>
         <source>Loaded {name}</source>
         <translation>Φορτώθηκε: {name}</translation>
@@ -2126,7 +2131,7 @@
         <translation>Το παράδειγμα υπάρχει ήδη στη λίστα</translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+39"/>
         <source>Created {name}</source>
         <translation>Δημιουργήθηκε: {name}</translation>
     </message>
@@ -2153,18 +2158,18 @@
         <translation>Όνομα έργου:</translation>
     </message>
     <message>
-        <location line="-454"/>
+        <location line="-458"/>
         <source>Delete {code}?</source>
         <translatorcomment>Греческий вопросительный знак — «;».</translatorcomment>
         <translation>Διαγραφή {code};</translation>
     </message>
     <message>
-        <location line="-726"/>
+        <location line="-727"/>
         <source>New project</source>
         <translation>Νέο έργο</translation>
     </message>
     <message>
-        <location line="+1203"/>
+        <location line="+1208"/>
         <source>Load project file</source>
         <translation>Φόρτωση αρχείου έργου</translation>
     </message>
@@ -2221,7 +2226,7 @@
         <translation>Δεν είναι δυνατή η εγγραφή της αναφοράς: {error}</translation>
     </message>
     <message>
-        <location filename="../ui/guide.py" line="-105"/>
+        <location filename="../ui/guide.py" line="-128"/>
         <source>Help</source>
         <translation>Βοήθεια</translation>
     </message>
@@ -2841,7 +2846,7 @@
 <context>
     <name>QGnomeTheme</name>
     <message>
-        <location filename="../ui/app.py" line="-1269"/>
+        <location filename="../ui/app.py" line="-1274"/>
         <source>&amp;OK</source>
         <translatorcomment>Кнопки окон Qt: греческого перевода Qt нет.</translatorcomment>
         <translation>&amp;OK</translation>
@@ -3171,14 +3176,14 @@
 <context>
     <name>Updater</name>
     <message>
-        <location filename="../ui/updates.py" line="+89"/>
-        <location line="+40"/>
+        <location filename="../ui/updates.py" line="+96"/>
+        <location line="+41"/>
         <location line="+19"/>
         <source>Updates</source>
         <translation>Ενημερώσεις</translation>
     </message>
     <message>
-        <location line="-54"/>
+        <location line="-55"/>
         <source>The update failed: %1</source>
         <translation>Η ενημέρωση απέτυχε: %1</translation>
     </message>
@@ -3193,7 +3198,7 @@
         <translation>Διατίθεται η έκδοση %1· έχετε την %2. Να γίνει λήψη;</translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Downloading version %1…</source>
         <translation>Λήψη της έκδοσης %1…</translation>
     </message>
@@ -3203,7 +3208,7 @@
         <translation>Ακύρωση</translation>
     </message>
     <message>
-        <location line="+43"/>
+        <location line="+42"/>
         <source>Version %1 is downloaded. The program will close to install it.</source>
         <translation>Η έκδοση %1 λήφθηκε. Το πρόγραμμα θα κλείσει για να την εγκαταστήσει.</translation>
     </message>

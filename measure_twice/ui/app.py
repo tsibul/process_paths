@@ -513,7 +513,8 @@ class MainWindow(QMainWindow):
 
     def show_guide(self) -> None:
         """Open Help in the language of the window; it stays beside the window."""
-        dialog = GuideDialog(translate("MainWindow", GUIDE_TITLE), self)
+        title = translate("MainWindow", GUIDE_TITLE)
+        dialog = GuideDialog(title, self, on_example=self.show_main_example)
         dialog.setWindowModality(Qt.WindowModality.NonModal)
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         self.guide_dialog = dialog
@@ -1206,6 +1207,10 @@ class MainWindow(QMainWindow):
         self.tabs.setCurrentWidget(self.comparison)
         self.statusBar().showMessage(message)
 
+    def show_main_example(self) -> None:
+        """Show the main example, as `+ New ▸ Example`: for Help and the first-run window."""
+        self.show_example(FACTORY)
+
     def ai_scenario(self) -> AiScenarioDialog:
         """The AI scenario screen, not yet shown: the same one until an answer loads."""
         if self._scenario is None:
@@ -1419,7 +1424,7 @@ def main() -> int:
     i18n.apply_language(app, lang)
     window = build_window(store, settings, seed_examples(store, settings, lang))
     window.show()
-    window.intro = show_intro(settings, window)
+    window.intro = show_intro(settings, window, window.show_main_example)
     install.remove_old(install.program_dir())
     if window.updater is not None:
         window.updater.start(quiet=True)
