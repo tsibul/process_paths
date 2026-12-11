@@ -4,13 +4,14 @@
 (`packaging/build_deb.sh`, `packaging/apt_index.py`, `packaging/publish_linux.sh`,
 `docs/linux_deb_release_ru.md`); здесь то же устройство с именами Measure Twice.
 
-## Что остаётся как было
+## Linux с 0.1.5 — только .deb
 
-- Архив `measure_twice-<версия>-linux-x86_64.tar.gz` выпускается по-прежнему и стоит в
-  `latest.json` под ключом `linux-x86_64`: 0.1.4 берёт обновление только оттуда и ставит
-  только `.tar.gz` (`measure_twice/update/manifest.py`, `install.py`). `.deb` в `latest.json`
-  не пишется ни под каким ключом.
-- Установки из архива обновляются из программы, как раньше.
+- Решение заказчика (11.12): для пользователей архива 0.1.4 ничего не делается. Архив
+  `.tar.gz` в выпуск больше не входит; для Linux выпускается только `.deb`.
+- В `latest.json` под ключом `linux-x86_64` стоит `.deb`: по нему программа из пакета узнаёт
+  о новой версии и подсказывает команду apt, сама себя не заменяет.
+- Программа 0.1.4 из архива увидит эту версию и скачает `.deb`, но не поставит: она
+  открывает только `.tar.gz` и покажет ошибку архива; её папка не меняется.
 
 ## Пакет
 
@@ -66,10 +67,9 @@ gpg-ключ «VATelse packages <noreply@vatelse.eu>» из связки зак�
 
 ## CI (`.github/workflows/windows-build.yml`)
 
-- Задание `linux`: после архива — `packaging/build_deb.py`, отдельный артефакт
-  `measure_twice-linux-deb`; артефакт `.tar.gz` не меняется.
-- Задание `release` (по тегу): `.deb` добавляется в файлы выпуска GitHub рядом с `.tar.gz` и
-  `setup.exe`, под своим именем.
+- Задание `linux`: после сборки — `packaging/build_deb.py`, артефакт
+  `measure_twice-linux-deb`; архив `.tar.gz` больше не выгружается.
+- Задание `release` (по тегу): в выпуск GitHub идут `setup.exe` и `.deb` под своим именем.
 
 ## Выпуск (делает заказчик, после выпуска GitHub)
 
@@ -106,8 +106,8 @@ packaging/publish_apt.sh <версия>
 
    nginx берёт самый длинный префикс, поэтому эти блоки не мешают `/apt/` и `/apt/pool/`
    VATelse.
-2. Страница установки Measure Twice на Linux: способ apt (команды ниже), способ «один .deb»,
-   архив `.tar.gz` — как раньше.
+2. Страница установки Measure Twice на Linux: способ apt (команды ниже), способ «один .deb»;
+   архив `.tar.gz` убирается.
 
 ```bash
 sudo install -d -m 0755 /etc/apt/keyrings
@@ -117,7 +117,7 @@ sudo apt update
 sudo apt install measure-twice
 ```
 
-3. Кнопка Download для Linux: по-прежнему `.tar.gz`, или `.deb` — решает заказчик (mt-deb-4).
+3. Кнопка Download для Linux ведёт на `.deb` выпуска.
 
 ## Открытые вопросы
 
@@ -125,8 +125,7 @@ sudo apt install measure-twice
   `/var/www/vatelse/apt-measure-twice`. Да?
 - mt-deb-2. Подписывать тем же ключом «VATelse packages». Да?
 - mt-deb-3. Имя пакета и команды `measure-twice`. Да?
-- mt-deb-4. Кнопка Download на сайте для Linux: оставить `.tar.gz` (обновляется из программы),
-  `.deb` — в инструкции. Да?
+- mt-deb-4 снят: Linux — только `.deb` (решение 11.12).
 - Не проверено: `StartupWMClass` (программа не задаёт имя приложения Qt) — значок окна в
   панели GNOME может не совпасть с пунктом меню; проверить на установленном пакете.
 - Версия в ветке — 0.1.4; номер 0.1.5 ставится отдельно, перед тегом.

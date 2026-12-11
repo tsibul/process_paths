@@ -25,17 +25,17 @@ UTF-8 JSON object:
 ```json
 {
   "format": 1,
-  "version": "0.1.4",
+  "version": "0.1.5",
   "date": "2026-12-15",
   "notes": {"en": "…", "ru": "…", "el": "…"},
   "files": {
     "linux-x86_64": {
-      "url": "https://github.com/tsibul/process_paths/releases/download/v0.1.4/measure_twice-0.1.4-linux-x86_64.tar.gz",
+      "url": "https://github.com/tsibul/process_paths/releases/download/v0.1.5/measure-twice_0.1.5_amd64.deb",
       "sha256": "<64 lowercase hex>",
       "size": 123456789
     },
     "windows-x86_64": {
-      "url": "https://github.com/tsibul/process_paths/releases/download/v0.1.4/measure_twice-0.1.4-windows-x86_64-setup.exe",
+      "url": "https://github.com/tsibul/process_paths/releases/download/v0.1.5/measure_twice-0.1.5-windows-x86_64-setup.exe",
       "sha256": "<64 lowercase hex>",
       "size": 123456789
     }
@@ -65,14 +65,12 @@ refused.
   `githubusercontent.com` (where GitHub serves assets); `latest.json` and `latest.json.sig`
   themselves are taken with no redirects.
 - A broken download resumes with `Range` (`206` and `Content-Range`).
-- Linux: the archive of the build folder `measure_twice/` (the program file
-  `measure_twice/measure_twice` inside), as `packaging` builds it now. `linux-x86_64` stays
-  this `.tar.gz`: 0.1.4 installs only an archive from that key.
-- The `.deb` (`measure-twice_<version>_amd64.deb`) is a release asset too, but never in
-  `latest.json`. A program installed from it has `package.txt` in its folder: it does not
-  replace itself and only tells of the new version; apt updates it from
+- Linux, from 0.1.5: the `.deb` (`measure-twice_<version>_amd64.deb`) under `linux-x86_64`;
+  no `.tar.gz` is released. A program installed from it has `package.txt` in its folder: it
+  does not replace itself and only tells of the new version; apt updates it from
   `https://vatelse.eu/apt/measure-twice` (`packaging/publish_apt.sh`, see
-  `docs/deb_apt_plan.md`).
+  `docs/deb_apt_plan.md`). A 0.1.4 program from the archive downloads it but refuses it as a
+  bad archive and keeps its folder.
 - Windows: the Inno Setup installer as built now; the program starts it with its wizard and
   closes.
 - Each of `latest.json`, `latest.json.sig` is at most 1 MB.
