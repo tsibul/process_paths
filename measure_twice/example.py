@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The built-in example projects: seeded once on the very first start.
+"""The built-in example projects: each seeded once, in every window language.
 
 Two examples: the manufacturing company that chooses between a warehouse and an import
 (``factory.json``), the main one, and the tap (``example.json``). Each is a file in English
