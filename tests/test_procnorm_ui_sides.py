@@ -89,3 +89,12 @@ def test_one_side_drops_the_side_filter(win, tmp_path):
     assert c.codes() == ["Б", "В"]
     assert win.load_path(_one_side(tmp_path))
     assert sorted(c.codes()) == ["А", "Б", "В"]
+
+
+def test_side_words_have_the_tooltip(win):
+    w = win
+    tip = style.side_tip()
+    assert tip.startswith("Mine is the way you do it yourself")
+    assert w.chains.ours_radio.toolTip() == tip
+    tips = [b.toolTip() for b in w.comparison.side_buttons.buttons()]
+    assert tips == ["", tip, tip]

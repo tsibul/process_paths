@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QSettings, Qt
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QSettings, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPalette
 from PySide6.QtWidgets import QToolTip
 
@@ -150,9 +150,12 @@ FONT_FILES = tuple(
 
 RADIUS = "8px"
 SIDE_MARK = {"own": "●", "other": "○"}
-# The tooltip of the side words (the filter and the switch): its text comes from marketing later;
-# empty until then, so no tooltip is shown. The text goes in ``QT_TRANSLATE_NOOP("Side", ...)``.
-SIDE_TIP = ""
+# The tooltip of the side words (the filter and the switch), the text approved by marketing.
+SIDE_TIP = QT_TRANSLATE_NOOP(
+    "Side",
+    "Mine is the way you do it yourself; Another's is a competitor's or someone else's way that "
+    "you compare yours against; my ways come first in the table and are the baseline.",
+)
 
 THEME_KEY = "theme"
 # The stored choice, in the order of the switch.
@@ -347,8 +350,8 @@ def side_word(side: str) -> str:
 
 
 def side_tip() -> str:
-    """The tooltip of the side words in the language of the window; empty while none is given."""
-    return QCoreApplication.translate("Side", SIDE_TIP) if SIDE_TIP else ""
+    """The tooltip of the side words in the language of the window."""
+    return QCoreApplication.translate("Side", SIDE_TIP)
 
 
 def side_text(side: str) -> str:

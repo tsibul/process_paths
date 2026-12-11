@@ -2048,12 +2048,12 @@
         <translation>Проверить обновления…</translation>
     </message>
     <message>
-        <location line="+191"/>
+        <location line="+193"/>
         <source>Add the {name} example</source>
         <translation>Добавить пример «{name}»</translation>
     </message>
     <message>
-        <location line="-223"/>
+        <location line="-225"/>
         <source>+ New ▾</source>
         <translatorcomment>Меню: с AI, вставка ответа, из файла, пустой, пример.</translatorcomment>
         <translation>+ Создать ▾</translation>
@@ -2086,7 +2086,7 @@
         <translation>Ещё ▾</translation>
     </message>
     <message>
-        <location line="+639"/>
+        <location line="+641"/>
         <location line="+39"/>
         <source>Loaded {name}</source>
         <translation>Загружено: {name}</translation>
@@ -2145,12 +2145,12 @@ Yes replaces your copy with the new version; No keeps it.</source>
         <translation>Удалить {code}?</translation>
     </message>
     <message>
-        <location line="-727"/>
+        <location line="-729"/>
         <source>New project</source>
         <translation>Новый проект</translation>
     </message>
     <message>
-        <location line="+1223"/>
+        <location line="+1225"/>
         <source>Load project file</source>
         <translation>Загрузить файл проекта</translation>
     </message>
@@ -2827,7 +2827,7 @@ Yes replaces your copy with the new version; No keeps it.</source>
 <context>
     <name>QGnomeTheme</name>
     <message>
-        <location filename="../ui/app.py" line="-1289"/>
+        <location filename="../ui/app.py" line="-1291"/>
         <source>&amp;OK</source>
         <translatorcomment>Как в qtbase_ru: наш перевод стоит над ним.</translatorcomment>
         <translation>&amp;OK</translation>
@@ -3028,7 +3028,12 @@ Yes replaces your copy with the new version; No keeps it.</source>
 <context>
     <name>Side</name>
     <message>
-        <location filename="../ui/style.py" line="+333"/>
+        <location filename="../ui/style.py" line="+154"/>
+        <source>Mine is the way you do it yourself; Another&apos;s is a competitor&apos;s or someone else&apos;s way that you compare yours against; my ways come first in the table and are the baseline.</source>
+        <translation>Мой путь — тот, что вы делаете сами; Другой путь — способ конкурента или другого исполнителя, с которым вы сравниваете свой; мои пути в таблице идут первыми и служат точкой отсчёта.</translation>
+    </message>
+    <message>
+        <location line="+182"/>
         <source>Mine</source>
         <translation>Мой путь</translation>
     </message>

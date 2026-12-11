@@ -2070,12 +2070,12 @@
         <translation>Έλεγχος για ενημερώσεις…</translation>
     </message>
     <message>
-        <location line="+191"/>
+        <location line="+193"/>
         <source>Add the {name} example</source>
         <translation>Προσθήκη του παραδείγματος «{name}»</translation>
     </message>
     <message>
-        <location line="-223"/>
+        <location line="-225"/>
         <source>+ New ▾</source>
         <translatorcomment>Средний род — по слову «έργο» (проект). Меню: с AI, вставка ответа, из файла, пустой, пример.</translatorcomment>
         <translation>+ Νέο ▾</translation>
@@ -2108,7 +2108,7 @@
         <translation>Περισσότερα ▾</translation>
     </message>
     <message>
-        <location line="+639"/>
+        <location line="+641"/>
         <location line="+39"/>
         <source>Loaded {name}</source>
         <translation>Φορτώθηκε: {name}</translation>
@@ -2169,12 +2169,12 @@ Yes replaces your copy with the new version; No keeps it.</source>
         <translation>Διαγραφή {code};</translation>
     </message>
     <message>
-        <location line="-727"/>
+        <location line="-729"/>
         <source>New project</source>
         <translation>Νέο έργο</translation>
     </message>
     <message>
-        <location line="+1223"/>
+        <location line="+1225"/>
         <source>Load project file</source>
         <translation>Φόρτωση αρχείου έργου</translation>
     </message>
@@ -2851,7 +2851,7 @@ Yes replaces your copy with the new version; No keeps it.</source>
 <context>
     <name>QGnomeTheme</name>
     <message>
-        <location filename="../ui/app.py" line="-1289"/>
+        <location filename="../ui/app.py" line="-1291"/>
         <source>&amp;OK</source>
         <translatorcomment>Кнопки окон Qt: греческого перевода Qt нет.</translatorcomment>
         <translation>&amp;OK</translation>
@@ -3052,7 +3052,12 @@ Yes replaces your copy with the new version; No keeps it.</source>
 <context>
     <name>Side</name>
     <message>
-        <location filename="../ui/style.py" line="+333"/>
+        <location filename="../ui/style.py" line="+154"/>
+        <source>Mine is the way you do it yourself; Another&apos;s is a competitor&apos;s or someone else&apos;s way that you compare yours against; my ways come first in the table and are the baseline.</source>
+        <translation>Δικός μου είναι ο τρόπος που εφαρμόζετε εσείς· Άλλου είναι ο τρόπος ενός ανταγωνιστή ή άλλου εκτελεστή, με τον οποίο συγκρίνετε τον δικό σας· οι δικοί μου τρόποι μπαίνουν πρώτοι στον πίνακα και είναι η βάση σύγκρισης.</translation>
+    </message>
+    <message>
+        <location line="+182"/>
         <source>Mine</source>
         <translation>Δικός μου</translation>
     </message>
