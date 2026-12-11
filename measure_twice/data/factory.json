@@ -340,7 +340,6 @@
     {
       "code": "B1",
       "title": "B. The old system stays, its CSV is imported",
-      "side": "own",
       "task": "Have the warehouse in the accounting system: stock, movements and specifications",
       "calls": [
         [
@@ -452,7 +451,6 @@
     {
       "code": "A1",
       "title": "A. Warehouse in a separate base, exchange of exports",
-      "side": "other",
       "task": "Have the warehouse in the accounting system: stock, movements and specifications",
       "calls": [
         [

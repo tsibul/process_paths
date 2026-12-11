@@ -106,8 +106,15 @@ def test_factory_numbers(lang):
     }
     assert {c: r.side for c, r in rows.items()} == {
         "B1": "own",
-        "A1": "other",
+        "A1": "own",
     }
+
+
+@pytest.mark.parametrize("lang", ["en", "ru", "el"])
+def test_factory_has_no_side_split(lang):
+    data = example_file(lang, FACTORY).read_text(encoding="utf-8")
+    assert '"side"' not in data
+    assert not load_example(lang, FACTORY).both_sides
 
 
 def test_first_run_seeds_both_examples_in_every_language(store, settings):
