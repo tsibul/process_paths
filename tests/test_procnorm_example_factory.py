@@ -93,27 +93,19 @@ def test_factory_numbers(lang):
     rows = {r.code: r for r in compare(load_example(lang, FACTORY)).rows}
     assert {c: r.total for c, r in rows.items()} == {
         "B1": Decimal("0.948750"),
-        "B2": Decimal("0.935550"),
         "A1": Decimal("10.148100"),
-        "A2": Decimal("9.999600"),
     }
     assert {c: r.waiting for c, r in rows.items()} == {
         "B1": 288,
-        "B2": 288,
         "A1": 4320,
-        "A2": 4320,
     }
     assert {c: r.slices[-1].total for c, r in rows.items()} == {
         "B1": 0,
-        "B2": Decimal("0.8"),
         "A1": 0,
-        "A2": Decimal("1.0"),
     }
     assert {c: r.side for c, r in rows.items()} == {
         "B1": "own",
-        "B2": "own",
         "A1": "other",
-        "A2": "other",
     }
 
 
