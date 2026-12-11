@@ -1,7 +1,7 @@
 # Builds Measure Twice for Windows and Linux: the tests, then packaging/build.py, then the
-# .exe installer (Windows) or .tar.gz (Linux) as an artifact. Started by hand, or by a push to the
-# branch windows-build-ci. A push of a tag v* then also makes a GitHub Release. The file keeps
-# its name, so the command that starts it is the same.
+# .exe installer (Windows) or .tar.gz and .deb (Linux) as artifacts. Started by hand, or by a
+# push to the branch windows-build-ci. A push of a tag v* then also makes a GitHub Release. The
+# file keeps its name, so the command that starts it is the same.
 
 name: Build
 
@@ -9,7 +9,7 @@ on:
   push:
     branches:
       - windows-build-ci
-    # A tag v<version> also makes a GitHub Release with both archives.
+    # A tag v<version> also makes a GitHub Release with the installer, the archive and the .deb.
     tags:
       - "v*"
 
@@ -113,6 +113,21 @@ jobs:
           path: dist/measure_twice-*-linux-*.tar.gz
           if-no-files-found: error
 
+      # The .deb for apt, from the same folder; packaging/publish_apt.sh takes it from the release.
+      - name: Make the .deb package
+        run: |
+          version=$(python3 -c "import tomllib; print(tomllib.load(open('pyproject.toml', 'rb'))['project']['version'])")
+          uv run python packaging/build_deb.py dist/measure_twice "$version" dist/deb
+
+      - name: Upload the package
+        uses: actions/upload-artifact@v5
+        with:
+          name: measure_twice-linux-deb
+          path: dist/deb/measure-twice_*_amd64.deb
+          if-no-files-found: error
+          # The package is packed already; zipping it again only takes time.
+          compression-level: 0
+
   release:
     # Only for a pushed tag; a push to the branch stops at the artifacts.
     if: github.ref_type == 'tag'
@@ -151,6 +166,8 @@ jobs:
             "release/measure_twice-${VERSION}-windows-x86_64-setup.exe"
           cp artifacts/measure_twice-linux/*.tar.gz \
             "release/measure_twice-${VERSION}-linux-x86_64.tar.gz"
+          # Its own name: the apt index and the redirect of the site expect it.
+          cp "artifacts/measure_twice-linux-deb/measure-twice_${VERSION}_amd64.deb" release/
           ls -l release
 
       - name: Create the release
