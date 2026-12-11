@@ -75,11 +75,12 @@ def test_factory_names():
     assert example_file("xx", FACTORY) == FACTORY_FILE  # no file: the English one
 
 
-def test_factory_starts_with_the_question():
+def test_factory_description_is_the_approved_one():
+    description = load_example("ru", FACTORY).description
+    assert description.startswith("Склад в бухгалтерской системе или импорт")
+    assert description.endswith(" Данные выдуманные.")
     for lang in ("en", "ru", "el"):
-        project = load_example(lang, FACTORY)
-        question = project.name.split(": ", 1)[1]
-        assert project.description.startswith(question + " ")
+        assert "(≈10 " in load_example(lang, FACTORY).description
 
 
 def test_factory_never_names_the_accounting_product():
