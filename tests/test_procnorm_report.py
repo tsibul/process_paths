@@ -146,7 +146,7 @@ def test_laundry_pages(app, laundry):
         "assumptions",
     ]  # charts: 2nd
     answer = _all_text(pages[0])
-    for word in ("Code", "Risk left, end", "Аккуратная стирка", "Ours", "Theirs"):
+    for word in ("Code", "Risk left, end", "Аккуратная стирка", "Mine", "Another's"):
         assert word in answer
     steps = [t.text for t in pages[2].texts]
     assert "1. Проверить карманы (2.00)" in steps

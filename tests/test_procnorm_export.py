@@ -69,8 +69,8 @@ def test_csv_rows(project):
     assert by["Б"]["Risk left, end"] == "8.00"
     assert by["В"]["Risk left, end"] == "3.00"
     assert (
-        by["А"]["Side"] == "Ours"
-        and by["Б"]["Side"] == "Theirs"
+        by["А"]["Side"] == "Mine"
+        and by["Б"]["Side"] == "Another's"
         and by["А"]["Steps"] == "7"
     )
     assert all(r[0] == "Task: Постирать бельё" and r[-1] == "" for r in rows[1:])
@@ -91,15 +91,15 @@ def test_csv_groups_and_reason():
     assert all(r[-1] == "" for r in body[:-1])
     row = compare(p).excluded_rows[0]
     got = dict(zip(head, body[-1]))
-    assert got["Labour · total"] == money(row.total) and got["Side"] == "Theirs"
+    assert got["Labour · total"] == money(row.total) and got["Side"] == "Another's"
 
 
 def test_markdown(project):
     md = export.markdown(project)
     assert md.startswith("# Стирка белья\n\nТри способа")
-    assert "| А | Аккуратная стирка | Ours | 7 |" in md
+    assert "| А | Аккуратная стирка | Mine | 7 |" in md
     assert "| 8.40 |" in md
-    assert "| Б | Быстрая стирка | Theirs | 5 |" in md
+    assert "| Б | Быстрая стирка | Another's | 5 |" in md
     assert (
         "| Code | Title | Side | Steps | Labour · Человек | Labour · total | Waiting | Risk left, постирано | Risk left, end |"
         in md
@@ -145,7 +145,7 @@ def test_markdown_groups():
         if ln.startswith("| ") and "Code" not in ln and "---" not in ln
     ]
     assert codes == [r.code for r in groups(compare(p))[0].rows]
-    assert "| а2 | Tа2 | Ours |" in first and "| б2 | Tб2 | Theirs |" in first
+    assert "| а2 | Tа2 | Mine |" in first and "| б2 | Tб2 | Another's |" in first
     assert "### а4: Tа4" in md
 
 

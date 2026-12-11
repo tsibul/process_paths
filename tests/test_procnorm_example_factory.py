@@ -75,11 +75,12 @@ def test_factory_names():
     assert example_file("xx", FACTORY) == FACTORY_FILE  # no file: the English one
 
 
-def test_factory_starts_with_the_question():
+def test_factory_description_is_the_approved_one():
+    description = load_example("ru", FACTORY).description
+    assert description.startswith("Склад в бухгалтерской системе или импорт")
+    assert description.endswith(" Данные выдуманные.")
     for lang in ("en", "ru", "el"):
-        project = load_example(lang, FACTORY)
-        question = project.name.split(": ", 1)[1]
-        assert project.description.startswith(question + " ")
+        assert "(≈10 " in load_example(lang, FACTORY).description
 
 
 def test_factory_never_names_the_accounting_product():
@@ -105,8 +106,15 @@ def test_factory_numbers(lang):
     }
     assert {c: r.side for c, r in rows.items()} == {
         "B1": "own",
-        "A1": "other",
+        "A1": "own",
     }
+
+
+@pytest.mark.parametrize("lang", ["en", "ru", "el"])
+def test_factory_has_no_side_split(lang):
+    data = example_file(lang, FACTORY).read_text(encoding="utf-8")
+    assert '"side"' not in data
+    assert not load_example(lang, FACTORY).both_sides
 
 
 def test_first_run_seeds_both_examples_in_every_language(store, settings):

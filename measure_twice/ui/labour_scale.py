@@ -118,8 +118,8 @@ def _row(project: Project, r: Row, colors: dict[str, tuple[str, str]]) -> ScaleR
     out = ScaleRow(
         r.code,
         r.title,
-        style.side_text(r.side),
-        r.side == "own",
+        style.side_text(r.side) if project.both_sides else "",
+        r.side == "own" and project.both_sides,
         last.labour,
         last.skips_total,
         style.OK if last.skips_total == 0 else style.ERR,

@@ -114,8 +114,8 @@ def _table(rows: list[list[str]], tr: Tr = str) -> list[str]:
 
 
 SIDES = {
-    "own": QT_TRANSLATE_NOOP("Export", "Ours"),
-    "other": QT_TRANSLATE_NOOP("Export", "Theirs"),
+    "own": QT_TRANSLATE_NOOP("Export", "Mine"),
+    "other": QT_TRANSLATE_NOOP("Export", "Another's"),
 }
 NO_PAIR = QT_TRANSLATE_NOOP("Export", "No comparable variant")
 NO_PAIR_NOTE = QT_TRANSLATE_NOOP(
@@ -138,6 +138,8 @@ def _header(cmp: Comparison) -> list[str]:
         QT_TRANSLATE_NOOP("Export", "Side"),
         QT_TRANSLATE_NOOP("Export", "Steps"),
     ]
+    if not cmp.both_sides:
+        del head[2]
     return (
         head
         + [labour.format(executor=x) for x in cmp.executors]
@@ -148,7 +150,8 @@ def _header(cmp: Comparison) -> list[str]:
 
 
 def _row(cmp: Comparison, r: Row) -> list[str]:
-    return [r.code, r.title, SIDES.get(r.side, r.side), str(r.steps)] + numbers(cmp, r)
+    side = [SIDES.get(r.side, r.side)] if cmp.both_sides else []
+    return [r.code, r.title] + side + [str(r.steps)] + numbers(cmp, r)
 
 
 def _group_name(g: Group) -> str:

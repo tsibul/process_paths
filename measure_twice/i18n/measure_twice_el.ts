@@ -134,7 +134,7 @@
 <context>
     <name>Calc</name>
     <message>
-        <location filename="../calc.py" line="+315"/>
+        <location filename="../calc.py" line="+318"/>
         <source>cost of {kind}</source>
         <translation>κόστος είδους {kind}</translation>
     </message>
@@ -164,7 +164,7 @@
         <translation>Δεν έχουν οριστεί: {items}</translation>
     </message>
     <message>
-        <location line="+462"/>
+        <location line="+463"/>
         <source>{number} d</source>
         <translatorcomment>Дни ожидания, кратко: «ημ.» от «ημέρες».</translatorcomment>
         <translation>{number} ημ.</translation>
@@ -316,7 +316,7 @@
         <translation>επιτεύχθηκε το ορόσημο «{name}»</translation>
     </message>
     <message>
-        <location line="+893"/>
+        <location line="+904"/>
         <source>Code</source>
         <translation>Κωδικός</translation>
     </message>
@@ -354,7 +354,7 @@
         <translation>Πλευρά</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Task</source>
         <translatorcomment>«Εργασία» — задача (как в «Διαχείριση εργασιών»). Синонимы: «Στόχος», «Σκοπός».</translatorcomment>
         <translation>Εργασία</translation>
@@ -382,7 +382,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location line="+40"/>
+        <location line="+44"/>
         <source>Task: {task}</source>
         <translation>Εργασία: {task}</translation>
     </message>
@@ -430,9 +430,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Rows are grouped by task. Ours come first, then theirs; lower labour is cheaper, but risk left is counted separately. Click a row to see its steps.</source>
-        <translatorcomment>Сторона пути: «Δικές μας» (наши) / «Τρίτων» (третьих лиц) — привычная деловая пара. Синонимы для чужих: «Άλλων», «Ξένες». Подсказка над таблицей «Σύγκριση». Сверка: было «Πρώτα οι δικές μας, μετά των τρίτων» — «μετά των» читается по-книжному как «вместе с третьими»; теперь «Сначала наши пути, затем пути третьих лиц».</translatorcomment>
-        <translation>Οι γραμμές ομαδοποιούνται ανά εργασία. Πρώτα οι δικές μας διαδρομές, μετά οι διαδρομές τρίτων· λιγότερα εργατικά σημαίνει φθηνότερα, όμως ο υπολειπόμενος κίνδυνος μετριέται χωριστά. Κάντε κλικ σε μια γραμμή για να δείτε τα βήματά της.</translation>
+        <source>Rows are grouped by task. My paths come first, then other paths; lower labour is cheaper, but risk left is counted separately. Click a row to see its steps.</source>
+        <translation>Οι γραμμές ομαδοποιούνται ανά εργασία. Πρώτα οι δικές μου διαδρομές, μετά οι άλλες· λιγότερα εργατικά σημαίνει φθηνότερα, όμως ο υπολειπόμενος κίνδυνος μετριέται χωριστά. Κάντε κλικ σε μια γραμμή για να δείτε τα βήματά της.</translation>
     </message>
     <message>
         <location line="+31"/>
@@ -478,20 +477,20 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+780"/>
+        <location line="+793"/>
         <source>Labour</source>
         <translatorcomment>«Εργατικά» — традиционное греческое слово для стоимости труда (как в счёте «ανταλλακτικά και εργατικά»). Синонимы: «Εργασία» (занято задачей), «Κόπος», «Ανθρωποώρες».</translatorcomment>
         <translation>Εργατικά</translation>
     </message>
     <message>
-        <location line="-779"/>
-        <location line="+785"/>
+        <location line="-792"/>
+        <location line="+798"/>
         <source>Risk left</source>
         <translatorcomment>«Υπολειπόμενος κίνδυνος» — принятый термин «остаточный риск». Длинно для столбца; сокращение — «Υπολ. κίνδυνος».</translatorcomment>
         <translation>Υπολειπόμενος κίνδυνος</translation>
     </message>
     <message>
-        <location line="-784"/>
+        <location line="-797"/>
         <source>Changes</source>
         <translation>Αλλαγές</translation>
     </message>
@@ -509,12 +508,12 @@
         </translation>
     </message>
     <message>
-        <location line="+662"/>
+        <location line="+665"/>
         <source>Comparison</source>
         <translation>Σύγκριση</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+5"/>
         <source>Side:</source>
         <translation>Πλευρά:</translation>
     </message>
@@ -525,7 +524,7 @@
         <translation>Όλες</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+28"/>
         <source>Export table (Markdown)</source>
         <translation>Εξαγωγή πίνακα (Markdown)</translation>
     </message>
@@ -545,7 +544,7 @@
         <translation>Αναφορά (PDF)…</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+65"/>
         <source>Waiting</source>
         <translation>Αναμονή</translation>
     </message>
@@ -580,7 +579,7 @@
         <translation>Βήματα</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+34"/>
         <source>Uncounted errors (shown, never counted):</source>
         <translatorcomment>«Σφάλματα εκτός υπολογισμού» — ошибки без оси (дословно «ошибки вне расчёта»). Синоним: «Μη υπολογιζόμενα σφάλματα».</translatorcomment>
         <translation>Σφάλματα εκτός υπολογισμού (εμφανίζονται, δεν μετρούν):</translation>
@@ -591,7 +590,7 @@
         <translation>Αιτία: {reason}</translation>
     </message>
     <message>
-        <location line="+196"/>
+        <location line="+199"/>
         <source>Copied table</source>
         <translation>Ο πίνακας αντιγράφηκε</translation>
     </message>
@@ -1564,14 +1563,13 @@
     </message>
     <message>
         <location line="+78"/>
-        <source>Ours</source>
-        <translatorcomment>Сторона пути: «Δικές μας» (наши) / «Τρίτων» (третьих лиц) — привычная деловая пара. Синонимы для чужих: «Άλλων», «Ξένες».</translatorcomment>
-        <translation>Δικές μας</translation>
+        <source>Mine</source>
+        <translation>Δικός μου</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Theirs</source>
-        <translation>Τρίτων</translation>
+        <source>Another&apos;s</source>
+        <translation>Άλλου</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1646,12 +1644,12 @@
         <translation>Βήματα</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+7"/>
         <source>Labour · total</source>
         <translation>Εργατικά · σύνολο</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Task: {task}</source>
         <translation>Εργασία: {task}</translation>
     </message>
@@ -1715,7 +1713,7 @@
 <context>
     <name>GroupHeader</name>
     <message>
-        <location filename="../ui/comparison.py" line="-930"/>
+        <location filename="../ui/comparison.py" line="-947"/>
         <source>Compare steps</source>
         <translation>Σύγκριση βημάτων</translation>
     </message>
@@ -1736,7 +1734,7 @@
 <context>
     <name>InputRow</name>
     <message>
-        <location filename="../ui/chains.py" line="-786"/>
+        <location filename="../ui/chains.py" line="-792"/>
         <source>Add</source>
         <translatorcomment>Кнопка в узкой колонке рядом с «Άκυρο»; «Προσθήκη» не помещается. OK — латиницей, как в греческой Windows; если место есть — лучше «Προσθήκη».</translatorcomment>
         <translation>OK</translation>
@@ -1950,7 +1948,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../ui/app.py" line="+113"/>
+        <location filename="../ui/app.py" line="+114"/>
         <source>Theme</source>
         <translation>Θέμα</translation>
     </message>
@@ -2072,12 +2070,12 @@
         <translation>Έλεγχος για ενημερώσεις…</translation>
     </message>
     <message>
-        <location line="+191"/>
+        <location line="+193"/>
         <source>Add the {name} example</source>
         <translation>Προσθήκη του παραδείγματος «{name}»</translation>
     </message>
     <message>
-        <location line="-223"/>
+        <location line="-225"/>
         <source>+ New ▾</source>
         <translatorcomment>Средний род — по слову «έργο» (проект). Меню: с AI, вставка ответа, из файла, пустой, пример.</translatorcomment>
         <translation>+ Νέο ▾</translation>
@@ -2110,7 +2108,7 @@
         <translation>Περισσότερα ▾</translation>
     </message>
     <message>
-        <location line="+639"/>
+        <location line="+641"/>
         <location line="+39"/>
         <source>Loaded {name}</source>
         <translation>Φορτώθηκε: {name}</translation>
@@ -2131,7 +2129,14 @@
         <translation>Το παράδειγμα υπάρχει ήδη στη λίστα</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+13"/>
+        <source>Update the example “{name}”?
+Yes replaces your copy with the new version; No keeps it.</source>
+        <translation>Ενημέρωση του παραδείγματος «{name}»;
+Ναι — το αντίγραφό σας αντικαθίσταται με τη νέα έκδοση· Όχι — μένει ως έχει.</translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>Created {name}</source>
         <translation>Δημιουργήθηκε: {name}</translation>
     </message>
@@ -2158,18 +2163,18 @@
         <translation>Όνομα έργου:</translation>
     </message>
     <message>
-        <location line="-458"/>
+        <location line="-473"/>
         <source>Delete {code}?</source>
         <translatorcomment>Греческий вопросительный знак — «;».</translatorcomment>
         <translation>Διαγραφή {code};</translation>
     </message>
     <message>
-        <location line="-727"/>
+        <location line="-729"/>
         <source>New project</source>
         <translation>Νέο έργο</translation>
     </message>
     <message>
-        <location line="+1208"/>
+        <location line="+1225"/>
         <source>Load project file</source>
         <translation>Φόρτωση αρχείου έργου</translation>
     </message>
@@ -2364,7 +2369,7 @@
         </translation>
     </message>
     <message>
-        <location line="+91"/>
+        <location line="+92"/>
         <source>{code} · {title} — calls</source>
         <translation>{code} · {title} — μεταβάσεις</translation>
     </message>
@@ -2489,7 +2494,7 @@
         <translation>το όνομα {name} προορίζεται για το τελικό ορόσημο</translation>
     </message>
     <message>
-        <location line="+140"/>
+        <location line="+145"/>
         <source>list of names expected</source>
         <translation>αναμένεται λίστα ονομάτων</translation>
     </message>
@@ -2846,7 +2851,7 @@
 <context>
     <name>QGnomeTheme</name>
     <message>
-        <location filename="../ui/app.py" line="-1274"/>
+        <location filename="../ui/app.py" line="-1291"/>
         <source>&amp;OK</source>
         <translatorcomment>Кнопки окон Qt: греческого перевода Qt нет.</translatorcomment>
         <translation>&amp;OK</translation>
@@ -3047,32 +3052,35 @@
 <context>
     <name>Side</name>
     <message>
-        <location filename="../ui/style.py" line="+330"/>
-        <source>Ours</source>
-        <translatorcomment>Сторона пути: «Δικές μας» (наши) / «Τρίτων» (третьих лиц) — привычная деловая пара. Синонимы для чужих: «Άλλων», «Ξένες».</translatorcomment>
-        <translation>Δικές μας</translation>
+        <location filename="../ui/style.py" line="+154"/>
+        <source>Mine is the way you do it yourself; Another&apos;s is a competitor&apos;s or someone else&apos;s way that you compare yours against; my ways come first in the table and are the baseline.</source>
+        <translation>Δικός μου είναι ο τρόπος που εφαρμόζετε εσείς· Άλλου είναι ο τρόπος ενός ανταγωνιστή ή άλλου εκτελεστή, με τον οποίο συγκρίνετε τον δικό σας· οι δικοί μου τρόποι μπαίνουν πρώτοι στον πίνακα και είναι η βάση σύγκρισης.</translation>
+    </message>
+    <message>
+        <location line="+182"/>
+        <source>Mine</source>
+        <translation>Δικός μου</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Theirs</source>
-        <translation>Τρίτων</translation>
+        <source>Another&apos;s</source>
+        <translation>Άλλου</translation>
     </message>
     <message>
         <location line="+8"/>
-        <source>own</source>
-        <translatorcomment>Сторона пути: «Δικές μας» (наши) / «Τρίτων» (третьих лиц) — привычная деловая пара. Синонимы для чужих: «Άλλων», «Ξένες».</translatorcomment>
-        <translation>δική μας</translation>
+        <source>mine</source>
+        <translation>δικός μου</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>other</source>
-        <translation>τρίτων</translation>
+        <source>another&apos;s</source>
+        <translation>άλλου</translation>
     </message>
 </context>
 <context>
     <name>SliceForm</name>
     <message>
-        <location filename="../ui/pages.py" line="-1380"/>
+        <location filename="../ui/pages.py" line="-1381"/>
         <source>slice name</source>
         <translation>όνομα οροσήμου</translation>
     </message>

@@ -75,7 +75,7 @@ def test_rows_in_given_order(app, project, rows):
     w = LabourScale(project, back)
     assert [r.code for r in w.rows()] == [r.code for r in back]
     assert [(r.title, r.side) for r in w.rows()] == [
-        (r.title, "● Ours" if r.side == "own" else "○ Theirs") for r in back
+        (r.title, "● Mine" if r.side == "own" else "○ Another's") for r in back
     ]
 
 

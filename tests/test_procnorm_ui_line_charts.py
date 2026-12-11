@@ -74,7 +74,7 @@ def test_titles(charts):
 
 def test_one_line_per_variant_named_by_code_and_side(charts, project):
     rs = rows(project)
-    side = {"own": "Ours", "other": "Theirs"}
+    side = {"own": "Mine", "other": "Another's"}
     charts.set_rows(project, rs)
     for view in (charts.labour, charts.checks):
         want = [f"{r.code} · {side[r.side]}" for r in rs]

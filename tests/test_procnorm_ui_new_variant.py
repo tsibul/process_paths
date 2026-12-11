@@ -197,7 +197,7 @@ def test_side_switch(win, store):
     assert _variant(store, pid, "New 1")["side"] == "other"
     assert page.current_code() == "New 1"
     assert page.theirs_radio.isChecked()
-    assert page.path("New 1").meta_text().startswith("○ Theirs")
+    assert page.path("New 1").meta_text().startswith("○ Another's")
     _click(page.ours_radio)
     assert _variant(store, pid, "New 1")["side"] == "own"
 

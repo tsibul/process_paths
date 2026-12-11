@@ -95,6 +95,8 @@ class Comparison:
     :ivar uncounted_errors: ``{group: [text]}``.
     :ivar excluded_rows: the variants out of comparison, computed, with ``reason``; file order.
     :ivar waiting_weight: ``labour_per_waiting_hour``; above 0 the table has ``Labour + waiting``.
+    :ivar both_sides: the project has variants of both sides; the own/other split is shown only
+        then (:attr:`Project.both_sides`).
     """
 
     executors: list[str]
@@ -104,6 +106,7 @@ class Comparison:
     uncounted_errors: dict[str, list[str]]
     excluded_rows: list[Row] = field(default_factory=list)
     waiting_weight: Decimal = ZERO
+    both_sides: bool = True
 
 
 @dataclass
@@ -433,6 +436,7 @@ def compare(project: Project) -> Comparison:
         project.norm.uncounted_errors,
         excluded_rows,
         project.norm.labour_per_waiting_hour,
+        project.both_sides,
     )
 
 

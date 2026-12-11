@@ -2152,6 +2152,7 @@ class NormPage(Page):
                 for v in m.variants
             ]
         )
+        self.variants.setColumnHidden(2, not p.both_sides)  # Side
         if m.variants:
             self.variants.selectRow(0)
         if chosen is not None:

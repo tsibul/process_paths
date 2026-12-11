@@ -206,15 +206,23 @@ def _clear(layout) -> None:
 
 
 class PathItem(QFrame):
-    """One path of the list: code and title; side and transitions; steps without transitions."""
+    """One path of the list: code and title; side and transitions; steps without transitions.
+
+    The side is left out when the project has variants of one side only.
+    """
 
     def __init__(
-        self, row: Row, empty: int, grey: bool, chosen: Callable[[str], None]
+        self,
+        row: Row,
+        empty: int,
+        grey: bool,
+        chosen: Callable[[str], None],
+        side: bool = True,
     ) -> None:
         super().__init__()
         self.setObjectName("path")
         self.code = row.code
-        self.own = row.side == "own"
+        self.own = row.side == "own" and side
         self.grey = grey
         self.selected = False
         self._chosen = chosen
@@ -230,7 +238,10 @@ class PathItem(QFrame):
         self.title.setObjectName("pathTitle")
         self.title.setWordWrap(True)
         box.addWidget(self.title)
-        self.meta = QLabel(f"{style.side_text(row.side)}{SEP}{_transitions(row.steps)}")
+        meta = _transitions(row.steps)
+        if side:
+            meta = f"{style.side_text(row.side)}{SEP}{meta}"
+        self.meta = QLabel(meta)
         self.meta.setObjectName("groupNote")
         under = QHBoxLayout()
         under.setContentsMargins(0, 0, 0, 0)
@@ -271,7 +282,7 @@ class PathItem(QFrame):
         return self._plain_title
 
     def meta_text(self) -> str:
-        """``● Ours`` / ``○ Theirs`` · ``N transitions``."""
+        """``● Mine`` / ``○ Another's`` · ``N transitions``."""
         return self.meta.text()
 
     def error_text(self) -> str | None:
@@ -1119,6 +1130,8 @@ class ChainsPage(Page):
         first.addWidget(self._field_label(self.tr("Side")))
         self.ours_radio = QRadioButton(style.side_name("own"))
         self.theirs_radio = QRadioButton(style.side_name("other"))
+        for radio in (self.ours_radio, self.theirs_radio):
+            radio.setToolTip(style.side_tip())
         self.side_group = QButtonGroup(self)
         self.side_group.addButton(self.ours_radio, 0)
         self.side_group.addButton(self.theirs_radio, 1)
@@ -1266,7 +1279,11 @@ class ChainsPage(Page):
                 for r in g.rows:
                     self._rows[r.code] = r
                     it = PathItem(
-                        r, empty_steps(p, r.code), g.kind == "out", self.select_path
+                        r,
+                        empty_steps(p, r.code),
+                        g.kind == "out",
+                        self.select_path,
+                        p.both_sides,
                     )
                     self._items[r.code] = it
                     self.list_box.addWidget(it)

@@ -251,8 +251,8 @@ def test_export_buttons_named_as_table_exports(loaded):
 
 LONG = "Очень длинное имя исполнителя для проверки обрезки"
 HINT = (
-    "Rows are grouped by task. Ours come first, then theirs; lower labour is cheaper, but risk left "
-    "is counted separately. Click a row to see its steps."
+    "Rows are grouped by task. My paths come first, then other paths; lower labour is cheaper, "
+    "but risk left is counted separately. Click a row to see its steps."
 )
 T_FAST, T_WASH, T_SORT = "Быстро постирать", "Постирать загрузку", "Разобрать бельё"
 
@@ -327,8 +327,8 @@ def test_groups_headers_and_marketing_texts(twelve):
         ("Out of comparison", "", None, True),
     ]
     assert c.hint.text() == HINT
-    assert c.cell("А", "Side") == "● Ours"
-    assert c.cell("Б", "Side") == "○ Theirs"
+    assert c.cell("А", "Side") == "● Mine"
+    assert c.cell("Б", "Side") == "○ Another's"
     assert c.headers() == [
         "Code",
         "Title",
@@ -510,8 +510,8 @@ def test_compare_steps_columns_and_rows(twelve):
     assert v is not None and not v.isHidden() and c.tree.isHidden()
     assert v.title.text() == f"Task: {T_WASH}"
     assert v.codes() == ["Г", "А", "Б", "В"]
-    assert v.heads()[0] == ("Г", "Вариант Г", "● Ours")
-    assert v.heads()[2] == ("Б", "Вариант Б", "○ Theirs")
+    assert v.heads()[0] == ("Г", "Вариант Г", "● Mine")
+    assert v.heads()[2] == ("Б", "Вариант Б", "○ Another's")
     assert v.step_count() == 7
     assert v.cell(6, "Г") is None and v.cell(7, "Г") is None and v.cell(7, "В") is None
     assert v.cell(7, "А") is not None
@@ -740,7 +740,7 @@ def test_chart_pairs_right_under_the_table(twelve):
 
 def test_chart_legend_is_code_and_side(twelve):
     c = twelve.comparison
-    side = {"own": "Ours", "other": "Theirs"}
+    side = {"own": "Mine", "other": "Another's"}
     rows = {r.code: r for g in c._groups for r in g.rows}
     for p in c.chart_pairs():
         for view in (p.charts.labour, p.charts.checks):

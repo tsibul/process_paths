@@ -69,7 +69,7 @@ from measure_twice.ui.tables import (
     translate,
 )
 
-SIDES = (("all", "All"), ("own", "Ours"), ("other", "Theirs"))
+SIDES = (("all", "All"), ("own", "Mine"), ("other", "Another's"))
 END = QT_TRANSLATE_NOOP("ComparisonPage", "end")
 RISK = "Risk left"
 RISK_TIP = QT_TRANSLATE_NOOP(
@@ -82,8 +82,8 @@ NO_PAIR_NOTE = QT_TRANSLATE_NOOP(
 OUT = QT_TRANSLATE_NOOP("ComparisonPage", "Out of comparison")
 HINT = QT_TRANSLATE_NOOP(
     "ComparisonPage",
-    "Rows are grouped by task. Ours come first, then theirs; lower labour is cheaper, but risk "
-    "left is counted separately. Click a row to see its steps.",
+    "Rows are grouped by task. My paths come first, then other paths; lower labour is cheaper, "
+    "but risk left is counted separately. Click a row to see its steps.",
 )
 STEP_NUMERIC = {0, 5, 6, 7, 8, 9}
 PAD_X = 8  # horizontal item padding of the table stylesheet, px
@@ -578,7 +578,7 @@ class StepsView(QFrame):
         for j, r in enumerate(rows, 1):
             hc = QFrame()
             hc.setObjectName("hc")
-            hc.setProperty("own", r.side == "own")
+            hc.setProperty("own", r.side == "own" and project.both_sides)
             hb = QVBoxLayout(hc)
             hb.setContentsMargins(10, 8, 10, 8)
             hb.setSpacing(0)
@@ -592,6 +592,7 @@ class StepsView(QFrame):
             code.setObjectName("colCode")
             title.setWordWrap(True)
             side.setObjectName("groupNote")
+            side.setHidden(not project.both_sides)
             line.addWidget(code, 0, Qt.AlignmentFlag.AlignTop)
             line.addWidget(title, 1)
             hb.addLayout(line)
@@ -602,7 +603,9 @@ class StepsView(QFrame):
             for i in range(1, steps + 1):
                 ps = points[r.code]
                 if i <= len(ps):
-                    w = StepCell(ps[i - 1], i == len(ps), r.side == "own")
+                    w = StepCell(
+                        ps[i - 1], i == len(ps), r.side == "own" and project.both_sides
+                    )
                     self._cells[(i, r.code)] = w
                 else:
                     w = QFrame()
@@ -623,7 +626,7 @@ class StepsView(QFrame):
         return list(self._codes)
 
     def heads(self) -> list[tuple[str, str, str]]:
-        """Column labels: code, title, ``● Ours`` / ``○ Theirs``."""
+        """Column labels: code, title, ``● Mine`` / ``○ Another's``."""
         return [(a.text(), b.text(), c.text()) for a, b, c in self._heads]
 
     def step_count(self) -> int:
@@ -797,18 +800,23 @@ class ComparisonPage(Page):
         self._items: dict[str, QTreeWidgetItem] = {}
         self.steps_view: StepsView | None = None
         self.box.addWidget(label(self.tr("Comparison"), "h2"))
-        bar = QHBoxLayout()
+        # the side filter: shown only when the project has variants of both sides
+        self.side_bar = QWidget()
+        bar = QHBoxLayout(self.side_bar)
+        bar.setContentsMargins(0, 0, 0, 0)
         bar.addWidget(label(self.tr("Side:"), "note"))
         self.side_buttons = QButtonGroup(self)
         for key, _ in SIDES:
             b = CheckButton(self.tr("All") if key == "all" else style.side_name(key))
+            if key != "all":
+                b.setToolTip(style.side_tip())
             b.setCheckable(True)
             b.setChecked(key == "all")
             b.clicked.connect(lambda _=False, k=key: self.set_side(k))
             self.side_buttons.addButton(b)
             bar.addWidget(b)
         bar.addStretch(1)
-        self.box.addLayout(bar)
+        self.box.addWidget(self.side_bar)
         self.tree = GroupTree()
         self.tree.header().sectionClicked.connect(self._header_clicked)
         self.tree.itemClicked.connect(self._item_clicked)
@@ -869,6 +877,11 @@ class ComparisonPage(Page):
         self._groups = groups(self._cmp) if self._cmp else []
         self._sort = None
         self._open = []
+        both = self._cmp is not None and self._cmp.both_sides
+        if not both:
+            self._side = "all"  # no filter left to undo it
+            self._check_side()
+        self.side_bar.setVisible(both)
         self._set_columns()
         if sort is not None and sort[0] in self._keys:
             self._sort = (self._keys.index(sort[0]), sort[1])
@@ -945,6 +958,7 @@ class ComparisonPage(Page):
                     c, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom
                 )
         t.header().setSortIndicator(-1, Qt.SortOrder.AscendingOrder)
+        t.setColumnHidden(2, cmp is None or not cmp.both_sides)  # Side
 
     def _notes_text(self) -> str:
         cmp = self._cmp
@@ -1051,7 +1065,7 @@ class ComparisonPage(Page):
         it = QTreeWidgetItem(parent, texts)
         it.setData(0, KIND, "variant")
         it.setData(0, CODE, r.code)
-        it.setData(0, OWN, r.side == "own")
+        it.setData(0, OWN, r.side == "own" and cmp.both_sides)
         it.setFlags(Qt.ItemFlag.ItemIsEnabled)
         first_skip = len(texts) - len(cmp.slice_names)
         total = 4 + len(cmp.executors)
@@ -1095,9 +1109,12 @@ class ComparisonPage(Page):
     def set_side(self, side: str) -> None:
         """Show all variants, or only ``"own"`` or ``"other"`` ones."""
         self._side = side
-        for b, (key, _) in zip(self.side_buttons.buttons(), SIDES):
-            b.setChecked(key == side)
+        self._check_side()
         self._render()
+
+    def _check_side(self) -> None:
+        for b, (key, _) in zip(self.side_buttons.buttons(), SIDES):
+            b.setChecked(key == self._side)
 
     def sort(self, header: str, order: Qt.SortOrder) -> None:
         """Sort the rows within each group, ours above theirs, by the column with this header."""

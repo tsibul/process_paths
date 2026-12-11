@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-from PySide6.QtCore import QCoreApplication, QSettings, Qt
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QSettings, Qt
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPalette
 from PySide6.QtWidgets import QToolTip
 
@@ -150,6 +150,12 @@ FONT_FILES = tuple(
 
 RADIUS = "8px"
 SIDE_MARK = {"own": "●", "other": "○"}
+# The tooltip of the side words (the filter and the switch), the text approved by marketing.
+SIDE_TIP = QT_TRANSLATE_NOOP(
+    "Side",
+    "Mine is the way you do it yourself; Another's is a competitor's or someone else's way that "
+    "you compare yours against; my ways come first in the table and are the baseline.",
+)
 
 THEME_KEY = "theme"
 # The stored choice, in the order of the switch.
@@ -325,11 +331,11 @@ def apply(app: QGuiApplication, theme: str) -> bool:
 
 
 def side_name(side: str) -> str:
-    """``Ours`` or ``Theirs`` in the language of the window; an unknown side as it is."""
+    """``Mine`` or ``Another's`` in the language of the window; an unknown side as it is."""
     if side == "own":
-        return QCoreApplication.translate("Side", "Ours")
+        return QCoreApplication.translate("Side", "Mine")
     if side == "other":
-        return QCoreApplication.translate("Side", "Theirs")
+        return QCoreApplication.translate("Side", "Another's")
     return side
 
 
@@ -337,14 +343,19 @@ def side_word(side: str) -> str:
     """The stored word ``own`` or ``other`` as the Variants table shows it, in the language of the
     window; an unknown side as it is."""
     if side == "own":
-        return QCoreApplication.translate("Side", "own")
+        return QCoreApplication.translate("Side", "mine")
     if side == "other":
-        return QCoreApplication.translate("Side", "other")
+        return QCoreApplication.translate("Side", "another's")
     return side
 
 
+def side_tip() -> str:
+    """The tooltip of the side words in the language of the window."""
+    return QCoreApplication.translate("Side", SIDE_TIP)
+
+
 def side_text(side: str) -> str:
-    """The side with its mark: ``● Ours`` or ``○ Theirs``."""
+    """The side with its mark: ``● Mine`` or ``○ Another's``."""
     return f"{SIDE_MARK[side]} {side_name(side)}" if side in SIDE_MARK else side
 
 

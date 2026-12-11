@@ -58,6 +58,7 @@ from measure_twice.example import (
     FACTORY,
     TAP,
     add_example,
+    ask_updates,
     example_name,
     find_example,
     seed_examples,
@@ -639,7 +640,9 @@ class MainWindow(QMainWindow):
             return self
         self._finish_typing()
         i18n.apply_language(QApplication.instance(), code, i18n.BUILD)
-        return self._rebuild()
+        new = self._rebuild()
+        new.ask_example_updates()  # the examples of this language may be older copies
+        return new
 
     def _rebuild(self) -> MainWindow:
         """Build the window anew over the same store, in place of this one: the same project,
@@ -1211,6 +1214,21 @@ class MainWindow(QMainWindow):
         """Show the main example, as `+ New ▸ Example`: for Help and the first-run window."""
         self.show_example(FACTORY)
 
+    def ask_example_updates(self) -> None:
+        """Ask once for each new example file whether to update an older copy of it."""
+        if self.settings is None:
+            return
+        question = self.tr(
+            "Update the example “{name}”?\n"
+            "Yes replaces your copy with the new version; No keeps it."
+        )
+
+        def ask(name: str) -> bool:
+            return self.confirm(question.format(name=name))
+
+        if ask_updates(self.store, self.settings, i18n.current(), ask):
+            self.refresh(self.current_id)
+
     def ai_scenario(self) -> AiScenarioDialog:
         """The AI scenario screen, not yet shown: the same one until an answer loads."""
         if self._scenario is None:
@@ -1424,6 +1442,7 @@ def main() -> int:
     i18n.apply_language(app, lang)
     window = build_window(store, settings, seed_examples(store, settings, lang))
     window.show()
+    window.ask_example_updates()
     window.intro = show_intro(settings, window, window.show_main_example)
     install.remove_old(install.program_dir())
     if window.updater is not None:
