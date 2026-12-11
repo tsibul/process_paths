@@ -60,7 +60,7 @@ from measure_twice.example import (
     add_example,
     example_name,
     find_example,
-    first_run,
+    seed_examples,
     shown,
 )
 from measure_twice.project import Project, load_file, parse_text, read_project
@@ -1417,7 +1417,7 @@ def main() -> int:
     i18n.write_language(settings, lang)  # the first start keeps the language it chose
     i18n.build_qm()
     i18n.apply_language(app, lang)
-    window = build_window(store, settings, first_run(store, settings, lang))
+    window = build_window(store, settings, seed_examples(store, settings, lang))
     window.show()
     window.intro = show_intro(settings, window)
     install.remove_old(install.program_dir())

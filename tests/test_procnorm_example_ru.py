@@ -24,8 +24,8 @@ from measure_twice.example import (
     add_example,
     example_file,
     example_name,
-    first_run,
     load_example,
+    seed_examples,
     shown,
 )
 from measure_twice.project import load_file
@@ -184,7 +184,7 @@ def test_add_russian_example_leaves_the_english_one(store):
 
 def test_first_run_seeds_the_tap_in_the_language(store, tmp_path):
     settings = QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
-    pid = first_run(store, settings, "ru")
+    pid = seed_examples(store, settings, "ru")
     tap, factory = example_name("ru"), example_name("ru", "factory")
     assert len(store.list()) == 6
     assert sorted(i.name for i in shown(store.list(), "ru")) == sorted([tap, factory])

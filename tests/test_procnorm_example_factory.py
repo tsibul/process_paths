@@ -24,8 +24,8 @@ from measure_twice.example import (
     example_file,
     example_name,
     find_example,
-    first_run,
     load_example,
+    seed_examples,
 )
 from measure_twice.project import load_file
 from measure_twice.store import Store
@@ -110,7 +110,7 @@ def test_factory_numbers(lang):
 
 
 def test_first_run_seeds_both_examples_in_every_language(store, settings):
-    pid = first_run(store, settings)
+    pid = seed_examples(store, settings)
     assert sorted(names(store)) == sorted(
         example_name(lang, which)
         for lang in ("en", "ru", "el")

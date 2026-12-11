@@ -22,8 +22,8 @@ from measure_twice.example import (
     add_example,
     example_file,
     example_name,
-    first_run,
     load_example,
+    seed_examples,
     shown,
 )
 from measure_twice.project import load_file
@@ -167,7 +167,7 @@ def test_add_greek_example_leaves_the_others(store):
 
 def test_first_run_seeds_the_greek_tap(store, tmp_path):
     settings = QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
-    pid = first_run(store, settings, "el")
+    pid = seed_examples(store, settings, "el")
     tap, factory = example_name("el"), example_name("el", "factory")
     assert len(store.list()) == 6
     assert sorted(i.name for i in shown(store.list(), "el")) == sorted([tap, factory])

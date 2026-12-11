@@ -8,8 +8,9 @@ Two examples: the manufacturing company that chooses between a warehouse and an 
 and ``<stem>_<lang>.json`` files with the same structure and numbers and the texts of another
 window language.
 
-The first start seeds the examples of every window language; the list shows only those of the
-window language (:func:`shown`).
+Every start seeds the examples this user has never had, in every window language
+(:func:`seed_examples`), so an example of a new version comes by itself and a deleted one does
+not come back; the list shows only those of the window language (:func:`shown`).
 """
 
 from __future__ import annotations
@@ -47,7 +48,13 @@ NAMES = {
     },
 }
 
-SEEDED = "example_seeded"  # QSettings key: the examples have been offered already
+# QSettings key of 0.1.3 and 0.1.4: the examples have been offered already. 0.1.3 seeded the
+# tap in the window language only; 0.1.4 seeded every example in every language.
+SEEDED = "example_seeded"
+LEGACY = (TAP,)  # the examples the key of 0.1.3 stands for
+SEEDED_EXAMPLE = (
+    "examples_seeded/{which}"  # QSettings key: this example has been offered
+)
 
 
 def example_file(lang: str = SOURCE, which: str = TAP) -> Path:
@@ -149,22 +156,53 @@ def shown(infos: list[ProjectInfo], lang: str = SOURCE) -> list[ProjectInfo]:
     return [i for i in infos if i.name in own or i.name not in others]
 
 
-def first_run(store: Store, settings: QSettings, lang: str = SOURCE) -> int | None:
-    """Seed the examples on the very first start, once.
+def seeded_key(which: str) -> str:
+    """The settings key that marks an example as offered.
+
+    :param which: the example.
+    :return: the key.
+    :rtype: str
+    """
+    return SEEDED_EXAMPLE.format(which=which)
+
+
+def had_example(store: Store, settings: QSettings, which: str) -> bool:
+    """Whether this user has had an example: offered, in the store or seeded by 0.1.3.
+
+    0.1.4 seeded every language, and the copies of the other languages stay hidden in the store
+    when the user deletes the one of the window language.
 
     :param store: the project store.
-    :param settings: application settings holding the ``SEEDED`` mark.
+    :param settings: application settings.
+    :param which: the example.
+    :return: ``True`` if the example must not be seeded.
+    :rtype: bool
+    """
+    if settings.value(seeded_key(which)) is not None:
+        return True
+    if any(find_example(store, code, which) is not None for code in LANGUAGES):
+        return True
+    return which in LEGACY and settings.value(SEEDED) is not None
+
+
+def seed_examples(store: Store, settings: QSettings, lang: str = SOURCE) -> int | None:
+    """Seed, at every start, the examples this user has never had, in every language.
+
+    Each example is offered once: a deleted one does not come back.
+
+    :param store: the project store.
+    :param settings: application settings holding the marks of :func:`seeded_key`.
     :param lang: the window language: its main example is opened.
-    :return: id of the main example of ``lang``, or ``None`` if nothing was added.
+    :return: id of the main example of ``lang`` when the store was empty, or ``None``.
     :rtype: int | None
     """
-    if settings.value(SEEDED) is not None:
-        return None
-    settings.setValue(SEEDED, True)
-    settings.sync()
-    if store.list():
-        return None
+    empty = not store.list()
     for which in EXAMPLES:
-        for code in LANGUAGES:
-            add_example(store, code, which)
+        if not had_example(store, settings, which):
+            for code in LANGUAGES:
+                add_example(store, code, which)
+        settings.setValue(seeded_key(which), True)
+    settings.sync()
+    if not empty:
+        return None
     return find_example(store, lang, EXAMPLES[0])
