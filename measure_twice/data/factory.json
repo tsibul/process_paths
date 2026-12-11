@@ -508,12 +508,6 @@
           "Storekeeper",
           "accounting system",
           "whole list"
-        ],
-        [
-          "Reconcile the contents of specifications",
-          "Process engineer",
-          "accounting system",
-          "whole list"
         ]
       ],
       "steps": [
@@ -547,10 +541,6 @@
         },
         {
           "text": "Reconcile stock",
-          "calls": 1
-        },
-        {
-          "text": "Reconcile the contents",
           "calls": 1
         }
       ]
