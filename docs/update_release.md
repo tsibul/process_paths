@@ -66,7 +66,13 @@ refused.
   themselves are taken with no redirects.
 - A broken download resumes with `Range` (`206` and `Content-Range`).
 - Linux: the archive of the build folder `measure_twice/` (the program file
-  `measure_twice/measure_twice` inside), as `packaging` builds it now.
+  `measure_twice/measure_twice` inside), as `packaging` builds it now. `linux-x86_64` stays
+  this `.tar.gz`: 0.1.4 installs only an archive from that key.
+- The `.deb` (`measure-twice_<version>_amd64.deb`) is a release asset too, but never in
+  `latest.json`. A program installed from it has `package.txt` in its folder: it does not
+  replace itself and only tells of the new version; apt updates it from
+  `https://vatelse.eu/apt/measure-twice` (`packaging/publish_apt.sh`, see
+  `docs/deb_apt_plan.md`).
 - Windows: the Inno Setup installer as built now; the program starts it with its wizard and
   closes.
 - Each of `latest.json`, `latest.json.sig` is at most 1 MB.
