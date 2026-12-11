@@ -11,17 +11,22 @@ window language.
 Every start seeds the examples this user has never had, in every window language
 (:func:`seed_examples`), so an example of a new version comes by itself and a deleted one does
 not come back; the list shows only those of the window language (:func:`shown`).
+
+A copy of an example older than the file of this version is never overwritten silently: the
+user is asked once for each new file (:func:`ask_updates`).
 """
 
 from __future__ import annotations
 
+import hashlib
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QSettings
 
 from measure_twice.i18n import LANGUAGES
 from measure_twice.project import Project, load_file
-from measure_twice.store import ProjectInfo, Store
+from measure_twice.store import ProjectInfo, Store, dumps
 
 DATA = Path(__file__).parent / "data"
 TAP = "example"  # the stem of the tap files
@@ -55,6 +60,8 @@ LEGACY = (TAP,)  # the examples the key of 0.1.3 stands for
 SEEDED_EXAMPLE = (
     "examples_seeded/{which}"  # QSettings key: this example has been offered
 )
+# QSettings key: the hash of the example file the user has, or was asked to update to.
+UPDATE_ASKED = "examples_update_asked/{which}_{lang}"
 
 
 def example_file(lang: str = SOURCE, which: str = TAP) -> Path:
@@ -206,3 +213,58 @@ def seed_examples(store: Store, settings: QSettings, lang: str = SOURCE) -> int 
     if not empty:
         return None
     return find_example(store, lang, EXAMPLES[0])
+
+
+def _content(data: dict) -> str:
+    """The project data without its name: a name may have got a number in the store."""
+    return dumps({k: v for k, v in data.items() if k != "name"})
+
+
+def outdated_example(store: Store, lang: str = SOURCE, which: str = TAP) -> int | None:
+    """The stored copy of an example that differs from the file of this version.
+
+    :param store: the project store.
+    :param lang: the window language.
+    :param which: the example.
+    :return: id of the copy, or ``None`` when there is none or it is the same as the file.
+    :rtype: int | None
+    """
+    present = find_example(store, lang, which)
+    if present is None:
+        return None
+    if _content(store.get(present).data) == _content(load_example(lang, which).data):
+        return None
+    return present
+
+
+def ask_updates(
+    store: Store,
+    settings: QSettings,
+    lang: str,
+    ask: Callable[[str], bool],
+) -> bool:
+    """Ask once for each example file of this version whether to update an older copy.
+
+    A copy the same as the file, or no copy, marks the file as had, so a later edit of the copy
+    asks nothing until a newer file comes. Yes replaces the copy, keeping its id; no keeps it.
+
+    :param store: the project store.
+    :param settings: application settings holding the marks of :data:`UPDATE_ASKED`.
+    :param lang: the window language: only its copies are looked at.
+    :param ask: asks the user with the name of the example; ``True`` means yes.
+    :return: ``True`` if a copy was replaced.
+    :rtype: bool
+    """
+    replaced = False
+    for which in EXAMPLES:
+        key = UPDATE_ASKED.format(which=which, lang=lang)
+        mark = hashlib.sha256(example_file(lang, which).read_bytes()).hexdigest()
+        if settings.value(key) == mark:
+            continue
+        present = outdated_example(store, lang, which)
+        if present is not None and ask(example_name(lang, which).split(": ", 1)[-1]):
+            store.replace(present, load_example(lang, which))
+            replaced = True
+        settings.setValue(key, mark)
+    settings.sync()
+    return replaced

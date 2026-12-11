@@ -132,7 +132,7 @@
 <context>
     <name>Calc</name>
     <message>
-        <location filename="../calc.py" line="+315"/>
+        <location filename="../calc.py" line="+320"/>
         <source>cost of {kind}</source>
         <translation>стоимость {kind}</translation>
     </message>
@@ -312,7 +312,7 @@
         <translation>наступил срез «{name}»</translation>
     </message>
     <message>
-        <location line="+893"/>
+        <location line="+904"/>
         <source>Code</source>
         <translation>Код</translation>
     </message>
@@ -375,7 +375,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location line="+40"/>
+        <location line="+44"/>
         <source>Task: {task}</source>
         <translation>Задача: {task}</translation>
     </message>
@@ -472,20 +472,20 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+780"/>
+        <location line="+789"/>
         <source>Labour</source>
         <translatorcomment>Иначе: «Трудозатраты» — привычнее, но длиннее.</translatorcomment>
         <translation>Труд</translation>
     </message>
     <message>
-        <location line="-779"/>
-        <location line="+785"/>
+        <location line="-788"/>
+        <location line="+794"/>
         <source>Risk left</source>
         <translatorcomment>Термин программы; дословно «осталось риска». Синоним: «непокрытый риск».</translatorcomment>
         <translation>Остаточный риск</translation>
     </message>
     <message>
-        <location line="-784"/>
+        <location line="-793"/>
         <source>Changes</source>
         <translation>Изменения</translation>
     </message>
@@ -504,12 +504,12 @@
         </translation>
     </message>
     <message>
-        <location line="+662"/>
+        <location line="+663"/>
         <source>Comparison</source>
         <translation>Сравнение</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+5"/>
         <source>Side:</source>
         <translation>Сторона:</translation>
     </message>
@@ -539,7 +539,7 @@
         <translation>Отчёт (PDF)…</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+65"/>
         <source>Waiting</source>
         <translation>Ожидание</translation>
     </message>
@@ -574,7 +574,7 @@
         <translation>Шаги</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+34"/>
         <source>Uncounted errors (shown, never counted):</source>
         <translatorcomment>Слово проекта «ошибки без оси»; дословно «неучтённые ошибки».</translatorcomment>
         <translation>Ошибки без оси (показаны, в счёт не идут):</translation>
@@ -585,7 +585,7 @@
         <translation>Причина: {reason}</translation>
     </message>
     <message>
-        <location line="+196"/>
+        <location line="+199"/>
         <source>Copied table</source>
         <translation>Таблица скопирована</translation>
     </message>
@@ -1629,12 +1629,12 @@
         <translation>Шаги</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+7"/>
         <source>Labour · total</source>
         <translation>Труд · всего</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Task: {task}</source>
         <translation>Задача: {task}</translation>
     </message>
@@ -1698,7 +1698,7 @@
 <context>
     <name>GroupHeader</name>
     <message>
-        <location filename="../ui/comparison.py" line="-930"/>
+        <location filename="../ui/comparison.py" line="-943"/>
         <source>Compare steps</source>
         <translation>Сравнить шаги</translation>
     </message>
@@ -1719,7 +1719,7 @@
 <context>
     <name>InputRow</name>
     <message>
-        <location filename="../ui/chains.py" line="-786"/>
+        <location filename="../ui/chains.py" line="-790"/>
         <source>Add</source>
         <translatorcomment>Кнопка в узкой колонке рядом с «Отмена»; «Добавить» не помещается. ОК — кириллицей, как в русской Windows; если место есть — лучше «Добавить».</translatorcomment>
         <translation>ОК</translation>
@@ -1932,7 +1932,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../ui/app.py" line="+113"/>
+        <location filename="../ui/app.py" line="+114"/>
         <source>Theme</source>
         <translation>Тема</translation>
     </message>
@@ -2110,7 +2110,14 @@
         <translation>Пример уже есть в списке</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+13"/>
+        <source>Update the example “{name}”?
+Yes replaces your copy with the new version; No keeps it.</source>
+        <translation>Обновить пример «{name}»?
+Да — ваша копия заменится новой версией; Нет — останется как есть.</translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>Created {name}</source>
         <translation>Создано: {name}</translation>
     </message>
@@ -2136,7 +2143,7 @@
         <translation>Название проекта:</translation>
     </message>
     <message>
-        <location line="-458"/>
+        <location line="-473"/>
         <source>Delete {code}?</source>
         <translation>Удалить {code}?</translation>
     </message>
@@ -2146,7 +2153,7 @@
         <translation>Новый проект</translation>
     </message>
     <message>
-        <location line="+1208"/>
+        <location line="+1223"/>
         <source>Load project file</source>
         <translation>Загрузить файл проекта</translation>
     </message>
@@ -2341,7 +2348,7 @@
         </translation>
     </message>
     <message>
-        <location line="+91"/>
+        <location line="+92"/>
         <source>{code} · {title} — calls</source>
         <translatorcomment>Поле calls файла: переходы варианта по порядку.</translatorcomment>
         <translation>{code} · {title} — переходы</translation>
@@ -2466,7 +2473,7 @@
         <translation>название {name} зарезервировано для конечного среза</translation>
     </message>
     <message>
-        <location line="+140"/>
+        <location line="+145"/>
         <source>list of names expected</source>
         <translation>ожидается список названий</translation>
     </message>
@@ -2823,7 +2830,7 @@
 <context>
     <name>QGnomeTheme</name>
     <message>
-        <location filename="../ui/app.py" line="-1274"/>
+        <location filename="../ui/app.py" line="-1289"/>
         <source>&amp;OK</source>
         <translatorcomment>Как в qtbase_ru: наш перевод стоит над ним.</translatorcomment>
         <translation>&amp;OK</translation>
@@ -3051,7 +3058,7 @@
 <context>
     <name>SliceForm</name>
     <message>
-        <location filename="../ui/pages.py" line="-1380"/>
+        <location filename="../ui/pages.py" line="-1381"/>
         <source>slice name</source>
         <translation>название среза</translation>
     </message>

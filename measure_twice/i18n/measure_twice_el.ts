@@ -134,7 +134,7 @@
 <context>
     <name>Calc</name>
     <message>
-        <location filename="../calc.py" line="+315"/>
+        <location filename="../calc.py" line="+320"/>
         <source>cost of {kind}</source>
         <translation>κόστος είδους {kind}</translation>
     </message>
@@ -316,7 +316,7 @@
         <translation>επιτεύχθηκε το ορόσημο «{name}»</translation>
     </message>
     <message>
-        <location line="+893"/>
+        <location line="+904"/>
         <source>Code</source>
         <translation>Κωδικός</translation>
     </message>
@@ -382,7 +382,7 @@
     </message>
     <message>
         <location line="+5"/>
-        <location line="+40"/>
+        <location line="+44"/>
         <source>Task: {task}</source>
         <translation>Εργασία: {task}</translation>
     </message>
@@ -478,20 +478,20 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+780"/>
+        <location line="+789"/>
         <source>Labour</source>
         <translatorcomment>«Εργατικά» — традиционное греческое слово для стоимости труда (как в счёте «ανταλλακτικά και εργατικά»). Синонимы: «Εργασία» (занято задачей), «Κόπος», «Ανθρωποώρες».</translatorcomment>
         <translation>Εργατικά</translation>
     </message>
     <message>
-        <location line="-779"/>
-        <location line="+785"/>
+        <location line="-788"/>
+        <location line="+794"/>
         <source>Risk left</source>
         <translatorcomment>«Υπολειπόμενος κίνδυνος» — принятый термин «остаточный риск». Длинно для столбца; сокращение — «Υπολ. κίνδυνος».</translatorcomment>
         <translation>Υπολειπόμενος κίνδυνος</translation>
     </message>
     <message>
-        <location line="-784"/>
+        <location line="-793"/>
         <source>Changes</source>
         <translation>Αλλαγές</translation>
     </message>
@@ -509,12 +509,12 @@
         </translation>
     </message>
     <message>
-        <location line="+662"/>
+        <location line="+663"/>
         <source>Comparison</source>
         <translation>Σύγκριση</translation>
     </message>
     <message>
-        <location line="+2"/>
+        <location line="+5"/>
         <source>Side:</source>
         <translation>Πλευρά:</translation>
     </message>
@@ -545,7 +545,7 @@
         <translation>Αναφορά (PDF)…</translation>
     </message>
     <message>
-        <location line="+60"/>
+        <location line="+65"/>
         <source>Waiting</source>
         <translation>Αναμονή</translation>
     </message>
@@ -580,7 +580,7 @@
         <translation>Βήματα</translation>
     </message>
     <message>
-        <location line="+33"/>
+        <location line="+34"/>
         <source>Uncounted errors (shown, never counted):</source>
         <translatorcomment>«Σφάλματα εκτός υπολογισμού» — ошибки без оси (дословно «ошибки вне расчёта»). Синоним: «Μη υπολογιζόμενα σφάλματα».</translatorcomment>
         <translation>Σφάλματα εκτός υπολογισμού (εμφανίζονται, δεν μετρούν):</translation>
@@ -591,7 +591,7 @@
         <translation>Αιτία: {reason}</translation>
     </message>
     <message>
-        <location line="+196"/>
+        <location line="+199"/>
         <source>Copied table</source>
         <translation>Ο πίνακας αντιγράφηκε</translation>
     </message>
@@ -1646,12 +1646,12 @@
         <translation>Βήματα</translation>
     </message>
     <message>
-        <location line="+5"/>
+        <location line="+7"/>
         <source>Labour · total</source>
         <translation>Εργατικά · σύνολο</translation>
     </message>
     <message>
-        <location line="+12"/>
+        <location line="+13"/>
         <source>Task: {task}</source>
         <translation>Εργασία: {task}</translation>
     </message>
@@ -1715,7 +1715,7 @@
 <context>
     <name>GroupHeader</name>
     <message>
-        <location filename="../ui/comparison.py" line="-930"/>
+        <location filename="../ui/comparison.py" line="-943"/>
         <source>Compare steps</source>
         <translation>Σύγκριση βημάτων</translation>
     </message>
@@ -1736,7 +1736,7 @@
 <context>
     <name>InputRow</name>
     <message>
-        <location filename="../ui/chains.py" line="-786"/>
+        <location filename="../ui/chains.py" line="-790"/>
         <source>Add</source>
         <translatorcomment>Кнопка в узкой колонке рядом с «Άκυρο»; «Προσθήκη» не помещается. OK — латиницей, как в греческой Windows; если место есть — лучше «Προσθήκη».</translatorcomment>
         <translation>OK</translation>
@@ -1950,7 +1950,7 @@
 <context>
     <name>MainWindow</name>
     <message>
-        <location filename="../ui/app.py" line="+113"/>
+        <location filename="../ui/app.py" line="+114"/>
         <source>Theme</source>
         <translation>Θέμα</translation>
     </message>
@@ -2131,7 +2131,14 @@
         <translation>Το παράδειγμα υπάρχει ήδη στη λίστα</translation>
     </message>
     <message>
-        <location line="+39"/>
+        <location line="+13"/>
+        <source>Update the example “{name}”?
+Yes replaces your copy with the new version; No keeps it.</source>
+        <translation>Ενημέρωση του παραδείγματος «{name}»;
+Ναι — το αντίγραφό σας αντικαθίσταται με τη νέα έκδοση· Όχι — μένει ως έχει.</translation>
+    </message>
+    <message>
+        <location line="+41"/>
         <source>Created {name}</source>
         <translation>Δημιουργήθηκε: {name}</translation>
     </message>
@@ -2158,7 +2165,7 @@
         <translation>Όνομα έργου:</translation>
     </message>
     <message>
-        <location line="-458"/>
+        <location line="-473"/>
         <source>Delete {code}?</source>
         <translatorcomment>Греческий вопросительный знак — «;».</translatorcomment>
         <translation>Διαγραφή {code};</translation>
@@ -2169,7 +2176,7 @@
         <translation>Νέο έργο</translation>
     </message>
     <message>
-        <location line="+1208"/>
+        <location line="+1223"/>
         <source>Load project file</source>
         <translation>Φόρτωση αρχείου έργου</translation>
     </message>
@@ -2364,7 +2371,7 @@
         </translation>
     </message>
     <message>
-        <location line="+91"/>
+        <location line="+92"/>
         <source>{code} · {title} — calls</source>
         <translation>{code} · {title} — μεταβάσεις</translation>
     </message>
@@ -2489,7 +2496,7 @@
         <translation>το όνομα {name} προορίζεται για το τελικό ορόσημο</translation>
     </message>
     <message>
-        <location line="+140"/>
+        <location line="+145"/>
         <source>list of names expected</source>
         <translation>αναμένεται λίστα ονομάτων</translation>
     </message>
@@ -2846,7 +2853,7 @@
 <context>
     <name>QGnomeTheme</name>
     <message>
-        <location filename="../ui/app.py" line="-1274"/>
+        <location filename="../ui/app.py" line="-1289"/>
         <source>&amp;OK</source>
         <translatorcomment>Кнопки окон Qt: греческого перевода Qt нет.</translatorcomment>
         <translation>&amp;OK</translation>
@@ -3072,7 +3079,7 @@
 <context>
     <name>SliceForm</name>
     <message>
-        <location filename="../ui/pages.py" line="-1380"/>
+        <location filename="../ui/pages.py" line="-1381"/>
         <source>slice name</source>
         <translation>όνομα οροσήμου</translation>
     </message>
