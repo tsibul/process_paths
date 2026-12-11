@@ -251,8 +251,8 @@ def test_export_buttons_named_as_table_exports(loaded):
 
 LONG = "Очень длинное имя исполнителя для проверки обрезки"
 HINT = (
-    "Rows are grouped by task. Mine come first, then theirs; lower labour is cheaper, but risk left "
-    "is counted separately. Click a row to see its steps."
+    "Rows are grouped by task. My paths come first, then other paths; lower labour is cheaper, "
+    "but risk left is counted separately. Click a row to see its steps."
 )
 T_FAST, T_WASH, T_SORT = "Быстро постирать", "Постирать загрузку", "Разобрать бельё"
 
