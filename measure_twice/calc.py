@@ -105,6 +105,11 @@ class Comparison:
     excluded_rows: list[Row] = field(default_factory=list)
     waiting_weight: Decimal = ZERO
 
+    @property
+    def both_sides(self) -> bool:
+        """Whether the variants are of both sides; the own/other split is shown only then."""
+        return len({r.side for r in self.rows + self.excluded_rows}) > 1
+
 
 @dataclass
 class Group:

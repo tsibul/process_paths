@@ -197,6 +197,11 @@ class Project:
     errors: dict[str, tuple[int, str]] = field(default_factory=dict)
     waiting: dict[str, tuple[Decimal, str]] = field(default_factory=dict)
 
+    @property
+    def both_sides(self) -> bool:
+        """Whether the variants are of both sides; the own/other split is shown only then."""
+        return len(set(self.sides.values())) > 1
+
 
 class _Remarks:
     """Collects remarks.

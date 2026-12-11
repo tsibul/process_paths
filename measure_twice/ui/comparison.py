@@ -592,6 +592,7 @@ class StepsView(QFrame):
             code.setObjectName("colCode")
             title.setWordWrap(True)
             side.setObjectName("groupNote")
+            side.setHidden(not project.both_sides)
             line.addWidget(code, 0, Qt.AlignmentFlag.AlignTop)
             line.addWidget(title, 1)
             hb.addLayout(line)
@@ -797,7 +798,10 @@ class ComparisonPage(Page):
         self._items: dict[str, QTreeWidgetItem] = {}
         self.steps_view: StepsView | None = None
         self.box.addWidget(label(self.tr("Comparison"), "h2"))
-        bar = QHBoxLayout()
+        # the side filter: shown only when the project has variants of both sides
+        self.side_bar = QWidget()
+        bar = QHBoxLayout(self.side_bar)
+        bar.setContentsMargins(0, 0, 0, 0)
         bar.addWidget(label(self.tr("Side:"), "note"))
         self.side_buttons = QButtonGroup(self)
         for key, _ in SIDES:
@@ -808,7 +812,7 @@ class ComparisonPage(Page):
             self.side_buttons.addButton(b)
             bar.addWidget(b)
         bar.addStretch(1)
-        self.box.addLayout(bar)
+        self.box.addWidget(self.side_bar)
         self.tree = GroupTree()
         self.tree.header().sectionClicked.connect(self._header_clicked)
         self.tree.itemClicked.connect(self._item_clicked)
@@ -869,6 +873,11 @@ class ComparisonPage(Page):
         self._groups = groups(self._cmp) if self._cmp else []
         self._sort = None
         self._open = []
+        both = self._cmp is not None and self._cmp.both_sides
+        if not both:
+            self._side = "all"  # no filter left to undo it
+            self._check_side()
+        self.side_bar.setVisible(both)
         self._set_columns()
         if sort is not None and sort[0] in self._keys:
             self._sort = (self._keys.index(sort[0]), sort[1])
@@ -945,6 +954,7 @@ class ComparisonPage(Page):
                     c, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom
                 )
         t.header().setSortIndicator(-1, Qt.SortOrder.AscendingOrder)
+        t.setColumnHidden(2, cmp is None or not cmp.both_sides)  # Side
 
     def _notes_text(self) -> str:
         cmp = self._cmp
@@ -1095,9 +1105,12 @@ class ComparisonPage(Page):
     def set_side(self, side: str) -> None:
         """Show all variants, or only ``"own"`` or ``"other"`` ones."""
         self._side = side
-        for b, (key, _) in zip(self.side_buttons.buttons(), SIDES):
-            b.setChecked(key == side)
+        self._check_side()
         self._render()
+
+    def _check_side(self) -> None:
+        for b, (key, _) in zip(self.side_buttons.buttons(), SIDES):
+            b.setChecked(key == self._side)
 
     def sort(self, header: str, order: Qt.SortOrder) -> None:
         """Sort the rows within each group, ours above theirs, by the column with this header."""

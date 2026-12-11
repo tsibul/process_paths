@@ -206,10 +206,18 @@ def _clear(layout) -> None:
 
 
 class PathItem(QFrame):
-    """One path of the list: code and title; side and transitions; steps without transitions."""
+    """One path of the list: code and title; side and transitions; steps without transitions.
+
+    The side is left out when the project has variants of one side only.
+    """
 
     def __init__(
-        self, row: Row, empty: int, grey: bool, chosen: Callable[[str], None]
+        self,
+        row: Row,
+        empty: int,
+        grey: bool,
+        chosen: Callable[[str], None],
+        side: bool = True,
     ) -> None:
         super().__init__()
         self.setObjectName("path")
@@ -230,7 +238,10 @@ class PathItem(QFrame):
         self.title.setObjectName("pathTitle")
         self.title.setWordWrap(True)
         box.addWidget(self.title)
-        self.meta = QLabel(f"{style.side_text(row.side)}{SEP}{_transitions(row.steps)}")
+        meta = _transitions(row.steps)
+        if side:
+            meta = f"{style.side_text(row.side)}{SEP}{meta}"
+        self.meta = QLabel(meta)
         self.meta.setObjectName("groupNote")
         under = QHBoxLayout()
         under.setContentsMargins(0, 0, 0, 0)
@@ -1266,7 +1277,11 @@ class ChainsPage(Page):
                 for r in g.rows:
                     self._rows[r.code] = r
                     it = PathItem(
-                        r, empty_steps(p, r.code), g.kind == "out", self.select_path
+                        r,
+                        empty_steps(p, r.code),
+                        g.kind == "out",
+                        self.select_path,
+                        p.both_sides,
                     )
                     self._items[r.code] = it
                     self.list_box.addWidget(it)
