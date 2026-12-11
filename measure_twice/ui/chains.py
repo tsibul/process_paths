@@ -222,7 +222,7 @@ class PathItem(QFrame):
         super().__init__()
         self.setObjectName("path")
         self.code = row.code
-        self.own = row.side == "own"
+        self.own = row.side == "own" and side
         self.grey = grey
         self.selected = False
         self._chosen = chosen

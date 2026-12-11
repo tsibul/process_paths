@@ -13,6 +13,7 @@ from PySide6.QtWidgets import QApplication
 from measure_twice.store import Store
 from measure_twice.ui import style
 from measure_twice.ui.app import MainWindow
+from measure_twice.ui.comparison import OWN
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 SIDE_COLUMN = 2
@@ -55,6 +56,9 @@ def _split_shown(w: MainWindow) -> list[bool]:
             style.side_text("own") in m or style.side_text("other") in m for m in metas
         ),
         not w.norm.variants.isColumnHidden(SIDE_COLUMN),
+        any(it.data(0, OWN) for it in c._items.values()),  # the stripe of ours
+        any(it.own for it in w.chains._items.values()),
+        all(r.side for r in c.steps_view.scale.rows()),
     ]
 
 
@@ -66,13 +70,13 @@ def _csv_head(w: MainWindow, tmp_path: Path) -> str:
 
 def test_both_sides_show_the_split(win, tmp_path):
     assert win.load_path(LAUNDRY)
-    assert _split_shown(win) == [True] * 5
+    assert _split_shown(win) == [True] * 8
     assert "Side" in _csv_head(win, tmp_path)
 
 
 def test_one_side_hides_the_split(win, tmp_path):
     assert win.load_path(_one_side(tmp_path))
-    assert _split_shown(win) == [False] * 5
+    assert _split_shown(win) == [False] * 8
     head = _csv_head(win, tmp_path)
     assert "Side" not in head
     assert head.startswith("Group,Code,Title,Steps,")

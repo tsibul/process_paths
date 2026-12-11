@@ -578,7 +578,7 @@ class StepsView(QFrame):
         for j, r in enumerate(rows, 1):
             hc = QFrame()
             hc.setObjectName("hc")
-            hc.setProperty("own", r.side == "own")
+            hc.setProperty("own", r.side == "own" and project.both_sides)
             hb = QVBoxLayout(hc)
             hb.setContentsMargins(10, 8, 10, 8)
             hb.setSpacing(0)
@@ -603,7 +603,9 @@ class StepsView(QFrame):
             for i in range(1, steps + 1):
                 ps = points[r.code]
                 if i <= len(ps):
-                    w = StepCell(ps[i - 1], i == len(ps), r.side == "own")
+                    w = StepCell(
+                        ps[i - 1], i == len(ps), r.side == "own" and project.both_sides
+                    )
                     self._cells[(i, r.code)] = w
                 else:
                     w = QFrame()
@@ -1061,7 +1063,7 @@ class ComparisonPage(Page):
         it = QTreeWidgetItem(parent, texts)
         it.setData(0, KIND, "variant")
         it.setData(0, CODE, r.code)
-        it.setData(0, OWN, r.side == "own")
+        it.setData(0, OWN, r.side == "own" and cmp.both_sides)
         it.setFlags(Qt.ItemFlag.ItemIsEnabled)
         first_skip = len(texts) - len(cmp.slice_names)
         total = 4 + len(cmp.executors)
