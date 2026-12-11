@@ -23,6 +23,8 @@ from measure_twice.update.manifest import UpdateOffer
 
 ENABLED = "updates/enabled"
 PROGRESS_STEPS = 1000
+# The command that updates a program installed from the .deb package.
+PACKAGE_UPDATE = "sudo apt update && sudo apt upgrade"
 
 
 def enabled(settings: QSettings | None) -> bool:
@@ -113,8 +115,28 @@ class Updater(QObject):
                     )
                 )
             return
+        if install.installed_by_package(install.program_dir()):
+            self._by_package(result)
+            return
         self.offer = result
         self._offer(result)
+
+    def _by_package(self, offer: UpdateOffer) -> None:
+        """Tell of the new version of a program the package manager updates.
+
+        At start nothing is said: the system tells of the new package itself.
+
+        :param offer: the newer release.
+        """
+        self.busy = False
+        if self.quiet:
+            return
+        text = self.tr(
+            "Version %1 is available; you have %2. It comes with the system "
+            "updates, or run:\n%3"
+        )
+        text = text.replace("%1", offer.version).replace("%2", __version__)
+        self._say(text.replace("%3", PACKAGE_UPDATE))
 
     def _offer(self, offer: UpdateOffer) -> None:
         notes = offer.notes.get(i18n.current()) or offer.notes.get(i18n.SOURCE, "")

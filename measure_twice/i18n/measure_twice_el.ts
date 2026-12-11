@@ -3176,14 +3176,14 @@
 <context>
     <name>Updater</name>
     <message>
-        <location filename="../ui/updates.py" line="+96"/>
-        <location line="+41"/>
+        <location filename="../ui/updates.py" line="+98"/>
+        <location line="+61"/>
         <location line="+19"/>
         <source>Updates</source>
         <translation>Ενημερώσεις</translation>
     </message>
     <message>
-        <location line="-55"/>
+        <location line="-75"/>
         <source>The update failed: %1</source>
         <translation>Η ενημέρωση απέτυχε: %1</translation>
     </message>
@@ -3193,7 +3193,14 @@
         <translation>Έχετε την τελευταία έκδοση, %1.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+22"/>
+        <source>Version %1 is available; you have %2. It comes with the system updates, or run:
+%3</source>
+        <translation>Διατίθεται η έκδοση %1· έχετε την %2. Θα έρθει με τις ενημερώσεις του συστήματος, ή εκτελέστε:
+%3</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Version %1 is available; you have %2. Download it?</source>
         <translation>Διατίθεται η έκδοση %1· έχετε την %2. Να γίνει λήψη;</translation>
     </message>

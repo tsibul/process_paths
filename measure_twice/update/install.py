@@ -4,7 +4,8 @@ On Windows the update file is the installer: it is started and the program close
 Linux it is the archive of the program folder ``measure_twice``: it is unpacked beside the
 program folder into ``<folder>.new``, then ``<folder>`` becomes ``<folder>.old`` and the
 unpacked folder takes its place; a failed rename is renamed back. ``<folder>.old`` is
-removed at the next start. A program run from the sources is not updated.
+removed at the next start. A program run from the sources is not updated, nor one
+installed from a ``.deb`` package: the package manager updates it.
 """
 
 from __future__ import annotations
@@ -21,6 +22,9 @@ from measure_twice.update.errors import UpdateError
 PROGRAM_NAME = "measure_twice"  # the program folder in the archive and the program file
 NEW_SUFFIX = ".new"
 OLD_SUFFIX = ".old"
+#: File in the program folder of a program installed from the ``.deb`` package
+#: (``packaging/build_deb.py``); the package manager updates such a program.
+PACKAGE_FILE = "package.txt"
 
 
 def program_dir() -> Path | None:
@@ -32,6 +36,16 @@ def program_dir() -> Path | None:
     if not getattr(sys, "frozen", False):
         return None
     return Path(sys.executable).resolve().parent
+
+
+def installed_by_package(folder: Path | None) -> bool:
+    """Whether the program was installed from a package, so that the package
+    manager, not the program, updates it.
+
+    :param folder: the program folder, or ``None``.
+    :rtype: bool
+    """
+    return folder is not None and (Path(folder) / PACKAGE_FILE).is_file()
 
 
 def _beside(folder: Path, suffix: str) -> Path:
@@ -166,8 +180,11 @@ def install(path: Path, folder: Path, platform: str = sys.platform) -> list[str]
     :return: the command to start after the program closes: the installer on Windows,
         the new program on Linux.
     :rtype: list[str]
-    :raises UpdateError: ``archive``, ``content``, ``disk`` or ``swap``.
+    :raises UpdateError: ``package`` for a program installed from a package;
+        ``archive``, ``content``, ``disk`` or ``swap``.
     """
+    if installed_by_package(folder):
+        raise UpdateError("package", "the package manager updates the program")
     if platform == "win32":
         return [str(path)]
     prepare(path, folder)

@@ -3156,14 +3156,14 @@
 <context>
     <name>Updater</name>
     <message>
-        <location filename="../ui/updates.py" line="+96"/>
-        <location line="+41"/>
+        <location filename="../ui/updates.py" line="+98"/>
+        <location line="+61"/>
         <location line="+19"/>
         <source>Updates</source>
         <translation>Обновления</translation>
     </message>
     <message>
-        <location line="-55"/>
+        <location line="-75"/>
         <source>The update failed: %1</source>
         <translation>Обновление не удалось: %1</translation>
     </message>
@@ -3173,7 +3173,14 @@
         <translation>У вас последняя версия, %1.</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+22"/>
+        <source>Version %1 is available; you have %2. It comes with the system updates, or run:
+%3</source>
+        <translation>Доступна версия %1, у вас %2. Она придёт с обновлениями системы, или выполните:
+%3</translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <source>Version %1 is available; you have %2. Download it?</source>
         <translation>Доступна версия %1, у вас %2. Скачать её?</translation>
     </message>

@@ -402,6 +402,19 @@ def test_sources_are_not_updated():
     assert install.program_dir() is None
 
 
+def test_package_install_is_not_replaced(program, tmp_path):
+    assert not install.installed_by_package(program)
+    assert not install.installed_by_package(None)
+    (program / install.PACKAGE_FILE).write_text("deb\n", encoding="utf-8")
+    assert install.installed_by_package(program)
+    archive = _archive(tmp_path / "u.tar.gz", {"measure_twice/measure_twice": b"new"})
+    with pytest.raises(UpdateError) as caught:
+        install.install(archive, program, "linux")
+    assert caught.value.code == "package"
+    assert (program / "measure_twice").read_bytes() == b"old"
+    assert not program.with_name("measure_twice.new").exists()
+
+
 @pytest.fixture(scope="module")
 def app():
     return QApplication.instance() or QApplication([])
@@ -485,6 +498,28 @@ def test_offer_shows_version_and_notes(app, signer, tmp_path, monkeypatch):
     updater._on_checked(offer)
     assert "9.0.0" in shown[0] and "Faster." in shown[0]
     assert updater.progress is None  # declined: nothing is downloaded
+    assert not updater.busy
+
+
+@pytest.mark.parametrize("quiet", [True, False])
+def test_package_install_is_told_of_apt(
+    app, signer, program, tmp_path, monkeypatch, quiet
+):
+    (program / install.PACKAGE_FILE).write_text("deb\n", encoding="utf-8")
+    monkeypatch.setattr(install, "program_dir", lambda: program)
+    private, keys = signer
+    raw = _manifest()
+    offer = find_update(raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys)
+    updater, shown = _updater(tmp_path, monkeypatch)
+    updater.quiet = quiet
+    updater.busy = True
+    updater._on_checked(offer)
+    if quiet:
+        assert shown == []  # the system tells of the new package
+    else:
+        assert len(shown) == 1
+        assert "9.0.0" in shown[0] and updates.PACKAGE_UPDATE in shown[0]
+    assert updater.offer is None and updater.progress is None
     assert not updater.busy
 
 
