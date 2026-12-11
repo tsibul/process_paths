@@ -132,7 +132,7 @@
 <context>
     <name>Calc</name>
     <message>
-        <location filename="../calc.py" line="+320"/>
+        <location filename="../calc.py" line="+318"/>
         <source>cost of {kind}</source>
         <translation>стоимость {kind}</translation>
     </message>
@@ -163,7 +163,7 @@
         <translation>Не задано: {items}</translation>
     </message>
     <message>
-        <location line="+462"/>
+        <location line="+463"/>
         <source>{number} d</source>
         <translatorcomment>Дни ожидания, кратко.</translatorcomment>
         <translation>{number} дн.</translation>
@@ -348,7 +348,7 @@
         <translation>Сторона</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Task</source>
         <translation>Задача</translation>
     </message>
@@ -423,9 +423,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Rows are grouped by task. Ours come first, then theirs; lower labour is cheaper, but risk left is counted separately. Click a row to see its steps.</source>
-        <translatorcomment>Иначе: «Сначала свои, затем чужие» — как в документах проекта.</translatorcomment>
-        <translation>Строки сгруппированы по задачам. Сначала наши, затем чужие; меньше труда — дешевле, но остаточный риск считается отдельно. Щёлкните строку, чтобы увидеть её шаги.</translation>
+        <source>Rows are grouped by task. My paths come first, then other paths; lower labour is cheaper, but risk left is counted separately. Click a row to see its steps.</source>
+        <translation>Строки сгруппированы по задачам. Сначала мои пути, затем другие; меньше труда — дешевле, но остаточный риск считается отдельно. Щёлкните строку, чтобы увидеть её шаги.</translation>
     </message>
     <message>
         <location line="+31"/>
@@ -472,20 +471,20 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+789"/>
+        <location line="+793"/>
         <source>Labour</source>
         <translatorcomment>Иначе: «Трудозатраты» — привычнее, но длиннее.</translatorcomment>
         <translation>Труд</translation>
     </message>
     <message>
-        <location line="-788"/>
-        <location line="+794"/>
+        <location line="-792"/>
+        <location line="+798"/>
         <source>Risk left</source>
         <translatorcomment>Термин программы; дословно «осталось риска». Синоним: «непокрытый риск».</translatorcomment>
         <translation>Остаточный риск</translation>
     </message>
     <message>
-        <location line="-793"/>
+        <location line="-797"/>
         <source>Changes</source>
         <translation>Изменения</translation>
     </message>
@@ -504,7 +503,7 @@
         </translation>
     </message>
     <message>
-        <location line="+663"/>
+        <location line="+665"/>
         <source>Comparison</source>
         <translation>Сравнение</translation>
     </message>
@@ -519,7 +518,7 @@
         <translation>Все</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+28"/>
         <source>Export table (Markdown)</source>
         <translation>Выгрузить таблицу (Markdown)</translation>
     </message>
@@ -1547,15 +1546,13 @@
     </message>
     <message>
         <location line="+78"/>
-        <source>Ours</source>
-        <translatorcomment>Сторона пути. Предлагаю «Свои» / «Чужие»: так в документах проекта («сначала свои, затем чужие»), и это привычная пара; «Наши» — тоже верно.</translatorcomment>
-        <translation>Наши</translation>
+        <source>Mine</source>
+        <translation>Мой путь</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Theirs</source>
-        <translatorcomment>Сторона пути. Предлагаю «Свои» / «Чужие»: так в документах проекта («сначала свои, затем чужие»), и это привычная пара; «Наши» — тоже верно.</translatorcomment>
-        <translation>Чужие</translation>
+        <source>Another&apos;s</source>
+        <translation>Другой путь</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1698,7 +1695,7 @@
 <context>
     <name>GroupHeader</name>
     <message>
-        <location filename="../ui/comparison.py" line="-943"/>
+        <location filename="../ui/comparison.py" line="-947"/>
         <source>Compare steps</source>
         <translation>Сравнить шаги</translation>
     </message>
@@ -1719,7 +1716,7 @@
 <context>
     <name>InputRow</name>
     <message>
-        <location filename="../ui/chains.py" line="-790"/>
+        <location filename="../ui/chains.py" line="-792"/>
         <source>Add</source>
         <translatorcomment>Кнопка в узкой колонке рядом с «Отмена»; «Добавить» не помещается. ОК — кириллицей, как в русской Windows; если место есть — лучше «Добавить».</translatorcomment>
         <translation>ОК</translation>
@@ -3031,28 +3028,24 @@ Yes replaces your copy with the new version; No keeps it.</source>
 <context>
     <name>Side</name>
     <message>
-        <location filename="../ui/style.py" line="+330"/>
-        <source>Ours</source>
-        <translatorcomment>Сторона пути. Предлагаю «Свои» / «Чужие»: так в документах проекта («сначала свои, затем чужие»), и это привычная пара; «Наши» — тоже верно.</translatorcomment>
-        <translation>Наши</translation>
+        <location filename="../ui/style.py" line="+333"/>
+        <source>Mine</source>
+        <translation>Мой путь</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Theirs</source>
-        <translatorcomment>Сторона пути. Предлагаю «Свои» / «Чужие»: так в документах проекта («сначала свои, затем чужие»), и это привычная пара; «Наши» — тоже верно.</translatorcomment>
-        <translation>Чужие</translation>
+        <source>Another&apos;s</source>
+        <translation>Другой путь</translation>
     </message>
     <message>
         <location line="+8"/>
-        <source>own</source>
-        <translatorcomment>Сторона в таблице вариантов; в файле остаётся own.</translatorcomment>
-        <translation>наш</translation>
+        <source>mine</source>
+        <translation>мой путь</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>other</source>
-        <translatorcomment>Сторона в таблице вариантов; в файле остаётся other.</translatorcomment>
-        <translation>чужой</translation>
+        <source>another&apos;s</source>
+        <translation>другой путь</translation>
     </message>
 </context>
 <context>

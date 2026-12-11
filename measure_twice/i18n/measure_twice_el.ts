@@ -134,7 +134,7 @@
 <context>
     <name>Calc</name>
     <message>
-        <location filename="../calc.py" line="+320"/>
+        <location filename="../calc.py" line="+318"/>
         <source>cost of {kind}</source>
         <translation>κόστος είδους {kind}</translation>
     </message>
@@ -164,7 +164,7 @@
         <translation>Δεν έχουν οριστεί: {items}</translation>
     </message>
     <message>
-        <location line="+462"/>
+        <location line="+463"/>
         <source>{number} d</source>
         <translatorcomment>Дни ожидания, кратко: «ημ.» от «ημέρες».</translatorcomment>
         <translation>{number} ημ.</translation>
@@ -354,7 +354,7 @@
         <translation>Πλευρά</translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Task</source>
         <translatorcomment>«Εργασία» — задача (как в «Διαχείριση εργασιών»). Синонимы: «Στόχος», «Σκοπός».</translatorcomment>
         <translation>Εργασία</translation>
@@ -430,9 +430,8 @@
     </message>
     <message>
         <location line="+1"/>
-        <source>Rows are grouped by task. Ours come first, then theirs; lower labour is cheaper, but risk left is counted separately. Click a row to see its steps.</source>
-        <translatorcomment>Сторона пути: «Δικές μας» (наши) / «Τρίτων» (третьих лиц) — привычная деловая пара. Синонимы для чужих: «Άλλων», «Ξένες». Подсказка над таблицей «Σύγκριση». Сверка: было «Πρώτα οι δικές μας, μετά των τρίτων» — «μετά των» читается по-книжному как «вместе с третьими»; теперь «Сначала наши пути, затем пути третьих лиц».</translatorcomment>
-        <translation>Οι γραμμές ομαδοποιούνται ανά εργασία. Πρώτα οι δικές μας διαδρομές, μετά οι διαδρομές τρίτων· λιγότερα εργατικά σημαίνει φθηνότερα, όμως ο υπολειπόμενος κίνδυνος μετριέται χωριστά. Κάντε κλικ σε μια γραμμή για να δείτε τα βήματά της.</translation>
+        <source>Rows are grouped by task. My paths come first, then other paths; lower labour is cheaper, but risk left is counted separately. Click a row to see its steps.</source>
+        <translation>Οι γραμμές ομαδοποιούνται ανά εργασία. Πρώτα οι δικές μου διαδρομές, μετά οι άλλες· λιγότερα εργατικά σημαίνει φθηνότερα, όμως ο υπολειπόμενος κίνδυνος μετριέται χωριστά. Κάντε κλικ σε μια γραμμή για να δείτε τα βήματά της.</translation>
     </message>
     <message>
         <location line="+31"/>
@@ -478,20 +477,20 @@
     </message>
     <message>
         <location line="+1"/>
-        <location line="+789"/>
+        <location line="+793"/>
         <source>Labour</source>
         <translatorcomment>«Εργατικά» — традиционное греческое слово для стоимости труда (как в счёте «ανταλλακτικά και εργατικά»). Синонимы: «Εργασία» (занято задачей), «Κόπος», «Ανθρωποώρες».</translatorcomment>
         <translation>Εργατικά</translation>
     </message>
     <message>
-        <location line="-788"/>
-        <location line="+794"/>
+        <location line="-792"/>
+        <location line="+798"/>
         <source>Risk left</source>
         <translatorcomment>«Υπολειπόμενος κίνδυνος» — принятый термин «остаточный риск». Длинно для столбца; сокращение — «Υπολ. κίνδυνος».</translatorcomment>
         <translation>Υπολειπόμενος κίνδυνος</translation>
     </message>
     <message>
-        <location line="-793"/>
+        <location line="-797"/>
         <source>Changes</source>
         <translation>Αλλαγές</translation>
     </message>
@@ -509,7 +508,7 @@
         </translation>
     </message>
     <message>
-        <location line="+663"/>
+        <location line="+665"/>
         <source>Comparison</source>
         <translation>Σύγκριση</translation>
     </message>
@@ -525,7 +524,7 @@
         <translation>Όλες</translation>
     </message>
     <message>
-        <location line="+26"/>
+        <location line="+28"/>
         <source>Export table (Markdown)</source>
         <translation>Εξαγωγή πίνακα (Markdown)</translation>
     </message>
@@ -1564,14 +1563,13 @@
     </message>
     <message>
         <location line="+78"/>
-        <source>Ours</source>
-        <translatorcomment>Сторона пути: «Δικές μας» (наши) / «Τρίτων» (третьих лиц) — привычная деловая пара. Синонимы для чужих: «Άλλων», «Ξένες».</translatorcomment>
-        <translation>Δικές μας</translation>
+        <source>Mine</source>
+        <translation>Δικός μου</translation>
     </message>
     <message>
         <location line="+1"/>
-        <source>Theirs</source>
-        <translation>Τρίτων</translation>
+        <source>Another&apos;s</source>
+        <translation>Άλλου</translation>
     </message>
     <message>
         <location line="+2"/>
@@ -1715,7 +1713,7 @@
 <context>
     <name>GroupHeader</name>
     <message>
-        <location filename="../ui/comparison.py" line="-943"/>
+        <location filename="../ui/comparison.py" line="-947"/>
         <source>Compare steps</source>
         <translation>Σύγκριση βημάτων</translation>
     </message>
@@ -1736,7 +1734,7 @@
 <context>
     <name>InputRow</name>
     <message>
-        <location filename="../ui/chains.py" line="-790"/>
+        <location filename="../ui/chains.py" line="-792"/>
         <source>Add</source>
         <translatorcomment>Кнопка в узкой колонке рядом с «Άκυρο»; «Προσθήκη» не помещается. OK — латиницей, как в греческой Windows; если место есть — лучше «Προσθήκη».</translatorcomment>
         <translation>OK</translation>
@@ -3054,26 +3052,24 @@ Yes replaces your copy with the new version; No keeps it.</source>
 <context>
     <name>Side</name>
     <message>
-        <location filename="../ui/style.py" line="+330"/>
-        <source>Ours</source>
-        <translatorcomment>Сторона пути: «Δικές μας» (наши) / «Τρίτων» (третьих лиц) — привычная деловая пара. Синонимы для чужих: «Άλλων», «Ξένες».</translatorcomment>
-        <translation>Δικές μας</translation>
+        <location filename="../ui/style.py" line="+333"/>
+        <source>Mine</source>
+        <translation>Δικός μου</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>Theirs</source>
-        <translation>Τρίτων</translation>
+        <source>Another&apos;s</source>
+        <translation>Άλλου</translation>
     </message>
     <message>
         <location line="+8"/>
-        <source>own</source>
-        <translatorcomment>Сторона пути: «Δικές μας» (наши) / «Τρίτων» (третьих лиц) — привычная деловая пара. Синонимы для чужих: «Άλλων», «Ξένες».</translatorcomment>
-        <translation>δική μας</translation>
+        <source>mine</source>
+        <translation>δικός μου</translation>
     </message>
     <message>
         <location line="+2"/>
-        <source>other</source>
-        <translation>τρίτων</translation>
+        <source>another&apos;s</source>
+        <translation>άλλου</translation>
     </message>
 </context>
 <context>

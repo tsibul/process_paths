@@ -114,8 +114,8 @@ def _table(rows: list[list[str]], tr: Tr = str) -> list[str]:
 
 
 SIDES = {
-    "own": QT_TRANSLATE_NOOP("Export", "Ours"),
-    "other": QT_TRANSLATE_NOOP("Export", "Theirs"),
+    "own": QT_TRANSLATE_NOOP("Export", "Mine"),
+    "other": QT_TRANSLATE_NOOP("Export", "Another's"),
 }
 NO_PAIR = QT_TRANSLATE_NOOP("Export", "No comparable variant")
 NO_PAIR_NOTE = QT_TRANSLATE_NOOP(

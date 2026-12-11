@@ -69,7 +69,7 @@ from measure_twice.ui.tables import (
     translate,
 )
 
-SIDES = (("all", "All"), ("own", "Ours"), ("other", "Theirs"))
+SIDES = (("all", "All"), ("own", "Mine"), ("other", "Another's"))
 END = QT_TRANSLATE_NOOP("ComparisonPage", "end")
 RISK = "Risk left"
 RISK_TIP = QT_TRANSLATE_NOOP(
@@ -82,8 +82,8 @@ NO_PAIR_NOTE = QT_TRANSLATE_NOOP(
 OUT = QT_TRANSLATE_NOOP("ComparisonPage", "Out of comparison")
 HINT = QT_TRANSLATE_NOOP(
     "ComparisonPage",
-    "Rows are grouped by task. Ours come first, then theirs; lower labour is cheaper, but risk "
-    "left is counted separately. Click a row to see its steps.",
+    "Rows are grouped by task. My paths come first, then other paths; lower labour is cheaper, "
+    "but risk left is counted separately. Click a row to see its steps.",
 )
 STEP_NUMERIC = {0, 5, 6, 7, 8, 9}
 PAD_X = 8  # horizontal item padding of the table stylesheet, px
@@ -626,7 +626,7 @@ class StepsView(QFrame):
         return list(self._codes)
 
     def heads(self) -> list[tuple[str, str, str]]:
-        """Column labels: code, title, ``● Ours`` / ``○ Theirs``."""
+        """Column labels: code, title, ``● Mine`` / ``○ Another's``."""
         return [(a.text(), b.text(), c.text()) for a, b, c in self._heads]
 
     def step_count(self) -> int:
@@ -808,6 +808,8 @@ class ComparisonPage(Page):
         self.side_buttons = QButtonGroup(self)
         for key, _ in SIDES:
             b = CheckButton(self.tr("All") if key == "all" else style.side_name(key))
+            if key != "all":
+                b.setToolTip(style.side_tip())
             b.setCheckable(True)
             b.setChecked(key == "all")
             b.clicked.connect(lambda _=False, k=key: self.set_side(k))

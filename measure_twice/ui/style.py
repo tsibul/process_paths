@@ -150,6 +150,9 @@ FONT_FILES = tuple(
 
 RADIUS = "8px"
 SIDE_MARK = {"own": "●", "other": "○"}
+# The tooltip of the side words (the filter and the switch): its text comes from marketing later;
+# empty until then, so no tooltip is shown. The text goes in ``QT_TRANSLATE_NOOP("Side", ...)``.
+SIDE_TIP = ""
 
 THEME_KEY = "theme"
 # The stored choice, in the order of the switch.
@@ -325,11 +328,11 @@ def apply(app: QGuiApplication, theme: str) -> bool:
 
 
 def side_name(side: str) -> str:
-    """``Ours`` or ``Theirs`` in the language of the window; an unknown side as it is."""
+    """``Mine`` or ``Another's`` in the language of the window; an unknown side as it is."""
     if side == "own":
-        return QCoreApplication.translate("Side", "Ours")
+        return QCoreApplication.translate("Side", "Mine")
     if side == "other":
-        return QCoreApplication.translate("Side", "Theirs")
+        return QCoreApplication.translate("Side", "Another's")
     return side
 
 
@@ -337,14 +340,19 @@ def side_word(side: str) -> str:
     """The stored word ``own`` or ``other`` as the Variants table shows it, in the language of the
     window; an unknown side as it is."""
     if side == "own":
-        return QCoreApplication.translate("Side", "own")
+        return QCoreApplication.translate("Side", "mine")
     if side == "other":
-        return QCoreApplication.translate("Side", "other")
+        return QCoreApplication.translate("Side", "another's")
     return side
 
 
+def side_tip() -> str:
+    """The tooltip of the side words in the language of the window; empty while none is given."""
+    return QCoreApplication.translate("Side", SIDE_TIP) if SIDE_TIP else ""
+
+
 def side_text(side: str) -> str:
-    """The side with its mark: ``● Ours`` or ``○ Theirs``."""
+    """The side with its mark: ``● Mine`` or ``○ Another's``."""
     return f"{SIDE_MARK[side]} {side_name(side)}" if side in SIDE_MARK else side
 
 

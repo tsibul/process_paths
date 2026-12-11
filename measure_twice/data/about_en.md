@@ -96,14 +96,14 @@ In every case the steps are the same.
 2. **Define the transitions.** For each change of value, write a kind, with a condition if needed. For each transition in a variant, name the executor, the instrument and the scope. Write a step that lasts hours or days as waiting.
 3. **Set the normalization.** Choose the cost unit. Set the cost of each kind, and the coefficient of each executor and each scope. If needed, set how much labour an hour of waiting costs; zero weight — for a transition that stays in the variant without labour.
 4. **Add checks and check prices.** Mark the kinds that are checks; for each check axis assign a check price. If you wish, set named slices — the moments at which skipped checks are counted.
-5. **Build the variants.** Write the chains of transitions; for each variant give a task, so that it is compared with the other variants of the same task; mark whether it is ours or theirs. If you wish, write the steps that the transitions are broken down into.
+5. **Build the variants.** Write the chains of transitions; for each variant give a task, so that it is compared with the other variants of the same task; mark whether it is mine or another's. If you wish, write the steps that the transitions are broken down into.
 6. **Load and check.** The app checks the data: all names exist, each transition starts from the current value of the axis, the conditions are met. If there are errors, the app shows the full list of remarks with their place. When working with an AI, the list is copied back into the chat and the corrected answer is pasted.
 
 ### Order from the first launch
 
 1. On first launch the app opens an example (warehouse or import). If the example is removed, it can be brought back with "+ New ▾ → Example".
 2. The user creates their own project in one of the three ways and goes through the steps above.
-3. The app shows a comparison table: it can be sorted, filtered to ours and theirs, and a variant can be expanded by steps.
+3. The app shows a comparison table: it can be sorted, filtered to mine and another's, and a variant can be expanded by steps.
 4. Names, variants and numbers can be edited in the window; the comparison is recalculated at once. A variant can be copied and the copy changed.
 5. Under the table there are two charts: "Labour by step" — labour accumulated step by step, "Checks done by step" — the sum of the prices of the checks done, step by step. The "Step chains" tab shows each variant as a chain of a person's steps with their transitions.
 6. The table can be exported to Markdown and CSV. Projects are stored in one file on the user's computer.

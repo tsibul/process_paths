@@ -117,8 +117,8 @@ def test_path_lines(chains):
     page = chains.chains
     a, b = page.path("А"), page.path("Б")
     assert a.title_text() == "А Вариант А"
-    assert a.meta_text() == "● Ours · 7 transitions"
-    assert b.meta_text() == "○ Theirs · 5 transitions"
+    assert a.meta_text() == "● Mine · 7 transitions"
+    assert b.meta_text() == "○ Another's · 5 transitions"
     assert a.warn_text() == "1 step without transitions"
     assert [page.path(c).warn_text() for c in "БВГД"] == [None] * 4
 
@@ -167,9 +167,9 @@ def test_click_selects(chains):
 def test_chain_head(chains):
     page = chains.chains
     assert page.head_title() == "А Вариант А"
-    assert page.head_meta() == f"● Ours · Task: {TASK} · 4 steps · 7 transitions"
+    assert page.head_meta() == f"● Mine · Task: {TASK} · 4 steps · 7 transitions"
     page.select_path("Г")
-    assert page.head_meta() == "● Ours · Task: Одна задача · 1 step · 5 transitions"
+    assert page.head_meta() == "● Mine · Task: Одна задача · 1 step · 5 transitions"
 
 
 def test_chain_head_without_task(win, tmp_path):
@@ -182,7 +182,7 @@ def test_chain_head_without_task(win, tmp_path):
     win.refresh(win.store.add(project))
     page = win.chains
     page.select_path("Г")
-    assert page.head_meta() == "● Ours · 1 step · 5 transitions"
+    assert page.head_meta() == "● Mine · 1 step · 5 transitions"
 
 
 def test_step_rows_and_transitions_under_them(chains):
@@ -240,7 +240,8 @@ def test_path_without_steps(chains):
     assert [r[0] for r in rows] == ["call", "call", "slice", "call", "call", "call"]
     assert [r[1] for r in rows if r[0] == "call"] == ["1", "2", "3", "4", "5"]
     assert (
-        page.head_meta() == f"○ Theirs · Task: {TASK} · Steps not given · 5 transitions"
+        page.head_meta()
+        == f"○ Another's · Task: {TASK} · Steps not given · 5 transitions"
     )
 
 

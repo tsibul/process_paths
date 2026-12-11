@@ -207,7 +207,7 @@ class LineCharts(QWidget):
 
     A line goes from point 0 (the initial slice) to the last step of its path. Own variants
     are drawn solid, other variants dashed; the colour of a line is fixed by the place of its
-    variant in the project; a line is named by the variant code and side, as ``T1 · Ours``.
+    variant in the project; a line is named by the variant code and side, as ``T1 · Mine``.
     """
 
     copied = Signal(str)  # a chart was copied; the status text

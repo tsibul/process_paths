@@ -55,7 +55,7 @@ A project is usually filled in this order: **Dictionary**, **Step chains**,
 
 ## The table and the comparison
 
-On **Comparison** the ways are in a table grouped by task. Ours come first, then theirs.
+On **Comparison** the ways are in a table grouped by task. My paths come first, then other paths.
 Lower labour is cheaper, but the risk left is counted separately: a cheap way may leave
 checks undone. Click a row to see its steps; **Back to table** returns.
 
