@@ -141,3 +141,21 @@ def test_window_shows_the_updated_example(app, store, settings, monkeypatch):
     assert "Set up the warehouse or write an import?" in asked[0]
     assert variant_codes(store, id) == ["B1", "A1"]
     w.close()
+
+
+def test_language_switch_asks_for_that_language(app, store, settings, monkeypatch):
+    id = older_copy(store, "ru")
+    asked: list[str] = []
+    monkeypatch.setattr(
+        MainWindow, "confirm", lambda self, text: asked.append(text) or False
+    )
+    i18n.apply_language(app, "en")
+    w = MainWindow(store, settings)
+    w.ask_example_updates()
+    assert asked == []
+    new = w.choose_language("ru")
+    try:
+        assert len(asked) == 1
+        assert variant_codes(store, id) != ["B1", "A1"]  # No keeps the copy
+    finally:
+        new.choose_language("en").close()

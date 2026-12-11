@@ -640,7 +640,9 @@ class MainWindow(QMainWindow):
             return self
         self._finish_typing()
         i18n.apply_language(QApplication.instance(), code, i18n.BUILD)
-        return self._rebuild()
+        new = self._rebuild()
+        new.ask_example_updates()  # the examples of this language may be older copies
+        return new
 
     def _rebuild(self) -> MainWindow:
         """Build the window anew over the same store, in place of this one: the same project,
