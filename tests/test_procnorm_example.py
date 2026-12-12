@@ -21,7 +21,7 @@ from measure_twice.example import (
     find_example,
     load_example,
     seed_examples,
-    seeded_key,
+    store_key,
     shown,
 )
 from measure_twice.i18n import LANGUAGES
@@ -111,10 +111,14 @@ def test_existing_projects_without_marks_get_the_examples(store, settings):
         seed_examples(store, settings) is None
     )  # the user's project stays open
     assert len(names(store)) == 7
-    assert {seeded_key(FACTORY), seeded_key(TAP)} <= set(settings.allKeys())
+    assert all(
+        store.mark(store_key(which, lang)) is not None
+        for which in (FACTORY, TAP)
+        for lang in LANGUAGES
+    )
 
 
-def test_store_of_0_1_3_gets_the_new_example_once(store, settings):
+def test_store_of_0_1_3_gets_every_example_once(store, settings):
     tap = load_example("ru")
     tap.name = example_name("ru").split(": ", 1)[1]  # the name 0.1.3 gave it
     store.add(tap)
@@ -122,9 +126,10 @@ def test_store_of_0_1_3_gets_the_new_example_once(store, settings):
     settings.setValue(SEEDED, True)
     assert seed_examples(store, settings, "ru") is None
     factory = {example_name(lang, FACTORY) for lang in LANGUAGES}
-    assert sorted(names(store)) == sorted([tap.name, "Mine", *factory])
+    taps = {example_name(lang) for lang in ("en", "el")}
+    assert sorted(names(store)) == sorted([tap.name, "Mine", *factory, *taps])
     assert seed_examples(store, settings, "ru") is None
-    assert len(names(store)) == 5
+    assert len(names(store)) == 7
 
 
 def test_tap_deleted_under_0_1_3_does_not_return(store, settings):

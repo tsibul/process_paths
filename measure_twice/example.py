@@ -8,10 +8,10 @@ import (``factory.json``), the main one, and the tap (``example.json``). Each
 is a file in English and ``<stem>_<lang>.json`` files with the same structure
 and numbers and the texts of another window language.
 
-Every start seeds the examples this user has never had, in every window
-language (:func:`seed_examples`), so an example of a new version comes by
-itself and a deleted one does not come back; the list shows only those of the
-window language (:func:`shown`).
+Every start seeds each example in each window language it was never offered
+in (:func:`seed_examples`), so an example of a new version comes by itself, a
+deleted one does not come back and none is added twice; the list shows only
+those of the window language, the main one first (:func:`shown`).
 
 A copy of an example older than the file of this version is never overwritten
 silently: the user is asked once for each new file (:func:`ask_updates`).
@@ -63,9 +63,11 @@ NAMES = {
 # in every language.
 SEEDED = "example_seeded"
 LEGACY = (TAP,)  # the examples the key of 0.1.3 stands for
-SEEDED_EXAMPLE = (
-    "examples_seeded/{which}"  # QSettings key: this example has been offered
-)
+# QSettings key of 0.1.4 and 0.1.5: this example has been offered, in some
+# language.
+SEEDED_EXAMPLE = "examples_seeded/{which}"
+# The key in the store: this example has been offered in this language.
+OFFERED = "example_offered/{which}/{lang}"
 # QSettings key: the hash of the example file the user has, or was asked to
 # update to.
 UPDATE_ASKED = "examples_update_asked/{which}_{lang}"
@@ -165,7 +167,9 @@ def shown(infos: list[ProjectInfo], lang: str = SOURCE) -> list[ProjectInfo]:
 
     :param infos: the projects of the store.
     :param lang: the window language.
-    :return: ``infos`` without the examples of the other languages.
+    :return: the examples of ``lang`` in the order of :data:`EXAMPLES`, then
+        the other projects in their order, without the examples of the other
+        languages.
     :rtype: list[ProjectInfo]
     """
     own = set().union(*(example_names(lang, which) for which in EXAMPLES))
@@ -176,11 +180,18 @@ def shown(infos: list[ProjectInfo], lang: str = SOURCE) -> list[ProjectInfo]:
             for which in EXAMPLES
         )
     )
-    return [i for i in infos if i.name in own or i.name not in others]
+    rank = {
+        name: n
+        for n, which in enumerate(EXAMPLES)
+        for name in example_names(lang, which)
+    }
+    kept = [i for i in infos if i.name in own or i.name not in others]
+    return sorted(kept, key=lambda i: rank.get(i.name, len(EXAMPLES)))
 
 
 def seeded_key(which: str) -> str:
-    """The settings key that marks an example as offered.
+    """The settings key of 0.1.4 and 0.1.5 that marks an example as
+    offered.
 
     :param which: the example.
     :return: the key.
@@ -189,37 +200,59 @@ def seeded_key(which: str) -> str:
     return SEEDED_EXAMPLE.format(which=which)
 
 
-def had_example(store: Store, settings: QSettings, which: str) -> bool:
-    """Whether this user has had an example: offered, in the store or seeded by
-    0.1.3.
+def store_key(which: str, lang: str) -> str:
+    """The key, kept in the store, that marks an example of a language as
+    offered.
 
-    0.1.4 seeded every language, and the copies of the other languages stay
-    hidden in the store when the user deletes the one of the window language.
+    :param which: the example.
+    :param lang: the language.
+    :return: the key.
+    :rtype: str
+    """
+    return OFFERED.format(which=which, lang=lang)
+
+
+def deleted_before(store: Store, settings: QSettings, which: str) -> bool:
+    """Whether the copies of an example missing now were deleted by the user
+    under 0.1.3 to 0.1.5.
+
+    Those versions marked in their settings that examples were offered, not
+    each language. 0.1.4 and 0.1.5 seeded every language, so a missing copy
+    was deleted. The tap of 0.1.3 is the exception: it was seeded in the
+    window language only, so while a copy of it is left, the other languages
+    never had one.
 
     :param store: the project store.
-    :param settings: application settings.
+    :param settings: application settings with the marks of those versions.
     :param which: the example.
-    :return: ``True`` if the example must not be seeded.
+    :return: ``True`` if the missing copies must not come back.
     :rtype: bool
     """
+    present = any(
+        find_example(store, code, which) is not None for code in LANGUAGES
+    )
+    seeded = settings.value(SEEDED) is not None
+    if which in LEGACY and seeded and present:
+        return False
     if settings.value(seeded_key(which)) is not None:
         return True
-    if any(find_example(store, code, which) is not None for code in LANGUAGES):
-        return True
-    return which in LEGACY and settings.value(SEEDED) is not None
+    return seeded and (which in LEGACY or present)
 
 
 def seed_examples(
     store: Store, settings: QSettings, lang: str = SOURCE
 ) -> int | None:
-    """Seed, at every start, the examples this user has never had, in every
-    language.
+    """Seed, at every start, each example in each language it was never
+    offered in.
 
-    Each example is offered once: a deleted one does not come back.
+    Each copy is offered once, marked in the store: a deleted one does not
+    come back, and a copy already in the store is never added again. The
+    marks of 0.1.3 to 0.1.5 in the settings tell only that an example was
+    offered (:func:`deleted_before`). A store with no projects and no marks
+    is new and gets every example.
 
     :param store: the project store.
-    :param settings: application settings holding the marks of
-        :func:`seeded_key`.
+    :param settings: application settings with the marks of older versions.
     :param lang: the window language: its main example is opened.
     :return: id of the main example of ``lang`` when the store was empty, or
         ``None``.
@@ -227,11 +260,14 @@ def seed_examples(
     """
     empty = not store.list()
     for which in EXAMPLES:
-        if not had_example(store, settings, which):
-            for code in LANGUAGES:
+        deleted = not empty and deleted_before(store, settings, which)
+        for code in LANGUAGES:
+            key = store_key(which, code)
+            if store.mark(key) is not None:
+                continue
+            if not deleted:
                 add_example(store, code, which)
-        settings.setValue(seeded_key(which), True)
-    settings.sync()
+            store.set_mark(key, "1")
     if not empty:
         return None
     return find_example(store, lang, EXAMPLES[0])
