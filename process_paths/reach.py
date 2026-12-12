@@ -256,7 +256,10 @@ def compare(
     """
     a, b = set(base.shifted), set(other.shifted)
     order = [(e.name, x.name) for e in base.model.entities for x in e.axes]
-    fmt = lambda keys: [f"{e}/{x}" for e, x in order if (e, x) in keys]
+
+    def fmt(keys):
+        return [f"{e}/{x}" for e, x in order if (e, x) in keys]
+
     both = a & b
     alike = {k for k in both if base.shifted[k] == other.shifted[k]}
     differ = [
@@ -303,13 +306,13 @@ def render_text(goal: Goal, reaches: list[Reach], base: Reach | None) -> str:
     :return: text.
     :rtype: str
     """
-    L = [f"goal: {goal.name}"]
+    text_lines = [f"goal: {goal.name}"]
     for r in reaches:
         if r.index is None:
-            L.append(f"  {r.label}: not reached")
+            text_lines.append(f"  {r.label}: not reached")
             continue
         cost = "not set" if r.cost is None else str(r.cost)
-        L += [
+        text_lines += [
             (
                 f"  {r.label}: slice {r.index}; calls {r.calls} "
                 f"(executors: {_counts(r.by_executor)}; "
@@ -318,20 +321,20 @@ def render_text(goal: Goal, reaches: list[Reach], base: Reach | None) -> str:
             f"    moved: {_values(r)}",
         ]
     if base is not None:
-        L.append(f"  compared with {base.label}:")
+        text_lines.append(f"  compared with {base.label}:")
         for r in reaches:
             if r is base:
                 continue
             if r.index is None or base.index is None:
-                L.append(f"    {r.label}: goal not reached")
+                text_lines.append(f"    {r.label}: goal not reached")
                 continue
             a, b, alike, differ = compare(base, r)
-            L.append(
+            text_lines.append(
                 f"    {r.label}: only {base.label}: {', '.join(a) or '-'}; "
                 f"only {r.label}: {', '.join(b) or '-'}; alike: {len(alike)}; "
                 f"differently: {'; '.join(differ) or '-'}"
             )
-    return "\n".join(L) + "\n"
+    return "\n".join(text_lines) + "\n"
 
 
 def render_markdown(
@@ -344,7 +347,7 @@ def render_markdown(
     :return: Markdown text.
     :rtype: str
     """
-    L = [
+    text_lines = [
         "# Участки вариантов до цели",
         "",
         (
@@ -356,7 +359,7 @@ def render_markdown(
         "",
     ]
     for n, (goal, reaches, base) in enumerate(goals, 1):
-        L += [
+        text_lines += [
             f"## {n}. Цель: {goal.name}",
             "",
             "Значения цели: "
@@ -369,26 +372,26 @@ def render_markdown(
         ]
         for r in reaches:
             if r.index is None:
-                L.append(
+                text_lines.append(
                     f"| {r.label} {r.variant.title} | не достигнута "
                     "| — | — | — | — | — |"
                 )
                 continue
             cost = "не задана" if r.cost is None else str(r.cost)
-            L.append(
+            text_lines.append(
                 f"| {r.label} {r.variant.title} | {r.index} | "
                 f"{r.calls} | {_counts(r.by_executor)} | "
                 f"{_counts(r.by_scope)} | {cost} | {r.rest} |"
             )
-        L += ["", "Сделано к моменту цели сверх самой цели:", ""]
-        L += [
+        text_lines += ["", "Сделано к моменту цели сверх самой цели:", ""]
+        text_lines += [
             f"- **{r.label}**: {_values(r)}"
             for r in reaches
             if r.index is not None
         ]
-        L.append("")
+        text_lines.append("")
         if base is not None:
-            L += [
+            text_lines += [
                 f"Сравнение с опорным вариантом {base.label} (оси, "
                 "сдвинутые к моменту цели):",
                 "",
@@ -403,13 +406,15 @@ def render_markdown(
                 if r is base:
                     continue
                 if r.index is None or base.index is None:
-                    L.append(f"| {r.label} | цель не достигнута | — | — | — |")
+                    text_lines.append(
+                        f"| {r.label} | цель не достигнута | — | — | — |"
+                    )
                     continue
                 a, b, alike, differ = compare(base, r)
-                L.append(
+                text_lines.append(
                     f"| {r.label} | {', '.join(a) or '—'} | "
                     f"{', '.join(b) or '—'} | "
                     f"{', '.join(alike) or '—'} | {'; '.join(differ) or '—'} |"
                 )
-            L.append("")
-    return "\n".join(L)
+            text_lines.append("")
+    return "\n".join(text_lines)

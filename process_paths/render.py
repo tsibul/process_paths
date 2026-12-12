@@ -132,10 +132,10 @@ def render_markdown(model: Model) -> str:
     bad = analysis.decomposable_kinds(model) + [
         (a, [b]) for a, b in analysis.duplicate_kinds(model)
     ]
-    L = [f"# {t.get('title', '')}", ""]
+    text_lines = [f"# {t.get('title', '')}", ""]
     if t.get("header"):
-        L += [t["header"], ""]
-    L += [
+        text_lines += [t["header"], ""]
+    text_lines += [
         "## 1. Определения",
         "",
         t.get("definitions", "").strip(),
@@ -182,16 +182,16 @@ def render_markdown(model: Model) -> str:
         ),
     ]
     if t.get("split_semantic"):
-        L.append(f"- По смыслу: {t['split_semantic']}")
-    L += [
+        text_lines.append(f"- По смыслу: {t['split_semantic']}")
+    text_lines += [
         "",
         "### 2.3. Варианты пути",
         "",
         "| Вариант | Переходов всего | Видов переходов задействовано |",
         "|---|---|---|",
     ]
-    L += [f"| {c} {title} | {a} | {b} |" for c, title, a, b in rows]
-    L += [
+    text_lines += [f"| {c} {title} | {a} | {b} |" for c, title, a, b in rows]
+    text_lines += [
         "",
         (
             "Механическая проверка вариантов: все названия из "
@@ -205,21 +205,21 @@ def render_markdown(model: Model) -> str:
         "",
     ]
     if analysis.has_numbers(model):
-        L += _cost_block(model)
-    L += ["## 3. Справочники", "", "### 3.1. Сущности", ""]
-    L += [f"- {e.name}" for e in model.entities]
-    L += ["", "### 3.2. Оси и значения", ""]
+        text_lines += _cost_block(model)
+    text_lines += ["## 3. Справочники", "", "### 3.1. Сущности", ""]
+    text_lines += [f"- {e.name}" for e in model.entities]
+    text_lines += ["", "### 3.2. Оси и значения", ""]
     for e in model.entities:
-        L.append(f"- **{e.name}**")
-        L += [f"  - {a.name}: " + "; ".join(a.values) for a in e.axes]
-    L += [
+        text_lines.append(f"- **{e.name}**")
+        text_lines += [f"  - {a.name}: " + "; ".join(a.values) for a in e.axes]
+    text_lines += [
         "",
         "### 3.3. Виды переходов",
         "",
         "| № | Вид перехода | Сущность | Ось | Из | В | Условие | Вес 0 |",
         "|---|---|---|---|---|---|---|---|",
     ]
-    L += [
+    text_lines += [
         f"| {i} | {k.name} | {k.entity} | {k.axis} | {k.source} | "
         f"{k.target} | "
         + ("; ".join(f"{e}: {a} = {v}" for e, a, v in k.requires) or "—")
@@ -232,27 +232,29 @@ def render_markdown(model: Model) -> str:
         + " |"
         for i, k in enumerate(model.kinds, 1)
     ]
-    L += ["", "### 3.4. Исполнители", ""] + [
+    text_lines += ["", "### 3.4. Исполнители", ""] + [
         f"- {x.name}" for x in model.executors
     ]
-    L += ["", "### 3.5. Инструменты", ""] + [
+    text_lines += ["", "### 3.5. Инструменты", ""] + [
         f"- {x}" for x in model.instruments
     ]
-    L += ["", "### 3.6. Охваты", ""] + [f"- {x}" for x in model.scopes]
+    text_lines += ["", "### 3.6. Охваты", ""] + [
+        f"- {x}" for x in model.scopes
+    ]
     if model.variant_params:
-        L += ["", "### 3.7. Параметры варианта", ""] + [
+        text_lines += ["", "### 3.7. Параметры варианта", ""] + [
             f"- {x}" for x in model.variant_params
         ]
-    L += ["", "## 4. Варианты пути", ""]
+    text_lines += ["", "## 4. Варианты пути", ""]
     if t.get("variants_note"):
-        L += [t["variants_note"], ""]
+        text_lines += [t["variants_note"], ""]
     for v in model.variants:
-        L += _variant_block(model, v)
-    L += [
+        text_lines += _variant_block(model, v)
+    text_lines += [
         "## 5. Сводная таблица",
         "",
         "| Вариант | Переходов всего | Видов переходов |",
         "|---|---|---|",
     ]
-    L += [f"| {c} {title} | {a} | {b} |" for c, title, a, b in rows]
-    return "\n".join(L) + "\n"
+    text_lines += [f"| {c} {title} | {a} | {b} |" for c, title, a, b in rows]
+    return "\n".join(text_lines) + "\n"

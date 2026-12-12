@@ -537,7 +537,7 @@ def render_markdown(
         if norm.batch_size is not None
         else ""
     )
-    L = [
+    text_lines = [
         "# Труд и пропуски по нормировке",
         "",
         (
@@ -571,14 +571,18 @@ def render_markdown(
             )
             cells += [_slice_cell(s), listed, _fmt(s.total)]
         cells.append("вне сравнения" if r.variant.out_of_comparison else "да")
-        L.append("| " + " | ".join(cells) + " |")
+        text_lines.append("| " + " | ".join(cells) + " |")
     ooc = [r.variant for r in results if r.variant.out_of_comparison]
     if ooc:
-        L += ["", "Вне сравнения:", ""] + [
+        text_lines += ["", "Вне сравнения:", ""] + [
             f"- **{v.code}**: {v.out_of_comparison}" for v in ooc
         ]
     if norm.uncounted:
-        L += ["", "Ошибки без счёта (в сумму пропусков не входят):", ""]
+        text_lines += [
+            "",
+            "Ошибки без счёта (в сумму пропусков не входят):",
+            "",
+        ]
         for group, items in norm.uncounted.items():
-            L.append(f"- {group}: " + "; ".join(items))
-    return "\n".join(L) + "\n"
+            text_lines.append(f"- {group}: " + "; ".join(items))
+    return "\n".join(text_lines) + "\n"
