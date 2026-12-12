@@ -112,7 +112,8 @@ HEADS = ("№", "English", "Translation", "Comment")
 
 
 def parse_ts(source):
-    """Return rows {source, translation, comment} of a `.ts` text in file order."""
+    """Return rows {source, translation, comment} of a `.ts` text in file
+    order."""
     root = ET.fromstring(source.encode("utf-8"))
     rows = []
     for message in root.iter("message"):
@@ -181,7 +182,8 @@ def render_html(rows, title):
         '<html lang="en">\n'
         "<head>\n"
         '<meta charset="utf-8">\n'
-        '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        '<meta name="viewport" content="width=device-width, '
+        'initial-scale=1">\n'
         f"<title>{escape(title)}</title>\n"
         f"<style>{STYLE}</style>\n"
         "</head>\n"
@@ -197,11 +199,13 @@ def render_html(rows, title):
 
 def build_parser():
     parser = argparse.ArgumentParser(
-        description="Build a one-file HTML review table (number, English, translation, comment).",
+        description="Build a one-file HTML review table (number, English, "
+        "translation, comment).",
         epilog=(
             "Messages view: ts_review.py FILE.ts -o review.html. "
             "Paragraph view: ts_review.py --english en.md --translated ru.md "
-            "[--comments notes.md] -o review.html; each file is split by blank lines "
+            "[--comments notes.md] -o review.html; each file is "
+            "split by blank lines "
             "and paragraphs are matched by position."
         ),
     )

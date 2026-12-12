@@ -91,12 +91,12 @@ def sign(
 
     :param manifest: the ``latest.json`` to sign.
     :param key_path: the env file of the release key.
-    :param keys: the public keys to check the signature with; the keys built into the
-        program when absent.
+    :param keys: the public keys to check the signature with; the keys built
+        into the program when absent.
     :return: the written signature file.
     :rtype: Path
-    :raises SignError: for a bad key, a description the program would not read, or a
-        key the program does not know.
+    :raises SignError: for a bad key, a description the program would not read,
+        or a key the program does not know.
     """
     key_id, private = read_key(key_path)
     raw = manifest.read_bytes()
@@ -118,7 +118,8 @@ def sign(
 def main(argv: list[str]) -> int:
     """Sign the file given on the command line.
 
-    :param argv: the arguments after the script name: the path of ``latest.json``.
+    :param argv: the arguments after the script name: the path of
+        ``latest.json``.
     :return: the exit code.
     :rtype: int
     """

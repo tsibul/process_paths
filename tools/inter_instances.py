@@ -20,7 +20,8 @@ OUT = Path(__file__).resolve().parent.parent / "measure_twice" / "data"
 
 
 def cut(source: Path, weight: int, style: str) -> None:
-    """Write the static file of one weight, named so that Qt takes it for that weight."""
+    """Write the static file of one weight, named so that Qt takes it for that
+    weight."""
     font = TTFont(source)
     font = instantiateVariableFont(font, {"wght": weight, "opsz": 14})
     names = font["name"]

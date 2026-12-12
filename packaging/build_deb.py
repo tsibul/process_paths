@@ -32,7 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent
 PACKAGE = "measure-twice"
 #: Title in the menu.
 TITLE = "Measure Twice"
-#: The program folder and the program file inside it, as ``packaging/build.py`` makes them.
+# : The program folder and the program file inside it, as
+# ``packaging/build.py`` makes them.
 PROGRAM = "measure_twice"
 INSTALL_DIR = f"/opt/{PACKAGE}"
 #: The icon inside the program folder.
@@ -45,8 +46,8 @@ ARCHITECTURE = "amd64"
 MAINTAINER = "VATelse <noreply@vatelse.eu>"
 HOMEPAGE = "https://vatelse.eu"
 #: System libraries the build takes from the system (found by ``ldd`` of the Qt
-#: libraries and of the xcb and wayland plugins). ``a | b``: the name before and
-#: after the 64-bit time rename of Debian 13 and Ubuntu 24.04.
+# : libraries and of the xcb and wayland plugins). ``a | b``: the name before
+# and : after the 64-bit time rename of Debian 13 and Ubuntu 24.04.
 DEPENDS = (
     "libglib2.0-0t64 | libglib2.0-0",
     "libpng16-16t64 | libpng16-16",
@@ -173,7 +174,8 @@ def fill_root(source: Path, root: Path) -> None:
 
 
 def _normalize_modes(root: Path) -> None:
-    """Make the files writable by the owner only, whatever the umask of the build.
+    """Make the files writable by the owner only, whatever the umask of the
+    build.
 
     :param root: the folder that stands for ``/``.
     """
@@ -216,7 +218,8 @@ def build(source: Path, version: str, out: Path) -> Path:
         (debian / "control").write_text(
             control(version, size), encoding="utf-8", newline="\n"
         )
-        # Files owned by root whoever builds; xz keeps the package smaller than gzip.
+        # Files owned by root whoever builds; xz keeps the package smaller than
+        # gzip.
         subprocess.run(
             [
                 "dpkg-deb",
