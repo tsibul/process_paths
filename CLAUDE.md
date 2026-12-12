@@ -57,7 +57,7 @@ as VATelse.
   the tests of its part only; the full run is on `develop` before the merge into `main`.
 - The customer merges into `main` and pushes, by ready commands. An urgent fix: a branch from
   `main`, merged into `main` and at once into `develop`.
-- A script that publishes (`packaging/sign_latest.py`; every new one too) first runs
+- A script that publishes (`packaging/sign_latest.py`, `make_latest.py`, `publish_apt.sh`, `release.sh`; every new one too) first runs
   `packaging/release_guard.py`: the main folder (not a worktree), branch `main`, HEAD equal to
   `origin/main`, nothing uncommitted; otherwise it stops with `STOP: <reason>`. The check is in
   that one file; a new publishing script calls it and does not repeat it.

@@ -78,17 +78,18 @@ refused.
 ## Release sequence
 
 Every command runs in the main folder of the repository, on `main` equal to `origin/main` and
-clean, so `notes.json`, `latest.json` and `latest.json.sig` live in a folder outside the
-repository (an untracked file stops the guard). The scripts below stop with `STOP: <reason>` otherwise (`packaging/release_guard.py`).
+clean (`packaging/release_guard.py`; the scripts stop with `STOP: <reason>` otherwise). The
+notes file `notes.json` (release notes by language, an input file) lives outside the
+repository: an untracked file stops the guard.
 
 1. Merge `develop` into `main` after the full test run on `develop`, then push `main`.
 2. Tag and push the tag: `git tag v<version>` and `git push origin v<version>`. The Build
    workflow makes the GitHub release `v<version>` with the `.deb` and the Windows installer.
-3. `python3 -I packaging/make_latest.py <version> --notes <notes.json> --out latest.json`
-   writes `latest.json` from the assets of that release; `notes.json` is the release notes by
-   language, an input file.
-4. `MEASURE_TWICE_RELEASE_KEY=~/.config/measure-twice-release/release.env
-   .venv/bin/python packaging/sign_latest.py latest.json` writes `latest.json.sig`.
-5. `packaging/publish_apt.sh <version>` puts the signed apt index on the server.
-6. `latest.json` and `latest.json.sig` are put to
-   `https://vatelse.eu/updates/measure-twice/` by hand: no script does it yet.
+3. One command: `packaging/release.sh <version> <path to notes.json>`. It waits for the assets
+   of the release, makes and signs `latest.json` (in a temporary folder outside the
+   repository), puts `latest.json` and `latest.json.sig` on the server and compares them with
+   what the site gives, publishes the apt index (`publish_apt.sh`; gpg asks its password) and
+   loads both installers to the cabinet of the site. It stops at the first failure.
+
+The single steps stay available: `packaging/make_latest.py`, `packaging/sign_latest.py`,
+`packaging/publish_apt.sh`.
