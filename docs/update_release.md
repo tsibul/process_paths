@@ -74,3 +74,20 @@ refused.
 - Windows: the Inno Setup installer as built now; the program starts it with its wizard and
   closes.
 - Each of `latest.json`, `latest.json.sig` is at most 1 MB.
+
+## Release sequence
+
+Every command runs in the main folder of the repository, on `main` equal to `origin/main` and
+clean; the scripts below stop with `STOP: <reason>` otherwise (`packaging/release_guard.py`).
+
+1. Merge `develop` into `main` after the full test run on `develop`, then push `main`.
+2. Tag and push the tag: `git tag v<version>` and `git push origin v<version>`. The Build
+   workflow makes the GitHub release `v<version>` with the `.deb` and the Windows installer.
+3. `python3 -I packaging/make_latest.py <version> --notes <notes.json> --out latest.json`
+   writes `latest.json` from the assets of that release; `notes.json` is the release notes by
+   language, an input file.
+4. `MEASURE_TWICE_RELEASE_KEY=~/.config/measure-twice-release/release.env
+   .venv/bin/python packaging/sign_latest.py latest.json` writes `latest.json.sig`.
+5. `packaging/publish_apt.sh <version>` puts the signed apt index on the server.
+6. `latest.json` and `latest.json.sig` are put to
+   `https://vatelse.eu/updates/measure-twice/` by hand: no script does it yet.
