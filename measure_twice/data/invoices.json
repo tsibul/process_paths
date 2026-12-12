@@ -1,0 +1,811 @@
+{
+  "format": 1,
+  "name": "Example 3: Supplier invoices — by a program, or by hand with a language model?",
+  "description": "Supplier invoices into the accounting system: by a program, or by a person who has the files read by a language model online. A batch of 100 documents; the data is invented. Way A (mine): the program splits the file, reads it and runs the checks; the accountant picks the account and confirms. Way B (another's): the person uploads the documents to a language model, checks the totals by hand and builds the table for import; this way has no check of the special VAT regime or of the VAT number, so three checks are skipped against one. Only checks that have an axis of their own are counted; mistakes in the choice of account, in the VAT regime and in the reading of values are not counted. Some of the steps of way B are an assumption from open sources.",
+  "existence_axis": {
+    "name": "existence",
+    "absent": "does not exist"
+  },
+  "entities": [
+    {
+      "name": "Paper",
+      "axes": [
+        {
+          "name": "place",
+          "values": [
+            "at the supplier",
+            "at the recipient",
+            "at the accountant"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Supplier file",
+      "axes": [
+        {
+          "name": "place",
+          "values": [
+            "at the supplier",
+            "at the recipient",
+            "at the accountant"
+          ]
+        },
+        {
+          "name": "splitting",
+          "values": [
+            "not split",
+            "split into documents"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Images",
+      "axes": [
+        {
+          "name": "existence",
+          "values": [
+            "does not exist",
+            "exists"
+          ]
+        },
+        {
+          "name": "place",
+          "values": [
+            "at the recipient",
+            "at the accountant"
+          ],
+          "inherit": [
+            [
+              "Paper",
+              "place"
+            ]
+          ]
+        },
+        {
+          "name": "joining",
+          "values": [
+            "not joined",
+            "joined into one document"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Document",
+      "axes": [
+        {
+          "name": "assignment to the accountant's client",
+          "values": [
+            "not assigned to the accountant's client",
+            "assigned to the accountant's client"
+          ]
+        },
+        {
+          "name": "assignment to the client's company",
+          "values": [
+            "not assigned to the client's company",
+            "assigned to the client's company"
+          ]
+        },
+        {
+          "name": "reading",
+          "values": [
+            "not read",
+            "read"
+          ]
+        },
+        {
+          "name": "check of the totals",
+          "values": [
+            "totals not checked",
+            "totals match",
+            "totals do not match"
+          ]
+        },
+        {
+          "name": "check for a special VAT regime",
+          "values": [
+            "special VAT regime not checked",
+            "special VAT regime checked"
+          ]
+        },
+        {
+          "name": "VAT regime",
+          "values": [
+            "VAT regime not chosen",
+            "VAT regime chosen"
+          ]
+        },
+        {
+          "name": "duplicate check",
+          "values": [
+            "duplicate not ruled out",
+            "duplicate ruled out",
+            "duplicate found"
+          ]
+        },
+        {
+          "name": "VAT number check",
+          "values": [
+            "VAT number not checked",
+            "VAT number valid",
+            "VAT number invalid"
+          ]
+        },
+        {
+          "name": "receipt check",
+          "values": [
+            "receipt not checked",
+            "receipt genuine",
+            "receipt not genuine"
+          ]
+        },
+        {
+          "name": "rejection",
+          "values": [
+            "not rejected",
+            "rejected"
+          ]
+        },
+        {
+          "name": "account",
+          "values": [
+            "account not chosen",
+            "account chosen"
+          ]
+        },
+        {
+          "name": "confirmation",
+          "values": [
+            "not confirmed",
+            "confirmed",
+            "wrong values found"
+          ]
+        },
+        {
+          "name": "acceptance by the accountant",
+          "values": [
+            "not accepted by the accountant",
+            "accepted by the accountant",
+            "returned for correction"
+          ]
+        },
+        {
+          "name": "transfer to the accounting system",
+          "values": [
+            "not transferred",
+            "transferred"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Supplier rule",
+      "axes": [
+        {
+          "name": "existence",
+          "values": [
+            "does not exist",
+            "exists"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Document file",
+      "axes": [
+        {
+          "name": "existence",
+          "values": [
+            "does not exist",
+            "exists"
+          ]
+        },
+        {
+          "name": "place",
+          "values": [
+            "at the recipient",
+            "at the accountant"
+          ],
+          "inherit": [
+            [
+              "Images",
+              "place"
+            ],
+            [
+              "Supplier file",
+              "place"
+            ]
+          ]
+        },
+        {
+          "name": "name",
+          "values": [
+            "not named by the rule",
+            "named by the rule"
+          ]
+        },
+        {
+          "name": "filing",
+          "values": [
+            "not filed",
+            "filed"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Upload file",
+      "axes": [
+        {
+          "name": "existence",
+          "values": [
+            "does not exist",
+            "exists"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Record in the accounting system",
+      "axes": [
+        {
+          "name": "existence",
+          "values": [
+            "does not exist",
+            "exists"
+          ]
+        }
+      ]
+    }
+  ],
+  "kinds": [
+    {
+      "name": "receiving the file",
+      "entity": "Supplier file",
+      "axis": "place",
+      "from": "at the supplier",
+      "to": "at the recipient"
+    },
+    {
+      "name": "passing the file on",
+      "entity": "Supplier file",
+      "axis": "place",
+      "from": "at the recipient",
+      "to": "at the accountant"
+    },
+    {
+      "name": "assignment to the accountant's client",
+      "entity": "Document",
+      "axis": "assignment to the accountant's client",
+      "from": "not assigned to the accountant's client",
+      "to": "assigned to the accountant's client",
+      "zero_weight": true,
+      "zero_weight_note": "follows from the choice of the way, the same for all: a document that came through the client's program has its client known by itself; past the program, the accountant picks the client by hand"
+    },
+    {
+      "name": "assignment to the client's company",
+      "entity": "Document",
+      "axis": "assignment to the client's company",
+      "from": "not assigned to the client's company",
+      "to": "assigned to the client's company"
+    },
+    {
+      "name": "splitting the file",
+      "entity": "Supplier file",
+      "axis": "splitting",
+      "from": "not split",
+      "to": "split into documents"
+    },
+    {
+      "name": "creating the document file",
+      "entity": "Document file",
+      "axis": "existence",
+      "from": "does not exist",
+      "to": "exists"
+    },
+    {
+      "name": "reading",
+      "entity": "Document",
+      "axis": "reading",
+      "from": "not read",
+      "to": "read"
+    },
+    {
+      "name": "check of the totals",
+      "entity": "Document",
+      "axis": "check of the totals",
+      "from": "totals not checked",
+      "to": "totals match",
+      "check": true
+    },
+    {
+      "name": "check for a special VAT regime",
+      "entity": "Document",
+      "axis": "check for a special VAT regime",
+      "from": "special VAT regime not checked",
+      "to": "special VAT regime checked",
+      "check": true
+    },
+    {
+      "name": "choosing the VAT regime",
+      "entity": "Document",
+      "axis": "VAT regime",
+      "from": "VAT regime not chosen",
+      "to": "VAT regime chosen"
+    },
+    {
+      "name": "duplicate check",
+      "entity": "Document",
+      "axis": "duplicate check",
+      "from": "duplicate not ruled out",
+      "to": "duplicate ruled out",
+      "check": true
+    },
+    {
+      "name": "VAT number check",
+      "entity": "Document",
+      "axis": "VAT number check",
+      "from": "VAT number not checked",
+      "to": "VAT number valid",
+      "check": true
+    },
+    {
+      "name": "choosing the account",
+      "entity": "Document",
+      "axis": "account",
+      "from": "account not chosen",
+      "to": "account chosen"
+    },
+    {
+      "name": "remembering the supplier",
+      "entity": "Supplier rule",
+      "axis": "existence",
+      "from": "does not exist",
+      "to": "exists",
+      "requires": [
+        [
+          "Document",
+          "account",
+          "account chosen"
+        ]
+      ]
+    },
+    {
+      "name": "confirmation",
+      "entity": "Document",
+      "axis": "confirmation",
+      "from": "not confirmed",
+      "to": "confirmed",
+      "requires": [
+        [
+          "Document",
+          "rejection",
+          "not rejected"
+        ]
+      ],
+      "check": true
+    },
+    {
+      "name": "naming",
+      "entity": "Document file",
+      "axis": "name",
+      "from": "not named by the rule",
+      "to": "named by the rule"
+    },
+    {
+      "name": "sorting into folders",
+      "entity": "Document file",
+      "axis": "filing",
+      "from": "not filed",
+      "to": "filed"
+    },
+    {
+      "name": "building the upload",
+      "entity": "Upload file",
+      "axis": "existence",
+      "from": "does not exist",
+      "to": "exists"
+    },
+    {
+      "name": "the record appears",
+      "entity": "Record in the accounting system",
+      "axis": "existence",
+      "from": "does not exist",
+      "to": "exists"
+    },
+    {
+      "name": "marking the transfer",
+      "entity": "Document",
+      "axis": "transfer to the accounting system",
+      "from": "not transferred",
+      "to": "transferred"
+    },
+    {
+      "name": "receipt check",
+      "entity": "Document",
+      "axis": "receipt check",
+      "from": "receipt not checked",
+      "to": "receipt genuine",
+      "check": true
+    },
+    {
+      "name": "acceptance",
+      "entity": "Document",
+      "axis": "acceptance by the accountant",
+      "from": "not accepted by the accountant",
+      "to": "accepted by the accountant",
+      "check": true
+    }
+  ],
+  "executors": [
+    "client",
+    "accountant",
+    "our program",
+    "external service",
+    "Language model"
+  ],
+  "instruments": [
+    "internet",
+    "computer",
+    "accounting system",
+    "electronic communication"
+  ],
+  "scopes": [
+    "per document",
+    "per batch"
+  ],
+  "batch_scope": "per batch",
+  "variants": [
+    {
+      "code": "A",
+      "title": "A. The program reads the invoice file",
+      "side": "own",
+      "task": "Get records of the supplier invoices in the accounting system from the files sent",
+      "calls": [
+        [
+          "receiving the file",
+          "client",
+          "electronic communication",
+          "per document"
+        ],
+        [
+          "passing the file on",
+          "client",
+          "electronic communication",
+          "per batch"
+        ],
+        [
+          "assignment to the accountant's client",
+          "accountant",
+          "computer",
+          "per document"
+        ],
+        [
+          "assignment to the client's company",
+          "our program",
+          "computer",
+          "per document"
+        ],
+        [
+          "splitting the file",
+          "our program",
+          "computer",
+          "per document"
+        ],
+        [
+          "creating the document file",
+          "our program",
+          "computer",
+          "per document"
+        ],
+        [
+          "reading",
+          "our program",
+          "computer",
+          "per document"
+        ],
+        [
+          "check of the totals",
+          "our program",
+          "computer",
+          "per document"
+        ],
+        [
+          "check for a special VAT regime",
+          "our program",
+          "computer",
+          "per document"
+        ],
+        [
+          "choosing the VAT regime",
+          "our program",
+          "computer",
+          "per document"
+        ],
+        [
+          "duplicate check",
+          "our program",
+          "computer",
+          "per document"
+        ],
+        [
+          "VAT number check",
+          "external service",
+          "internet",
+          "per document"
+        ],
+        [
+          "choosing the account",
+          "accountant",
+          "computer",
+          "per document"
+        ],
+        [
+          "remembering the supplier",
+          "our program",
+          "computer",
+          "per document"
+        ],
+        [
+          "confirmation",
+          "accountant",
+          "computer",
+          "per document"
+        ],
+        [
+          "naming",
+          "our program",
+          "computer",
+          "per document"
+        ],
+        [
+          "sorting into folders",
+          "our program",
+          "computer",
+          "per document"
+        ],
+        [
+          "building the upload",
+          "our program",
+          "computer",
+          "per batch"
+        ],
+        [
+          "the record appears",
+          "accountant",
+          "accounting system",
+          "per batch"
+        ],
+        [
+          "marking the transfer",
+          "our program",
+          "computer",
+          "per document"
+        ]
+      ],
+      "steps": [
+        {
+          "text": "Receive the invoice file and pass it to the accountant",
+          "calls": 2
+        },
+        {
+          "text": "Assign to the client and to the company",
+          "calls": 2
+        },
+        {
+          "text": "Split the file into documents, create the document file",
+          "calls": 2
+        },
+        {
+          "text": "Read the document and check the totals",
+          "calls": 2
+        },
+        {
+          "text": "Check for a special VAT regime, choose the regime, check for a duplicate and the VAT number",
+          "calls": 4
+        },
+        {
+          "text": "Choose the account, remember the supplier",
+          "calls": 2
+        },
+        {
+          "text": "Confirm, name and sort into folders",
+          "calls": 3
+        },
+        {
+          "text": "Build the upload, write to the accounting system, mark the transfer",
+          "calls": 3
+        }
+      ],
+      "initial": {
+        "Document": {
+          "acceptance by the accountant": "accepted by the accountant"
+        }
+      }
+    },
+    {
+      "code": "B",
+      "title": "B. A person with a language model online",
+      "side": "other",
+      "task": "Get records of the supplier invoices in the accounting system from the files sent",
+      "calls": [
+        [
+          "receiving the file",
+          "client",
+          "electronic communication",
+          "per document"
+        ],
+        [
+          "passing the file on",
+          "client",
+          "electronic communication",
+          "per batch"
+        ],
+        [
+          "assignment to the accountant's client",
+          "accountant",
+          "computer",
+          "per document"
+        ],
+        [
+          "assignment to the client's company",
+          "accountant",
+          "computer",
+          "per document"
+        ],
+        [
+          "reading",
+          "Language model",
+          "internet",
+          "per document"
+        ],
+        [
+          "check of the totals",
+          "accountant",
+          "computer",
+          "per document"
+        ],
+        [
+          "choosing the account",
+          "Language model",
+          "internet",
+          "per document"
+        ],
+        [
+          "confirmation",
+          "accountant",
+          "computer",
+          "per document"
+        ],
+        [
+          "choosing the VAT regime",
+          "accountant",
+          "computer",
+          "per document"
+        ],
+        [
+          "duplicate check",
+          "accountant",
+          "computer",
+          "per document"
+        ],
+        [
+          "building the upload",
+          "accountant",
+          "computer",
+          "per batch"
+        ],
+        [
+          "the record appears",
+          "accountant",
+          "accounting system",
+          "per batch"
+        ]
+      ],
+      "steps": [
+        {
+          "text": "Receive the invoice file and pass it to the accountant",
+          "calls": 2
+        },
+        {
+          "text": "Assign to the client and to the company",
+          "calls": 2
+        },
+        {
+          "text": "The language model reads the document",
+          "calls": 1
+        },
+        {
+          "text": "Check the totals by hand",
+          "calls": 1
+        },
+        {
+          "text": "The language model chooses the account",
+          "calls": 1
+        },
+        {
+          "text": "Confirm, choose the VAT regime, check for a duplicate",
+          "calls": 3
+        },
+        {
+          "text": "Move the answer into a table and build the upload file",
+          "calls": 1
+        },
+        {
+          "text": "Load the file into the accounting system",
+          "calls": 1
+        }
+      ],
+      "initial": {
+        "Document": {
+          "acceptance by the accountant": "accepted by the accountant"
+        }
+      }
+    }
+  ],
+  "normalization": {
+    "batch_size": 100,
+    "kind_costs": {
+      "receiving the file": 1,
+      "passing the file on": 3,
+      "assignment to the accountant's client": 0,
+      "splitting the file": 2,
+      "assignment to the client's company": 1,
+      "creating the document file": 1,
+      "reading": 8,
+      "check of the totals": 1,
+      "check for a special VAT regime": 2,
+      "choosing the VAT regime": 1,
+      "duplicate check": 3,
+      "VAT number check": 2,
+      "receipt check": 2,
+      "choosing the account": 1,
+      "remembering the supplier": 1,
+      "confirmation": 8,
+      "naming": 1,
+      "sorting into folders": 1,
+      "acceptance": 2,
+      "building the upload": 3,
+      "the record appears": 10,
+      "marking the transfer": 1
+    },
+    "executor_coefficients": {
+      "client": 1,
+      "accountant": 1,
+      "our program": 0,
+      "external service": 0,
+      "Language model": 0
+    },
+    "scope_coefficients": {
+      "per document": 100,
+      "per batch": 1
+    },
+    "axis_skip_prices": {
+      "Document": {
+        "check of the totals": 1,
+        "check for a special VAT regime": 3,
+        "duplicate check": 1,
+        "VAT number check": 3,
+        "receipt check": 1,
+        "confirmation": 3,
+        "acceptance by the accountant": 3
+      }
+    },
+    "uncounted_errors": {
+      "no_state": [
+        "the wrong company of the client",
+        "wrong joining or splitting",
+        "uploaded, but there is no record",
+        "rejected by mistake"
+      ],
+      "no_axis": [
+        "wrong account",
+        "wrongly chosen VAT regime",
+        "wrongly read value"
+      ]
+    }
+  }
+}
