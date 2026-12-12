@@ -53,7 +53,7 @@ BASE = json.loads("""
     "axis_skip_prices": {"Order": {"weighed": 5}}
   }
 }
-""")
+""")  # noqa: E501 (the JSON text of the fixture is kept as it is)
 
 
 def _structure(**changes):

@@ -45,7 +45,7 @@ TS = """<?xml version="1.0" encoding="utf-8"?>
     </message>
 </context>
 </TS>
-"""
+"""  # noqa: E501 (the data line is one line in a .ts)
 
 
 def cells(html):

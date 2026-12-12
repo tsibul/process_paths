@@ -63,13 +63,17 @@ LETTERS = re.compile("[A-Za-z]")
 # The invented English project: the laundry one, renamed word by word.
 ENGLISH = {
     "Стирка с проверкой карманов": "Washing with a pocket check",
-    "Три способа постирать одну загрузку белья.": "Three ways to wash one load of linen.",
+    "Три способа постирать одну загрузку белья.": (
+        "Three ways to wash one load of linen."
+    ),
     "Стирка белья": "Washing linen",
     "Аккуратная стирка": "Careful washing",
     "Быстрая стирка": "Quick washing",
     "Постирать бельё": "Wash the linen",
     "Достать порошок": "Get the powder",
-    "Загрузить бельё и включить машину": "Load the linen and start the machine",
+    "Загрузить бельё и включить машину": (
+        "Load the linen and start the machine"
+    ),
     "Развесить бельё": "Hang the linen",
     "Дождаться, пока высохнет": "Wait until it dries",
     "Убрать в шкаф": "Put into the wardrobe",

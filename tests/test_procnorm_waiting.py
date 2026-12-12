@@ -74,7 +74,7 @@ PAINT = json.loads(
     "axis_skip_prices": {"Wall": {"inspected": 5}}
   }
 }
-""",
+""",  # noqa: E501 (the JSON text of the fixture is kept as it is)
     parse_float=Decimal,
 )
 

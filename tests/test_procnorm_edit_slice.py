@@ -47,7 +47,7 @@ BASE = json.loads("""
     "axis_skip_prices": {}
   }
 }
-""")
+""")  # noqa: E501 (the JSON text of the fixture is kept as it is)
 
 TWO_GROUPS = [
     [("Order", "status", "sent"), ("Order", "weighed", "yes")],

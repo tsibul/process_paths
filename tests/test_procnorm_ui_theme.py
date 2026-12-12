@@ -312,7 +312,8 @@ def _bad_pairs(root: QWidget) -> list[str]:
         for fg, bg in pairs:
             if contrast(fg, bg) < LEAST:
                 bad.append(
-                    f"{type(w).__name__}#{w.objectName()} {fg.name()} on {bg.name()}"
+                    f"{type(w).__name__}#{w.objectName()} "
+                    f"{fg.name()} on {bg.name()}"
                 )
     return bad
 

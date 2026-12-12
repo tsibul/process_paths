@@ -64,7 +64,7 @@ WORKSHOP = json.loads("""
     "axis_skip_prices": {}
   }
 }
-""")
+""")  # noqa: E501 (the JSON text of the fixture is kept as it is)
 
 ROW_NOTE = (
     "A row is either a state (entity, axis, value) or a parameter "

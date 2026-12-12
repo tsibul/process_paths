@@ -155,7 +155,8 @@ def test_used_word_is_refused_with_all_places(what, old, places):
     label = "/".join(old) if isinstance(old, tuple) else old
     text = remarks[0].text
     assert text.startswith(
-        f"{old[-1] if isinstance(old, tuple) else old} is used and cannot be deleted:\n"
+        f"{old[-1] if isinstance(old, tuple) else old} is used and "
+        "cannot be deleted:\n"
     )
     assert set(text.split("\n")[1:]) == places
     assert label in remarks[0].where

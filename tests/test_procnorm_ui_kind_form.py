@@ -69,7 +69,7 @@ BAKERY = json.loads("""
     "axis_skip_prices": {"Dough": {"probed": 2}}
   }
 }
-""")
+""")  # noqa: E501 (the JSON text of the fixture is kept as it is)
 
 ZERO_NOTE = "Zero weight clears the cost of this kind."
 START_HINT = (

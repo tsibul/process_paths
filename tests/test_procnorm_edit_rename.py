@@ -96,7 +96,7 @@ TEXT = """
     "uncounted_errors": {"Other": ["courier late"]}
   }
 }
-"""
+"""  # noqa: E501 (the JSON text of the fixture is kept as it is)
 
 
 def base() -> dict:

@@ -63,7 +63,8 @@ def _latest(folder: Path, version: str = "9.0.0") -> Path:
         "notes": {"en": "New."},
         "files": {
             "linux-x86_64": {
-                "url": f"{RELEASES_URL}v{version}/measure_twice-{version}.tar.gz",
+                "url": f"{RELEASES_URL}v{version}/measure_twice-"
+                f"{version}.tar.gz",
                 "sha256": SHA,
                 "size": 10,
             }
