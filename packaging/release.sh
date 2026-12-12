@@ -10,7 +10,8 @@
 # 5. Loads both installers to the cabinet of the site (manage.py load_installers).
 # 6. Last, puts latest.json and latest.json.sig on the server (copy to .new, then one ssh with
 #    the renames) and compares what the site gives with the local files.
-# It stops at the first failure with "STOP: <reason>"; nothing is repeated behind its back.
+# It stops at the first failure with "STOP: <reason>"; it repeats only the wait for the assets and the
+# making of latest.json (a late digest).
 # The ssh key is one variable, VATELSE_SSH_KEY, the same as in publish_apt.sh.
 set -euo pipefail
 
@@ -99,7 +100,7 @@ MEASURE_TWICE_RELEASE_KEY="$KEY_FILE" python3 -I "$here/sign_latest.py" "$latest
     || fail "latest.json is not signed."
 
 # latest.json goes live last: it is what tells the programs to update.
-"$here/publish_apt.sh" "$version" || fail "the apt index is not published; nothing else is live."
+"$here/publish_apt.sh" "$version" || fail "the apt index is not published (it may be live already); latest.json is not."
 
 for line in "${assets[@]}"; do
     platform=${line%%-*}
@@ -107,7 +108,7 @@ for line in "${assets[@]}"; do
     url="https://github.com/$RELEASES_REPO/releases/download/$tag/$name"
     ssh_run "cd $SITE_DIR && sudo -u $SITE_USER env VATSITE_ENV_FILE=$SITE_ENV \
 $SITE_PYTHON manage.py load_installers --url $url --platform $platform $PRODUCT '$version'" \
-        || fail "$name is not loaded to the cabinet of the site; the apt index is live, latest.json is not."
+        || fail "$name is not loaded to the cabinet of the site; the apt index is live, installers before it may be loaded, latest.json is not."
     echo "Loaded to the cabinet: $name ($platform)."
 done
 
@@ -119,11 +120,11 @@ ssh_run "set -e
     cd $UPDATES_DIR
     mv latest.json.new latest.json
     mv latest.json.sig.new latest.json.sig" \
-    || fail "the renames on the server failed; check latest.json and latest.json.sig there."
+    || fail "the renames on the server failed; latest.json and its .sig there may not match, check both."
 for name in latest.json latest.json.sig; do
     curl -fsS -H 'Cache-Control: no-cache' "$UPDATES_URL/$name?check=$version" \
         | cmp -s - "$work/$name" \
-        || fail "the site gives another $name than the one made."
+        || fail "the site does not give the $name made (or cannot be read); both files are on the server already."
 done
 echo "Check: the site gives the new latest.json and its signature."
 
