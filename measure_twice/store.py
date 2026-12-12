@@ -244,6 +244,21 @@ class Store:
         if cur.rowcount == 0:
             raise KeyError(id)
 
+    def rename(self, id: int, name: str) -> None:
+        """Give a stored project another name; its time of change stays.
+
+        :param id: project id.
+        :param name: the new name, free in the store.
+        :raises KeyError: no such id.
+        """
+        stored = json.loads(self._data_text(id), parse_float=Decimal)
+        data = {**stored, "name": name}
+        with self._db:
+            self._db.execute(
+                "UPDATE project SET name = ?, data = ? WHERE id = ?",
+                (name, dumps(data), id),
+            )
+
     def list(self) -> list[ProjectInfo]:
         """List the projects.
 

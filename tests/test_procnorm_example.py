@@ -129,11 +129,9 @@ def test_store_of_0_1_3_gets_every_example_once(store, settings):
     settings.setValue(SEEDED, True)
     assert seed_examples(store, settings, "ru") is None
     factory = {example_name(lang, FACTORY) for lang in LANGUAGES}
-    taps = {example_name(lang) for lang in ("en", "el")}
+    taps = {example_name(lang) for lang in LANGUAGES}
     invoices = {example_name(lang, INVOICES) for lang in LANGUAGES}
-    assert sorted(names(store)) == sorted(
-        [tap.name, "Mine", *factory, *taps, *invoices]
-    )
+    assert sorted(names(store)) == sorted(["Mine", *factory, *taps, *invoices])
     assert seed_examples(store, settings, "ru") is None
     assert len(names(store)) == 10
 

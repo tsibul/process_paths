@@ -257,6 +257,27 @@ def deleted_before(store: Store, settings: QSettings, which: str) -> bool:
     return seeded and (which in LEGACY or present)
 
 
+def rename_examples(store: Store) -> None:
+    """Give the copies named as an example was before its name of now.
+
+    Only a name the program gave (:func:`example_names`) is changed: a name
+    the user wrote is not one of them. A copy stays as it is when the name of
+    now is taken.
+
+    :param store: the project store.
+    """
+    for which in EXAMPLES:
+        for code in LANGUAGES:
+            name = example_name(code, which)
+            infos = store.list()
+            if any(i.name == name for i in infos):
+                continue
+            old = example_names(code, which) - {name}
+            present = next((i.id for i in infos if i.name in old), None)
+            if present is not None:
+                store.rename(present, name)
+
+
 def seed_examples(
     store: Store, settings: QSettings, lang: str = SOURCE
 ) -> int | None:
@@ -277,6 +298,7 @@ def seed_examples(
     :rtype: int | None
     """
     empty = not store.list()
+    rename_examples(store)
     for which in EXAMPLES:
         deleted = not empty and deleted_before(store, settings, which)
         for code in LANGUAGES:

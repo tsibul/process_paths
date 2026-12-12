@@ -174,26 +174,74 @@ def test_store_of_0_1_5_without_settings_gets_no_duplicates(
     assert_every_language_complete(store)
 
 
+def old_names(lang, which):
+    """The names the program gave an example before: without the number,
+    and without the first word too."""
+    label, title = example_name(lang, which).split(": ", 1)
+    return [f"{label.rsplit(' ', 1)[0]}: {title}", title]
+
+
+def add_named(store, lang, which, name):
+    project = load_example(lang, which)
+    project.name = name
+    return store.add(project)
+
+
+@pytest.mark.parametrize("old", [0, 1])
 @pytest.mark.parametrize("lang", LANGUAGES)
 @pytest.mark.parametrize("which", EXAMPLES)
-def test_copies_under_the_names_before_the_number_are_found(
-    store, settings, lang, which
+def test_copies_under_the_names_before_get_the_name_of_now(
+    store, settings, lang, which, old
 ):
-    """A copy named before the examples got a number is the example: it
-    keeps its name, and no new copy is added beside it."""
-    label, title = example_name(lang, which).split(": ", 1)
-    old = f"{label.rsplit(' ', 1)[0]}: {title}"
-    project = load_example(lang, which)
-    project.name = old
-    store.add(project)
+    """A copy named as the program named the example before takes the name
+    of now, and no new copy is added beside it."""
+    before = old_names(lang, which)[old]
+    pid = add_named(store, lang, which, before)
+    updated = {i.id: i.updated for i in store.list()}[pid]
     mine(store)
     settings.setValue(seeded_key(which), True)
     seed_examples(store, settings, lang)
     seed_examples(store, settings, lang)
-    assert find_example(store, lang, which) is not None
-    assert names(store).count(old) == 1
-    assert example_name(lang, which) not in names(store)
+    assert find_example(store, lang, which) == pid
+    assert store.get(pid).name == example_name(lang, which)
+    assert {i.id: i.updated for i in store.list()}[pid] == updated
+    assert before not in names(store)
     assert "Mine" in names(store)
     assert [i.name for i in shown(store.list(), lang)][0] == (
-        old if which == FACTORY else example_name(lang, FACTORY)
+        example_name(lang, FACTORY)
     )
+
+
+def test_name_the_user_wrote_stays(store, settings):
+    """A copy the user renamed is not an example any more by its name."""
+    add_named(store, "en", TAP, "Our tap")
+    seed_examples(store, settings)
+    assert "Our tap" in names(store)
+
+
+def test_old_copy_beside_the_name_of_now_stays(store, settings):
+    """When the name of now is taken, the old copy keeps its name."""
+    before = old_names("en", TAP)[0]
+    add_named(store, "en", TAP, before)
+    add_named(store, "en", TAP, example_name("en", TAP))
+    seed_examples(store, settings)
+    assert before in names(store)
+    assert names(store).count(example_name("en", TAP)) == 1
+
+
+def test_store_of_0_1_6_gets_the_numbers(store, settings):
+    """The copies 0.1.6 kept under the names of 0.1.5 get the numbers in
+    every language; a project of the user named as a new one stays."""
+    for lang in LANGUAGES:
+        for which in EXAMPLES:
+            name = example_name(lang, which)
+            if which != INVOICES and not (which == TAP and lang != "en"):
+                name = old_names(lang, which)[0]
+            add_named(store, lang, which, name)
+    add_named(store, "en", TAP, "New project")
+    seed_examples(store, settings)
+    for lang in LANGUAGES:
+        assert [i.name for i in shown(store.list(), lang)][:3] == [
+            example_name(lang, which) for which in EXAMPLES
+        ]
+    assert "New project" in names(store)
