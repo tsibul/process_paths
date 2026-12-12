@@ -34,7 +34,6 @@ MORE_ITEMS = [
     "Replace from file…",
     "Delete…",
     "Theme",
-    "Help",
 ]
 HINT = (
     "The program keeps your projects by itself. This makes a file to "

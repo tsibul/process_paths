@@ -121,18 +121,19 @@ def _shown(code: str, source: str) -> set[str]:
 
 
 @pytest.mark.parametrize("lang", ["en", "ru", "el"], indirect=True)
-def test_menu_item(lang, store, tmp_path):
+def test_no_menu_item(lang, store, tmp_path):
+    """Help opens from the ? button only, not from More."""
     w = _window(store, tmp_path)
-    assert w.guide_action.text() == ITEM[lang]
-    assert w.guide_action in w.more_menu.actions()
-    assert w.guide_action.isEnabled()  # also with no project open
+    texts = [a.text() for a in w.more_menu.actions()]
+    assert ITEM[lang] not in texts
+    assert w.help_button.isEnabled()  # also with no project open
     w.close()
 
 
 @pytest.mark.parametrize("lang", ["en", "ru", "el"], indirect=True)
 def test_window_text(lang, store, tmp_path):
     w = _window(store, tmp_path)
-    w.guide_action.trigger()
+    w.help_button.click()
     dialog = w.guide_dialog
     assert dialog.isVisible()
     text = dialog.browser.toMarkdown()
