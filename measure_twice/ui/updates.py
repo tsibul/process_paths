@@ -1,8 +1,9 @@
-"""Updates of the program: the check, the download and the install, behind a setting.
+"""Updates of the program: the check, the download and the install, behind a
+setting.
 
-The setting :data:`ENABLED` is on by default: the program asks the site once at start,
-quietly, and `More → Check for updates…` asks on demand. When it is off, the program never
-asks the site.
+The setting :data:`ENABLED` is on by default: the program asks the site once at
+start, quietly, and `More → Check for updates…` asks on demand. When it is off,
+the program never asks the site.
 """
 
 from __future__ import annotations
@@ -45,7 +46,8 @@ def enabled(settings: QSettings | None) -> bool:
 
 
 class Updater(QObject):
-    """The update dialogs over one window; the network work runs beside the interface.
+    """The update dialogs over one window; the network work runs beside the
+    interface.
 
     :param parent: the window.
     :param folder: where downloads are kept.
@@ -70,9 +72,11 @@ class Updater(QObject):
 
     @staticmethod
     def _run(work: Callable[[], object], signal: Signal) -> None:
-        """Run the work in a thread and send its result, or its error, by the signal.
+        """Run the work in a thread and send its result, or its error, by the
+        signal.
 
-        The signal is sent always, so the dialogs never wait for a thread that failed.
+        The signal is sent always, so the dialogs never wait for a thread that
+        failed.
         """
 
         def target() -> None:
@@ -91,7 +95,8 @@ class Updater(QObject):
     def start(self, quiet: bool) -> None:
         """Ask the site for a newer release.
 
-        :param quiet: ``True`` at start: only an offer is shown, not "up to date" or errors.
+        :param quiet: ``True`` at start: only an offer is shown, not "up to
+            date" or errors.
         """
         if self.busy:
             return

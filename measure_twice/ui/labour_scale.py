@@ -1,10 +1,12 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Labour scale of the Compare steps view: one bar per variant on a shared axis of running labour.
+"""Labour scale of the Compare steps view: one bar per variant on a shared axis
+of running labour.
 
-The widget first builds the list of what it draws (segments, zero-step lines, check marks, slice dashes,
-status strip, end label) from :func:`series` and :func:`start_point`, then paints that list.
+The widget first builds the list of what it draws (segments, zero-step lines,
+check marks, slice dashes, status strip, end label) from :func:`series` and
+:func:`start_point`, then paints that list.
 """
 
 from __future__ import annotations
@@ -62,7 +64,8 @@ class Segment:
 
 @dataclass
 class Mark:
-    """A mark at the end of a step: zero-labour line, check or slice dash (``name``)."""
+    """A mark at the end of a step: zero-labour line, check or slice dash
+    (``name``)."""
 
     number: int
     at: Decimal
@@ -215,7 +218,8 @@ class LabourScale(QWidget):
         sp.setHeightForWidth(True)
         self.setSizePolicy(sp)
 
-    # What is drawn ----------------------------------------------------------------------------------
+    # What is drawn
+    # ----------------------------------------------------------------------------------
 
     def rows(self) -> list[ScaleRow]:
         """What each row draws, top to bottom."""
@@ -226,7 +230,8 @@ class LabourScale(QWidget):
         return self._end
 
     def ticks(self) -> list[Decimal]:
-        """Round ticks of the axis, from 0 to the first one at or beyond :meth:`axis_end`."""
+        """Round ticks of the axis, from 0 to the first one at or beyond
+        :meth:`axis_end`."""
         return list(self._ticks)
 
     def tick_texts(self) -> list[str]:
@@ -237,7 +242,8 @@ class LabourScale(QWidget):
         """Legend items: text and swatch colour (``None`` for a drawn sign)."""
         return [(t, c) for _, t, c in self._legend]
 
-    # Geometry ---------------------------------------------------------------------------------------
+    # Geometry
+    # ---------------------------------------------------------------------------------------
 
     def _plot_w(self) -> float:
         return max(100.0, self.width() - LABEL_W - END_ROOM)
@@ -256,7 +262,8 @@ class LabourScale(QWidget):
         )
 
     def tip_at(self, pos: QPoint) -> str | None:
-        """Tooltip of the step under ``pos``: ``<kind>, <executor>: <labour>``; ``None`` elsewhere."""
+        """Tooltip of the step under ``pos``: ``<kind>, <executor>: <labour>``;
+        ``None`` elsewhere."""
         i = (pos.y() - AXIS_H) // ROW_H
         if pos.y() < AXIS_H or i >= len(self._rows):
             return None
@@ -275,7 +282,8 @@ class LabourScale(QWidget):
     def _legend_layout(
         self, width: int
     ) -> tuple[list[tuple[float, float, int]], int]:
-        """Positions of the legend items and of the end note; the legend height."""
+        """Positions of the legend items and of the end note; the legend
+        height."""
         fm = QFontMetrics(style.font(13))
         x, y, out = 0.0, 0.0, []
         for k, (_, text, _c) in enumerate(self._legend):
@@ -317,7 +325,8 @@ class LabourScale(QWidget):
             return True
         return super().event(e)
 
-    # Painting ---------------------------------------------------------------------------------------
+    # Painting
+    # ---------------------------------------------------------------------------------------
 
     def paintEvent(self, _e) -> None:
         p = QPainter(self)
@@ -325,7 +334,8 @@ class LabourScale(QWidget):
         p.end()
 
     def paint(self, p: QPainter) -> None:
-        """Paint the scale onto any active painter, from its origin, at the size of the widget.
+        """Paint the scale onto any active painter, from its origin, at the
+        size of the widget.
 
         :param p: the painter; a PDF painter gets vectors.
         """

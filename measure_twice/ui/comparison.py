@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Comparison tab: one tree of task groups, variants and their steps; side filter, sorting, export."""
+"""Comparison tab: one tree of task groups, variants and their steps; side
+filter, sorting, export."""
 
 from __future__ import annotations
 
@@ -89,7 +90,8 @@ NO_PAIR_NOTE = QT_TRANSLATE_NOOP(
 OUT = QT_TRANSLATE_NOOP("ComparisonPage", "Out of comparison")
 HINT = QT_TRANSLATE_NOOP(
     "ComparisonPage",
-    "Rows are grouped by task. My paths come first, then other paths; lower labour is cheaper, "
+    "Rows are grouped by task. My paths come first, then other "
+    "paths; lower labour is cheaper, "
     "but risk left is counted separately. Click a row to see its steps.",
 )
 STEP_NUMERIC = {0, 5, 6, 7, 8, 9}
@@ -148,7 +150,8 @@ def _variants(n: int) -> str:
 
 
 class FirstCell(QStyledItemDelegate):
-    """First cell of a variant row: the ▸ / ▾ sign and, for ours, the accent stripe on the left."""
+    """First cell of a variant row: the ▸ / ▾ sign and, for ours, the accent
+    stripe on the left."""
 
     def __init__(self, tree: QTreeWidget) -> None:
         super().__init__(tree)
@@ -178,7 +181,8 @@ class FirstCell(QStyledItemDelegate):
         super().paint(painter, opt, index)
 
     def updateEditorGeometry(self, editor, option, index) -> None:
-        """Group headers and steps fill the whole row, without the item padding."""
+        """Group headers and steps fill the whole row, without the item
+        padding."""
         if index.data(KIND) in ("group", "steps"):
             editor.setGeometry(option.rect)
         else:
@@ -196,8 +200,8 @@ class FirstCell(QStyledItemDelegate):
 
 
 class FlowLayout(QLayout):
-    """Widgets left to right, going on to the next line when the width ends: a row of buttons
-    never makes the page wider than the window."""
+    """Widgets left to right, going on to the next line when the width ends: a
+    row of buttons never makes the page wider than the window."""
 
     def __init__(self, spacing: int = 6) -> None:
         super().__init__()
@@ -260,8 +264,8 @@ class FlowLayout(QLayout):
 
 
 class ElidedLabel(QLabel):
-    """One line of text that gives way first when the row is narrow: cut with "…", the whole
-    text in the tooltip."""
+    """One line of text that gives way first when the row is narrow: cut with
+    "…", the whole text in the tooltip."""
 
     def minimumSizeHint(self) -> QSize:
         fm = self.fontMetrics()
@@ -296,7 +300,8 @@ class ElidedLabel(QLabel):
 
 
 class GroupHeader(QFrame):
-    """Header row of a group: title on the left, ``N variants`` on the right, a note under it."""
+    """Header row of a group: title on the left, ``N variants`` on the right, a
+    note under it."""
 
     def __init__(
         self,
@@ -337,9 +342,11 @@ class GroupHeader(QFrame):
 
 
 class WrapTable(Table):
-    """Steps table: ``Changes`` takes the rest of the width and text wraps by words, never cutting one.
+    """Steps table: ``Changes`` takes the rest of the width and text wraps by
+    words, never cutting one.
 
-    A horizontal scroll appears only when the widest words of the text columns alone exceed the width."""
+    A horizontal scroll appears only when the widest words of the text columns
+    alone exceed the width."""
 
     def __init__(self, headers: list[str], numeric: set[int]) -> None:
         super().__init__(headers, numeric)
@@ -363,7 +370,8 @@ class WrapTable(Table):
         self._wrap()
 
     def _widest_word(self, c: int) -> int:
-        """Width of the widest single word of a column, header included, with the item padding."""
+        """Width of the widest single word of a column, header included, with
+        the item padding."""
         fm = self.fontMetrics()
         head = QFont(self.font())
         head.setPixelSize(13)
@@ -388,7 +396,8 @@ class WrapTable(Table):
         return max(words, default=0) + 2 * self._pad()
 
     def _pad(self) -> int:
-        """Space between a cell's edge and its text: stylesheet padding plus the style's text margin."""
+        """Space between a cell's edge and its text: stylesheet padding plus
+        the style's text margin."""
         return (
             PAD_X
             + self.style().pixelMetric(
@@ -398,7 +407,8 @@ class WrapTable(Table):
         )
 
     def _fit_rows(self) -> None:
-        """Rows tall enough for every wrapped line (the stylesheet padding is not in Qt's own hint)."""
+        """Rows tall enough for every wrapped line (the stylesheet padding is
+        not in Qt's own hint)."""
         self.resizeRowsToContents()
         fm = self.fontMetrics()
         for r in range(self.rowCount()):
@@ -421,8 +431,9 @@ class WrapTable(Table):
             self.setRowHeight(r, max(self.rowHeight(r), need + PAD_Y))
 
     def _wrap(self) -> None:
-        """Numbers keep their width; the text columns share the rest, a narrow one getting all it needs
-        and ``Changes`` (the last) at least ``CHANGES_SHARE`` shares plus what is left."""
+        """Numbers keep their width; the text columns share the rest, a narrow
+        one getting all it needs and ``Changes`` (the last) at least
+        ``CHANGES_SHARE`` shares plus what is left."""
         natural = getattr(self, "_natural", [])
         if not natural:
             return
@@ -499,7 +510,8 @@ class StepsPanel(QFrame):
                 box.addWidget(w)
 
     def _not_checked(self, row: Row, s, what: str) -> str:
-        """``Not checked, <slice> (not reached): <what>``: the slice only for several slices."""
+        """``Not checked, <slice> (not reached): <what>``: the slice only for
+        several slices."""
         slice_ = _slice_shown(s.name)
         if len(row.slices) > 1 and not s.reached:
             text = self.tr("Not checked, {slice} (not reached): {what}")
@@ -520,7 +532,8 @@ class StepsPanel(QFrame):
 
 
 class StepCell(QFrame):
-    """One step of one variant in the Compare steps view: kind, running labour, risk left."""
+    """One step of one variant in the Compare steps view: kind, running labour,
+    risk left."""
 
     def __init__(self, point: Point, last: bool, own: bool) -> None:
         super().__init__()
@@ -558,7 +571,8 @@ class StepCell(QFrame):
         return [self.kind.text(), self.labour.text(), self.skips.text()]
 
     def marker_text(self) -> str:
-        """Names of the slices reached at this step, each with ✓; empty when none."""
+        """Names of the slices reached at this step, each with ✓; empty when
+        none."""
         return self.marker.text()
 
     def bold(self) -> bool:
@@ -567,7 +581,8 @@ class StepCell(QFrame):
 
 
 class StepsView(QFrame):
-    """Compare steps: the variants of one group as columns, step numbers on the left."""
+    """Compare steps: the variants of one group as columns, step numbers on the
+    left."""
 
     def __init__(
         self, project: Project, group: Group, rows: list[Row]
@@ -674,7 +689,8 @@ class StepsView(QFrame):
 
 
 class ChartPair(QWidget):
-    """The two line charts of one task under the table, with the task name above them."""
+    """The two line charts of one task under the table, with the task name
+    above them."""
 
     def __init__(
         self, project: Project, group: Group, rows: list[Row]
@@ -694,7 +710,8 @@ class ChartPair(QWidget):
 
 
 class GroupTree(QTreeWidget):
-    """A read-only tree that takes the height of its rows (the page scrolls, not the tree)."""
+    """A read-only tree that takes the height of its rows (the page scrolls,
+    not the tree)."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -718,7 +735,8 @@ class GroupTree(QTreeWidget):
         )
 
     def visible_items(self) -> list[QTreeWidgetItem]:
-        """Rows as laid out: groups, their variants, the steps of open variants."""
+        """Rows as laid out: groups, their variants, the steps of open
+        variants."""
         out = []
         for g in range(self.topLevelItemCount()):
             top = self.topLevelItem(g)
@@ -733,8 +751,9 @@ class GroupTree(QTreeWidget):
     def fit(self) -> None:
         """Columns by content and two-line labels; full height.
 
-        Title is never narrower than its content: it takes the spare width, and when there is
-        none the tree scrolls sideways (a stretched section would shrink to its header).
+        Title is never narrower than its content: it takes the spare width, and
+        when there is none the tree scrolls sideways (a stretched section would
+        shrink to its header).
         """
         fm = QFontMetrics(style.font(13, True))
         extra = 16 + 16
@@ -754,7 +773,8 @@ class GroupTree(QTreeWidget):
         self.sync_heights()
 
     def _spread(self) -> None:
-        """Title gets its own width or the spare width of the viewport, whichever is wider."""
+        """Title gets its own width or the spare width of the viewport,
+        whichever is wider."""
         if self.columnCount() < 2:
             return
         others = sum(
@@ -764,8 +784,9 @@ class GroupTree(QTreeWidget):
         self.setColumnWidth(1, max(title, self.viewport().width() - others))
 
     def sync_heights(self) -> None:
-        """Spanned rows take the height of their widgets; the tree takes the height of all rows
-        and of the horizontal scroll bar when the columns are wider than the viewport."""
+        """Spanned rows take the height of their widgets; the tree takes the
+        height of all rows and of the horizontal scroll bar when the columns
+        are wider than the viewport."""
         for it in self.visible_items():
             w = self.itemWidget(it, 0)
             if (
@@ -802,8 +823,9 @@ class GroupTree(QTreeWidget):
         self._pin_groups()
 
     def _pin_groups(self) -> None:
-        """Group rows span the viewport, not the columns: their count and buttons stay in view
-        at the right edge when the table scrolls sideways."""
+        """Group rows span the viewport, not the columns: their count and
+        buttons stay in view at the right edge when the table scrolls
+        sideways."""
         width = self.viewport().width()
         for g in range(self.topLevelItemCount()):
             top = self.topLevelItem(g)
@@ -851,7 +873,8 @@ class ComparisonPage(Page):
         self._items: dict[str, QTreeWidgetItem] = {}
         self.steps_view: StepsView | None = None
         self.box.addWidget(label(self.tr("Comparison"), "h2"))
-        # the side filter: shown only when the project has variants of both sides
+        # the side filter: shown only when the project has variants of both
+        # sides
         self.side_bar = QWidget()
         bar = QHBoxLayout(self.side_bar)
         bar.setContentsMargins(0, 0, 0, 0)
@@ -911,8 +934,9 @@ class ComparisonPage(Page):
         """Rebuild the tree; ``None`` empties it.
 
         :param p: the project.
-        :param keep: after an edit of the same project: keep the sorting (by column name), the open
-            rows, the open Compare steps view and the scroll place; the side filter always stays.
+        :param keep: after an edit of the same project: keep the sorting (by
+            column name), the open rows, the open Compare steps view and the
+            scroll place; the side filter always stays.
         """
         sort = (
             (self._keys[self._sort[0]], self._sort[1])
@@ -1113,7 +1137,8 @@ class ComparisonPage(Page):
         t.fit()
 
     def _render_charts(self) -> None:
-        """One pair of charts per task group with a variant shown; lines as the rows of the table."""
+        """One pair of charts per task group with a variant shown; lines as the
+        rows of the table."""
         for pair in self._pairs:
             self.charts_lay.removeWidget(pair)
             pair.hide()
@@ -1186,7 +1211,8 @@ class ComparisonPage(Page):
             )
             panel = StepsPanel(self._project, row)
             self.tree.setItemWidget(child, 0, panel)
-            panel.ensurePolished()  # the stylesheet's fonts, before the columns are measured
+            # the stylesheet's fonts, before the columns are measured
+            panel.ensurePolished()
             panel.table.fit()
             panel.changed = self.tree.sync_heights
             child.setSizeHint(0, QSize(0, panel.sizeHint().height()))
@@ -1204,7 +1230,8 @@ class ComparisonPage(Page):
             b.setChecked(key == self._side)
 
     def sort(self, header: str, order: Qt.SortOrder) -> None:
-        """Sort the rows within each group, ours above theirs, by the column with this header."""
+        """Sort the rows within each group, ours above theirs, by the column
+        with this header."""
         col = self.headers().index(header)
         self._sort = (col, order)
         self.tree.header().setSortIndicator(col, order)
@@ -1245,7 +1272,8 @@ class ComparisonPage(Page):
         self._table_mode(False)
 
     def close_steps(self) -> None:
-        """Back to the table, with its open rows, sorting and filter as they were."""
+        """Back to the table, with its open rows, sorting and filter as they
+        were."""
         if self.steps_view is None:
             return
         self.box.removeWidget(self.steps_view)
@@ -1269,7 +1297,8 @@ class ComparisonPage(Page):
     # --- reading, for tests
 
     def headers(self) -> list[str]:
-        """Column names in one line: ``Labour · <executor>``, ``Risk left, <slice>``."""
+        """Column names in one line: ``Labour · <executor>``, ``Risk left,
+        <slice>``."""
         return list(self._keys)
 
     def header_text(self, header: str) -> str:
@@ -1330,7 +1359,8 @@ class ComparisonPage(Page):
     # --- export
 
     def copy_table(self) -> None:
-        """Put the shown table on the clipboard as HTML and as tab-separated text."""
+        """Put the shown table on the clipboard as HTML and as tab-separated
+        text."""
         if self._cmp is None:
             return
         shown = [(g, self._shown_rows(g)) for g in self._groups]

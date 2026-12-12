@@ -1,9 +1,11 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The AI scenario screen: six prompts to copy into an AI chat, then its answer to load.
+"""The AI scenario screen: six prompts to copy into an AI chat, then its answer
+to load.
 
-Done steps fold into one line, the current one is open, the future ones are grey lines.
+Done steps fold into one line, the current one is open, the future ones are
+grey lines.
 """
 
 from __future__ import annotations
@@ -44,11 +46,13 @@ SHOW_AGAIN = QT_TRANSLATE_NOOP("AiScenarioDialog", "Show prompt again")
 HIDE_AGAIN = QT_TRANSLATE_NOOP("AiScenarioDialog", "Hide prompt")
 ANSWER_CAPTION = QT_TRANSLATE_NOOP("AiScenarioDialog", "Paste the AI’s answer")
 FILE_STEP = 5
-# The header note of each step on screen; the notes in the prompts file are for its readers.
+# The header note of each step on screen; the notes in the prompts file are for
+# its readers.
 NOTES = {
     1: QT_TRANSLATE_NOOP(
         "AiScenarioDialog",
-        "Describe the job in one or two sentences, then copy the prompt into your AI chat.",
+        "Describe the job in one or two sentences, then copy the "
+        "prompt into your AI chat.",
     ),
     2: QT_TRANSLATE_NOOP(
         "AiScenarioDialog", "Use it when you have agreed on the list of ways."
@@ -67,12 +71,14 @@ NOTES = {
     ),
     6: QT_TRANSLATE_NOOP(
         "AiScenarioDialog",
-        "The program found problems in the file. Copy this prompt into the same chat.",
+        "The program found problems in the file. Copy this prompt "
+        "into the same chat.",
     ),
 }
 REMARKS_STEP = 6
 
-# What loading an answer returns: whether it loaded, and a message or the remark lines.
+# What loading an answer returns: whether it loaded, and a message or the
+# remark lines.
 Loader = Callable[[str], tuple[bool, str | list[str]]]
 
 
@@ -89,7 +95,8 @@ def _not_accepted(count: int) -> str:
 
 
 class ElidedLabel(QLabel):
-    """A one-line label that ends with “…” when it does not fit; ``text()`` stays whole."""
+    """A one-line label that ends with “…” when it does not fit; ``text()``
+    stays whole."""
 
     def __init__(self, text: str = "") -> None:
         super().__init__(text)
@@ -177,14 +184,16 @@ class StepCard(QFrame):
 
         # Widgets shown only while the step is the current one.
         self.extras: list[QWidget] = []
-        # The button that moves on, shown on the current step once the prompt is copied.
+        # The button that moves on, shown on the current step once the prompt
+        # is copied.
         self.forward: QPushButton | None = self.next_button
 
 
 class AiScenarioDialog(QDialog):
     """The six steps of the AI scenario.
 
-    :param load: loads the pasted answer: ``(True, message)`` or ``(False, message or remarks)``.
+    :param load: loads the pasted answer: ``(True, message)`` or ``(False,
+        message or remarks)``.
     :param parent: the parent window.
     """
 
@@ -319,7 +328,8 @@ class AiScenarioDialog(QDialog):
     # --- texts
 
     def prompt_text(self, number: int) -> str:
-        """The prompt of a step as it is copied: with the task or the remarks filled."""
+        """The prompt of a step as it is copied: with the task or the remarks
+        filled."""
         if number == 1:
             return task_prompt(self.task.toPlainText(), self._lang)
         if number == REMARKS_STEP:
@@ -371,7 +381,8 @@ class AiScenarioDialog(QDialog):
         card.copy_button.setEnabled(
             card.number != 1 or bool(self.task.toPlainText().strip())
         )
-        # One primary button: Copy prompt until it is pressed, then the button that moves on.
+        # One primary button: Copy prompt until it is pressed, then the button
+        # that moves on.
         primary = current and not card.was_copied
         if card.number == FILE_STEP:
             primary = primary and not self.answer.toPlainText()
@@ -420,7 +431,8 @@ class AiScenarioDialog(QDialog):
         self._render(card)
 
     def load(self) -> None:
-        """Load the pasted answer; close on success, else show why it was not accepted."""
+        """Load the pasted answer; close on success, else show why it was not
+        accepted."""
         ok, result = self._load(self.answer.toPlainText())
         if ok:
             self.accept()

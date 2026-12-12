@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Main window of Measure Twice, version 1: stored projects, remarks, four read-only tabs."""
+"""Main window of Measure Twice, version 1: stored projects, remarks, four
+read-only tabs."""
 
 from __future__ import annotations
 
@@ -99,7 +100,8 @@ _SHOWN: list[
 ] = []  # the window built after a language change, kept alive
 ICON_FILE = Path(__file__).resolve().parent.parent / "data" / "icon.svg"
 NEW_NAME = QT_TRANSLATE_NOOP("MainWindow", "New project")
-# The standard buttons of dialogs: Qt carries no Greek of its own. GNOME takes the second pair.
+# The standard buttons of dialogs: Qt carries no Greek of its own. GNOME takes
+# the second pair.
 DIALOG_BUTTONS = (
     QT_TRANSLATE_NOOP("QPlatformTheme", "OK"),
     QT_TRANSLATE_NOOP("QPlatformTheme", "Cancel"),
@@ -126,7 +128,8 @@ THEME_NAMES = (
 )
 EXPORT_HINT = QT_TRANSLATE_NOOP(
     "MainWindow",
-    "The program keeps your projects by itself. This makes a file to send or archive.",
+    "The program keeps your projects by itself. This makes a file "
+    "to send or archive.",
 )
 
 
@@ -159,7 +162,8 @@ RELAYOUT = (
 
 
 class WindowMenu(QMenu):
-    """A menu that opens inside its window: one that would cross the right edge moves left."""
+    """A menu that opens inside its window: one that would cross the right edge
+    moves left."""
 
     def showEvent(
         self, event
@@ -177,7 +181,8 @@ class WindowMenu(QMenu):
 
 
 class ProjectBox(QComboBox):
-    """The project list: as wide as the row leaves it; a long name cut with an ellipsis.
+    """The project list: as wide as the row leaves it; a long name cut with an
+    ellipsis.
 
     The whole name is in the tooltip and in the open list.
     """
@@ -216,7 +221,8 @@ class ProjectBox(QComboBox):
 
 
 class AiButton(QPushButton):
-    """`✦ Add with AI`; in a cramped row only `✦ AI`, the full label then in its tooltip."""
+    """`✦ Add with AI`; in a cramped row only `✦ AI`, the full label then in
+    its tooltip."""
 
     def __init__(self, full: str) -> None:
         super().__init__(full)
@@ -253,7 +259,8 @@ class OfferTabs(QTabWidget):
         self.strip.hide()
 
     def place(self) -> None:
-        """Put the strip under the tab bar and push the pages down by its height."""
+        """Put the strip under the tab bar and push the pages down by its
+        height."""
         stack = self.findChild(QStackedWidget)
         if stack is None:
             return
@@ -270,8 +277,9 @@ class OfferTabs(QTabWidget):
         self.strip.raise_()
 
     def event(self, event) -> bool:
-        # The tab widget lays its pages out again on its own (a tab icon or text changed, the
-        # style, the font): the pages then start right under the tab bar, under the strip.
+        # The tab widget lays its pages out again on its own (a tab icon or
+        # text changed, the style, the font): the pages then start right under
+        # the tab bar, under the strip.
         done = super().event(event)
         if event.type() in RELAYOUT:
             self.place()
@@ -282,7 +290,8 @@ class MainWindow(QMainWindow):
     """The window over one store.
 
     :param store: the project store.
-    :param settings: where the last selected project is remembered; ``None`` remembers nothing.
+    :param settings: where the last selected project is remembered; ``None``
+        remembers nothing.
     :param theme: the theme to show; the stored one when absent.
     """
 
@@ -450,14 +459,17 @@ class MainWindow(QMainWindow):
         text = plural(
             self.tr(
                 "<b>{name} loaded: %n path.</b> "
-                "Check how your steps were split into transitions before you compare.",
+                "Check how your steps were split into transitions "
+                "before you compare.",
                 "",
                 n,
             ),
             "<b>{name} loaded: %n path.</b> "
-            "Check how your steps were split into transitions before you compare.",
+            "Check how your steps were split into transitions "
+            "before you compare.",
             "<b>{name} loaded: %n paths.</b> "
-            "Check how your steps were split into transitions before you compare.",
+            "Check how your steps were split into transitions "
+            "before you compare.",
             n,
         )
         text = text.format(name=html.escape(self.projects.currentText()))
@@ -474,7 +486,8 @@ class MainWindow(QMainWindow):
             self._set_dot(True)
 
     def _build_menus(self, bar: QHBoxLayout) -> None:
-        """`✦ Add with AI`, the `+ New ▾` menu (making a project), `More ▾` (the open one)."""
+        """`✦ Add with AI`, the `+ New ▾` menu (making a project), `More ▾`
+        (the open one)."""
         self.ai_button = AiButton(self.tr("✦ Add with AI"))
         self.ai_button.setProperty("primary", True)
         self.ai_button.clicked.connect(lambda: self.on_ai())
@@ -540,7 +553,8 @@ class MainWindow(QMainWindow):
         )
 
     def show_guide(self) -> None:
-        """Open Help in the language of the window; it stays beside the window."""
+        """Open Help in the language of the window; it stays beside the
+        window."""
         title = translate("MainWindow", GUIDE_TITLE)
         dialog = GuideDialog(title, self, on_example=self.show_main_example)
         dialog.setWindowModality(Qt.WindowModality.NonModal)
@@ -550,7 +564,8 @@ class MainWindow(QMainWindow):
 
     @staticmethod
     def _wrap_hint(hint: QLabel, menu: QMenu) -> None:
-        """The explanatory line takes the width of the widest item and wraps under it."""
+        """The explanatory line takes the width of the widest item and wraps
+        under it."""
         hint.setWordWrap(True)
         menu.ensurePolished()
         hint.ensurePolished()
@@ -569,7 +584,8 @@ class MainWindow(QMainWindow):
         self._fit_ai_label()
 
     def _fit_ai_label(self) -> None:
-        """The full AI label while the project list keeps ``LEAST_PROJECTS`` beside it."""
+        """The full AI label while the project list keeps ``LEAST_PROJECTS``
+        beside it."""
         bar = self.panel_bar
         others = 0
         for i in range(bar.count()):
@@ -584,7 +600,8 @@ class MainWindow(QMainWindow):
         )
 
     def _build_theme(self) -> None:
-        """`Theme ▸` in `More`: as in the system, light, dark; the stored one is checked."""
+        """`Theme ▸` in `More`: as in the system, light, dark; the stored one
+        is checked."""
         self.theme_menu = WindowMenu(self)
         self.theme_menu.setTitle(translate("MainWindow", THEME))
         for key, text in zip(style.THEMES, THEME_NAMES):
@@ -604,8 +621,9 @@ class MainWindow(QMainWindow):
     def choose_theme(self, theme: str) -> MainWindow:
         """Keep the chosen theme and show the window in it at once.
 
-        A theme that keeps the look (``light`` over a light system) leaves the window as it is;
-        another one builds the window anew, as a language change does.
+        A theme that keeps the look (``light`` over a light system) leaves the
+        window as it is; another one builds the window anew, as a language
+        change does.
 
         :param theme: ``system``, ``light`` or ``dark``.
         :return: the window shown now.
@@ -615,8 +633,9 @@ class MainWindow(QMainWindow):
             style.write_theme(self.settings, theme)
         self._finish_typing()
         was = style.is_dark()
-        # The scheme set or unset while the theme is applied signals a change at once on some
-        # systems (Windows); this window is not to follow it on its own, it is rebuilt below.
+        # The scheme set or unset while the theme is applied signals a change
+        # at once on some systems (Windows); this window is not to follow it on
+        # its own, it is rebuilt below.
         self._choosing = True
         try:
             dark = style.apply(QApplication.instance(), theme)
@@ -629,7 +648,8 @@ class MainWindow(QMainWindow):
         return self._rebuild()
 
     def _system_scheme_changed(self) -> None:
-        """The system turned dark or light: a window that follows it is built anew."""
+        """The system turned dark or light: a window that follows it is built
+        anew."""
         if (
             self.theme != style.SYSTEM
             or self._choosing
@@ -640,7 +660,8 @@ class MainWindow(QMainWindow):
             self._rebuild()
 
     def _build_language(self, bar: QHBoxLayout) -> None:
-        """The language switch at the end of the panel row: the code on view, names in the list."""
+        """The language switch at the end of the panel row: the code on view,
+        names in the list."""
         chosen = (
             i18n.read_language(self.settings)
             if self.settings is not None
@@ -665,11 +686,13 @@ class MainWindow(QMainWindow):
     def choose_language(self, code: str) -> MainWindow:
         """Keep the chosen language and show the window in it at once.
 
-        The window is built anew over the same store, in place of this one: the same project,
-        tab, size and place. Edits are already in the database, nothing waits to be saved.
+        The window is built anew over the same store, in place of this one: the
+        same project, tab, size and place. Edits are already in the database,
+        nothing waits to be saved.
 
         :param code: the language code.
-        :return: the window shown now: this one when the language is the running one.
+        :return: the window shown now: this one when the language is the
+            running one.
         :rtype: MainWindow
         """
         if self.settings is not None:
@@ -680,12 +703,14 @@ class MainWindow(QMainWindow):
         self._finish_typing()
         i18n.apply_language(QApplication.instance(), code, i18n.BUILD)
         new = self._rebuild()
-        new.ask_example_updates()  # the examples of this language may be older copies
+        # the examples of this language may be older copies
+        new.ask_example_updates()
         return new
 
     def _rebuild(self) -> MainWindow:
-        """Build the window anew over the same store, in place of this one: the same project,
-        tab, size and place. Edits are already in the database, nothing waits to be saved.
+        """Build the window anew over the same store, in place of this one: the
+        same project, tab, size and place. Edits are already in the database,
+        nothing waits to be saved.
 
         :return: the new window.
         :rtype: MainWindow
@@ -698,16 +723,19 @@ class MainWindow(QMainWindow):
         new.setGeometry(self.geometry())
         new.setWindowState(self.windowState())
         if self.isVisible():
-            new.show()  # before closing this one: the last window closed quits the program
+            # before closing this one: the last window closed quits the program
+            new.show()
         _SHOWN[:] = [new]
         self.close()
         self.deleteLater()
         return new
 
     def _finish_typing(self) -> None:
-        """Hand the cell being typed in to its table, so it is written before the window goes.
+        """Hand the cell being typed in to its table, so it is written before
+        the window goes.
 
-        The editor is the widget on the viewport of a table that holds the focus or a part of it.
+        The editor is the widget on the viewport of a table that holds the
+        focus or a part of it.
         """
         editor = self.focusWidget()
         while editor is not None and editor.parent() is not None:
@@ -727,10 +755,12 @@ class MainWindow(QMainWindow):
         delegate.closeEditor.emit(
             editor, QAbstractItemDelegate.EndEditHint.NoHint
         )
-        QApplication.processEvents()  # the tables pass a committed value on by a zero timer
+        # the tables pass a committed value on by a zero timer
+        QApplication.processEvents()
 
     def _example_item(self, which: str) -> QAction:
-        """An item of `+ New ▸ Example`: the name of an example in the window language.
+        """An item of `+ New ▸ Example`: the name of an example in the window
+        language.
 
         :param which: the example: :data:`FACTORY` or :data:`TAP`.
         :return: the item; it adds the example or selects it.
@@ -760,7 +790,8 @@ class MainWindow(QMainWindow):
     # --- project list
 
     def refresh(self, select: int | None = None) -> None:
-        """Reread the project list and select a project (the first one if ``select`` is absent)."""
+        """Reread the project list and select a project (the first one if
+        ``select`` is absent)."""
         infos = shown(self.store.list(), i18n.current())
         ids = [i.id for i in infos]
         if select not in ids:
@@ -826,11 +857,12 @@ class MainWindow(QMainWindow):
     ) -> bool:
         """Set, change or clear a normalization number of the selected project.
 
-        Accepted: written to the database at once, every tab recalculated with its view kept.
-        Refused: nothing is written, the cell keeps its number, a red line under its table says why.
+        Accepted: written to the database at once, every tab recalculated with
+        its view kept. Refused: nothing is written, the cell keeps its number,
+        a red line under its table says why.
 
-        :param table: ``kind_costs``, ``executor_coefficients``, ``scope_coefficients`` or
-            ``axis_skip_prices``.
+        :param table: ``kind_costs``, ``executor_coefficients``,
+            ``scope_coefficients`` or ``axis_skip_prices``.
         :param key: the name, or ``(entity, axis)`` for a skip price.
         :param text: the typed number, comma or point; empty clears it.
         :return: whether the edit was accepted.
@@ -855,19 +887,22 @@ class MainWindow(QMainWindow):
         return True
 
     def edit_chain(self, op: str, args: tuple) -> bool:
-        """Move, remove or add a transition of a variant, from the Step chains tab.
+        """Move, remove or add a transition of a variant, from the Step chains
+        tab.
 
-        Accepted: written at once, every tab recalculated with its view kept. Refused: nothing is
-        written, a red line under the chain says why.
+        Accepted: written at once, every tab recalculated with its view kept.
+        Refused: nothing is written, a red line under the chain says why.
 
-        :param op: ``move`` with ``(code, number, ±1)``, ``remove`` with ``(code, number)``, ``add``
-            with ``(code, after, [kind, executor, instrument, scope], step)``; numbers from 1. Also
-            ``copy`` and ``delete`` with ``(code,)`` and ``rename`` with ``(code, new code, title)``.
-            Delete asks ``confirm`` first; a copy is chosen, after a delete the neighbour is chosen.
-            ``variant`` with ``(code, {field: value})`` changes several fields at once.
-            ``header`` with ``(code, field, value)`` changes one field of
-            :func:`measure_twice.edit.set_variant`; ``new`` with ``()`` adds a variant ``New N``
-            and chooses it.
+        :param op: ``move`` with ``(code, number, ±1)``, ``remove`` with
+            ``(code, number)``, ``add`` with ``(code, after, [kind, executor,
+            instrument, scope], step)``; numbers from 1. Also ``copy`` and
+            ``delete`` with ``(code,)`` and ``rename`` with ``(code, new code,
+            title)``. Delete asks ``confirm`` first; a copy is chosen, after a
+            delete the neighbour is chosen. ``variant`` with ``(code, {field:
+            value})`` changes several fields at once. ``header`` with ``(code,
+            field, value)`` changes one field of
+            :func:`measure_twice.edit.set_variant`; ``new`` with ``()`` adds a
+            variant ``New N`` and chooses it.
         :return: whether the edit was accepted.
         :rtype: bool
         """
@@ -925,7 +960,8 @@ class MainWindow(QMainWindow):
         return True
 
     def _new_variant(self) -> bool:
-        """Add the variant ``New N`` with the first free ``N`` and choose it."""
+        """Add the variant ``New N`` with the first free ``N`` and choose
+        it."""
         if new_is_off(self.store.get(self.current_id)):
             self.chains.show_refusal(translate("ChainsPage", NO_EXECUTOR_HINT))
             return False
@@ -954,15 +990,18 @@ class MainWindow(QMainWindow):
     def edit_word(
         self, op: str, what: str, old: str | tuple[str, ...], name: str = ""
     ) -> bool:
-        """Rename or delete a dictionary word of the selected project, from the Dictionary tab.
+        """Rename or delete a dictionary word of the selected project, from the
+        Dictionary tab.
 
-        Accepted: written at once, every tab recalculated with its view kept. Refused: nothing is
-        written, a red line under the word's table says why; a used word is not deleted, and the
-        places where it is used are listed. A word is deleted without a question.
+        Accepted: written at once, every tab recalculated with its view kept.
+        Refused: nothing is written, a red line under the word's table says
+        why; a used word is not deleted, and the places where it is used are
+        listed. A word is deleted without a question.
 
         :param op: ``rename`` or ``delete``.
         :param what: one of ``edit.WORDS``.
-        :param old: the name; ``(entity, axis)`` for an axis, ``(entity, axis, value)`` for a value.
+        :param old: the name; ``(entity, axis)`` for an axis, ``(entity, axis,
+            value)`` for a value.
         :param name: the new name, for ``rename``.
         :return: whether the edit was accepted.
         :rtype: bool
@@ -998,17 +1037,19 @@ class MainWindow(QMainWindow):
         first_value: str | None = None,
         executor: str | None = None,
     ) -> bool:
-        """Add a dictionary word to the selected project, from an add row of the Dictionary tab.
+        """Add a dictionary word to the selected project, from an add row of
+        the Dictionary tab.
 
-        Accepted: written at once, every tab recalculated with its view kept; the input closes.
-        Refused: nothing is written, a red line under the word's table says why and the input
-        stays open with the typed text.
+        Accepted: written at once, every tab recalculated with its view kept;
+        the input closes. Refused: nothing is written, a red line under the
+        word's table says why and the input stays open with the typed text.
 
         :param what: one of ``edit.ADDED_WORDS``.
-        :param name: the name; ``(entity, axis)`` for an axis, ``(entity, axis, value)`` for a
-            value.
+        :param name: the name; ``(entity, axis)`` for an axis, ``(entity, axis,
+            value)`` for a value.
         :param first_value: the first value of a new axis.
-        :param executor: the executor every variant takes for a new variant parameter.
+        :param executor: the executor every variant takes for a new variant
+            parameter.
         :return: whether the word was added.
         :rtype: bool
         """
@@ -1027,10 +1068,12 @@ class MainWindow(QMainWindow):
     def move_word(
         self, what: str, old: str | tuple[str, ...], delta: int
     ) -> bool:
-        """Move a dictionary word one place up (-1) or down (+1) in its own list.
+        """Move a dictionary word one place up (-1) or down (+1) in its own
+        list.
 
         :param what: one of ``edit.WORDS``.
-        :param old: the name; ``(entity, axis)`` for an axis, ``(entity, axis, value)`` for a value.
+        :param old: the name; ``(entity, axis)`` for an axis, ``(entity, axis,
+            value)`` for a value.
         :param delta: -1 or +1.
         :return: whether the word was moved.
         :rtype: bool
@@ -1051,7 +1094,8 @@ class MainWindow(QMainWindow):
         return True
 
     def set_existence(self, name: str, absent: str) -> bool:
-        """Set the existence axis and its absent value, from the row above the Dictionary tables.
+        """Set the existence axis and its absent value, from the row above the
+        Dictionary tables.
 
         :return: whether the change was accepted.
         :rtype: bool
@@ -1085,9 +1129,9 @@ class MainWindow(QMainWindow):
     def add_kind(self, name: str, structure: dict) -> bool:
         """Add a transition kind, from the kind form of the Dictionary tab.
 
-        Accepted: written at once, every tab recalculated with its view kept; the form closes.
-        Refused: nothing is written, a red line under the kinds says why and the form stays open
-        with what was chosen.
+        Accepted: written at once, every tab recalculated with its view kept;
+        the form closes. Refused: nothing is written, a red line under the
+        kinds says why and the form stays open with what was chosen.
 
         :param name: the typed name.
         :param structure: see ``edit.add_kind``.
@@ -1097,7 +1141,8 @@ class MainWindow(QMainWindow):
         return self._put_kind(edit.add_kind, "add kind", name, structure)
 
     def set_kind(self, name: str, structure: dict) -> bool:
-        """Change a transition kind, from the kind form of the Dictionary tab; as
+        """Change a transition kind, from the kind form of the Dictionary tab;
+        as
         :meth:`add_kind`.
 
         :param name: the kind.
@@ -1119,7 +1164,8 @@ class MainWindow(QMainWindow):
         return True
 
     def add_slice(self, name: str, groups: list) -> bool:
-        """Add a named slice, from the slice form of the Dictionary tab; as :meth:`add_kind`.
+        """Add a named slice, from the slice form of the Dictionary tab; as
+        :meth:`add_kind`.
 
         :param name: the typed name.
         :param groups: see ``edit.add_slice``.
@@ -1129,7 +1175,8 @@ class MainWindow(QMainWindow):
         return self._put_slice(edit.add_slice, "add slice", name, groups)
 
     def set_slice(self, name: str, groups: list) -> bool:
-        """Change the groups of a named slice, from the slice form of the Dictionary tab; as
+        """Change the groups of a named slice, from the slice form of the
+        Dictionary tab; as
         :meth:`add_kind`.
 
         :param name: the named slice.
@@ -1155,10 +1202,11 @@ class MainWindow(QMainWindow):
     def _refuse_word(
         self, what: str, remarks: list, own: str | tuple[str, ...]
     ) -> None:
-        """Show a refused dictionary edit under its table: remarks of the edited word itself
-        without their place, the others with it.
+        """Show a refused dictionary edit under its table: remarks of the
+        edited word itself without their place, the others with it.
 
-        :param own: the place of the edited word's own remarks, or several such places.
+        :param own: the place of the edited word's own remarks, or several such
+            places.
         """
         owns = own
         if isinstance(own, str):
@@ -1178,8 +1226,9 @@ class MainWindow(QMainWindow):
     def _save_edit(self, data: dict, dictionary: bool = False) -> None:
         """Write an accepted edit and refill every tab, keeping its view.
 
-        The amber line of the Dictionary tab names the variants that got errors after a
-        dictionary edit; a variant leaves it when an edit of any kind removes its error.
+        The amber line of the Dictionary tab names the variants that got errors
+        after a dictionary edit; a variant leaves it when an edit of any kind
+        removes its error.
 
         :param dictionary: whether the edit came from the Dictionary tab.
         """
@@ -1200,7 +1249,8 @@ class MainWindow(QMainWindow):
     # --- actions without dialogs (driven by tests)
 
     def load_path(self, path: Path) -> bool:
-        """Load a file as a new project; on remarks show them and store nothing."""
+        """Load a file as a new project; on remarks show them and store
+        nothing."""
         project, remarks = load_file(Path(path))
         if project is None:
             self.remarks_panel.show_remarks(path, remarks)
@@ -1214,7 +1264,8 @@ class MainWindow(QMainWindow):
         return True
 
     def load_over_path(self, path: Path) -> bool:
-        """Replace the selected project from a file; on remarks keep it as it is."""
+        """Replace the selected project from a file; on remarks keep it as it
+        is."""
         if self.current_id is None:
             return False
         project, remarks = load_file(Path(path))
@@ -1234,11 +1285,12 @@ class MainWindow(QMainWindow):
         return True
 
     def load_text(self, text: str) -> tuple[bool, str | list[str]]:
-        """Load a project from an AI answer as a new project, like a loaded file.
+        """Load a project from an AI answer as a new project, like a loaded
+        file.
 
         :param text: the pasted answer; its JSON object is taken out of it.
-        :return: ``(True, status message)``, ``(False, message)`` when no JSON is found,
-            or ``(False, remark lines)``.
+        :return: ``(True, status message)``, ``(False, message)`` when no JSON
+            is found, or ``(False, remark lines)``.
         :rtype: tuple[bool, str | list[str]]
         """
         found = extract_json(text)
@@ -1255,7 +1307,8 @@ class MainWindow(QMainWindow):
         return True, message
 
     def show_example(self, which: str = TAP) -> None:
-        """Add an example unless it is in the list, select it and open the Comparison tab.
+        """Add an example unless it is in the list, select it and open the
+        Comparison tab.
 
         :param which: the example: the manufacturing company or the tap.
         """
@@ -1272,11 +1325,13 @@ class MainWindow(QMainWindow):
         self.statusBar().showMessage(message)
 
     def show_main_example(self) -> None:
-        """Show the main example, as `+ New ▸ Example`: for Help and the first-run window."""
+        """Show the main example, as `+ New ▸ Example`: for Help and the
+        first-run window."""
         self.show_example(FACTORY)
 
     def ask_example_updates(self) -> None:
-        """Ask once for each new example file whether to update an older copy of it."""
+        """Ask once for each new example file whether to update an older copy
+        of it."""
         if self.settings is None:
             return
         question = self.tr(
@@ -1291,7 +1346,8 @@ class MainWindow(QMainWindow):
             self.refresh(self.current_id)
 
     def ai_scenario(self) -> AiScenarioDialog:
-        """The AI scenario screen, not yet shown: the same one until an answer loads."""
+        """The AI scenario screen, not yet shown: the same one until an answer
+        loads."""
         if self._scenario is None:
             self._scenario = AiScenarioDialog(self.load_text, self)
             self._scenario.accepted.connect(self._scenario_done)
@@ -1456,7 +1512,8 @@ class MainWindow(QMainWindow):
         dialog.deleteLater()
 
     def save_report(self, pages: list[str], ways: list[str]) -> bool:
-        """Ask for the PDF file and write the report of the chosen pages and ways.
+        """Ask for the PDF file and write the report of the chosen pages and
+        ways.
 
         :return: ``True`` when the file is written.
         """
@@ -1489,7 +1546,8 @@ def build_window(
 
     :param store: the project store.
     :param settings: application settings.
-    :param select: id of the project to open, or ``None`` for the last used one.
+    :param select: id of the project to open, or ``None`` for the last used
+        one.
     :return: the window.
     :rtype: MainWindow
     """
@@ -1499,9 +1557,11 @@ def build_window(
 
 
 def carry_settings(new: QSettings, old: QSettings) -> None:
-    """Copy the settings of the old program name once; the old ones stay in place.
+    """Copy the settings of the old program name once; the old ones stay in
+    place.
 
-    :param new: the settings of Measure Twice; copied into only when they have no keys.
+    :param new: the settings of Measure Twice; copied into only when they have
+        no keys.
     :param old: the settings of the old program name.
     """
     if new.allKeys():

@@ -1,11 +1,12 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Help: what the program is and how it works, then the user guide; and the first-run window.
+"""Help: what the program is and how it works, then the user guide; and the
+first-run window.
 
-The texts are Markdown files of ``measure_twice/data``, one for every language of the window:
-``about_<lang>.md`` (what it is and how it works) and ``user_guide_<lang>.md``. A language
-without a file would show the English one.
+The texts are Markdown files of ``measure_twice/data``, one for every language
+of the window: ``about_<lang>.md`` (what it is and how it works) and
+``user_guide_<lang>.md``. A language without a file would show the English one.
 """
 
 from __future__ import annotations
@@ -119,7 +120,8 @@ class GuideDialog(QDialog):
 
         :param text: the button text, already translated.
         :param slot: what the button does.
-        :param index: its place in the row; at the end when absent, at the left with ``0``.
+        :param index: its place in the row; at the end when absent, at the left
+            with ``0``.
         :return: the button.
         :rtype: QPushButton
         """
@@ -161,7 +163,8 @@ class IntroDialog(GuideDialog):
         self.close_button.setDefault(True)
 
     def open_example(self) -> None:
-        """Open the main example and close the window: the example is the next thing to see."""
+        """Open the main example and close the window: the example is the next
+        thing to see."""
         super().open_example()
         self.accept()
 

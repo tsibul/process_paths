@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Panel with the remarks of a file that did not load or a project that was not created."""
+"""Panel with the remarks of a file that did not load or a project that was not
+created."""
 
 from __future__ import annotations
 
@@ -30,7 +31,8 @@ NAME_NOTE = QT_TRANSLATE_NOOP(
 
 
 class RemarksPanel(QFrame):
-    """Every remark of the file, one per line, with copying to the clipboard."""
+    """Every remark of the file, one per line, with copying to the
+    clipboard."""
 
     def __init__(self) -> None:
         super().__init__()

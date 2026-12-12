@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Line charts of the comparison: labour, labour with waiting, and price of checks done, by step."""
+"""Line charts of the comparison: labour, labour with waiting, and price of
+checks done, by step."""
 
 from __future__ import annotations
 
@@ -41,7 +42,8 @@ HEIGHT = 260  # least height of a chart, pixels
 LEGEND_ITEM_MARGIN = (
     4  # Qt puts this margin above and below a legend entry, pixels
 )
-LEGEND_PAD = 10  # room Qt leaves above the first legend entry and below the last, pixels
+# room Qt leaves above the first legend entry and below the last, pixels
+LEGEND_PAD = 10
 
 LABOUR = "labour"
 LABOUR_WAITING = "labour_waiting"
@@ -67,7 +69,8 @@ CHARTS: dict[str, tuple[str, str, Callable[[Point], object]]] = {
 
 
 def titles(kind: str) -> tuple[str, str]:
-    """The title of a chart and the title of its value axis, in the language of the window."""
+    """The title of a chart and the title of its value axis, in the language of
+    the window."""
     title, y_title, _ = CHARTS[kind]
     translate = QCoreApplication.translate
     return translate("LineCharts", title), translate("LineCharts", y_title)
@@ -79,7 +82,8 @@ def drawn(rows: Sequence[Row]) -> list[Row]:
 
 
 def points(project: Project, rows: Sequence[Row]) -> dict[str, list[Point]]:
-    """The points of each line: point 0 (the initial slice), then the steps of the path."""
+    """The points of each line: point 0 (the initial slice), then the steps of
+    the path."""
     return {
         r.code: [start_point(project, r.code)] + series(project, r.code)
         for r in rows
@@ -116,7 +120,8 @@ def chart(
 
 
 def fit_height(view: QChartView, width: float) -> float:
-    """Height at which a chart shows every entry of its legend; at least :data:`HEIGHT`.
+    """Height at which a chart shows every entry of its legend; at least
+    :data:`HEIGHT`.
 
     :param view: the chart, with its lines.
     :param width: width the chart is laid out at, pixels.
@@ -140,7 +145,8 @@ def render(
     :param view: the chart.
     :param painter: an active painter.
     :param target: where to paint, in the painter's coordinates.
-    :param size: size the chart is laid out at, as on screen; it is scaled to ``target``.
+    :param size: size the chart is laid out at, as on screen; it is scaled to
+        ``target``.
     """
     c = view.chart()
     c.resize(size)
@@ -194,8 +200,8 @@ def _view(title: str, y_title: str) -> ChartView:
     chart.legend().setAlignment(Qt.AlignRight)
     chart.legend().setLabelColor(QColor(style.TEXT))
     chart.legend().setMarkerShape(QLegend.MarkerShapeFromSeries)
-    # The labels take the decimal separator of the window language; a localized label takes
-    # neither "%d" nor "%g" without a precision.
+    # The labels take the decimal separator of the window language; a localized
+    # label takes neither "%d" nor "%g" without a precision.
     chart.setLocale(i18n.locale())
     chart.setLocalizeNumbers(True)
     step = QCoreApplication.translate("LineCharts", "Step")
@@ -219,13 +225,14 @@ def _view(title: str, y_title: str) -> ChartView:
 
 
 class LineCharts(QWidget):
-    """``Labour by step`` above ``Checks done by step``; one line per given variant. When the
-    project sets ``labour_per_waiting_hour`` above 0, ``Labour + waiting by step`` goes between
-    them.
+    """``Labour by step`` above ``Checks done by step``; one line per given
+    variant. When the project sets ``labour_per_waiting_hour`` above 0,
+    ``Labour + waiting by step`` goes between them.
 
-    A line goes from point 0 (the initial slice) to the last step of its path. Own variants
-    are drawn solid, other variants dashed; the colour of a line is fixed by the place of its
-    variant in the project; a line is named by the variant code and side, as ``T1 · Mine``.
+    A line goes from point 0 (the initial slice) to the last step of its path.
+    Own variants are drawn solid, other variants dashed; the colour of a line
+    is fixed by the place of its variant in the project; a line is named by the
+    variant code and side, as ``T1 · Mine``.
     """
 
     copied = Signal(str)  # a chart was copied; the status text
@@ -248,7 +255,8 @@ class LineCharts(QWidget):
         """Replace the lines by those of ``rows``, in their order.
 
         :param project: a checked project; ``None`` clears the lines.
-        :param rows: variants to draw; a variant with a number not set or a run error is not drawn.
+        :param rows: variants to draw; a variant with a number not set or a run
+            error is not drawn.
         """
         rows = drawn(rows) if project is not None else []
         order = [v.code for v in project.model.variants] if project else []

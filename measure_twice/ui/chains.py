@@ -1,15 +1,18 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Step chains tab: the paths by group on the left, the human steps of one path with their transitions.
+"""Step chains tab: the paths by group on the left, the human steps of one path
+with their transitions.
 
-The header holds the editable code and title and the buttons ``Copy`` and ``Delete``; under them
-the side, the task, the reason to keep the path out of comparison and the variant parameters;
-under them the folded block ``Entities and initial state``.
+The header holds the editable code and title and the buttons ``Copy`` and
+``Delete``; under them the side, the task, the reason to keep the path out of
+comparison and the variant parameters; under them the folded block ``Entities
+and initial state``.
 ``New`` above the path list adds a variant.
-Each transition has the buttons ``↑ ↓ ✕ +`` right of ``Scope``; ``+`` opens an input row under it.
-Its list ``Kind`` offers the kinds allowed at that place, the others grey with their reason; under
-it ``State here`` shows the slice at that place. The tab only asks for an edit
+Each transition has the buttons ``↑ ↓ ✕ +`` right of ``Scope``; ``+`` opens an
+input row under it. Its list ``Kind`` offers the kinds allowed at that place,
+the others grey with their reason; under it ``State here`` shows the slice at
+that place. The tab only asks for an edit
 (``edit_requested``); the window applies it and refills the tab."""
 
 from __future__ import annotations
@@ -102,7 +105,8 @@ REASON_ROLE = (
     Qt.ItemDataRole.UserRole + 1
 )  # the reason of a kind not allowed here
 SEPARATOR_ROLE = Qt.ItemDataRole.UserRole + 2  # the line Not allowed here
-# Why a kind is not allowed, by the cause of calc.Obstacle; never the words of the engine.
+# Why a kind is not allowed, by the cause of calc.Obstacle; never the words of
+# the engine.
 REASONS = {
     "already": QT_TRANSLATE_NOOP("ChainsPage", "{axis} is already {value}"),
     "needs": QT_TRANSLATE_NOOP("ChainsPage", "needs {axis} {value}"),
@@ -124,7 +128,8 @@ CLEARED_NOTE = QT_TRANSLATE_NOOP(
 
 
 def new_is_off(p: Project | None) -> bool:
-    """Whether a new path cannot be made: variant parameters exist and no executor does."""
+    """Whether a new path cannot be made: variant parameters exist and no
+    executor does."""
     m = p.model if p is not None else None
     if m is None:
         return False
@@ -163,8 +168,8 @@ def _title_html(code: str, title: str) -> str:
 
 
 def _shown_entities(p: Project, v: dict) -> list[str]:
-    """Entities of a stored variant in dictionary order: the ticked ones, else those of its
-    transitions."""
+    """Entities of a stored variant in dictionary order: the ticked ones, else
+    those of its transitions."""
     m = p.model
     names = set(v.get("entities") or [])
     if not names:
@@ -185,9 +190,9 @@ def obstacle_text(o: Obstacle) -> str:
 def _place(
     p: Project, code: str, after: int
 ) -> tuple[dict[str, str | None], list[str] | None]:
-    """The kinds allowed under transition ``after`` of a variant with the reason of the others,
-    and ``State here`` there: ``entity / axis = value`` in the order of the slice; ``None`` when
-    the run failed before."""
+    """The kinds allowed under transition ``after`` of a variant with the
+    reason of the others, and ``State here`` there: ``entity / axis = value``
+    in the order of the slice; ``None`` when the run failed before."""
     allowed = {
         name: None if o is None else obstacle_text(o)
         for name, o in kind_obstacles(p, code, after).items()
@@ -212,7 +217,8 @@ def _clear(layout) -> None:
 
 
 class PathItem(QFrame):
-    """One path of the list: code and title; side and transitions; steps without transitions.
+    """One path of the list: code and title; side and transitions; steps
+    without transitions.
 
     The side is left out when the project has variants of one side only.
     """
@@ -296,12 +302,14 @@ class PathItem(QFrame):
         return self.mark.text() if self.mark is not None else None
 
     def warn_text(self) -> str | None:
-        """``N step(s) without transitions``; ``None`` when every step has transitions."""
+        """``N step(s) without transitions``; ``None`` when every step has
+        transitions."""
         return self.warn.text() if self.warn is not None else None
 
 
 class SliceMark(QWidget):
-    """A dashed accent line across the chain with ``slice “<name>” reached`` on it."""
+    """A dashed accent line across the chain with ``slice “<name>” reached`` on
+    it."""
 
     def __init__(self, text: str, offset: Callable[[], int]) -> None:
         super().__init__()
@@ -332,9 +340,11 @@ class SliceMark(QWidget):
 
 
 class CallButtons(QWidget):
-    """The editing buttons of one row: ``↑ ↓ ✕ +`` of a transition, or only ``+`` of an empty step.
+    """The editing buttons of one row: ``↑ ↓ ✕ +`` of a transition, or only
+    ``+`` of an empty step.
 
-    :ivar up: ``↑``, ``None`` on an empty step; likewise ``down`` and ``remove``.
+    :ivar up: ``↑``, ``None`` on an empty step; likewise ``down`` and
+        ``remove``.
     :ivar add: ``+``.
     """
 
@@ -368,8 +378,9 @@ class CallButtons(QWidget):
 
 
 class KindDelegate(QStyledItemDelegate):
-    """Draws the open list ``Kind``: the line ``Not allowed here`` on a panel, and a kind not
-    allowed in grey with its reason on a small second line, cut with ``…`` when long."""
+    """Draws the open list ``Kind``: the line ``Not allowed here`` on a panel,
+    and a kind not allowed in grey with its reason on a small second line, cut
+    with ``…`` when long."""
 
     def paint(self, painter, option, index) -> None:
         separator = index.data(SEPARATOR_ROLE)
@@ -429,8 +440,8 @@ class KindDelegate(QStyledItemDelegate):
 
 
 class StateHere(QWidget):
-    """``State here:`` and the slice at a place, ``entity / axis = value``, in one monospace line
-    that wraps between the axes."""
+    """``State here:`` and the slice at a place, ``entity / axis = value``, in
+    one monospace line that wraps between the axes."""
 
     def __init__(self, lines: list[str]) -> None:
         super().__init__()
@@ -459,7 +470,8 @@ class StateHere(QWidget):
 
 
 def widen_popup(box: QComboBox) -> None:
-    """Make the open list of ``box`` wide enough for its longest name, the scroll bar beside it."""
+    """Make the open list of ``box`` wide enough for its longest name, the
+    scroll bar beside it."""
     view = box.view()
     need = view.sizeHintForColumn(0) + 2 * view.frameWidth()
     if box.count() > box.maxVisibleItems():
@@ -468,7 +480,8 @@ def widen_popup(box: QComboBox) -> None:
 
 
 class FitBox(QComboBox):
-    """A list never narrower than its longest name with the arrow; open, no name in it is cut."""
+    """A list never narrower than its longest name with the arrow; open, no
+    name in it is cut."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -491,14 +504,16 @@ class FitBox(QComboBox):
 
 
 class InputRow(QWidget):
-    """Four lists of a new transition: ``Kind``, ``Executor``, ``Instrument``, ``Scope``.
+    """Four lists of a new transition: ``Kind``, ``Executor``, ``Instrument``,
+    ``Scope``.
 
-    ``actions`` holds ``Add`` and ``Cancel``; the table puts it in the buttons column.
-    With ``allowed`` the list ``Kind`` has the allowed kinds first, then ``Not allowed here`` and
-    the others in grey with their reason; those cannot be chosen.
+    ``actions`` holds ``Add`` and ``Cancel``; the table puts it in the buttons
+    column. With ``allowed`` the list ``Kind`` has the allowed kinds first,
+    then ``Not allowed here`` and the others in grey with their reason; those
+    cannot be chosen.
 
-    Each list is as wide as its longest name with the arrow; when the four do not fit in one line
-    they go in two lines of two, or in four lines.
+    Each list is as wide as its longest name with the arrow; when the four do
+    not fit in one line they go in two lines of two, or in four lines.
     """
 
     def __init__(
@@ -560,7 +575,8 @@ class InputRow(QWidget):
         return 1
 
     def _place_lists(self, n: int) -> None:
-        """Put the lists in lines of ``n``; ``Kind`` takes more of a full line."""
+        """Put the lists in lines of ``n``; ``Kind`` takes more of a full
+        line."""
         if n == self._per_line:
             return
         self._per_line = n
@@ -604,9 +620,9 @@ class InputRow(QWidget):
     def _fill_kinds(
         self, box: QComboBox, allowed: dict[str, str | None], value: str
     ) -> None:
-        """The allowed kinds, then ``Not allowed here`` and the others greyed with their reason.
-        The kind given stays chosen when allowed, else the first allowed one; none when no kind
-        is allowed."""
+        """The allowed kinds, then ``Not allowed here`` and the others greyed
+        with their reason. The kind given stays chosen when allowed, else the
+        first allowed one; none when no kind is allowed."""
         model = QStandardItemModel(box)
         free = []
         for name, reason in allowed.items():
@@ -659,7 +675,8 @@ class InputRow(QWidget):
         return dict(self._reasons)
 
     def set_value(self, field_: str, name: str) -> None:
-        """Choose a name in a list, as the user does: a grey kind cannot be chosen."""
+        """Choose a name in a list, as the user does: a grey kind cannot be
+        chosen."""
         box = self.lists[field_]
         index = box.findText(name)
         if index < 0:
@@ -675,16 +692,19 @@ class InputRow(QWidget):
 
 
 class ChainTable(Table):
-    """Human steps across the table, each followed by its transitions; slice markers between them.
+    """Human steps across the table, each followed by its transitions; slice
+    markers between them.
 
-    Columns: step number, ``#``, ``Kind``, ``Executor``, ``Instrument``, ``Scope`` and the editing
-    buttons. ``Kind`` takes the rest of the width.
+    Columns: step number, ``#``, ``Kind``, ``Executor``, ``Instrument``,
+    ``Scope`` and the editing buttons. ``Kind`` takes the rest of the width.
 
-    ``edit(op, args)`` asks for an edit of the shown path: ``("move", (number, ±1))``,
-    ``("remove", (number,))``, ``("add", (after, [kind, executor, instrument, scope], step))``.
+    ``edit(op, args)`` asks for an edit of the shown path: ``("move", (number,
+    ±1))``, ``("remove", (number,))``, ``("add", (after, [kind, executor,
+    instrument, scope], step))``.
 
-    ``place(after)`` gives, for the place under transition ``after``, ``{kind: reason or None}``
-    and the lines of ``State here`` (``None`` for no slice there); unset, every kind is offered.
+    ``place(after)`` gives, for the place under transition ``after``, ``{kind:
+    reason or None}`` and the lines of ``State here`` (``None`` for no slice
+    there); unset, every kind is offered.
     """
 
     edit = Signal(str, tuple)
@@ -716,10 +736,12 @@ class ChainTable(Table):
         """Replace all rows with the links of one path.
 
         :param links: the chain.
-        :param error: ``(call number, text)`` of a run error: that call is drawn in the error colour,
-            bold, and the text goes on the row under it.
-        :param adding: where the input row of a new transition is open: ``("call", number)`` under a
-            transition, ``("none", link index)`` under an empty step; ``None`` for no input row.
+        :param error: ``(call number, text)`` of a run error: that call is
+            drawn in the error colour, bold, and the text goes on the row under
+            it.
+        :param adding: where the input row of a new transition is open:
+            ``("call", number)`` under a transition, ``("none", link index)``
+            under an empty step; ``None`` for no input row.
         """
         self.clearSpans()
         self.setRowCount(0)
@@ -859,7 +881,8 @@ class ChainTable(Table):
     def _input_rows(
         self, values: list[str], after: int, step: int | None
     ) -> list[tuple]:
-        """The input row under transition ``after`` and, when there is a slice, ``State here``."""
+        """The input row under transition ``after`` and, when there is a slice,
+        ``State here``."""
         allowed, lines = (
             self.place(after) if self.place is not None else (None, None)
         )
@@ -869,8 +892,8 @@ class ChainTable(Table):
         return rows
 
     def _defaults(self, before: int) -> list[str]:
-        """Values of a new transition in an empty step: the transition above it, else the one below,
-        else the first names of the dictionary."""
+        """Values of a new transition in an empty step: the transition above
+        it, else the one below, else the first names of the dictionary."""
         calls = [c for link in self._links for c in link.calls]
         if calls:
             c = calls[before - 1] if before > 0 else calls[0]
@@ -878,7 +901,8 @@ class ChainTable(Table):
         return [(self.choices.get(f) or [""])[0] for f in FIELDS]
 
     def open_input(self, adding: tuple[str, int] | None) -> None:
-        """Open the input row under a transition or an empty step (closing any other); ``None`` closes it."""
+        """Open the input row under a transition or an empty step (closing any
+        other); ``None`` closes it."""
         self.set_chain(self._links, self._error, adding)
 
     def buttons_at(self, r: int) -> CallButtons | None:
@@ -898,10 +922,12 @@ class ChainTable(Table):
         return self.columnWidth(0) + self.columnWidth(1)
 
     def fit(self) -> None:
-        """Columns by the transitions and the labels; ``Kind`` takes the rest; rows by wrapped text."""
+        """Columns by the transitions and the labels; ``Kind`` takes the rest;
+        rows by wrapped text."""
         if not hasattr(self, "kinds"):
             return
-        self.ensurePolished()  # the stylesheet's font, before the columns are measured
+        # the stylesheet's font, before the columns are measured
+        self.ensurePolished()
         hh = self.horizontalHeader()
         hh.setStretchLastSection(False)
         hh.setMinimumSectionSize(0)
@@ -945,7 +971,8 @@ class ChainTable(Table):
         self._fit_rows()
 
     def _pad(self) -> int:
-        """Space between a cell's edge and its text: stylesheet padding plus the style's text margin."""
+        """Space between a cell's edge and its text: stylesheet padding plus
+        the style's text margin."""
         return (
             PAD_X
             + self.style().pixelMetric(
@@ -955,7 +982,8 @@ class ChainTable(Table):
         )
 
     def _fit_rows(self) -> None:
-        """Every row tall enough for its wrapped text; slice markers of a fixed height."""
+        """Every row tall enough for its wrapped text; slice markers of a fixed
+        height."""
         fm = self.fontMetrics()
         bold = QFont(self.font())
         bold.setBold(True)
@@ -1011,10 +1039,11 @@ class ChainTable(Table):
         self._fit_rows()
 
     def rows(self) -> list[tuple[str, ...]]:
-        """Rows as texts: ``("step", n, text)``, ``("call", #, kind, executor, instrument, scope)``,
-        ``("none", "No transitions")``, ``("slice", "slice “<name>” reached")``,
-        ``("error", "Error at transition N: …")`` under the failed call, ``("input", kind, executor,
-        instrument, scope)`` for the open input row, ``("state", "State here:", line, …)`` under
+        """Rows as texts: ``("step", n, text)``, ``("call", #, kind, executor,
+        instrument, scope)``, ``("none", "No transitions")``, ``("slice",
+        "slice “<name>” reached")``, ``("error", "Error at transition N: …")``
+        under the failed call, ``("input", kind, executor, instrument, scope)``
+        for the open input row, ``("state", "State here:", line, …)`` under
         it."""
         out: list[tuple[str, ...]] = []
         for r, kind in enumerate(self.kinds):
@@ -1043,11 +1072,13 @@ class ChainTable(Table):
         return out
 
     def failed_rows(self) -> list[int]:
-        """Rows of the failed call: one for a path with a run error, none otherwise."""
+        """Rows of the failed call: one for a path with a run error, none
+        otherwise."""
         return list(self.failed)
 
     def state_lines(self) -> list[str]:
-        """``entity / axis = value`` of ``State here``; empty when it is not shown."""
+        """``entity / axis = value`` of ``State here``; empty when it is not
+        shown."""
         for r, kind in enumerate(self.kinds):
             if kind == "state":
                 return list(self.cellWidget(r, 1).lines)
@@ -1057,12 +1088,14 @@ class ChainTable(Table):
 class ChainsPage(Page):
     """Paths of the current project by group, and the chain of the chosen one.
 
-    ``edit_requested(op, args)`` asks the window for an edit of the chosen path; ``args`` start with
-    its code: ``("move", (code, number, ±1))``, ``("remove", (code, number))``,
-    ``("add", (code, after, call, step))``, ``("copy", (code,))``, ``("delete", (code,))``,
-    ``("rename", (code, new code, title))``, ``("header", (code, field, value))`` with a field of
-    :func:`measure_twice.edit.set_variant` (``side``, ``task``, ``out_of_comparison``, ``params``,
-    ``entities``, ``initial``).
+    ``edit_requested(op, args)`` asks the window for an edit of the chosen
+    path; ``args`` start with its code: ``("move", (code, number, ±1))``,
+    ``("remove", (code, number))``,
+    ``("add", (code, after, call, step))``, ``("copy", (code,))``, ``("delete",
+    (code,))``, ``("rename", (code, new code, title))``, ``("header", (code,
+    field, value))`` with a field of
+    :func:`measure_twice.edit.set_variant` (``side``, ``task``,
+    ``out_of_comparison``, ``params``, ``entities``, ``initial``).
     ``("new", ())`` asks for a new variant.
     """
 
@@ -1161,13 +1194,15 @@ class ChainsPage(Page):
         return row
 
     def _show_new_state(self) -> None:
-        """``New`` is off, with a hint, while variant parameters have no executor to take."""
+        """``New`` is off, with a hint, while variant parameters have no
+        executor to take."""
         off = new_is_off(self._project)
         self.new_button.setEnabled(not off)
         self.new_hint.setVisible(off)
 
     def _header_fields(self) -> QWidget:
-        """Side, task, out of comparison with its reason, and a list of executors per parameter."""
+        """Side, task, out of comparison with its reason, and a list of
+        executors per parameter."""
         self.fields = QWidget()
         self.fields.setObjectName("chainFields")
         rows = QVBoxLayout(self.fields)
@@ -1222,7 +1257,8 @@ class ChainsPage(Page):
         return self.fields
 
     def _entities_block(self) -> QFrame:
-        """The folded block: a tick per entity and a list per axis of the initial state."""
+        """The folded block: a tick per entity and a list per axis of the
+        initial state."""
         self.fold = QFrame()
         self.fold.setObjectName("fold")
         box = QVBoxLayout(self.fold)
@@ -1289,7 +1325,8 @@ class ChainsPage(Page):
         """Rebuild the list and show the first path; ``None`` empties the tab.
 
         :param p: the project.
-        :param keep: after an edit of the same project: keep the chosen path and the scroll place.
+        :param keep: after an edit of the same project: keep the chosen path
+            and the scroll place.
         """
         chosen = self._current if keep else None
         scroll = self.verticalScrollBar().value()
@@ -1349,7 +1386,8 @@ class ChainsPage(Page):
             self.verticalScrollBar().setValue(scroll)
 
     def select_path(self, code: str | None) -> None:
-        """Show the chain of a path and highlight it in the list; ``None`` shows nothing."""
+        """Show the chain of a path and highlight it in the list; ``None``
+        shows nothing."""
         if code is not None and code not in self._items:
             return
         self._current = code
@@ -1389,8 +1427,8 @@ class ChainsPage(Page):
     # --- editing
 
     def _edit(self, op: str, args: tuple) -> None:
-        """Ask for an edit of the chosen path; after an accepted ``add`` the input row opens under
-        the new transition."""
+        """Ask for an edit of the chosen path; after an accepted ``add`` the
+        input row opens under the new transition."""
         if self._current is None:
             return
         if op == "add":
@@ -1413,7 +1451,8 @@ class ChainsPage(Page):
             b.setEnabled(bool(code))
 
     def _renamed(self) -> None:
-        """Code or title left by the user: ask for a rename if either changed."""
+        """Code or title left by the user: ask for a rename if either
+        changed."""
         r = self._rows.get(self._current) if self._current else None
         if r is None:
             return
@@ -1432,7 +1471,8 @@ class ChainsPage(Page):
         return next((v for v in variants if v.get("code") == code), None)
 
     def _fill_fields(self, code: str | None) -> None:
-        """Put the stored header of a path into the fields; hide them for no path."""
+        """Put the stored header of a path into the fields; hide them for no
+        path."""
         v = self._stored(code)
         if v is None:
             self.fields.hide()
@@ -1453,7 +1493,8 @@ class ChainsPage(Page):
         self._fill_entities(v)
 
     def _fill_params(self, params: dict) -> None:
-        """A label and a list of executors for every variant parameter of the project."""
+        """A label and a list of executors for every variant parameter of the
+        project."""
         while self.params_line.count():
             w = self.params_line.takeAt(0).widget()
             if w is not None:
@@ -1476,8 +1517,9 @@ class ChainsPage(Page):
             self.param_boxes[name] = box
 
     def _fill_entities(self, v: dict) -> None:
-        """Ticks of the stored entities; a list per axis of the entities the path has, with the
-        stored deviation chosen or ``as in dictionary: <first value>``."""
+        """Ticks of the stored entities; a list per axis of the entities the
+        path has, with the stored deviation chosen or ``as in dictionary:
+        <first value>``."""
         _clear(self.ticks_line)
         _clear(self.axes_grid)
         self.entity_checks = {}
@@ -1521,7 +1563,8 @@ class ChainsPage(Page):
         self.axes_grid.setColumnStretch(2, 1)
 
     def _entity_clicked(self) -> None:
-        """The ticked entities, in dictionary order; none ticked removes ``entities``."""
+        """The ticked entities, in dictionary order; none ticked removes
+        ``entities``."""
         v = self._stored(self._current)
         if v is None:
             return
@@ -1556,7 +1599,8 @@ class ChainsPage(Page):
             self._header("entities", names)
 
     def _initial_chosen(self, entity: str, axis: str) -> None:
-        """A value deviates the initial state; ``as in dictionary`` removes the deviation."""
+        """A value deviates the initial state; ``as in dictionary`` removes the
+        deviation."""
         v = self._stored(self._current)
         if v is None:
             return
@@ -1592,8 +1636,8 @@ class ChainsPage(Page):
             self._header("task", task)
 
     def _out_clicked(self, checked: bool) -> None:
-        """A tick only opens the reason; the path leaves comparison once a reason is typed.
-        Taking the tick off brings the path back."""
+        """A tick only opens the reason; the path leaves comparison once a
+        reason is typed. Taking the tick off brings the path back."""
         v = self._stored(self._current)
         if v is None:
             return
@@ -1622,11 +1666,13 @@ class ChainsPage(Page):
         self._header("params", params)
 
     def choose_next(self, code: str | None) -> None:
-        """Name the path to show after the next ``show_project(keep=True)``; unknown codes are ignored."""
+        """Name the path to show after the next ``show_project(keep=True)``;
+        unknown codes are ignored."""
         self._current = code
 
     def show_refusal(self, text: str) -> None:
-        """Show under the chain why an edit was refused, and give the header its stored texts back."""
+        """Show under the chain why an edit was refused, and give the header
+        its stored texts back."""
         self._cleared = None
         r = self._rows.get(self._current) if self._current else None
         if r is not None:
@@ -1664,7 +1710,8 @@ class ChainsPage(Page):
         return f"{r.code} {r.title}" if r else ""
 
     def head_meta(self) -> str:
-        """Side · ``Task: <task>`` · ``N steps`` or ``Steps not given`` · ``M transitions``."""
+        """Side · ``Task: <task>`` · ``N steps`` or ``Steps not given`` · ``M
+        transitions``."""
         return self.meta.text()
 
     def rows(self) -> list[tuple[str, ...]]:
@@ -1672,5 +1719,6 @@ class ChainsPage(Page):
         return self.table.rows()
 
     def row_kinds(self) -> list[str]:
-        """``step``, ``call``, ``none``, ``slice``, ``error`` or ``input`` for every row of the chain."""
+        """``step``, ``call``, ``none``, ``slice``, ``error`` or ``input`` for
+        every row of the chain."""
         return list(self.table.kinds)

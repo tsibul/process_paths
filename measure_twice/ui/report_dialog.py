@@ -1,9 +1,11 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The report window: which pages and which ways go into the PDF, then `Save PDF…`.
+"""The report window: which pages and which ways go into the PDF, then `Save
+PDF…`.
 
-The chosen ways go on every page. The file is asked for and written by the caller.
+The chosen ways go on every page. The file is asked for and written by the
+caller.
 """
 
 from __future__ import annotations
@@ -35,11 +37,12 @@ Saver = Callable[[list[str], list[str]], bool]
 
 
 class ReportDialog(QDialog):
-    """Three page checks and a checked list of ways; `Save PDF…` is grey while either is empty.
+    """Three page checks and a checked list of ways; `Save PDF…` is grey while
+    either is empty.
 
     :param project: the project of the Comparison tab.
-    :param save: writes the report: ``save(pages, ways)``; the window closes when it returns
-        ``True``.
+    :param save: writes the report: ``save(pages, ways)``; the window closes
+        when it returns ``True``.
     :param parent: the parent window.
     """
 
