@@ -90,3 +90,19 @@ def test_asset_without_digest_is_named(maker):
     release["assets"][0]["digest"] = None
     with pytest.raises(KeyError, match="no digest"):
         maker.build_latest("1.2.3", release, {}, datetime.date(2026, 12, 12))
+
+
+def test_assets_option_names_both_platforms(maker, monkeypatch, capsys):
+    monkeypatch.setattr(maker, "check_release_tree", lambda root: None)
+    assert maker.main(["1.2.3", "--assets"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines == [
+        "linux-x86_64 measure-twice_1.2.3_amd64.deb",
+        "windows-x86_64 measure_twice-1.2.3-windows-x86_64-setup.exe",
+    ]
+
+
+def test_notes_and_out_are_needed_without_assets(maker, monkeypatch):
+    monkeypatch.setattr(maker, "check_release_tree", lambda root: None)
+    with pytest.raises(SystemExit):
+        maker.main(["1.2.3"])

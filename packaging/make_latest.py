@@ -113,14 +113,25 @@ def main(argv: list[str]) -> int:
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("version", help="the version, 1.2.3")
-    parser.add_argument("--notes", type=Path, required=True)
-    parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--notes", type=Path)
+    parser.add_argument("--out", type=Path)
+    parser.add_argument(
+        "--assets",
+        action="store_true",
+        help="only print '<platform> <asset name>' lines and stop",
+    )
     try:
         check_release_tree(ROOT)
     except ReleaseGuardError as error:
         print(f"STOP: {error}", file=sys.stderr)
         return 1
     args = parser.parse_args(argv)
+    if args.assets:
+        for key, name in asset_names(args.version).items():
+            print(key, name)
+        return 0
+    if args.notes is None or args.out is None:
+        parser.error("--notes and --out are required")
     try:
         notes = json.loads(args.notes.read_text(encoding="utf-8"))
         latest = build_latest(
