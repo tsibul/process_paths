@@ -96,6 +96,9 @@ from measure_twice.ui.updates import enabled as updates_enabled
 from measure_twice.update import install
 
 LAST = "last_project"
+# QSettings key: the last project of the older versions, which wrote it for a
+# project the program chose too, was replaced with the main example.
+LAST_RESET = "last_project_reset"
 _SHOWN: list[
     MainWindow
 ] = []  # the window built after a language change, kept alive
@@ -796,7 +799,8 @@ class MainWindow(QMainWindow):
         ``select`` is absent)."""
         infos = shown(self.store.list(), i18n.current())
         ids = [i.id for i in infos]
-        if select not in ids:
+        chosen = select in ids
+        if not chosen:
             select = ids[0] if ids else None
         self.projects.blockSignals(True)
         self.projects.clear()
@@ -812,7 +816,7 @@ class MainWindow(QMainWindow):
         )
         self.projects.blockSignals(False)
         self.projects.setToolTip(self.projects.currentText())
-        self._open(select)
+        self._open(select, chosen)
 
     def _update_note(self) -> None:
         """Refresh the grey column of the open project's row after a write."""
@@ -832,7 +836,13 @@ class MainWindow(QMainWindow):
     def _project_chosen(self, index: int) -> None:
         self._open(self.projects.itemData(index) if index >= 0 else None)
 
-    def _open(self, pid: int | None) -> None:
+    def _open(self, pid: int | None, remember: bool = True) -> None:
+        """Show a project on every tab.
+
+        :param pid: project id, or ``None`` for none.
+        :param remember: keep it as the project to open at the next start;
+            not for the first one the program falls back to.
+        """
         self.current_id = pid
         self._amber = []
         self.dictionary.show_amber([])
@@ -848,7 +858,7 @@ class MainWindow(QMainWindow):
             self.delete_action,
         ):
             a.setEnabled(pid is not None)
-        if self.settings is not None and pid is not None:
+        if self.settings is not None and pid is not None and remember:
             self.settings.setValue(LAST, pid)
             self.settings.sync()
 
@@ -1561,6 +1571,28 @@ def build_window(
     return MainWindow(store, settings)
 
 
+def reset_last(store: Store, settings: QSettings, lang: str) -> None:
+    """Once, put the main example of the window language as the last project.
+
+    Up to 0.1.6 the last project was written for the first one of the list
+    too, which the program chose: so the tap, once first, opened at each
+    start though the user never chose it.
+
+    :param store: the project store.
+    :param settings: application settings.
+    :param lang: the window language.
+    """
+    if settings.value(LAST_RESET) is not None:
+        return
+    settings.setValue(LAST_RESET, True)
+    main = find_example(store, lang, FACTORY)
+    if main is None:
+        settings.remove(LAST)
+    else:
+        settings.setValue(LAST, main)
+    settings.sync()
+
+
 def carry_settings(new: QSettings, old: QSettings) -> None:
     """Copy the settings of the old program name once; the old ones stay in
     place.
@@ -1589,9 +1621,9 @@ def main() -> int:
     )  # the first start keeps the language it chose
     i18n.build_qm()
     i18n.apply_language(app, lang)
-    window = build_window(
-        store, settings, seed_examples(store, settings, lang)
-    )
+    select = seed_examples(store, settings, lang)
+    reset_last(store, settings, lang)
+    window = build_window(store, settings, select)
     window.show()
     window.ask_example_updates()
     window.intro = show_intro(settings, window, window.show_main_example)
