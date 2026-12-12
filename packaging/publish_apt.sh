@@ -29,6 +29,9 @@ fail() {
     exit 1
 }
 
+# A release goes out only from a clean main folder equal to origin/main.
+python3 -I "$here/release_guard.py" || exit 1
+
 if [[ $# -ne 1 || ! "$1" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "Usage: publish_apt.sh <version, 1.2.3>" >&2
     exit 2

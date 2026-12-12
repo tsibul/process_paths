@@ -133,6 +133,11 @@ def main(argv: list[str]) -> int:
     :return: the exit code.
     :rtype: int
     """
+    try:
+        check_release_tree(ROOT)
+    except ReleaseGuardError as error:
+        print(f"STOP: {error}", file=sys.stderr)
+        return 1
     if len(argv) != 1:
         print("usage: sign_latest.py path/to/latest.json", file=sys.stderr)
         return 2
@@ -142,11 +147,6 @@ def main(argv: list[str]) -> int:
             f"set {KEY_PATH_VARIABLE} to the release key file", file=sys.stderr
         )
         return 2
-    try:
-        check_release_tree(ROOT)
-    except ReleaseGuardError as error:
-        print(f"STOP: {error}", file=sys.stderr)
-        return 1
     try:
         target = sign(Path(argv[0]), Path(key_path).expanduser())
     except (OSError, SignError) as error:

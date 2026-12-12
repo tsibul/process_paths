@@ -36,6 +36,12 @@ def signer():
     return module
 
 
+@pytest.fixture(autouse=True)
+def tree_is_fit(signer, monkeypatch):
+    """The release guard has its own tests; here the tree is fit."""
+    monkeypatch.setattr(signer, "check_release_tree", lambda root: None)
+
+
 def _b64(data: bytes) -> str:
     return base64.urlsafe_b64encode(data).rstrip(b"=").decode("ascii")
 
@@ -142,7 +148,6 @@ def test_main_signs_with_the_key_from_the_variable(
     key_path, keys = key
     monkeypatch.setenv(signer.KEY_PATH_VARIABLE, str(key_path))
     monkeypatch.setattr(signer, "RELEASE_PUBLIC_KEYS", keys)
-    monkeypatch.setattr(signer, "check_release_tree", lambda root: None)
     manifest = _latest(tmp_path)
     assert signer.main([str(manifest)]) == 0
     text = (tmp_path / "latest.json.sig").read_text(encoding="utf-8")
