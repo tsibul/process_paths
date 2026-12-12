@@ -93,7 +93,7 @@ def _run_spec(qm_dir: Path, icon: Path | None = None) -> dict[str, list]:
         exec(
             compile(SPEC.read_text(encoding="utf-8"), str(SPEC), "exec"),
             spec_globals,
-        )  # noqa: S102
+        )
     finally:
         for key, value in old.items():
             if value is None:

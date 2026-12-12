@@ -347,7 +347,7 @@ def _numbers_map(r: _Remarks, where: str, v: object) -> None:
 
 def _good_waiting(k: dict) -> bool:
     """:return: whether a kind has both waiting fields, a number above 0 and a
-    known unit.
+        known unit.
     :rtype: bool
     """
     value = k.get("waiting")
@@ -1146,7 +1146,7 @@ def _check_norm(
 
 def _on_broken(model: Model, v: Variant, broken: _Broken) -> bool:
     """:return: whether a variant with names all known calls a broken kind or
-    has a broken entity.
+        has a broken entity.
     :rtype: bool
     """
     if any(c.kind in broken.kinds for c in v.calls):

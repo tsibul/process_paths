@@ -164,7 +164,7 @@ def check_same_dictionaries(models: list[tuple[str, Model]]) -> None:
 
 def holds(s: Slice, goal: Goal) -> bool:
     """:return: whether all goal values hold in the slice (absent axes do not
-    hold).
+        hold).
     :rtype: bool
     """
     return all(s.get((e, a)) == v for e, a, v in goal.items)

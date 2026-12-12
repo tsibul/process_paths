@@ -17,7 +17,7 @@ D = Decimal
 
 def tap():
     """:return: the model and the normalization of the tap example, in the norm
-    file format.
+        file format.
 
     The skip prices go by axis name; a zero-weight or waiting kind without a
     cost costs 0, as in the app.

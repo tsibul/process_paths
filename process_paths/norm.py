@@ -347,7 +347,7 @@ def skips(
 
 def _holds(variant: Variant, s: Slice, group: SliceGroup) -> bool:
     """:return: whether all terms of the group hold in the slice of the
-    variant.
+        variant.
     :rtype: bool
     """
     return all(variant.params.get(p) == x for p, x in group.params) and all(
@@ -439,7 +439,7 @@ def norm_all(model: Model, norm: Normalization) -> list[VariantNorm]:
 
 def _num(d: Decimal | None) -> int | str | None:
     """:return: an integral number as ``int``, any other as its text, ``None``
-    unchanged.
+        unchanged.
     :rtype: int | str | None
     """
     if d is None:
