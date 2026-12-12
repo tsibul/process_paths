@@ -1,20 +1,13 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Line charts of the comparison: labour, labour with waiting, and price of
-checks done, by step."""
+"""Line charts of the comparison: labour, labour with waiting, and price of checks done, by step."""
 
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 
-from PySide6.QtCharts import (
-    QChart,
-    QChartView,
-    QLegend,
-    QLineSeries,
-    QValueAxis,
-)
+from PySide6.QtCharts import QChart, QChartView, QLegend, QLineSeries, QValueAxis
 from PySide6.QtCore import (
     QT_TRANSLATE_NOOP,
     QCoreApplication,
@@ -24,14 +17,7 @@ from PySide6.QtCore import (
     Qt,
     Signal,
 )
-from PySide6.QtGui import (
-    QColor,
-    QFont,
-    QFontMetricsF,
-    QGuiApplication,
-    QPainter,
-    QPen,
-)
+from PySide6.QtGui import QColor, QFontMetricsF, QGuiApplication, QPainter, QPen
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
 from measure_twice import i18n
@@ -40,11 +26,10 @@ from measure_twice.project import Project
 from measure_twice.ui import style
 
 HEIGHT = 260  # least height of a chart, pixels
-LEGEND_ITEM_MARGIN = (
-    4  # Qt puts this margin above and below a legend entry, pixels
+LEGEND_ITEM_MARGIN = 4  # Qt puts this margin above and below a legend entry, pixels
+LEGEND_PAD = (
+    10  # room Qt leaves above the first legend entry and below the last, pixels
 )
-# room Qt leaves above the first legend entry and below the last, pixels
-LEGEND_PAD = 10
 
 LABOUR = "labour"
 LABOUR_WAITING = "labour_waiting"
@@ -70,8 +55,7 @@ CHARTS: dict[str, tuple[str, str, Callable[[Point], object]]] = {
 
 
 def titles(kind: str) -> tuple[str, str]:
-    """The title of a chart and the title of its value axis, in the language of
-    the window."""
+    """The title of a chart and the title of its value axis, in the language of the window."""
     title, y_title, _ = CHARTS[kind]
     translate = QCoreApplication.translate
     return translate("LineCharts", title), translate("LineCharts", y_title)
@@ -83,11 +67,9 @@ def drawn(rows: Sequence[Row]) -> list[Row]:
 
 
 def points(project: Project, rows: Sequence[Row]) -> dict[str, list[Point]]:
-    """The points of each line: point 0 (the initial slice), then the steps of
-    the path."""
+    """The points of each line: point 0 (the initial slice), then the steps of the path."""
     return {
-        r.code: [start_point(project, r.code)] + series(project, r.code)
-        for r in rows
+        r.code: [start_point(project, r.code)] + series(project, r.code) for r in rows
     }
 
 
@@ -99,10 +81,7 @@ def kinds(project: Project) -> list[str]:
 
 
 def chart(
-    kind: str,
-    project: Project,
-    rows: Sequence[Row],
-    pts: dict[str, list[Point]],
+    kind: str, project: Project, rows: Sequence[Row], pts: dict[str, list[Point]]
 ) -> QChartView:
     """One chart as the window shows it, with the lines of ``rows``.
 
@@ -121,8 +100,7 @@ def chart(
 
 
 def fit_height(view: QChartView, width: float) -> float:
-    """Height at which a chart shows every entry of its legend; at least
-    :data:`HEIGHT`.
+    """Height at which a chart shows every entry of its legend; at least :data:`HEIGHT`.
 
     :param view: the chart, with its lines.
     :param width: width the chart is laid out at, pixels.
@@ -138,16 +116,13 @@ def fit_height(view: QChartView, width: float) -> float:
     return max(HEIGHT, rest + len(c.series()) * entry + 2 * LEGEND_PAD)
 
 
-def render(
-    view: QChartView, painter: QPainter, target: QRectF, size: QSizeF
-) -> None:
+def render(view: QChartView, painter: QPainter, target: QRectF, size: QSizeF) -> None:
     """Paint a chart onto any painter, in vectors when the device takes them.
 
     :param view: the chart.
     :param painter: an active painter.
     :param target: where to paint, in the painter's coordinates.
-    :param size: size the chart is laid out at, as on screen; it is scaled to
-        ``target``.
+    :param size: size the chart is laid out at, as on screen; it is scaled to ``target``.
     """
     c = view.chart()
     c.resize(size)
@@ -180,7 +155,7 @@ class ChartView(QChartView):
         QGuiApplication.clipboard().setImage(image)
         self.copied.emit(self.tr("Copied chart"))
 
-    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
+    def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
         self._place()
 
@@ -194,18 +169,15 @@ def _view(title: str, y_title: str) -> ChartView:
     """An empty chart with integer step axis and a value axis."""
     chart = QChart()
     chart.setTitle(title)
-    font = QFont()
-    font.setPixelSize(15)
-    font.setBold(True)
-    chart.setTitleFont(font)
+    chart.setTitleFont(style.font(15, bold=True))
     chart.setTitleBrush(QColor(style.TEXT))
     chart.setBackgroundBrush(QColor(style.BG))
     chart.setMargins(QMargins(4, 4, 4, 4))
     chart.legend().setAlignment(Qt.AlignRight)
     chart.legend().setLabelColor(QColor(style.TEXT))
     chart.legend().setMarkerShape(QLegend.MarkerShapeFromSeries)
-    # The labels take the decimal separator of the window language; a localized
-    # label takes neither "%d" nor "%g" without a precision.
+    # The labels take the decimal separator of the window language; a localized label takes
+    # neither "%d" nor "%g" without a precision.
     chart.setLocale(i18n.locale())
     chart.setLocalizeNumbers(True)
     step = QCoreApplication.translate("LineCharts", "Step")
@@ -229,14 +201,13 @@ def _view(title: str, y_title: str) -> ChartView:
 
 
 class LineCharts(QWidget):
-    """``Labour by step`` above ``Checks done by step``; one line per given
-    variant. When the project sets ``labour_per_waiting_hour`` above 0,
-    ``Labour + waiting by step`` goes between them.
+    """``Labour by step`` above ``Checks done by step``; one line per given variant. When the
+    project sets ``labour_per_waiting_hour`` above 0, ``Labour + waiting by step`` goes between
+    them.
 
-    A line goes from point 0 (the initial slice) to the last step of its path.
-    Own variants are drawn solid, other variants dashed; the colour of a line
-    is fixed by the place of its variant in the project; a line is named by the
-    variant code and side, as ``T1 · Ours``.
+    A line goes from point 0 (the initial slice) to the last step of its path. Own variants
+    are drawn solid, other variants dashed; the colour of a line is fixed by the place of its
+    variant in the project; a line is named by the variant code and side, as ``T1 · Mine``.
     """
 
     copied = Signal(str)  # a chart was copied; the status text
@@ -259,8 +230,7 @@ class LineCharts(QWidget):
         """Replace the lines by those of ``rows``, in their order.
 
         :param project: a checked project; ``None`` clears the lines.
-        :param rows: variants to draw; a variant with a number not set or a run
-            error is not drawn.
+        :param rows: variants to draw; a variant with a number not set or a run error is not drawn.
         """
         rows = drawn(rows) if project is not None else []
         order = [v.code for v in project.model.variants] if project else []
@@ -294,9 +264,7 @@ class LineCharts(QWidget):
         for r in rows:
             s = QLineSeries()
             s.setName(f"{r.code} · {style.side_name(r.side)}")
-            pen = QPen(
-                QColor(style.SERIES[order.index(r.code) % len(style.SERIES)])
-            )
+            pen = QPen(QColor(style.SERIES[order.index(r.code) % len(style.SERIES)]))
             pen.setWidth(2)
             pen.setStyle(Qt.SolidLine if r.side == "own" else Qt.DashLine)
             s.setPen(pen)

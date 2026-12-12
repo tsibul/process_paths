@@ -6,10 +6,11 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
 import pytest
 from PySide6.QtCore import QLocale, QSettings, Qt
-from PySide6.QtWidgets import QPushButton
+from PySide6.QtWidgets import QApplication, QPushButton
 
 from measure_twice import i18n
 from measure_twice.example import add_example
+from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
 TEST_TS = """<?xml version="1.0" encoding="utf-8"?>
@@ -26,6 +27,11 @@ TEST_TS = """<?xml version="1.0" encoding="utf-8"?>
 """
 
 
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
 @pytest.fixture(autouse=True)
 def english_after(app, tmp_path):
     old = QLocale()
@@ -37,6 +43,13 @@ def english_after(app, tmp_path):
 @pytest.fixture
 def settings(tmp_path):
     return QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
+
+
+@pytest.fixture
+def store(tmp_path):
+    s = Store(tmp_path / "t.db")
+    yield s
+    s.close()
 
 
 @pytest.fixture
@@ -65,8 +78,9 @@ def test_button_shows_only_the_code(win):
 
 def test_button_at_the_end_of_the_panel_row(win):
     row = win.panel_bar
-    assert row.indexOf(win.language_button) == row.count() - 1
-    assert row.indexOf(win.more_menu_button) == row.count() - 2
+    assert row.indexOf(win.help_button) == row.count() - 1
+    assert row.indexOf(win.language_button) == row.count() - 2
+    assert row.indexOf(win.more_menu_button) == row.count() - 3
 
 
 def test_list_has_three_rows_without_flags(win):
@@ -88,8 +102,7 @@ def test_no_restart_controls(win):
 
 @pytest.fixture
 def qm(tmp_path, monkeypatch):
-    """A test translation into Russian in the folder the window takes
-    translations from."""
+    """A test translation into Russian in the folder the window takes translations from."""
     src = tmp_path / "src"
     src.mkdir()
     (src / "measure_twice_ru.ts").write_text(TEST_TS, encoding="utf-8")
@@ -148,13 +161,9 @@ def test_window_without_settings_changes_language(app, store, qm):
     new.close()
 
 
-def test_right_to_left_language_turns_the_window(
-    app, store, settings, tmp_path
-):
+def test_right_to_left_language_turns_the_window(app, store, settings, tmp_path):
     i18n.apply_language(app, "he", tmp_path)
     w = MainWindow(store, settings)
     assert w.layoutDirection() == Qt.LayoutDirection.RightToLeft
-    assert (
-        w.language_button.layoutDirection() == Qt.LayoutDirection.RightToLeft
-    )
+    assert w.language_button.layoutDirection() == Qt.LayoutDirection.RightToLeft
     w.close()

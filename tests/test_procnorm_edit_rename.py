@@ -1,8 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the renaming of dictionary words: every place of the old name
-changes, the result does not."""
+"""Tests of the renaming of dictionary words: every place of the old name changes, the result
+does not."""
 
 import copy
 import json
@@ -14,10 +14,9 @@ from measure_twice import edit
 from measure_twice.calc import compare
 from measure_twice.project import read_project
 
-# Made-up project; every word is written once in the dictionary and spelled
-# unlike any other string of the file, so "the old name is nowhere" is a plain
-# search. The value "wrapped" is one word of two axes: Box/cover takes it from
-# Order/wrap by name (inherit).
+# Made-up project; every word is written once in the dictionary and spelled unlike any other
+# string of the file, so "the old name is nowhere" is a plain search. The value "wrapped" is one
+# word of two axes: Box/cover takes it from Order/wrap by name (inherit).
 TEXT = """
 {
   "format": 1,
@@ -31,25 +30,18 @@ TEXT = """
     ]},
     {"name": "Box", "axes": [
       {"name": "presence", "values": ["none", "present"]},
-      {"name": "cover", "values": ["plain", "wrapped"], "inherit": [["Order",
-          "wrap"]]}
+      {"name": "cover", "values": ["plain", "wrapped"], "inherit": [["Order", "wrap"]]}
     ]}
   ],
   "kinds": [
-    {"name": "Make box", "entity": "Box", "axis": "presence", "from": "none",
-        "to": "present"},
-    {"name": "Pack", "entity": "Order", "axis": "status", "from": "new",
-        "to": "packed",
+    {"name": "Make box", "entity": "Box", "axis": "presence", "from": "none", "to": "present"},
+    {"name": "Pack", "entity": "Order", "axis": "status", "from": "new", "to": "packed",
      "requires": [["Box", "presence", "present"]]},
-    {"name": "Send", "entity": "Order", "axis": "status", "from": "packed",
-        "to": "sent"},
-    {"name": "Check label", "entity": "Order", "axis": "label",
-        "from": "unchecked",
+    {"name": "Send", "entity": "Order", "axis": "status", "from": "packed", "to": "sent"},
+    {"name": "Check label", "entity": "Order", "axis": "label", "from": "unchecked",
      "to": "checked", "check": true},
-    {"name": "Wrap", "entity": "Order", "axis": "wrap", "from": "bare",
-        "to": "wrapped"},
-    {"name": "Inspect", "entity": "Box", "axis": "cover", "from": "plain",
-        "to": "wrapped",
+    {"name": "Wrap", "entity": "Order", "axis": "wrap", "from": "bare", "to": "wrapped"},
+    {"name": "Inspect", "entity": "Box", "axis": "cover", "from": "plain", "to": "wrapped",
      "check": true}
   ],
   "executors": ["Clerk", "Robot"],
@@ -59,10 +51,8 @@ TEXT = """
   "variant_params": ["Packer", "Sender"],
   "named_slices": {
     "Ready": {"any": [
-      {"states": [["Order", "status", "packed"]], "params": [["Packer",
-          "Clerk"]]},
-      {"states": [["Box", "presence", "present"], ["Order", "label",
-          "checked"]]}
+      {"states": [["Order", "status", "packed"]], "params": [["Packer", "Clerk"]]},
+      {"states": [["Box", "presence", "present"], ["Order", "label", "checked"]]}
     ]},
     "Done": {"any": [{"states": [["Order", "status", "sent"]]}]}
   },
@@ -77,8 +67,7 @@ TEXT = """
        ["Check label", "Clerk", "Hands", "Each"],
        ["Send", "Clerk", "Hands", "Batch"]
      ],
-     "steps": [{"text": "step one", "calls": 2}, {"text": "step two",
-         "calls": 3}]},
+     "steps": [{"text": "step one", "calls": 2}, {"text": "step two", "calls": 3}]},
     {"code": "V2", "title": "Second", "side": "other", "task": "Ship",
      "params": {"Packer": "Robot", "Sender": "Clerk"},
      "initial": {"Order": {"wrap": "wrapped"}},
@@ -98,8 +87,7 @@ TEXT = """
   ],
   "normalization": {
     "batch_size": 10,
-    "kind_costs": {"Make box": 4, "Pack": 2, "Send": 1, "Check label": 3,
-        "Wrap": 5,
+    "kind_costs": {"Make box": 4, "Pack": 2, "Send": 1, "Check label": 3, "Wrap": 5,
                    "Inspect": 1.5},
     "executor_coefficients": {"Clerk": 1, "Robot": 0.5},
     "scope_coefficients": {"Each": 1, "Batch": 0.1},
@@ -138,8 +126,7 @@ def strings(obj) -> list[str]:
 
 
 def numbers(d: dict) -> list:
-    """The comparison without names: per variant labour by column, total,
-    slices."""
+    """The comparison without names: per variant labour by column, total, slices."""
     project, remarks = read_project(d)
     assert remarks == [] and project is not None
     c = compare(project)
@@ -159,8 +146,7 @@ def test_base_is_complete_and_uses_inheritance():
     c = compare(read_project(base())[0])
     assert c.excluded == [] and len(c.rows) == 3
     v1 = c.rows[0]
-    # V1 wraps the order, so the new box inherits "wrapped" and its cover is no
-    # skip
+    # V1 wraps the order, so the new box inherits "wrapped" and its cover is no skip
     assert [(e, a) for e, a, _ in v1.slices[-1].skips] == []
 
 
@@ -170,12 +156,7 @@ CASES = [
     ("entity", "Box", "Crate", ["Box"]),
     ("axis", ("Order", "label"), "tag", ["label"]),
     ("axis", ("Order", "wrap"), "film", ["wrap"]),
-    (
-        "axis",
-        ("Box", "presence"),
-        "exists",
-        ["presence"],
-    ),  # the existence axis
+    ("axis", ("Box", "presence"), "exists", ["presence"]),  # the existence axis
     (
         "value",
         ("Order", "wrap", "wrapped"),
@@ -183,12 +164,7 @@ CASES = [
         ["wrapped"],
     ),  # inherited by Box/cover
     ("value", ("Order", "status", "packed"), "boxed", ["packed"]),
-    (
-        "value",
-        ("Box", "presence", "none"),
-        "missing",
-        ["none"],
-    ),  # "does not exist"
+    ("value", ("Box", "presence", "none"), "missing", ["none"]),  # "does not exist"
     ("kind", "Pack", "Put in", ["Pack"]),
     ("kind", "Make box", "Fold box", ["Make box"]),
     ("executor", "Clerk", "Worker", ["Clerk"]),
@@ -201,9 +177,7 @@ CASES = [
 
 
 @pytest.mark.parametrize("what, old, new_name, gone", CASES)
-def test_rename_changes_every_place_and_keeps_the_result(
-    what, old, new_name, gone
-):
+def test_rename_changes_every_place_and_keeps_the_result(what, old, new_name, gone):
     d = base()
     before = copy.deepcopy(d)
     new = ok(edit.rename(d, what, old, new_name))
@@ -260,22 +234,14 @@ def test_rename_trims_spaces():
 TAKEN = [
     ("entity", "Order", "Box"),
     ("axis", ("Order", "label"), "status"),
-    (
-        "axis",
-        ("Order", "label"),
-        "presence",
-    ),  # the existence axis name is taken
+    ("axis", ("Order", "label"), "presence"),  # the existence axis name is taken
     (
         "axis",
         ("Box", "presence"),
         "label",
     ),  # an axis of another entity would turn existence
     ("value", ("Order", "status", "new"), "sent"),
-    (
-        "value",
-        ("Order", "wrap", "wrapped"),
-        "plain",
-    ),  # taken in the inheriting axis
+    ("value", ("Order", "wrap", "wrapped"), "plain"),  # taken in the inheriting axis
     ("kind", "Pack", "Send"),
     ("executor", "Clerk", "Robot"),
     ("instrument", "Hands", "Tape"),

@@ -1,8 +1,7 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Panel with the remarks of a file that did not load or a project that was not
-created."""
+"""Panel with the remarks of a file that did not load or a project that was not created."""
 
 from __future__ import annotations
 
@@ -22,7 +21,6 @@ from measure_twice import i18n
 from measure_twice.project import Remark
 from measure_twice.ui.tables import label, translate
 
-
 FILE_NOTE = QT_TRANSLATE_NOOP(
     "RemarksPanel", "Nothing was stored. Fix the file and load it again."
 )
@@ -32,8 +30,7 @@ NAME_NOTE = QT_TRANSLATE_NOOP(
 
 
 class RemarksPanel(QFrame):
-    """Every remark of the file, one per line, with copying to the
-    clipboard."""
+    """Every remark of the file, one per line, with copying to the clipboard."""
 
     def __init__(self) -> None:
         super().__init__()
@@ -65,9 +62,7 @@ class RemarksPanel(QFrame):
         self._lines = [i18n.remark(r) for r in remarks]
         count = self._count()
         text = self.tr("{count} — {name} was not loaded")
-        self.count_label.setText(
-            text.format(count=count, name=Path(path).name)
-        )
+        self.count_label.setText(text.format(count=count, name=Path(path).name))
         self.text.setPlainText("\n".join(self._lines))
         self.note.setText(translate("RemarksPanel", FILE_NOTE))
         self.show()

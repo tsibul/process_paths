@@ -7,11 +7,25 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import json
 
 import pytest
+from PySide6.QtWidgets import QApplication
 from test_procnorm_ui_chains import _chains_file
 
+from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
 REST = "Check how your steps were split into transitions before you compare."
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def store(tmp_path):
+    s = Store(tmp_path / "t.db")
+    yield s
+    s.close()
 
 
 @pytest.fixture
@@ -57,8 +71,7 @@ def test_load_shows_bar_with_counts(win, tmp_path):
     name = win.projects.currentText()
     assert win.offer_visible()
     assert (
-        win.offer_text()
-        == f"{name} loaded: 5 paths. {REST} 1 step has no transitions."
+        win.offer_text() == f"{name} loaded: 5 paths. {REST} 1 step has no transitions."
     )
     assert win.tabs.currentWidget() is win.comparison
     assert win.chains_dot()
@@ -71,10 +84,7 @@ def test_plural_count_of_steps(win, tmp_path):
 
 def test_no_empty_steps_drops_last_sentence(win, tmp_path):
     win.load_path(_file(tmp_path, _no_empty))
-    assert (
-        win.offer_text()
-        == f"{win.projects.currentText()} loaded: 5 paths. {REST}"
-    )
+    assert win.offer_text() == f"{win.projects.currentText()} loaded: 5 paths. {REST}"
 
 
 def test_paths_without_steps_do_not_count(win, tmp_path):

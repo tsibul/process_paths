@@ -10,9 +10,11 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtGui import QColor
+from PySide6.QtWidgets import QApplication
 
 from measure_twice.calc import compare, groups
 from measure_twice.project import load_file, read_project
+from measure_twice.store import Store
 from measure_twice.ui import style
 from measure_twice.ui.app import MainWindow
 
@@ -27,6 +29,18 @@ STEPS_A = [
 STEPS_V = [("Запустить машину", 3), ("Сушить и убрать", 3)]
 
 
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def store(tmp_path):
+    s = Store(tmp_path / "t.db")
+    yield s
+    s.close()
+
+
 @pytest.fixture
 def win(app, store):
     w = MainWindow(store)
@@ -35,18 +49,12 @@ def win(app, store):
 
 
 def _chains_file(tmp_path: Path) -> Path:
-    """laundry.json with invented steps: a task group А, Б, В; Г without a
-    pair; Д out of comparison.
+    """laundry.json with invented steps: a task group А, Б, В; Г without a pair; Д out of comparison.
 
     Б has no ``steps``; А has a step with ``calls: 0``."""
     data = json.loads(EXAMPLE.read_text(encoding="utf-8"))
     calls = {v["code"]: v["calls"] for v in data["variants"]}
-    steps = {
-        "А": STEPS_A,
-        "В": STEPS_V,
-        "Г": [("Всё сразу", 5)],
-        "Д": [("Всё", 7)],
-    }
+    steps = {"А": STEPS_A, "В": STEPS_V, "Г": [("Всё сразу", 5)], "Д": [("Всё", 7)]}
     spec = [
         ("А", "А", "own", TASK, None),
         ("Б", "Б", "other", TASK, None),
@@ -109,28 +117,16 @@ def test_path_lines(chains):
     page = chains.chains
     a, b = page.path("А"), page.path("Б")
     assert a.title_text() == "А Вариант А"
-    assert a.meta_text() == "● Ours · 7 transitions"
-    assert b.meta_text() == "○ Theirs · 5 transitions"
+    assert a.meta_text() == "● Mine · 7 transitions"
+    assert b.meta_text() == "○ Another's · 5 transitions"
     assert a.warn_text() == "1 step without transitions"
     assert [page.path(c).warn_text() for c in "БВГД"] == [None] * 4
 
 
 def test_own_stripe_and_out_grey(chains):
     page = chains.chains
-    assert [page.path(c).own for c in "АБВГД"] == [
-        True,
-        False,
-        False,
-        True,
-        False,
-    ]
-    assert [page.path(c).grey for c in "АБВГД"] == [
-        False,
-        False,
-        False,
-        False,
-        True,
-    ]
+    assert [page.path(c).own for c in "АБВГД"] == [True, False, False, True, False]
+    assert [page.path(c).grey for c in "АБВГД"] == [False, False, False, False, True]
 
 
 def test_first_path_selected(chains):
@@ -171,19 +167,13 @@ def test_click_selects(chains):
 def test_chain_head(chains):
     page = chains.chains
     assert page.head_title() == "А Вариант А"
-    assert (
-        page.head_meta() == f"● Ours · Task: {TASK} · 4 steps · 7 transitions"
-    )
+    assert page.head_meta() == f"● Mine · Task: {TASK} · 4 steps · 7 transitions"
     page.select_path("Г")
-    assert (
-        page.head_meta()
-        == "● Ours · Task: Одна задача · 1 step · 5 transitions"
-    )
+    assert page.head_meta() == "● Mine · Task: Одна задача · 1 step · 5 transitions"
 
 
 def test_chain_head_without_task(win, tmp_path):
-    # a file without a task is refused now; a project from the database may
-    # still lack one
+    # a file without a task is refused now; a project from the database may still lack one
     text = _chains_file(tmp_path).read_text(encoding="utf-8")
     data = json.loads(text, parse_float=Decimal)
     del data["variants"][3]["task"]
@@ -192,7 +182,7 @@ def test_chain_head_without_task(win, tmp_path):
     win.refresh(win.store.add(project))
     page = win.chains
     page.select_path("Г")
-    assert page.head_meta() == "● Ours · 1 step · 5 transitions"
+    assert page.head_meta() == "● Mine · 1 step · 5 transitions"
 
 
 def test_step_rows_and_transitions_under_them(chains):
@@ -247,18 +237,11 @@ def test_path_without_steps(chains):
     page = chains.chains
     page.select_path("Б")
     rows = page.rows()
-    assert [r[0] for r in rows] == [
-        "call",
-        "call",
-        "slice",
-        "call",
-        "call",
-        "call",
-    ]
+    assert [r[0] for r in rows] == ["call", "call", "slice", "call", "call", "call"]
     assert [r[1] for r in rows if r[0] == "call"] == ["1", "2", "3", "4", "5"]
     assert (
         page.head_meta()
-        == f"○ Theirs · Task: {TASK} · Steps not given · 5 transitions"
+        == f"○ Another's · Task: {TASK} · Steps not given · 5 transitions"
     )
 
 
@@ -267,8 +250,7 @@ def test_reserved_column_empty(chains):
     last = t.columnCount() - 1
     assert t.horizontalHeaderItem(last).text() == ""
     assert all(
-        not t.item(r, last) or not t.item(r, last).text()
-        for r in range(t.rowCount())
+        not t.item(r, last) or not t.item(r, last).text() for r in range(t.rowCount())
     )
 
 
@@ -276,9 +258,5 @@ def test_no_project_empties_tab(chains, store):
     chains.confirm = lambda text: True
     chains.delete_project()
     page = chains.chains
-    assert (
-        page.codes() == []
-        and page.current_code() is None
-        and page.rows() == []
-    )
+    assert page.codes() == [] and page.current_code() is None and page.rows() == []
     assert page.head_title() == "" and page.head_meta() == ""

@@ -1,11 +1,9 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""The report window: which pages and which ways go into the PDF, then `Save
-PDF…`.
+"""The report window: which pages and which ways go into the PDF, then `Save PDF…`.
 
-The chosen ways go on every page. The file is asked for and written by the
-caller.
+The chosen ways go on every page. The file is asked for and written by the caller.
 """
 
 from __future__ import annotations
@@ -33,17 +31,15 @@ from measure_twice.ui.tables import label
 CODE_ROLE = Qt.ItemDataRole.UserRole
 
 Saver = Callable[[list[str], list[str]], bool]
-"""Asks for the file and writes the report of the chosen pages and ways;
-``False``: not saved."""
+"""Asks for the file and writes the report of the chosen pages and ways; ``False``: not saved."""
 
 
 class ReportDialog(QDialog):
-    """Three page checks and a checked list of ways; `Save PDF…` is grey while
-    either is empty.
+    """Three page checks and a checked list of ways; `Save PDF…` is grey while either is empty.
 
     :param project: the project of the Comparison tab.
-    :param save: writes the report: ``save(pages, ways)``; the window closes
-        when it returns ``True``.
+    :param save: writes the report: ``save(pages, ways)``; the window closes when it returns
+        ``True``.
     :param parent: the parent window.
     """
 
@@ -104,15 +100,11 @@ class ReportDialog(QDialog):
         """Codes of the checked ways, in the list order."""
         items = [self.ways.item(i) for i in range(self.ways.count())]
         return [
-            i.data(CODE_ROLE)
-            for i in items
-            if i.checkState() == Qt.CheckState.Checked
+            i.data(CODE_ROLE) for i in items if i.checkState() == Qt.CheckState.Checked
         ]
 
     def _update(self, *_args) -> None:
-        self.save_button.setEnabled(
-            bool(self.chosen()) and bool(self.chosen_ways())
-        )
+        self.save_button.setEnabled(bool(self.chosen()) and bool(self.chosen_ways()))
 
     def save(self) -> None:
         """Write the report of the checks; close when it is written."""

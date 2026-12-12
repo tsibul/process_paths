@@ -1,18 +1,19 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the labour scale of the Compare steps view: what it draws, checked
-against series()."""
+"""Tests of the labour scale of the Compare steps view: what it draws, checked against series()."""
 
 import os
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+import itertools
 import json
 from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from PySide6.QtWidgets import QApplication
 
 from measure_twice.calc import compare, groups, money, series, start_point
 from measure_twice.project import read_project
@@ -24,9 +25,13 @@ D = Decimal
 
 
 @pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture(scope="module")
 def project():
-    """The example with a working machine: its steps get labour, so two
-    executors colour the bars."""
+    """The example with a working machine: its steps get labour, so two executors colour the bars."""
     d = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     d["normalization"]["executor_coefficients"]["Машина"] = D("0.5")
     p, remarks = read_project(d)
@@ -61,7 +66,7 @@ def test_axis_ends_at_largest_total(scale, rows):
     ticks = scale.ticks()
     assert ticks[0] == 0 and ticks[-1] >= scale.axis_end()
     step = ticks[1] - ticks[0]
-    assert all(b - a == step for a, b in zip(ticks, ticks[1:]))
+    assert all(b - a == step for a, b in itertools.pairwise(ticks))
     assert ticks[-2] < scale.axis_end()
 
 
@@ -70,15 +75,13 @@ def test_rows_in_given_order(app, project, rows):
     w = LabourScale(project, back)
     assert [r.code for r in w.rows()] == [r.code for r in back]
     assert [(r.title, r.side) for r in w.rows()] == [
-        (r.title, "● Ours" if r.side == "own" else "○ Theirs") for r in back
+        (r.title, "● Mine" if r.side == "own" else "○ Another's") for r in back
     ]
 
 
 def test_accent_bar_only_for_own(scale, rows):
     assert [r.own for r in scale.rows()] == [r.side == "own" for r in rows]
-    assert any(r.own for r in scale.rows()) and not all(
-        r.own for r in scale.rows()
-    )
+    assert any(r.own for r in scale.rows()) and not all(r.own for r in scale.rows())
 
 
 def test_segments_end_at_running_labour(scale, project):
@@ -86,7 +89,7 @@ def test_segments_end_at_running_labour(scale, project):
         pts = points(project, r.code)
         want = [
             (b.number, a.labour, b.labour)
-            for a, b in zip(pts, pts[1:])
+            for a, b in itertools.pairwise(pts)
             if b.labour != a.labour
         ]
         assert [(s.number, s.start, s.end) for s in r.segments] == want
@@ -116,7 +119,7 @@ def test_zero_step_is_a_line_not_a_segment(scale, project):
         pts = points(project, r.code)
         want = [
             (b.number, b.labour)
-            for a, b in zip(pts, pts[1:])
+            for a, b in itertools.pairwise(pts)
             if b.labour == a.labour
         ]
         assert [(z.number, z.at) for z in r.zeros] == want
@@ -135,7 +138,7 @@ def test_check_where_done_total_grew(scale, project):
         pts = points(project, r.code)
         want = [
             (b.number, b.labour)
-            for a, b in zip(pts, pts[1:])
+            for a, b in itertools.pairwise(pts)
             if b.done_total > a.done_total
         ]
         assert [(c.number, c.at) for c in r.checks] == want
@@ -164,7 +167,7 @@ def test_strip_colours_by_skips(scale, project):
                 b.labour,
                 style.SCALE_OPEN if a.skips_count else style.SCALE_DONE,
             )
-            for a, b in zip(pts, pts[1:])
+            for a, b in itertools.pairwise(pts)
         ]
         assert [(s.start, s.end, s.color) for s in r.strip] == want
         assert r.strip[0].color == (
@@ -180,9 +183,7 @@ def test_end_label_is_total_and_skips(scale, project, rows):
         assert r.total == last.labour == row.total
         assert r.skips_total == last.skips_total
         assert r.end_text() == (money(last.labour), money(last.skips_total))
-        assert r.skips_color == (
-            style.OK if last.skips_total == 0 else style.ERR
-        )
+        assert r.skips_color == (style.OK if last.skips_total == 0 else style.ERR)
 
 
 def test_legend_lists_used_executors(scale, project):

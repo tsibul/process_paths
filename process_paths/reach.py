@@ -42,11 +42,10 @@ class Reach:
     :ivar calls: calls up to the goal slice.
     :ivar by_executor: calls per executor, in dictionary order.
     :ivar by_scope: calls per scope, in dictionary order.
-    :ivar cost: cost per document of the stretch, or ``None`` if a number is
-        missing.
-    :ivar shifted: ``{(entity, axis): value}`` that differ in the goal slice
-        from the reference (the initial slice value, or the first axis value
-        for an entity created on the stretch), except the goal axes.
+    :ivar cost: cost per document of the stretch, or ``None`` if a number is missing.
+    :ivar shifted: ``{(entity, axis): value}`` that differ in the goal slice from the reference
+        (the initial slice value, or the first axis value for an entity created on the stretch),
+        except the goal axes.
     :ivar rest: calls after the goal slice.
     """
 
@@ -63,8 +62,7 @@ class Reach:
 
 
 def parse_goal_text(text: str) -> Goal:
-    """Parse ``Entity/axis=value; Entity/axis=value`` into a goal named by the
-    text.
+    """Parse ``Entity/axis=value; Entity/axis=value`` into a goal named by the text.
 
     :param text: goal text.
     :return: the goal.
@@ -102,9 +100,7 @@ def load_goals(path: Path) -> list[Goal]:
             or not items
             or any(not isinstance(i, list) or len(i) != 3 for i in items)
         ):
-            raise ModelError(
-                f"goal {name!r}: expected [[entity, axis, value], …]"
-            )
+            raise ModelError(f"goal {name!r}: expected [[entity, axis, value], …]")
         goals.append(Goal(name, tuple(tuple(i) for i in items)))
     return goals
 
@@ -157,14 +153,11 @@ def check_same_dictionaries(models: list[tuple[str, Model]]) -> None:
     ref = dictionaries(first)
     for name, m in models[1:]:
         if dictionaries(m) != ref:
-            raise ModelError(
-                f"dictionaries of {name} differ from {first_name}"
-            )
+            raise ModelError(f"dictionaries of {name} differ from {first_name}")
 
 
 def holds(s: Slice, goal: Goal) -> bool:
-    """:return: whether all goal values hold in the slice (absent axes do not
-        hold).
+    """:return: whether all goal values hold in the slice (absent axes do not hold).
     :rtype: bool
     """
     return all(s.get((e, a)) == v for e, a, v in goal.items)
@@ -199,8 +192,7 @@ def reach_variant(
             k = (ent.name, ax.name)
             if k in goal_axes or k not in last or last[k] is None:
                 continue
-            # reference: the initial slice value, or the first dictionary value
-            # for a created entity
+            # reference: the initial slice value, or the first dictionary value for a created entity
             ref = first[k] if first.get(k) is not None else ax.values[0]
             if last[k] != ref:
                 shifted[k] = last[k]
@@ -221,9 +213,7 @@ def reach_variant(
 
 
 def reach_all(
-    models: list[tuple[str, Model]],
-    goal: Goal,
-    batch: int = analysis.DEFAULT_BATCH,
+    models: list[tuple[str, Model]], goal: Goal, batch: int = analysis.DEFAULT_BATCH
 ) -> list[Reach]:
     """Measure every variant of every model.
 
@@ -245,8 +235,7 @@ def reach_all(
 def compare(
     base: Reach, other: Reach
 ) -> tuple[list[str], list[str], list[str], list[str]]:
-    """Axes moved by the goal: only in the base, only in the other, in both
-    alike, in both differently.
+    """Axes moved by the goal: only in the base, only in the other, in both alike, in both differently.
 
     :param base: the base stretch.
     :param other: the other stretch.
@@ -256,7 +245,7 @@ def compare(
     """
     a, b = set(base.shifted), set(other.shifted)
     order = [(e.name, x.name) for e in base.model.entities for x in e.axes]
-    fmt = lambda keys: [f"{e}/{x}" for e, x in order if (e, x) in keys]  # noqa: E731
+    fmt = lambda keys: [f"{e}/{x}" for e, x in order if (e, x) in keys]
     both = a & b
     alike = {k for k in both if base.shifted[k] == other.shifted[k]}
     differ = [
@@ -289,9 +278,7 @@ def _counts(d: dict[str, int]) -> str:
 
 
 def _values(r: Reach) -> str:
-    return (
-        "; ".join(f"{e}/{a} = {v}" for (e, a), v in r.shifted.items()) or "—"
-    )
+    return "; ".join(f"{e}/{a} = {v}" for (e, a), v in r.shifted.items()) or "—"
 
 
 def render_text(goal: Goal, reaches: list[Reach], base: Reach | None) -> str:
@@ -303,35 +290,34 @@ def render_text(goal: Goal, reaches: list[Reach], base: Reach | None) -> str:
     :return: text.
     :rtype: str
     """
-    md = [f"goal: {goal.name}"]
+    L = [f"goal: {goal.name}"]
     for r in reaches:
         if r.index is None:
-            md.append(f"  {r.label}: not reached")
+            L.append(f"  {r.label}: not reached")
             continue
         cost = "not set" if r.cost is None else str(r.cost)
-        md += [
+        L += [
             (
-                f"  {r.label}: slice {r.index}; calls {r.calls} "
-                f"(executors: {_counts(r.by_executor)}; "
+                f"  {r.label}: slice {r.index}; calls {r.calls} (executors: {_counts(r.by_executor)}; "
                 f"scopes: {_counts(r.by_scope)}); cost {cost}; rest {r.rest}"
             ),
             f"    moved: {_values(r)}",
         ]
     if base is not None:
-        md.append(f"  compared with {base.label}:")
+        L.append(f"  compared with {base.label}:")
         for r in reaches:
             if r is base:
                 continue
             if r.index is None or base.index is None:
-                md.append(f"    {r.label}: goal not reached")
+                L.append(f"    {r.label}: goal not reached")
                 continue
             a, b, alike, differ = compare(base, r)
-            md.append(
+            L.append(
                 f"    {r.label}: only {base.label}: {', '.join(a) or '-'}; "
                 f"only {r.label}: {', '.join(b) or '-'}; alike: {len(alike)}; "
                 f"differently: {'; '.join(differ) or '-'}"
             )
-    return "\n".join(md) + "\n"
+    return "\n".join(L) + "\n"
 
 
 def render_markdown(
@@ -344,61 +330,46 @@ def render_markdown(
     :return: Markdown text.
     :rtype: str
     """
-    md = [
+    L = [
         "# Участки вариантов до цели",
         "",
         (
-            "Цель достигнута в срезе, если все её оси имеют указанные "
-            "значения. Срез 0 — начальный. "
-            f"Стоимость — на один документ, размер пачки {batch}; если "
-            f"числа не заданы, указано «не задана»."
+            "Цель достигнута в срезе, если все её оси имеют указанные значения. Срез 0 — начальный. "
+            f"Стоимость — на один документ, размер пачки {batch}; если числа не заданы, указано «не задана»."
         ),
         "",
     ]
     for n, (goal, reaches, base) in enumerate(goals, 1):
-        md += [
+        L += [
             f"## {n}. Цель: {goal.name}",
             "",
             "Значения цели: "
             + "; ".join(f"{e}/{a} = {v}" for e, a, v in goal.items)
             + ".",
             "",
-            (
-                "| Вариант | Срез цели | Переходов до цели | По "
-                "исполнителям | По охватам | Стоимость | Остаток |"
-            ),
+            "| Вариант | Срез цели | Переходов до цели | По исполнителям | По охватам | Стоимость | Остаток |",
             "|---|---|---|---|---|---|---|",
         ]
         for r in reaches:
             if r.index is None:
-                md.append(
-                    f"| {r.label} {r.variant.title} | не достигнута | "
-                    f"— | — | — | — | — |"
+                L.append(
+                    f"| {r.label} {r.variant.title} | не достигнута | — | — | — | — | — |"
                 )
                 continue
             cost = "не задана" if r.cost is None else str(r.cost)
-            md.append(
-                f"| {r.label} {r.variant.title} | {r.index} | "
-                f"{r.calls} | {_counts(r.by_executor)} | "
+            L.append(
+                f"| {r.label} {r.variant.title} | {r.index} | {r.calls} | {_counts(r.by_executor)} | "
                 f"{_counts(r.by_scope)} | {cost} | {r.rest} |"
             )
-        md += ["", "Сделано к моменту цели сверх самой цели:", ""]
-        md += [
-            f"- **{r.label}**: {_values(r)}"
-            for r in reaches
-            if r.index is not None
-        ]
-        md.append("")
+        L += ["", "Сделано к моменту цели сверх самой цели:", ""]
+        L += [f"- **{r.label}**: {_values(r)}" for r in reaches if r.index is not None]
+        L.append("")
         if base is not None:
-            md += [
-                (
-                    f"Сравнение с опорным вариантом {base.label} (оси, "
-                    f"сдвинутые к моменту цели):"
-                ),
+            L += [
+                f"Сравнение с опорным вариантом {base.label} (оси, сдвинутые к моменту цели):",
                 "",
                 (
-                    f"| Вариант | Только у {base.label} | Только у "
-                    f"варианта | У обоих одинаково | "
+                    f"| Вариант | Только у {base.label} | Только у варианта | У обоих одинаково | "
                     f"У обоих по-разному ({base.label} / вариант) |"
                 ),
                 "|---|---|---|---|---|",
@@ -407,15 +378,12 @@ def render_markdown(
                 if r is base:
                     continue
                 if r.index is None or base.index is None:
-                    md.append(
-                        f"| {r.label} | цель не достигнута | — | — | — |"
-                    )
+                    L.append(f"| {r.label} | цель не достигнута | — | — | — |")
                     continue
                 a, b, alike, differ = compare(base, r)
-                md.append(
-                    f"| {r.label} | {', '.join(a) or '—'} | "
-                    f"{', '.join(b) or '—'} | "
+                L.append(
+                    f"| {r.label} | {', '.join(a) or '—'} | {', '.join(b) or '—'} | "
                     f"{', '.join(alike) or '—'} | {'; '.join(differ) or '—'} |"
                 )
-            md.append("")
-    return "\n".join(md)
+            L.append("")
+    return "\n".join(L)

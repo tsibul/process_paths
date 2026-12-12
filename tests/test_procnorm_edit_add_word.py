@@ -1,41 +1,55 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of adding dictionary words: the word goes to the end of its list and
-the data equals the data of the same word written in a file."""
+"""Tests of adding dictionary words: the word goes to the end of its list and the data equals
+the data of the same word written in a file."""
 
 import copy
+import json
 
 import pytest
 
 from measure_twice import edit
 from measure_twice.project import read_project
-from tests.project_data import (
-    axis,
-    box,
-    entity,
-    pack,
-    shipping,
-    shipping_variant,
-    variant,
-)
 
 # Made-up project with one variant parameter and two variants.
-BASE = shipping(
-    [entity("Order", axis("status", "new", "packed")), box()],
-    [pack()],
-    [
-        shipping_variant("V1", "First", "Pack", params={"Packer": "Clerk"}),
-        variant(
-            "V2",
-            "Second",
-            ["Pack", "Robot", "Hands", "Batch"],
-            task="Ship",
-            params={"Packer": "Robot"},
-        ),
-    ],
-    variant_params=["Packer"],
-)
+BASE = json.loads("""
+{
+  "format": 1,
+  "name": "Shipping",
+  "existence_axis": {"name": "presence", "absent": "none"},
+  "entities": [
+    {"name": "Order", "axes": [
+      {"name": "status", "values": ["new", "packed"]}
+    ]},
+    {"name": "Box", "axes": [
+      {"name": "presence", "values": ["none", "present"]}
+    ]}
+  ],
+  "kinds": [
+    {"name": "Pack", "entity": "Order", "axis": "status", "from": "new", "to": "packed"}
+  ],
+  "executors": ["Clerk", "Robot"],
+  "instruments": ["Hands"],
+  "scopes": ["Each", "Batch"],
+  "batch_scope": "Batch",
+  "variant_params": ["Packer"],
+  "variants": [
+    {"code": "V1", "title": "First", "side": "own", "task": "Ship",
+     "params": {"Packer": "Clerk"},
+     "calls": [["Pack", "Clerk", "Hands", "Each"]]},
+    {"code": "V2", "title": "Second", "side": "own", "task": "Ship",
+     "params": {"Packer": "Robot"},
+     "calls": [["Pack", "Robot", "Hands", "Batch"]]}
+  ],
+  "normalization": {
+    "kind_costs": {},
+    "executor_coefficients": {},
+    "scope_coefficients": {},
+    "axis_skip_prices": {}
+  }
+}
+""")
 
 
 def _no_variants(data):
@@ -66,9 +80,7 @@ def test_entity_equals_file():
 
 def test_axis_with_first_value_equals_file():
     expected = copy.deepcopy(BASE)
-    expected["entities"][0]["axes"].append(
-        {"name": "label", "values": ["unchecked"]}
-    )
+    expected["entities"][0]["axes"].append({"name": "label", "values": ["unchecked"]})
     _same_as_file(
         _edited("axis", ("Order", "label"), first_value="unchecked"), expected
     )
@@ -102,13 +114,11 @@ def test_words_go_to_the_end():
     ]
     assert _edited("scope", "Newcomer")["scopes"][-1] == "Newcomer"
     assert _edited("entity", "Parcel")["entities"][-1]["name"] == "Parcel"
-    axes = _edited("axis", ("Order", "label"), first_value="x")["entities"][0][
-        "axes"
-    ]
+    axes = _edited("axis", ("Order", "label"), first_value="x")["entities"][0]["axes"]
     assert [a["name"] for a in axes] == ["status", "label"]
-    values = _edited("value", ("Order", "status", "sent"))["entities"][0][
-        "axes"
-    ][0]["values"]
+    values = _edited("value", ("Order", "status", "sent"))["entities"][0]["axes"][0][
+        "values"
+    ]
     assert values == ["new", "packed", "sent"]
 
 
@@ -164,10 +174,7 @@ def test_axis_without_first_value_refused(first_value):
 
 
 def test_unknown_owner_refused():
-    assert (
-        edit.add_word(BASE, "axis", ("Nobody", "x"), first_value="y")[0]
-        is None
-    )
+    assert edit.add_word(BASE, "axis", ("Nobody", "x"), first_value="y")[0] is None
     assert edit.add_word(BASE, "value", ("Order", "nothing", "y"))[0] is None
     assert edit.add_word(BASE, "value", ("Nobody", "status", "y"))[0] is None
 
@@ -205,9 +212,7 @@ def test_param_with_variants_without_executor_refused():
 
 
 def test_param_with_variants_and_unknown_executor_refused():
-    new, remarks = edit.add_word(
-        BASE, "variant_param", "Sender", executor="Ghost"
-    )
+    new, remarks = edit.add_word(BASE, "variant_param", "Sender", executor="Ghost")
     assert new is None
     assert remarks
 
@@ -226,9 +231,7 @@ def test_param_with_variants_without_params_key():
     base["variant_params"] = []
     for v in base["variants"]:
         del v["params"]
-    new, remarks = edit.add_word(
-        base, "variant_param", "Sender", executor="Clerk"
-    )
+    new, remarks = edit.add_word(base, "variant_param", "Sender", executor="Clerk")
     assert remarks == []
     assert [v["params"] for v in new["variants"]] == [{"Sender": "Clerk"}] * 2
 

@@ -1,5 +1,4 @@
-"""Tests of the panel: the project list, the `+ New ▾` menu and the `More ▾`
-menu."""
+"""Tests of the panel: the project list, the `+ New ▾` menu and the `More ▾` menu."""
 
 import os
 
@@ -17,6 +16,7 @@ from PySide6.QtWidgets import (
 )
 
 from measure_twice.example import EXAMPLE_NAME
+from measure_twice.store import Store
 from measure_twice.ui import app as app_module
 from measure_twice.ui.app import MainWindow
 from tests.test_procnorm_edit_delete import with_spares
@@ -26,7 +26,6 @@ NEW_ITEMS = [
     "From file…",
     "Empty",
     "Example",
-    "Example: production",
 ]
 MORE_ITEMS = [
     "Export to file…",
@@ -34,11 +33,10 @@ MORE_ITEMS = [
     "Replace from file…",
     "Delete…",
     "Theme",
-    "User guide",
+    "Help",
 ]
 HINT = (
-    "The program keeps your projects by itself. This makes a file to "
-    "send or archive."
+    "The program keeps your projects by itself. This makes a file to send or archive."
 )
 OLD_TEXTS = {
     "New",
@@ -50,6 +48,18 @@ OLD_TEXTS = {
     "Add a process with AI",
     "Example",
 }
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def store(tmp_path):
+    s = Store(tmp_path / "t.db")
+    yield s
+    s.close()
 
 
 @pytest.fixture
@@ -65,8 +75,7 @@ def win(app, store):
 def project_file(tmp_path):
     f = tmp_path / "shipping.json"
     f.write_text(
-        json.dumps(with_spares(), default=float, ensure_ascii=False),
-        encoding="utf-8",
+        json.dumps(with_spares(), default=float, ensure_ascii=False), encoding="utf-8"
     )
     return f
 
@@ -82,13 +91,11 @@ def _items(menu) -> list[str]:
 
 def _bar(win) -> QHBoxLayout:
     return next(
-        lay
-        for lay in win.findChildren(QHBoxLayout)
-        if lay.indexOf(win.projects) >= 0
+        lay for lay in win.findChildren(QHBoxLayout) if lay.indexOf(win.projects) >= 0
     )
 
 
-def test_row_has_exactly_five_controls(win):
+def test_row_has_exactly_six_controls(win):
     bar = _bar(win)
     widgets = [bar.itemAt(i).widget() for i in range(bar.count())]
     controls = [w for w in widgets if isinstance(w, (QComboBox, QPushButton))]
@@ -98,6 +105,7 @@ def test_row_has_exactly_five_controls(win):
         win.new_menu_button,
         win.more_menu_button,
         win.language_button,
+        win.help_button,
     ]
     assert win.new_menu_button.text() == "+ New ▾"
     assert win.more_menu_button.text() == "More ▾"
@@ -207,9 +215,7 @@ def test_export_writes_file(win, monkeypatch, tmp_path):
     win.example_action.trigger()
     out = tmp_path / "out.json"
     monkeypatch.setattr(
-        app_module.QFileDialog,
-        "getSaveFileName",
-        lambda *a, **k: (str(out), ""),
+        app_module.QFileDialog, "getSaveFileName", lambda *a, **k: (str(out), "")
     )
     win.save_action.trigger()
     assert out.read_text(encoding="utf-8") == win.store.text(win.current_id)
@@ -267,8 +273,6 @@ def test_default_width_shows_whole_labels(win):
     hint = win.more_menu.actions()[1].defaultWidget()
     for menu in (win.new_menu, win.more_menu):
         menu.ensurePolished()
-        widest = max(
-            menu.fontMetrics().horizontalAdvance(t) for t in _items(menu)
-        )
+        widest = max(menu.fontMetrics().horizontalAdvance(t) for t in _items(menu))
         assert menu.sizeHint().width() > widest
     assert win.more_menu.sizeHint().width() >= hint.sizeHint().width()

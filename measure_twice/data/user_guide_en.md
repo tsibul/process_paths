@@ -36,7 +36,7 @@ Under **+ New ▾**:
 
 - **Empty** makes a project with nothing in it. Fill it on the tabs, start with
   **Dictionary**.
-- **Example** adds a ready project to look at and to try.
+- **Example** adds a ready project to look at and to try: the warehouse or the tap.
 - **From file…** loads a project from a `.json` file.
 
 ## The tabs
@@ -55,7 +55,7 @@ A project is usually filled in this order: **Dictionary**, **Step chains**,
 
 ## The table and the comparison
 
-On **Comparison** the ways are in a table grouped by task. Ours come first, then theirs.
+On **Comparison** the ways are in a table grouped by task. My paths come first, then other paths.
 Lower labour is cheaper, but the risk left is counted separately: a cheap way may leave
 checks undone. Click a row to see its steps; **Back to table** returns.
 
@@ -83,4 +83,4 @@ The button at the right end of the top row shows the language: **EN ▾**, **RU 
 project, the tab and the size stay. The user guide is shown in the language of the window:
 English, Russian or Greek.
 
-The guide opens from **More ▾**, **User guide**.
+The guide opens from the **?** button in the header or from **More ▾**, **Help**.

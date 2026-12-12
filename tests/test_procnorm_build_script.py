@@ -1,9 +1,9 @@
-"""Tests of `packaging/build.py`: the `.qm` files, the archive, the tools of
-each system."""
+"""Tests of `packaging/build.py`: the `.qm` files, the archive, the tools of each system."""
 
 import importlib.util
 import os
 import tarfile
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -17,11 +17,8 @@ SCRIPT = ROOT / "packaging" / "build.py"
 
 @pytest.fixture(scope="module")
 def build():
-    # Loaded by path: the name `packaging` is taken by the library of the same
-    # name.
-    spec = importlib.util.spec_from_file_location(
-        "measure_twice_build", SCRIPT
-    )
+    # Loaded by path: the name `packaging` is taken by the library of the same name.
+    spec = importlib.util.spec_from_file_location("measure_twice_build", SCRIPT)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -45,15 +42,14 @@ def test_archive_name(build, tmp_path):
 
 def test_lrelease_lies_next_to_python(build):
     linux = build.lrelease_path(Path("/p/.venv/bin/python"), "linux")
-    windows = build.lrelease_path(
-        Path("C:/p/.venv/Scripts/python.exe"), "win32"
-    )
+    windows = build.lrelease_path(Path("C:/p/.venv/Scripts/python.exe"), "win32")
     assert linux == Path("/p/.venv/bin/pyside6-lrelease")
     assert windows == Path("C:/p/.venv/Scripts/pyside6-lrelease.exe")
 
 
 def test_version_is_read_from_pyproject(build):
-    assert build.version(ROOT) == "0.1.0"
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    assert build.version(ROOT) == project["project"]["version"]
 
 
 def test_compile_qm_makes_one_qm_per_ts(build, tmp_path):
@@ -62,9 +58,7 @@ def test_compile_qm_makes_one_qm_per_ts(build, tmp_path):
     tool = build.lrelease_path(Path(sys.executable), sys.platform)
     if not tool.exists():
         pytest.skip("no pyside6-lrelease next to the interpreter")
-    built = build.compile_qm(
-        ROOT / "measure_twice" / "i18n", tmp_path / "qm", tool
-    )
+    built = build.compile_qm(ROOT / "measure_twice" / "i18n", tmp_path / "qm", tool)
     names = sorted(p.name for p in built)
     assert names == ["measure_twice_el.qm", "measure_twice_ru.qm"]
     assert all(p.stat().st_size > 0 for p in built)
@@ -103,8 +97,10 @@ def test_archive_holds_the_program_folder(build, tmp_path, system):
     archive = build.make_archive(folder, base, system)
     if system == "linux":
         assert archive.name.endswith(".tar.gz")
-        names = tarfile.open(archive).getnames()
+        with tarfile.open(archive) as bundle:
+            names = bundle.getnames()
     else:
         assert archive.suffix == ".zip"
-        names = zipfile.ZipFile(archive).namelist()
+        with zipfile.ZipFile(archive) as bundle:
+            names = bundle.namelist()
     assert "measure_twice/measure_twice" in names

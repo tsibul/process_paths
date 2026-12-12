@@ -1,66 +1,64 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of moving dictionary words, the batch scope and the existence axis
-words."""
+"""Tests of moving dictionary words, the batch scope and the existence axis words."""
 
 import copy
+import json
 
 import pytest
 
 from measure_twice import edit
 from measure_twice.calc import compare
 from measure_twice.project import read_project
-from tests.project_data import (
-    axis,
-    box,
-    entity,
-    kind,
-    normalization,
-    pack,
-    shipping,
-    shipping_variant,
-    variant,
-)
 
-# Made-up project: two entities with the existence axis, two kinds, two
-# variants.
-BASE = shipping(
-    [
-        entity(
-            "Order",
-            axis("status", "new", "packed", "sent"),
-            axis("priority", "low", "high"),
-        ),
-        box(),
-        entity("Label", axis("presence", "none", "present")),
-    ],
-    [pack(), kind("Take box", "Box/presence", "none", "present")],
-    [
-        shipping_variant(
-            "V1",
-            "First",
-            "Take box",
-            "Pack",
-            params={"Packer": "Clerk", "Checker": "Robot"},
-        ),
-        variant(
-            "V2",
-            "Second",
-            ["Take box", "Robot", "Hands", "Batch"],
-            ["Pack", "Robot", "Hands", "Batch"],
-            task="Ship",
-            params={"Packer": "Robot", "Checker": "Clerk"},
-        ),
-    ],
-    instruments=["Hands", "Tape"],
-    variant_params=["Packer", "Checker"],
-    named_slices={
-        "boxed": {"any": [{"states": [["Box", "presence", "present"]]}]},
-        "packed": {"any": [{"states": [["Order", "status", "packed"]]}]},
-    },
-    normalization=normalization(kind_costs={"Pack": 3}),
-)
+# Made-up project: two entities with the existence axis, two kinds, two variants.
+BASE = json.loads("""
+{
+  "format": 1,
+  "name": "Shipping",
+  "existence_axis": {"name": "presence", "absent": "none"},
+  "entities": [
+    {"name": "Order", "axes": [
+      {"name": "status", "values": ["new", "packed", "sent"]},
+      {"name": "priority", "values": ["low", "high"]}
+    ]},
+    {"name": "Box", "axes": [
+      {"name": "presence", "values": ["none", "present"]}
+    ]},
+    {"name": "Label", "axes": [
+      {"name": "presence", "values": ["none", "present"]}
+    ]}
+  ],
+  "kinds": [
+    {"name": "Pack", "entity": "Order", "axis": "status", "from": "new", "to": "packed"},
+    {"name": "Take box", "entity": "Box", "axis": "presence", "from": "none", "to": "present"}
+  ],
+  "executors": ["Clerk", "Robot"],
+  "instruments": ["Hands", "Tape"],
+  "scopes": ["Each", "Batch"],
+  "batch_scope": "Batch",
+  "variant_params": ["Packer", "Checker"],
+  "named_slices": {
+    "boxed": {"any": [{"states": [["Box", "presence", "present"]]}]},
+    "packed": {"any": [{"states": [["Order", "status", "packed"]]}]}
+  },
+  "variants": [
+    {"code": "V1", "title": "First", "side": "own", "task": "Ship",
+     "params": {"Packer": "Clerk", "Checker": "Robot"},
+     "calls": [["Take box", "Clerk", "Hands", "Each"], ["Pack", "Clerk", "Hands", "Each"]]},
+    {"code": "V2", "title": "Second", "side": "own", "task": "Ship",
+     "params": {"Packer": "Robot", "Checker": "Clerk"},
+     "calls": [["Take box", "Robot", "Hands", "Batch"], ["Pack", "Robot", "Hands", "Batch"]]}
+  ],
+  "normalization": {
+    "kind_costs": {"Pack": 3},
+    "executor_coefficients": {},
+    "scope_coefficients": {},
+    "axis_skip_prices": {}
+  }
+}
+""")
 
 
 def _moved(what, name, delta):
@@ -192,10 +190,8 @@ def test_existence_axis_changes_everywhere_and_compare_is_the_same():
     new, remarks = edit.set_existence_axis(BASE, "exists", "gone")
     assert remarks == []
     assert new["existence_axis"] == {"name": "exists", "absent": "gone"}
-    for item in new["entities"][1:]:
-        assert item["axes"] == [
-            {"name": "exists", "values": ["gone", "present"]}
-        ]
+    for entity in new["entities"][1:]:
+        assert entity["axes"] == [{"name": "exists", "values": ["gone", "present"]}]
     assert new["kinds"][1]["axis"] == "exists"
     assert new["kinds"][1]["from"] == "gone"
     assert new["named_slices"]["boxed"]["any"][0]["states"] == [
@@ -221,8 +217,7 @@ def test_existence_axis_taken_name_is_refused():
 
 
 @pytest.mark.parametrize(
-    "name, value",
-    [("", "none"), ("presence", "  "), (None, "none"), ("presence", 5)],
+    "name, value", [("", "none"), ("presence", "  "), (None, "none"), ("presence", 5)]
 )
 def test_existence_axis_empty_or_not_text_is_refused(name, value):
     new, remarks = edit.set_existence_axis(BASE, name, value)

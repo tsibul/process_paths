@@ -1,8 +1,7 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the PDF report without charts (piece 21): the list of pages, then
-the file."""
+"""Tests of the PDF report without charts (piece 21): the list of pages, then the file."""
 
 import os
 
@@ -13,16 +12,26 @@ import re
 from pathlib import Path
 
 import pytest
+from PySide6.QtWidgets import QApplication
 
 from measure_twice import report
 from measure_twice.calc import compare
 from measure_twice.export import _header
 from measure_twice.project import load_file, read_project
+from measure_twice.ui import style
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 STAGES = 22
 WAYS = 11
-EXECUTORS = ["Старший специалист отдела", "Помощник руководителя группы"]
+EXECUTORS = [
+    "Старший специалист отдела закупок и поставок",
+    "Помощник руководителя группы по работе с клиентами",
+]
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture
@@ -33,8 +42,7 @@ def laundry():
 
 
 def _big_data() -> dict:
-    """Invented large example: 11 ways, up to 22 steps, 9 table columns, names
-    up to 31 chars."""
+    """Invented large example: 11 ways, up to 22 steps, 9 table columns, names up to 31 chars."""
     stages = [f"этап {i:02d}" for i in range(STAGES + 1)]
     kinds = [
         {
@@ -57,11 +65,7 @@ def _big_data() -> dict:
     variants = []
     for n in range(WAYS):
         steps = STAGES if n % 3 == 0 else 12 + n
-        calls = (
-            []
-            if n % 2
-            else [[check["name"], EXECUTORS[0], "почта", "одна заявка"]]
-        )
+        calls = [] if n % 2 else [[check["name"], EXECUTORS[0], "почта", "одна заявка"]]
         calls += [
             [k["name"], EXECUTORS[i % 2], "почта", "одна заявка"]
             for i, k in enumerate(kinds[: steps - len(calls)])
@@ -121,7 +125,7 @@ def test_big_example_is_as_planned(big):
         + [v.title for v in big.model.variants]
         + EXECUTORS
     )
-    assert max(len(n) for n in names) == 31
+    assert max(len(n) for n in names) == 50
 
 
 def _kinds(pages):
@@ -134,22 +138,15 @@ def _all_text(page) -> str:
 
 def test_laundry_pages(app, laundry):
     pages = report.pages(laundry)
-    # charts: 2nd
     assert _kinds(pages) == [
         "answer",
         "answer",
         "steps",
         "steps",
         "assumptions",
-    ]
+    ]  # charts: 2nd
     answer = _all_text(pages[0])
-    for word in (
-        "Code",
-        "Risk left, end",
-        "Аккуратная стирка",
-        "Ours",
-        "Theirs",
-    ):
+    for word in ("Code", "Risk left, end", "Аккуратная стирка", "Mine", "Another's"):
         assert word in answer
     steps = [t.text for t in pages[2].texts]
     assert "1. Проверить карманы (2.00)" in steps
@@ -183,9 +180,7 @@ def test_steps_pages_follow_chosen_ways(app, big):
 
 
 def test_chosen_pages_only(app, laundry):
-    assert _kinds(report.pages(laundry, chosen=["assumptions"])) == [
-        "assumptions"
-    ]
+    assert _kinds(report.pages(laundry, chosen=["assumptions"])) == ["assumptions"]
     assert _kinds(report.pages(laundry, chosen=["steps", "answer"])) == [
         "answer",
         "answer",
@@ -210,15 +205,12 @@ def test_wrap_splits_long_text(app):
 
 
 def test_long_names_wrap_in_answer(app, big, monkeypatch):
-    # The table only squeezes columns that do not fit; with Arial metrics
-    # (Windows) the big example just fits 770 pt, so a narrower page makes the
-    # wrap independent of the font.
+    # The table only squeezes columns that do not fit; with Arial metrics (Windows) the big
+    # example just fits 770 pt, so a narrower page makes the wrap independent of the font.
     monkeypatch.setattr(report, "CONTENT_WIDTH", report.CONTENT_WIDTH * 0.85)
     answer = report.pages(big)[0]
     texts = [t.text for t in answer.texts]
-    names = [f"Labour · {x}" for x in EXECUTORS] + [
-        v.title for v in big.model.variants
-    ]
+    names = [f"Labour · {x}" for x in EXECUTORS] + [v.title for v in big.model.variants]
     assert any(name not in texts for name in names)
     words = _all_text(answer).split()
     for name in names:
@@ -233,8 +225,7 @@ def test_no_line_past_margin(app, laundry, big, which):
             assert t.x >= report.MARGIN - 0.01
             assert t.x + t.width <= report.PAGE_WIDTH - report.MARGIN + 0.01
             assert (
-                report.text_width(t.text, report.font(t.size, t.bold))
-                <= t.width + 0.01
+                report.text_width(t.text, report.font(t.size, t.bold)) <= t.width + 0.01
             )
             assert t.y >= report.MARGIN - 0.01
             assert t.y + t.height <= report.PAGE_HEIGHT - report.MARGIN + 0.01
@@ -264,12 +255,32 @@ def test_step_heading_above_its_actions(app, laundry):
     assert not first.grey
     second = next(t for t in page.texts if t.text.startswith("5. "))
     assert head.y < first.y < second.y
-    assert texts[
-        "Достать порошок"
-    ].grey  # a step with 0 calls: a grey line alone
+    assert texts["Достать порошок"].grey  # a step with 0 calls: a grey line alone
     assert "1. Проверить карманы (2.00)" in texts
 
 
 def test_no_headings_without_steps(app, big):
     for page in report.pages(big, chosen=["steps"]):
         assert not [t for t in page.texts if t.grey]
+
+
+def test_pdf_is_drawn_with_the_light_colours_in_the_dark_theme(
+    app, laundry, tmp_path, monkeypatch
+):
+    seen = []
+    real = report.font
+
+    def spy(size, bold=False):
+        seen.append((style.is_dark(), style.TEXT))
+        return real(size, bold)
+
+    monkeypatch.setattr(report, "font", spy)
+    style.use(True)
+    try:
+        report.write(laundry, tmp_path / "r.pdf")
+        assert style.is_dark()  # the window keeps its theme
+    finally:
+        style.use(False)
+    assert seen
+    assert (True, style.DARK["TEXT"]) not in seen[-5:]
+    assert seen[-1] == (False, style.LIGHT["TEXT"])

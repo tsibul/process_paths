@@ -1,8 +1,7 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the lenient project read (``strict=False``) and the transition
-number of run errors."""
+"""Tests of the lenient project read (``strict=False``) and the transition number of run errors."""
 
 import pytest
 
@@ -69,9 +68,7 @@ def test_lenient_missing_number_stays_missing():
     "mutate,fragment",
     [
         (
-            lambda d: d["normalization"]["kind_costs"].update(
-                {"Развесить": -1}
-            ),
+            lambda d: d["normalization"]["kind_costs"].update({"Развесить": -1}),
             "cost below zero",
         ),
         (
@@ -98,8 +95,9 @@ def test_lenient_other_normalization_remarks_refuse(mutate, fragment):
 
 def test_lenient_variant_broken_in_middle_gives_project():
     d = base()
-    # no hanging: call 5 (drying) finds the linen washed
-    del variant(d, "А")["calls"][4]
+    del variant(d, "А")["calls"][
+        4
+    ]  # no hanging: call 5 (drying) finds the linen washed
     project, remarks = lenient(d)
     assert remarks == [] and project is not None
     assert set(project.errors) == {"А"}
@@ -188,10 +186,5 @@ def test_transition_error_carries_number():
     with pytest.raises(TransitionError) as info:
         run_variant(project.model, v)
     assert info.value.number == 5
-    assert str(info.value).startswith(
-        "variant А, call 5 (Дождаться высыхания): "
-    )
-    assert (
-        info.value.reason
-        == "Бельё/состояние is 'постирано', expected 'развешано'"
-    )
+    assert str(info.value).startswith("variant А, call 5 (Дождаться высыхания): ")
+    assert info.value.reason == "Бельё/состояние is 'постирано', expected 'развешано'"

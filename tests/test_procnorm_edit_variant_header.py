@@ -1,9 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of adding a variant and changing its header: a variant made by edits
-equals the same variant read from a file without steps, the refusals are the
-refusals of the read."""
+"""Tests of adding a variant and changing its header: a variant made by edits equals the same
+variant read from a file without steps, the refusals are the refusals of the read."""
 
 import copy
 import json
@@ -12,15 +11,6 @@ from pathlib import Path
 
 from measure_twice import edit
 from measure_twice.project import read_project
-from tests.project_data import (
-    axis,
-    counted,
-    entity,
-    pack,
-    send,
-    shipping,
-    shipping_variant,
-)
 
 LAUNDRY = json.loads(
     (Path(__file__).parent / "data" / "laundry.json").read_text("utf-8"),
@@ -28,20 +18,41 @@ LAUNDRY = json.loads(
 )
 
 # Made-up project: two entities, a variant parameter, two executors.
-BASE = shipping(
-    [
-        entity("Order", axis("status", "new", "packed", "sent")),
-        entity("Box", axis("lid", "open", "closed")),
-    ],
-    [pack(), send()],
-    [
-        shipping_variant(
-            "V1", "First", "Pack", "Send", params={"carrier": "Robot"}
-        )
-    ],
-    variant_params=["carrier"],
-    normalization=counted({"Pack": 3, "Send": 2}),
-)
+BASE = json.loads("""
+{
+  "format": 1,
+  "name": "Shipping",
+  "existence_axis": {"name": "presence", "absent": "none"},
+  "entities": [
+    {"name": "Order", "axes": [
+      {"name": "status", "values": ["new", "packed", "sent"]}
+    ]},
+    {"name": "Box", "axes": [
+      {"name": "lid", "values": ["open", "closed"]}
+    ]}
+  ],
+  "kinds": [
+    {"name": "Pack", "entity": "Order", "axis": "status", "from": "new", "to": "packed"},
+    {"name": "Send", "entity": "Order", "axis": "status", "from": "packed", "to": "sent"}
+  ],
+  "executors": ["Clerk", "Robot"],
+  "instruments": ["Hands"],
+  "scopes": ["Each", "Batch"],
+  "batch_scope": "Batch",
+  "variant_params": ["carrier"],
+  "variants": [
+    {"code": "V1", "title": "First", "side": "own", "task": "Ship",
+     "params": {"carrier": "Robot"},
+     "calls": [["Pack", "Clerk", "Hands", "Each"], ["Send", "Clerk", "Hands", "Each"]]}
+  ],
+  "normalization": {
+    "kind_costs": {"Pack": 3, "Send": 2},
+    "executor_coefficients": {"Clerk": 1, "Robot": 0},
+    "scope_coefficients": {"Each": 1, "Batch": 1},
+    "axis_skip_prices": {}
+  }
+}
+""")
 
 
 def _refused(result):
@@ -114,13 +125,7 @@ def test_add_variant_keeps_given_params_and_header_fields():
 
 def test_add_variant_drops_empty_optional_fields():
     new, remarks = edit.add_variant(
-        BASE,
-        "V2",
-        "Second",
-        task="  ",
-        entities=[],
-        initial={},
-        out_of_comparison="",
+        BASE, "V2", "Second", task="  ", entities=[], initial={}, out_of_comparison=""
     )
     assert remarks == []
     v = _find(new, "V2")
@@ -136,12 +141,8 @@ def test_add_variant_refuses_duplicate_and_empty_code_and_title():
 
 def test_add_variant_refuses_unknown_things():
     assert _refused(edit.add_variant(BASE, "V2", "S", side="mine"))
-    assert _refused(
-        edit.add_variant(BASE, "V2", "S", params={"carrier": "Ghost"})
-    )
-    assert _refused(
-        edit.add_variant(BASE, "V2", "S", params={"speed": "Clerk"})
-    )
+    assert _refused(edit.add_variant(BASE, "V2", "S", params={"carrier": "Ghost"}))
+    assert _refused(edit.add_variant(BASE, "V2", "S", params={"speed": "Clerk"}))
     assert _refused(edit.add_variant(BASE, "V2", "S", entities=["Ghost"]))
     assert _refused(
         edit.add_variant(BASE, "V2", "S", initial={"Ghost": {"lid": "open"}})
@@ -149,9 +150,7 @@ def test_add_variant_refuses_unknown_things():
     assert _refused(
         edit.add_variant(BASE, "V2", "S", initial={"Box": {"ghost": "open"}})
     )
-    assert _refused(
-        edit.add_variant(BASE, "V2", "S", initial={"Box": {"lid": "ajar"}})
-    )
+    assert _refused(edit.add_variant(BASE, "V2", "S", initial={"Box": {"lid": "ajar"}}))
 
 
 def test_set_variant_changes_header_and_keeps_the_rest():
@@ -199,24 +198,16 @@ def test_set_variant_empty_task_and_reason_remove_the_key():
     v = _find(new, "V1")
     for key in ("task", "out_of_comparison", "entities", "initial"):
         assert key not in v
-    new, remarks = edit.set_variant(
-        data, "V1", task=None, out_of_comparison=None
-    )
+    new, remarks = edit.set_variant(data, "V1", task=None, out_of_comparison=None)
     assert remarks == []
     assert "task" not in _find(new, "V1")
     assert "out_of_comparison" not in _find(new, "V1")
 
 
 def test_set_variant_refuses():
-    assert "no such variant" in _refused(
-        edit.set_variant(BASE, "X", side="own")
-    )
+    assert "no such variant" in _refused(edit.set_variant(BASE, "X", side="own"))
     assert _refused(edit.set_variant(BASE, "V1", side="mine"))
     assert _refused(edit.set_variant(BASE, "V1", params={"carrier": "Ghost"}))
     assert _refused(edit.set_variant(BASE, "V1", entities=["Ghost"]))
-    assert _refused(
-        edit.set_variant(BASE, "V1", initial={"Box": {"lid": "ajar"}})
-    )
-    assert _refused(
-        edit.set_variant(BASE, "V1", initial={"Ghost": {"lid": "open"}})
-    )
+    assert _refused(edit.set_variant(BASE, "V1", initial={"Box": {"lid": "ajar"}}))
+    assert _refused(edit.set_variant(BASE, "V1", initial={"Ghost": {"lid": "open"}}))

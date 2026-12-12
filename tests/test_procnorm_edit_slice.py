@@ -1,45 +1,52 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of adding and changing named slices: a slice made by an edit equals
-the same slice read from a file, the refusals are the refusals of the read."""
+"""Tests of adding and changing named slices: a slice made by an edit equals the same slice read
+from a file, the refusals are the refusals of the read."""
 
 import copy
+import json
 
 from measure_twice import edit
 from measure_twice.project import read_project
-from tests.project_data import (
-    axis,
-    counted,
-    entity,
-    pack,
-    send,
-    shipping,
-    shipping_variant,
-)
 
-# Made-up project: an order with a status and a flag, a variant parameter with
-# two executors.
-BASE = shipping(
-    [
-        entity(
-            "Order",
-            axis("status", "new", "packed", "sent"),
-            axis("weighed", "no", "yes"),
-        )
-    ],
-    [pack(), send()],
-    [
-        shipping_variant(
-            "V1", "First", "Pack", "Send", params={"carrier": "Clerk"}
-        )
-    ],
-    variant_params=["carrier"],
-    named_slices={
-        "packed": {"any": [{"states": [["Order", "status", "packed"]]}]}
-    },
-    normalization=counted({"Pack": 3, "Send": 2}),
-)
+# Made-up project: an order with a status and a flag, a variant parameter with two executors.
+BASE = json.loads("""
+{
+  "format": 1,
+  "name": "Shipping",
+  "existence_axis": {"name": "presence", "absent": "none"},
+  "entities": [
+    {"name": "Order", "axes": [
+      {"name": "status", "values": ["new", "packed", "sent"]},
+      {"name": "weighed", "values": ["no", "yes"]}
+    ]}
+  ],
+  "kinds": [
+    {"name": "Pack", "entity": "Order", "axis": "status", "from": "new", "to": "packed"},
+    {"name": "Send", "entity": "Order", "axis": "status", "from": "packed", "to": "sent"}
+  ],
+  "executors": ["Clerk", "Robot"],
+  "instruments": ["Hands"],
+  "scopes": ["Each", "Batch"],
+  "batch_scope": "Batch",
+  "variant_params": ["carrier"],
+  "named_slices": {
+    "packed": {"any": [{"states": [["Order", "status", "packed"]]}]}
+  },
+  "variants": [
+    {"code": "V1", "title": "First", "side": "own", "task": "Ship",
+     "params": {"carrier": "Clerk"},
+     "calls": [["Pack", "Clerk", "Hands", "Each"], ["Send", "Clerk", "Hands", "Each"]]}
+  ],
+  "normalization": {
+    "kind_costs": {"Pack": 3, "Send": 2},
+    "executor_coefficients": {"Clerk": 1, "Robot": 0},
+    "scope_coefficients": {"Each": 1, "Batch": 1},
+    "axis_skip_prices": {}
+  }
+}
+""")
 
 TWO_GROUPS = [
     [("Order", "status", "sent"), ("Order", "weighed", "yes")],
@@ -76,9 +83,7 @@ def test_add_slice_equals_slice_from_file():
 def test_add_slice_to_project_without_slices():
     data = copy.deepcopy(BASE)
     del data["named_slices"]
-    new, remarks = edit.add_slice(
-        data, "sent", [[("Order", "status", "sent")]]
-    )
+    new, remarks = edit.add_slice(data, "sent", [[("Order", "status", "sent")]])
     assert remarks == []
     assert new["named_slices"] == {
         "sent": {"any": [{"states": [["Order", "status", "sent"]]}]}
@@ -86,10 +91,7 @@ def test_add_slice_to_project_without_slices():
 
 
 def test_add_slice_accepts_group_as_dictionary_and_lists():
-    group = {
-        "states": [["Order", "status", "sent"]],
-        "params": [["carrier", "Robot"]],
-    }
+    group = {"states": [["Order", "status", "sent"]], "params": [["carrier", "Robot"]]}
     new, remarks = edit.add_slice(BASE, "both", [group])
     assert remarks == []
     assert new["named_slices"]["both"] == {"any": [group]}
@@ -105,9 +107,7 @@ def test_set_slice_replaces_groups_and_keeps_place():
     data = copy.deepcopy(BASE)
     data["named_slices"]["shipped"] = TWO_GROUPS_IN_FILE
     before = copy.deepcopy(data)
-    new, remarks = edit.set_slice(
-        data, "packed", [[("Order", "weighed", "yes")]]
-    )
+    new, remarks = edit.set_slice(data, "packed", [[("Order", "weighed", "yes")]])
     assert remarks == []
     assert data == before
     assert list(new["named_slices"]) == ["packed", "shipped"]
@@ -145,9 +145,7 @@ def test_refuse_no_groups():
 
 
 def test_refuse_bad_rows():
-    assert _refused(
-        edit.add_slice(BASE, "x", [[("Order", "status", "sent", "extra")]])
-    )
+    assert _refused(edit.add_slice(BASE, "x", [[("Order", "status", "sent", "extra")]]))
     assert _refused(edit.add_slice(BASE, "x", [[("Order", "status", 5)]]))
     assert _refused(edit.add_slice(BASE, "x", ["Order"]))
 
@@ -159,12 +157,8 @@ def test_refuse_unknown_names():
     assert "unknown" in _refused(
         edit.add_slice(BASE, "x", [[("Order", "status", "lost")]])
     )
-    assert "unknown" in _refused(
-        edit.add_slice(BASE, "x", [[("size", "Robot")]])
-    )
-    assert "unknown" in _refused(
-        edit.add_slice(BASE, "x", [[("carrier", "Nobody")]])
-    )
+    assert "unknown" in _refused(edit.add_slice(BASE, "x", [[("size", "Robot")]]))
+    assert "unknown" in _refused(edit.add_slice(BASE, "x", [[("carrier", "Nobody")]]))
 
 
 def test_set_slice_refusals():

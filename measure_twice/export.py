@@ -3,19 +3,18 @@
 
 """Export of the comparison to Markdown and CSV.
 
-The texts are English; ``tr`` (the window gives its translation,
-``measure_twice.i18n.shown``) turns each heading and cell into the language
-shown, a number with the decimal separator of that language (a
-:class:`~measure_twice.message.Number`). The numbers of the CSV keep the point.
+The texts are English; ``tr`` (the window gives its translation, ``measure_twice.i18n.shown``)
+turns each heading and cell into the language shown, a number with the decimal separator of
+that language (a :class:`~measure_twice.message.Number`). The numbers of the CSV keep the point.
 """
 
 from __future__ import annotations
 
 import csv
 import io
+from collections.abc import Callable
 from decimal import Decimal
 from pathlib import Path
-from typing import Callable
 
 from measure_twice.calc import (
     Comparison,
@@ -43,8 +42,7 @@ Tr = Callable[[str], str]
 
 
 def number(d: Decimal | None, form=money) -> str:
-    """A number as shown and exported: ``form(d)``, or ``not set`` for
-    ``None``.
+    """A number as shown and exported: ``form(d)``, or ``not set`` for ``None``.
 
     :param d: the number, ``None`` when not set.
     :param form: :func:`money` or :func:`fmt`.
@@ -55,8 +53,8 @@ def number(d: Decimal | None, form=money) -> str:
 
 
 def waiting_headers(cmp: Comparison) -> list[str]:
-    """The waiting columns after the labour total: ``Waiting``, and ``Labour +
-    waiting`` when ``labour_per_waiting_hour`` is above 0.
+    """The waiting columns after the labour total: ``Waiting``, and ``Labour + waiting`` when
+    ``labour_per_waiting_hour`` is above 0.
 
     :param cmp: the table.
     :return: the column names.
@@ -66,22 +64,18 @@ def waiting_headers(cmp: Comparison) -> list[str]:
 
 
 def numbers(cmp: Comparison, r: Row) -> list[str]:
-    """Labour, total, waiting and skipped checks of a comparison row, as shown
-    and exported.
+    """Labour, total, waiting and skipped checks of a comparison row, as shown and exported.
 
     A variant with a run error has no numbers: every cell is ``—``.
 
     :param cmp: the table.
     :param r: one of its rows.
-    :return: one text per labour column, the total, the waiting columns, then
-        one per slice.
+    :return: one text per labour column, the total, the waiting columns, then one per slice.
     :rtype: list[str]
     """
     extra = waiting_headers(cmp)
     if r.error is not None:
-        return [DASH] * (
-            len(cmp.executors) + 1 + len(extra) + len(cmp.slice_names)
-        )
+        return [DASH] * (len(cmp.executors) + 1 + len(extra) + len(cmp.slice_names))
     out = [number(r.labour[x]) for x in cmp.executors] + [number(r.total)]
     out.append(waiting_text(r.waiting))
     if LABOUR_WAITING in extra:
@@ -115,15 +109,13 @@ def _table(rows: list[list[str]], tr: Tr = str) -> list[str]:
         "| " + " | ".join(_cell(tr(c)) for c in rows[0]) + " |",
         "|" + "|".join(" --- " for _ in rows[0]) + "|",
     ]
-    lines += [
-        "| " + " | ".join(_cell(tr(c)) for c in r) + " |" for r in rows[1:]
-    ]
+    lines += ["| " + " | ".join(_cell(tr(c)) for c in r) + " |" for r in rows[1:]]
     return lines
 
 
 SIDES = {
-    "own": QT_TRANSLATE_NOOP("Export", "Ours"),
-    "other": QT_TRANSLATE_NOOP("Export", "Theirs"),
+    "own": QT_TRANSLATE_NOOP("Export", "Mine"),
+    "other": QT_TRANSLATE_NOOP("Export", "Another's"),
 }
 NO_PAIR = QT_TRANSLATE_NOOP("Export", "No comparable variant")
 NO_PAIR_NOTE = QT_TRANSLATE_NOOP(
@@ -146,25 +138,20 @@ def _header(cmp: Comparison) -> list[str]:
         QT_TRANSLATE_NOOP("Export", "Side"),
         QT_TRANSLATE_NOOP("Export", "Steps"),
     ]
+    if not cmp.both_sides:
+        del head[2]
     return (
         head
         + [labour.format(executor=x) for x in cmp.executors]
         + [QT_TRANSLATE_NOOP("Export", "Labour · total")]
         + waiting_headers(cmp)
-        + [
-            risk.format(slice=end if n == FINAL else n)
-            for n in cmp.slice_names
-        ]
+        + [risk.format(slice=end if n == FINAL else n) for n in cmp.slice_names]
     )
 
 
 def _row(cmp: Comparison, r: Row) -> list[str]:
-    return [
-        r.code,
-        r.title,
-        SIDES.get(r.side, r.side),
-        str(r.steps),
-    ] + numbers(cmp, r)
+    side = [SIDES.get(r.side, r.side)] if cmp.both_sides else []
+    return [r.code, r.title] + side + [str(r.steps)] + numbers(cmp, r)
 
 
 def _group_name(g: Group) -> str:
@@ -176,24 +163,19 @@ def _group_name(g: Group) -> str:
 def _grid(cmp: Comparison) -> list[list[str]]:
     out = [[GROUP] + _header(cmp) + [REASON]]
     for g in groups(cmp):
-        out += [
-            [_group_name(g)] + _row(cmp, r) + [r.reason or ""] for r in g.rows
-        ]
+        out += [[_group_name(g)] + _row(cmp, r) + [r.reason or ""] for r in g.rows]
     return out
 
 
 def shown_table(
     cmp: Comparison, shown: list[tuple[Group, list[Row]]], tr: Tr = str
 ) -> list[list[str]]:
-    """The comparison table as the window shows it: a header line and a line
-    per shown row.
+    """The comparison table as the window shows it: a header line and a line per shown row.
 
     :param cmp: the table.
-    :param shown: groups with the rows of each that the window shows, in its
-        order.
+    :param shown: groups with the rows of each that the window shows, in its order.
     :param tr: turns a text into the language shown.
-    :return: lines of cells; the first cell is the group name, then the columns
-        of the window.
+    :return: lines of cells; the first cell is the group name, then the columns of the window.
     :rtype: list[list[str]]
     """
     out = [[GROUP] + _header(cmp)]
@@ -204,10 +186,7 @@ def shown_table(
 
 def _change(c: tuple[str, str, str | None, str | None]) -> str:
     e, a, before, after = c
-    return (
-        f"{e}/{a}: {before if before is not None else DASH} {ARROW} "
-        f"{after if after is not None else DASH}"
-    )
+    return f"{e}/{a}: {before if before is not None else DASH} {ARROW} {after if after is not None else DASH}"
 
 
 def markdown(project: Project, tr: Tr = str) -> str:
@@ -225,16 +204,12 @@ def markdown(project: Project, tr: Tr = str) -> str:
     for g in groups(cmp):
         out += [f"## {tr(_group_name(g))}", ""]
         if g.kind == "task":
-            out += [
-                tr(translate("Export", "%n variants", "", len(g.rows))),
-                "",
-            ]
+            out += [tr(translate("Export", "%n variants", "", len(g.rows))), ""]
         elif g.kind == "no-pair":
             out += [tr(NO_PAIR_NOTE), ""]
         head = _header(cmp) + ([REASON] if g.kind == "out" else [])
         body = [
-            _row(cmp, r) + ([r.reason or ""] if g.kind == "out" else [])
-            for r in g.rows
+            _row(cmp, r) + ([r.reason or ""] if g.kind == "out" else []) for r in g.rows
         ]
         out += _table([head] + body, tr) + [""]
     if cmp.uncounted_errors:
@@ -268,8 +243,7 @@ def markdown(project: Project, tr: Tr = str) -> str:
 
 
 def csv_text(project: Project, tr: Tr = str) -> str:
-    """CSV export of the comparison table; the numbers keep the point in any
-    language.
+    """CSV export of the comparison table; the numbers keep the point in any language.
 
     :param project: a checked project.
     :param tr: turns a text into the language shown.
@@ -277,9 +251,7 @@ def csv_text(project: Project, tr: Tr = str) -> str:
     :rtype: str
     """
     buf = io.StringIO()
-    rows = [
-        [tr(with_point(c)) for c in line] for line in _grid(compare(project))
-    ]
+    rows = [[tr(with_point(c)) for c in line] for line in _grid(compare(project))]
     csv.writer(buf, lineterminator="\n").writerows(rows)
     return buf.getvalue()
 
@@ -299,7 +271,5 @@ def write(project: Project, path: Path, tr: Tr = str) -> None:
     elif suffix == ".csv":
         text = csv_text(project, tr)
     else:
-        raise ValueError(
-            f"unknown export format: {path.suffix!r}, use .md or .csv"
-        )
+        raise ValueError(f"unknown export format: {path.suffix!r}, use .md or .csv")
     path.write_text(text, encoding="utf-8", newline="")

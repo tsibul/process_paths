@@ -1,8 +1,7 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of waiting on the screen: the norm field, the kind form, the table and
-the charts."""
+"""Tests of waiting on the screen: the norm field, the kind form, the table and the charts."""
 
 import os
 
@@ -15,18 +14,35 @@ from PySide6.QtCore import Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 
+from measure_twice.store import Store
 from measure_twice.ui import pages
+from measure_twice.ui.app import MainWindow
 from measure_twice.ui.pages import KindForm
 from tests.test_procnorm_waiting import data, project_of, with_weight
-from tests.ui_helpers import open_window, settle
 
 WAITING_NOTE = "Waiting kinds have no labour cost and are not checks"
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def store(tmp_path):
+    s = Store(tmp_path / "t.db")
+    yield s
+    s.close()
 
 
 def _window(store, tmp_path, d):
     f = tmp_path / "paint.json"
     f.write_text(json.dumps(d, default=str), encoding="utf-8")
-    w = open_window(store, f)
+    w = MainWindow(store)
+    assert w.load_path(f)
+    w.resize(1200, 900)
+    w.show()
+    QApplication.processEvents()
     return w
 
 
@@ -46,8 +62,7 @@ def weighted(app, store, tmp_path):
 
 @pytest.fixture
 def forms(app):
-    """Make kind forms without a window and delete them before the next
-    test."""
+    """Make kind forms without a window and delete them before the next test."""
     made = []
 
     def make(*args):
@@ -61,18 +76,19 @@ def forms(app):
     QApplication.processEvents()
 
 
+def _settle():
+    for _ in range(3):
+        QApplication.processEvents()
+
+
 # ---------- norm page ----------
 
 
 def test_norm_field_texts(win):
     assert (
-        pages.WAITING_WEIGHT_LABEL
-        == "Labour per hour of waiting (in your cost unit)"
+        pages.WAITING_WEIGHT_LABEL == "Labour per hour of waiting (in your cost unit)"
     )
-    assert (
-        pages.WAITING_WEIGHT_HINT
-        == "0 = waiting is shown but not added to labour"
-    )
+    assert pages.WAITING_WEIGHT_HINT == "0 = waiting is shown but not added to labour"
     text = win.norm.all_text()
     assert pages.WAITING_WEIGHT_LABEL in text
     assert pages.WAITING_WEIGHT_HINT in text
@@ -92,7 +108,7 @@ def test_norm_field_edit_saves_and_adds_column(win, store):
     field.selectAll()
     QTest.keyClicks(field, "3")
     QTest.keyClick(field, Qt.Key.Key_Return)
-    settle()
+    _settle()
     assert store.get(win.current_id).norm.labour_per_waiting_hour == 3
     assert "Labour + waiting" in win.comparison.headers()
 
@@ -103,7 +119,7 @@ def test_norm_field_refusal(win, store):
     field.selectAll()
     QTest.keyClicks(field, "-4")
     QTest.keyClick(field, Qt.Key.Key_Return)
-    settle()
+    _settle()
     assert store.get(win.current_id).norm.labour_per_waiting_hour == 0
     assert win.norm.refusal("labour_per_waiting_hour").isVisibleTo(win.norm)
 
@@ -160,18 +176,16 @@ def test_kind_form_fills_waiting_kind(forms):
 def test_kind_form_edit_keeps_waiting(win, store):
     page = win.dictionary
     win.tabs.setCurrentWidget(page)
-    settle()
+    _settle()
     page.edit_button("kind", "Settle").click()
-    settle()
+    _settle()
     form = page.kind_form()
     assert form.waiting.text() == "3"
     form.waiting.setText("4")
     form.submit_button.click()
-    settle()
+    _settle()
     k = next(
-        x
-        for x in store.get(win.current_id).data["kinds"]
-        if x["name"] == "Settle"
+        x for x in store.get(win.current_id).data["kinds"] if x["name"] == "Settle"
     )
     assert k["waiting"] == 4
     assert k["waiting_unit"] == "hours"

@@ -1,5 +1,4 @@
-"""Tests of the window and the export for numbers not set and variants with a
-run error."""
+"""Tests of the window and the export for numbers not set and variants with a run error."""
 
 import os
 
@@ -13,10 +12,12 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from PySide6.QtWidgets import QApplication
 
 from measure_twice import export
 from measure_twice.calc import compare
 from measure_twice.project import read_project
+from measure_twice.store import Store
 from measure_twice.ui import style
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.labour_scale import LabourScale
@@ -27,16 +28,12 @@ TASK = "Постирать бельё"
 NOT_SET = "not set"
 DASH = "—"
 REASON_A = "Not set: cost of Разобрать по цветам"
-REASON_E = (
-    "Error at transition 4: Бельё/состояние is 'постирано', expected "
-    "'развешано'"
-)
+REASON_E = "Error at transition 4: Бельё/состояние is 'постирано', expected 'развешано'"
 
 
 def _data() -> dict:
-    """Invented data: laundry.json without the cost of sorting (only А uses it)
-    and a copy of В, code Е, without hanging out: its call 4 (drying) finds the
-    linen washed, not hung."""
+    """Invented data: laundry.json without the cost of sorting (only А uses it) and a copy of В,
+    code Е, without hanging out: its call 4 (drying) finds the linen washed, not hung."""
     d = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     v = copy.deepcopy(next(x for x in d["variants"] if x["code"] == "В"))
     v["code"], v["title"] = "Е", "Без развешивания"
@@ -48,8 +45,7 @@ def _data() -> dict:
 
 
 def _no_price() -> dict:
-    """laundry.json without the skip price of Бельё/цвета: every variant lacks
-    it."""
+    """laundry.json without the skip price of Бельё/цвета: every variant lacks it."""
     d = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     del d["normalization"]["axis_skip_prices"]["Бельё"]["цвета"]
     return d
@@ -61,9 +57,20 @@ def lenient(d):
     return p
 
 
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def store(tmp_path):
+    s = Store(tmp_path / "t.db")
+    yield s
+    s.close()
+
+
 def _window(store, data):
-    """A window on a project stored as laundry.json, then saved over by an edit
-    with ``data``."""
+    """A window on a project stored as laundry.json, then saved over by an edit with ``data``."""
     w = MainWindow(store)
     assert w.load_path(LAUNDRY)
     store.save(w.current_id, data)
@@ -108,9 +115,7 @@ def test_missing_cells_not_set(win):
     assert c.cell("А", "Labour · total") == NOT_SET
     assert c.cell("А", "Risk left, end") == "0.00"  # prices are all set
     assert c.cell("А", "Title").endswith(f"\nReason: {REASON_A}")
-    assert not c.is_bold("А", "Labour · total") and not c.is_bold(
-        "Е", "Labour · total"
-    )
+    assert not c.is_bold("А", "Labour · total") and not c.is_bold("Е", "Labour · total")
 
 
 def test_error_cells_dash(win):
@@ -181,9 +186,10 @@ def test_steps_of_error_variant_show_all_transitions(win):
 def test_compare_steps_without_such_variants(win):
     c = win.comparison
     [pair] = c.chart_pairs()
-    assert [
-        s.name().split(" · ")[0] for s in pair.charts.labour.chart().series()
-    ] == ["Б", "В"]
+    assert [s.name().split(" · ")[0] for s in pair.charts.labour.chart().series()] == [
+        "Б",
+        "В",
+    ]
     c.open_steps(c._groups[0])
     v = c.steps_view
     assert v.codes() == ["Б", "В"]
@@ -197,10 +203,7 @@ def test_no_line_and_no_bar(app):
     charts = LineCharts()
     charts.set_rows(p, rows)
     for view in (charts.labour, charts.checks):
-        assert [s.name().split(" · ")[0] for s in view.chart().series()] == [
-            "Б",
-            "В",
-        ]
+        assert [s.name().split(" · ")[0] for s in view.chart().series()] == ["Б", "В"]
     scale = LabourScale(p, rows)
     assert [r.code for r in scale.rows()] == ["Б", "В"]
 
@@ -210,10 +213,7 @@ def test_no_line_without_a_price(app):
     cmp = compare(p)
     charts = LineCharts()
     charts.set_rows(p, cmp.excluded_rows)
-    assert (
-        charts.labour.chart().series() == []
-        and charts.checks.chart().series() == []
-    )
+    assert charts.labour.chart().series() == [] and charts.checks.chart().series() == []
     assert LabourScale(p, cmp.excluded_rows).rows() == []
 
 
@@ -239,8 +239,7 @@ def test_chain_of_error_variant_marks_transition(win):
     assert page.table.failed_rows() == [at]
     it = page.table.item(at, 2)
     assert (
-        it.foreground().color().name().upper() == style.ERR.upper()
-        and it.font().bold()
+        it.foreground().color().name().upper() == style.ERR.upper() and it.font().bold()
     )
     before = rows.index(next(r for r in calls if r[1] == "3"))
     assert page.table.item(before, 2).font().bold() is False
@@ -280,16 +279,13 @@ def test_csv_equals_table_without_a_price(price_win):
 
 def test_markdown_out_table_and_details(win):
     md = export.markdown(lenient(_data()))
-    out = md[
-        md.index("## Out of comparison") : md.index("## Uncounted errors")
-    ]
+    out = md[md.index("## Out of comparison") : md.index("## Uncounted errors")]
     assert (
-        f"| А | Аккуратная стирка | Ours | 7 | {NOT_SET} | {NOT_SET} "
-        f"| {DASH} | 0.00 | 0.00 | {REASON_A} |" in out
+        f"| А | Аккуратная стирка | Mine | 7 | {NOT_SET} | {NOT_SET} | {DASH} | 0.00 | 0.00 | {REASON_A} |"
+        in out
     )
     assert (
-        f"| Е | Без развешивания | Theirs | 5 | {DASH} | {DASH} | "
-        f"{DASH} | {DASH} | {DASH} | "
+        f"| Е | Без развешивания | Another's | 5 | {DASH} | {DASH} | {DASH} | {DASH} | {DASH} | "
         f"{REASON_E.replace('|', chr(92) + '|')} |"
     ) in out
     c = win.comparison
@@ -302,15 +298,11 @@ def test_markdown_out_table_and_details(win):
         ]
         for r, ln in enumerate(lines):
             cells = [x.strip() for x in ln.strip("|").split(" | ")]
-            assert cells[5:9] == [t.item(r, i).text() for i in (5, 6, 7, 8)], (
-                code,
-                r,
-            )
+            assert cells[5:9] == [t.item(r, i).text() for i in (5, 6, 7, 8)], (code, r)
 
 
 def test_not_checked_line_with_one_slice(app, store):
-    """Invented data: laundry.json without named slices keeps only the final
-    one."""
+    """Invented data: laundry.json without named slices keeps only the final one."""
     d = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     d["named_slices"] = {}
     w = _window(store, d)

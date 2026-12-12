@@ -3,13 +3,12 @@
 
 """Labour and skips of variants by a normalization file.
 
-The labour of a call is ``kind cost × scope coefficient × executor
-coefficient``; the labour of a variant is the sum over its calls. A skip is a
-check axis (an axis changed by a kind marked ``check``) that is still on its
-initial value (the first value of the axis) in a slice. A path counts the
-priced check axes of every entity that a path of its task touches (see
-:func:`task_axes`); an axis of an absent entity is no skip. Skips are counted
-in every named slice of the model (its condition) and in the final slice.
+The labour of a call is ``kind cost × scope coefficient × executor coefficient``; the labour of
+a variant is the sum over its calls. A skip is a check axis (an axis changed by a kind marked
+``check``) that is still on its initial value (the first value of the axis) in a slice. A path
+counts the priced check axes of every entity that a path of its task touches (see
+:func:`task_axes`); an axis of an absent entity is no skip. Skips are counted in every named
+slice of the model (its condition) and in the final slice.
 """
 
 from __future__ import annotations
@@ -35,11 +34,9 @@ class Normalization:
     :ivar executor_coefficients: coefficient of each executor.
     :ivar scope_coefficients: coefficient of each scope.
     :ivar axis_skip_prices: price of a skip of each check axis, by axis name.
-    :ivar batch_size: batch size the scope coefficients are given for, or
-        ``None``.
+    :ivar batch_size: batch size the scope coefficients are given for, or ``None``.
     :ivar uncounted: errors not counted in the skips, ``{group: [text, …]}``.
-    :ivar unreached_final: a named slice that is not reached is counted on the
-        final slice.
+    :ivar unreached_final: a named slice that is not reached is counted on the final slice.
     """
 
     kind_costs: dict[str, Decimal]
@@ -56,11 +53,9 @@ class SliceSkips:
     """Skips in one slice of a variant.
 
     :ivar name: slice name.
-    :ivar index: slice number (0 is the initial one), or ``None`` when not
-        reached.
+    :ivar index: slice number (0 is the initial one), or ``None`` when not reached.
     :ivar reached: whether the condition holds in some slice.
-    :ivar skips: ``(entity, axis, price)`` in dictionary order, or ``None``
-        when not counted.
+    :ivar skips: ``(entity, axis, price)`` in dictionary order, or ``None`` when not counted.
     :ivar total: sum of the prices, or ``None`` when not counted.
     """
 
@@ -103,12 +98,8 @@ def _numbers(data: dict, key: str) -> dict[str, Decimal]:
     """
     section = data.get(key)
     if not isinstance(section, dict):
-        raise ModelError(
-            f"normalization: section {key!r} missing or not an object"
-        )
-    return {
-        n: _number(v, f"normalization: {key}: {n}") for n, v in section.items()
-    }
+        raise ModelError(f"normalization: section {key!r} missing or not an object")
+    return {n: _number(v, f"normalization: {key}: {n}") for n, v in section.items()}
 
 
 def parse_normalization(data: dict) -> Normalization:
@@ -125,9 +116,7 @@ def parse_normalization(data: dict) -> Normalization:
     if not isinstance(uncounted, dict) or any(
         not isinstance(v, list) for v in uncounted.values()
     ):
-        raise ModelError(
-            "normalization: uncounted_errors must be {group: [text, …]}"
-        )
+        raise ModelError("normalization: uncounted_errors must be {group: [text, …]}")
     unreached = data.get("unreached_slice")
     if unreached not in (None, FINAL):
         raise ModelError(f"normalization: unreached_slice must be {FINAL!r}")
@@ -155,8 +144,7 @@ def load_normalization(path: Path) -> Normalization:
 
 
 def check_axes(model: Model) -> list[tuple[str, str]]:
-    """Return the check axes: axes changed by kinds marked ``check``, in
-    dictionary order.
+    """Return the check axes: axes changed by kinds marked ``check``, in dictionary order.
 
     :param model: the model.
     :return: ``[(entity, axis)]``.
@@ -177,14 +165,12 @@ def task_axes(
     tasks: Mapping[str, str | None],
     priced: Collection[tuple[str, str]],
 ) -> Slice:
-    """Initial values of the priced check axes the task of a variant adds to
-    its slices.
+    """Initial values of the priced check axes the task of a variant adds to its slices.
 
-    These are the check axes with a skip price on the entities that another
-    path of the same task touches and this variant does not; the variant leaves
-    them at their initial values. A variant without a task adds none. An entity
-    absent at the start never comes into existence on this variant, so it adds
-    none either.
+    These are the check axes with a skip price on the entities that another path of the same
+    task touches and this variant does not; the variant leaves them at their initial values. A
+    variant without a task adds none. An entity absent at the start never comes into existence
+    on this variant, so it adds none either.
 
     :param model: the model.
     :param variant: the variant.
@@ -211,15 +197,12 @@ def task_axes(
     }
 
 
-def skipped_axes(
-    model: Model, s: Slice, outside: Slice
-) -> list[tuple[str, str]]:
-    """Check axes of the slice, or of ``outside`` (see :func:`task_axes`), with
-    no value or on the first value.
+def skipped_axes(model: Model, s: Slice, outside: Slice) -> list[tuple[str, str]]:
+    """Check axes of the slice, or of ``outside`` (see :func:`task_axes`), with no value or on
+    the first value.
 
-    An axis of an entity absent in the slice is not a skip: the entity has left
-    existence or never came into it. An axis in neither the slice nor
-    ``outside`` is not counted.
+    An axis of an entity absent in the slice is not a skip: the entity has left existence or
+    never came into it. An axis in neither the slice nor ``outside`` is not counted.
 
     :param model: the model.
     :param s: the slice.
@@ -247,9 +230,7 @@ def validate(model: Model, norm: Normalization) -> None:
     """
     problems = []
     kinds = [k.name for k in model.kinds]
-    problems += [
-        f"kind without cost: {k}" for k in kinds if k not in norm.kind_costs
-    ]
+    problems += [f"kind without cost: {k}" for k in kinds if k not in norm.kind_costs]
     problems += [
         f"cost of unknown kind: {k}" for k in norm.kind_costs if k not in kinds
     ]
@@ -302,8 +283,7 @@ def validate(model: Model, norm: Normalization) -> None:
     ]
     if problems:
         raise ModelError(
-            "normalization does not match the model:\n  "
-            + "\n  ".join(problems)
+            "normalization does not match the model:\n  " + "\n  ".join(problems)
         )
 
 
@@ -331,8 +311,7 @@ def labour(
 def skips(
     model: Model, norm: Normalization, s: Slice, outside: Slice | None = None
 ) -> list[tuple[str, str, Decimal]]:
-    """Check axes still on their initial value in a slice, see
-    :func:`skipped_axes`.
+    """Check axes still on their initial value in a slice, see :func:`skipped_axes`.
 
     :param model: the model.
     :param norm: the normalization.
@@ -346,8 +325,7 @@ def skips(
 
 
 def _holds(variant: Variant, s: Slice, group: SliceGroup) -> bool:
-    """:return: whether all terms of the group hold in the slice of the
-        variant.
+    """:return: whether all terms of the group hold in the slice of the variant.
     :rtype: bool
     """
     return all(variant.params.get(p) == x for p, x in group.params) and all(
@@ -355,9 +333,7 @@ def _holds(variant: Variant, s: Slice, group: SliceGroup) -> bool:
     )
 
 
-def find_slice(
-    variant: Variant, slices: list[Slice], ns: NamedSlice
-) -> int | None:
+def find_slice(variant: Variant, slices: list[Slice], ns: NamedSlice) -> int | None:
     """Number of the first slice where the named slice condition holds.
 
     :param variant: the variant.
@@ -393,9 +369,7 @@ def _slice_skips(
     )
 
 
-def norm_variant(
-    model: Model, norm: Normalization, variant: Variant
-) -> VariantNorm:
+def norm_variant(model: Model, norm: Normalization, variant: Variant) -> VariantNorm:
     """Labour and skips of one variant.
 
     :param model: the model.
@@ -408,18 +382,14 @@ def norm_variant(
     by, total = labour(model, norm, variant)
     final = len(slices) - 1
     tasks = {v.code: v.task for v in model.variants}
-    priced = [
-        (e, a) for e, a in check_axes(model) if a in norm.axis_skip_prices
-    ]
+    priced = [(e, a) for e, a in check_axes(model) if a in norm.axis_skip_prices]
     outside = task_axes(model, variant, tasks, priced)
     out = []
     for ns in model.named_slices:
         i = find_slice(variant, slices, ns)
         idx = i if i is not None else (final if norm.unreached_final else None)
         out.append(
-            _slice_skips(
-                model, norm, ns.name, idx, i is not None, slices, outside
-            )
+            _slice_skips(model, norm, ns.name, idx, i is not None, slices, outside)
         )
     out.append(_slice_skips(model, norm, FINAL, final, True, slices, outside))
     return VariantNorm(variant, by, total, out)
@@ -438,8 +408,7 @@ def norm_all(model: Model, norm: Normalization) -> list[VariantNorm]:
 
 
 def _num(d: Decimal | None) -> int | str | None:
-    """:return: an integral number as ``int``, any other as its text, ``None``
-        unchanged.
+    """:return: an integral number as ``int``, any other as its text, ``None`` unchanged.
     :rtype: int | str | None
     """
     if d is None:
@@ -447,9 +416,7 @@ def _num(d: Decimal | None) -> int | str | None:
     return int(d) if d == d.to_integral_value() else str(d)
 
 
-def to_json(
-    model: Model, norm: Normalization, results: list[VariantNorm]
-) -> dict:
+def to_json(model: Model, norm: Normalization, results: list[VariantNorm]) -> dict:
     """JSON-ready result.
 
     :param model: the model.
@@ -500,9 +467,7 @@ def _slice_cell(s: SliceSkips) -> str:
     """
     if s.index is None:
         return "не наступает"
-    return (
-        str(s.index) if s.reached else f"не наступает (= конечный, {s.index})"
-    )
+    return str(s.index) if s.reached else f"не наступает (= конечный, {s.index})"
 
 
 def render_markdown(
@@ -510,8 +475,7 @@ def render_markdown(
 ) -> str:
     """Markdown output in Russian.
 
-    The labour columns are the executors with a non-zero coefficient; «вместе»
-    is all executors.
+    The labour columns are the executors with a non-zero coefficient; «вместе» is all executors.
 
     :param model: the model.
     :param norm: the normalization.
@@ -519,16 +483,9 @@ def render_markdown(
     :return: Markdown text.
     :rtype: str
     """
-    execs = [
-        x.name
-        for x in model.executors
-        if norm.executor_coefficients[x.name] != 0
-    ]
+    execs = [x.name for x in model.executors if norm.executor_coefficients[x.name] != 0]
     names = (
-        [
-            ("конечный" if s.name == FINAL else s.name)
-            for s in results[0].slices
-        ]
+        [("конечный" if s.name == FINAL else s.name) for s in results[0].slices]
         if results
         else []
     )
@@ -537,23 +494,19 @@ def render_markdown(
         if norm.batch_size is not None
         else ""
     )
-    md = [
+    L = [
         "# Труд и пропуски по нормировке",
         "",
         (
-            f"Труд — в нажатиях на пачку.{batch} Пропуск — ось проверки, "
-            f"оставшаяся на начальном значении; "
-            "сумма — сумма цен пропусков. Срез 0 — начальный. Варианты "
-            "вне сравнения посчитаны, "
+            f"Труд — в нажатиях на пачку.{batch} Пропуск — ось проверки, оставшаяся на начальном значении; "
+            "сумма — сумма цен пропусков. Срез 0 — начальный. Варианты вне сравнения посчитаны, "
             "но в сравнение не входят."
         ),
         "",
         "| Вариант | "
         + " | ".join(f"Труд: {x}" for x in execs)
         + " | Труд вместе | "
-        + " | ".join(
-            f"Срез «{n}» | Пропуски «{n}» | Сумма «{n}»" for n in names
-        )
+        + " | ".join(f"Срез «{n}» | Пропуски «{n}» | Сумма «{n}»" for n in names)
         + " | Сравнение |",
         "|" + "---|" * (2 + len(execs) + 3 * len(names) + 1),
     ]
@@ -571,14 +524,14 @@ def render_markdown(
             )
             cells += [_slice_cell(s), listed, _fmt(s.total)]
         cells.append("вне сравнения" if r.variant.out_of_comparison else "да")
-        md.append("| " + " | ".join(cells) + " |")
+        L.append("| " + " | ".join(cells) + " |")
     ooc = [r.variant for r in results if r.variant.out_of_comparison]
     if ooc:
-        md += ["", "Вне сравнения:", ""] + [
+        L += ["", "Вне сравнения:", ""] + [
             f"- **{v.code}**: {v.out_of_comparison}" for v in ooc
         ]
     if norm.uncounted:
-        md += ["", "Ошибки без счёта (в сумму пропусков не входят):", ""]
+        L += ["", "Ошибки без счёта (в сумму пропусков не входят):", ""]
         for group, items in norm.uncounted.items():
-            md.append(f"- {group}: " + "; ".join(items))
-    return "\n".join(md) + "\n"
+            L.append(f"- {group}: " + "; ".join(items))
+    return "\n".join(L) + "\n"

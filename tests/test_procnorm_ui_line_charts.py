@@ -1,8 +1,7 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the two line charts of the comparison: labour and checks done by
-step."""
+"""Tests of the two line charts of the comparison: labour and checks done by step."""
 
 import os
 
@@ -15,6 +14,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QApplication
 
 from measure_twice.calc import compare, series, start_point
 from measure_twice.project import read_project
@@ -22,6 +22,11 @@ from measure_twice.ui import style
 from measure_twice.ui.line_charts import LineCharts
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
 
 
 def project_of(d):
@@ -62,15 +67,14 @@ def test_titles(charts):
     assert charts.checks.chart().title() == "Checks done by step"
     assert charts.labour.chart().axes(Qt.Vertical)[0].titleText() == "Labour"
     assert (
-        charts.checks.chart().axes(Qt.Vertical)[0].titleText()
-        == "Price of checks done"
+        charts.checks.chart().axes(Qt.Vertical)[0].titleText() == "Price of checks done"
     )
     assert charts.labour.chart().axes(Qt.Horizontal)[0].titleText() == "Step"
 
 
 def test_one_line_per_variant_named_by_code_and_side(charts, project):
     rs = rows(project)
-    side = {"own": "Ours", "other": "Theirs"}
+    side = {"own": "Mine", "other": "Another's"}
     charts.set_rows(project, rs)
     for view in (charts.labour, charts.checks):
         want = [f"{r.code} · {side[r.side]}" for r in rs]
@@ -81,8 +85,7 @@ def test_labour_points(charts, project):
     charts.set_rows(project, rows(project))
     for s in charts.labour.chart().series():
         want = [(0.0, 0.0)] + [
-            (float(p.number), float(p.labour))
-            for p in series(project, code(s))
+            (float(p.number), float(p.labour)) for p in series(project, code(s))
         ]
         assert points(s) == want
 
@@ -93,8 +96,7 @@ def test_checks_points(charts, project):
         start = start_point(project, code(s))
         want = [(0.0, float(start.done_total))]
         want += [
-            (float(p.number), float(p.done_total))
-            for p in series(project, code(s))
+            (float(p.number), float(p.done_total)) for p in series(project, code(s))
         ]
         assert points(s) == want
 
@@ -109,9 +111,7 @@ def test_last_x_is_path_length(charts, project):
 def test_given_rows_only_in_given_order(charts, project):
     rs = rows(project)[::-1][:2]
     charts.set_rows(project, rs)
-    assert [code(s) for s in charts.labour.chart().series()] == [
-        r.code for r in rs
-    ]
+    assert [code(s) for s in charts.labour.chart().series()] == [r.code for r in rs]
 
 
 def test_own_solid_other_dashed(charts, project):
@@ -151,9 +151,7 @@ def test_draws(charts, project):
 
 
 def colours(view):
-    return {
-        code(s): s.pen().color().name().upper() for s in view.chart().series()
-    }
+    return {code(s): s.pen().color().name().upper() for s in view.chart().series()}
 
 
 def test_colour_stable_after_filter_and_same_in_both_charts(charts, project):
@@ -171,10 +169,7 @@ def test_colour_by_index_in_project_variants(charts, project):
     codes = [v.code for v in project.model.variants]
     charts.set_rows(project, rows(project))
     for code, colour in colours(charts.labour).items():
-        assert (
-            colour
-            == style.SERIES[codes.index(code) % len(style.SERIES)].upper()
-        )
+        assert colour == style.SERIES[codes.index(code) % len(style.SERIES)].upper()
 
 
 def test_series_palette_has_no_ok_or_err_colour():

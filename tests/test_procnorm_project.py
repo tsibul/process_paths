@@ -17,8 +17,7 @@ TEXT = LAUNDRY.read_text(encoding="utf-8")
 
 
 def base() -> dict:
-    """The example without its ``steps``: most tests start from a variant
-    without them."""
+    """The example without its ``steps``: most tests start from a variant without them."""
     d = copy.deepcopy(json.loads(TEXT, parse_float=Decimal))
     for v in d["variants"]:
         v.pop("steps", None)
@@ -33,8 +32,7 @@ def remarks_of(d: dict):
 
 def has(remarks, fragment: str, where: str | None = None) -> bool:
     return any(
-        fragment in r.text and (where is None or where in r.where)
-        for r in remarks
+        fragment in r.text and (where is None or where in r.where) for r in remarks
     )
 
 
@@ -52,10 +50,7 @@ def test_laundry_loads():
     assert project.name == "Стирка белья"
     assert project.sides == {"А": "own", "Б": "other", "В": "other"}
     assert project.norm.batch_size == Decimal(10)
-    assert set(project.norm.skip_prices) == {
-        ("Бельё", "карманы"),
-        ("Бельё", "цвета"),
-    }
+    assert set(project.norm.skip_prices) == {("Бельё", "карманы"), ("Бельё", "цвета")}
 
 
 def test_base_is_valid():
@@ -94,11 +89,7 @@ STAGE1 = [
     (_set([], "description", 5), "text expected", "description"),
     (_set([], "existence_axis", ["a"]), "object expected", "existence_axis"),
     (_set(["existence_axis"], "extra", 1), "unknown field", "existence_axis"),
-    (
-        _del(["existence_axis"], "absent"),
-        "field 'absent' is missing",
-        "existence_axis",
-    ),
+    (_del(["existence_axis"], "absent"), "field 'absent' is missing", "existence_axis"),
     (
         _set(["existence_axis"], "name", 3),
         "name and absent must be texts",
@@ -107,28 +98,16 @@ STAGE1 = [
     (_set(["entities"], 0, "x"), "object expected", "entity 1"),
     (_set(["entities", 0], "extra", 1), "unknown field", "entity Бельё"),
     (_del(["entities", 0], "axes"), "field 'axes' is missing", "entity Бельё"),
-    (
-        _set(["entities", 0], "axes", "x"),
-        "axes: list expected",
-        "entity Бельё",
-    ),
+    (_set(["entities", 0], "axes", "x"), "axes: list expected", "entity Бельё"),
     (_set(["entities", 0], "name", 5), "name must be a text", "entity 1"),
     (_set(["entities", 0, "axes"], 0, 5), "object expected", "axis 1"),
-    (
-        _set(["entities", 0, "axes", 0], "extra", 1),
-        "unknown field",
-        "axis состояние",
-    ),
+    (_set(["entities", 0, "axes", 0], "extra", 1), "unknown field", "axis состояние"),
     (
         _del(["entities", 0, "axes", 0], "values"),
         "field 'values' is missing",
         "axis состояние",
     ),
-    (
-        _set(["entities", 0, "axes", 0], "name", 5),
-        "name must be a text",
-        "axis 1",
-    ),
+    (_set(["entities", 0, "axes", 0], "name", 5), "name must be a text", "axis 1"),
     (
         _set(["entities", 0, "axes", 0], "values", "x"),
         "list of names expected",
@@ -142,21 +121,9 @@ STAGE1 = [
     (_set([], "entities", "x"), "list expected", "entities"),
     (_set([], "kinds", "x"), "list expected", "kinds"),
     (_set(["kinds"], 0, 5), "object expected", "kind 1"),
-    (
-        _set(["kinds", 0], "extra", 1),
-        "unknown field",
-        "kind Проверить карманы",
-    ),
-    (
-        _del(["kinds", 0], "to"),
-        "field 'to' is missing",
-        "kind Проверить карманы",
-    ),
-    (
-        _set(["kinds", 0], "to", 5),
-        "to must be a text",
-        "kind Проверить карманы",
-    ),
+    (_set(["kinds", 0], "extra", 1), "unknown field", "kind Проверить карманы"),
+    (_del(["kinds", 0], "to"), "field 'to' is missing", "kind Проверить карманы"),
+    (_set(["kinds", 0], "to", 5), "to must be a text", "kind Проверить карманы"),
     (
         _set(["kinds", 0], "requires", [["a", "b"]]),
         "list of [name, name, name] expected",
@@ -186,11 +153,7 @@ STAGE1 = [
     (_set([], "instruments", [1]), "list of names expected", "instruments"),
     (_set([], "scopes", None), "list of names expected", "scopes"),
     (_set([], "batch_scope", 1), "text expected", "batch_scope"),
-    (
-        _set([], "variant_params", "x"),
-        "list of names expected",
-        "variant_params",
-    ),
+    (_set([], "variant_params", "x"), "list of names expected", "variant_params"),
     (_set([], "named_slices", []), "object expected", "named_slices"),
     (
         _set(["named_slices"], "постирано", 5),
@@ -207,11 +170,7 @@ STAGE1 = [
         "non-empty list of groups",
         "named slice",
     ),
-    (
-        _set(["named_slices", "постирано"], "any", [5]),
-        "object expected",
-        "named slice",
-    ),
+    (_set(["named_slices", "постирано"], "any", [5]), "object expected", "named slice"),
     (
         _set(["named_slices", "постирано", "any", 0], "extra", 1),
         "unknown field",
@@ -227,11 +186,7 @@ STAGE1 = [
         "list of [name, name] expected",
         "params",
     ),
-    (
-        _set(["named_slices", "постирано"], "any", [{}]),
-        "empty group",
-        "named slice",
-    ),
+    (_set(["named_slices", "постирано"], "any", [{}]), "empty group", "named slice"),
     (_set([], "variants", "x"), "list expected", "variants"),
     (_set(["variants"], 0, 5), "object expected", "variant 1"),
     (_set(["variants", 0], "extra", 1), "unknown field", "variant А"),
@@ -243,16 +198,8 @@ STAGE1 = [
         "calls",
     ),
     (_set(["variants", 0], "side", "third"), "side must be", "variant А"),
-    (
-        _set(["variants", 0], "params", {"p": 1}),
-        "{parameter: executor}",
-        "params",
-    ),
-    (
-        _set(["variants", 0], "entities", "x"),
-        "list of names expected",
-        "entities",
-    ),
+    (_set(["variants", 0], "params", {"p": 1}), "{parameter: executor}", "params"),
+    (_set(["variants", 0], "entities", "x"), "list of names expected", "entities"),
     (
         _set(["variants", 0], "initial", {"Бельё": "x"}),
         "{entity: {axis: value}}",
@@ -300,11 +247,7 @@ STAGE1 = [
         "number expected",
         "Бельё",
     ),
-    (
-        _set(["normalization"], "batch_size", "10"),
-        "number expected",
-        "batch_size",
-    ),
+    (_set(["normalization"], "batch_size", "10"), "number expected", "batch_size"),
     (
         _set(["normalization"], "uncounted_errors", []),
         "object expected",
@@ -369,47 +312,25 @@ DICTIONARY = [
         "value repeats",
         "карманы",
     ),
-    (
-        lambda d: d["entities"][0]["axes"][1].update(values=[]),
-        "no values",
-        "карманы",
-    ),
+    (lambda d: d["entities"][0]["axes"][1].update(values=[]), "no values", "карманы"),
     (_inherit, "unknown inherit source", "состояние"),
     (_no_absent, "existence axis lacks the value", "Цикл стирки"),
     (_dup(["kinds"], 0), "kind repeats", "kinds"),
-    (
-        lambda d: d["executors"].append("Человек"),
-        "executor repeats",
-        "executors",
-    ),
-    (
-        lambda d: d["instruments"].append("руки"),
-        "instrument repeats",
-        "instruments",
-    ),
+    (lambda d: d["executors"].append("Человек"), "executor repeats", "executors"),
+    (lambda d: d["instruments"].append("руки"), "instrument repeats", "instruments"),
     (lambda d: d["scopes"].append("вся загрузка"), "scope repeats", "scopes"),
     (
         lambda d: d.update(variant_params=["p", "p"]),
         "variant parameter repeats",
         "variant_params",
     ),
-    (
-        lambda d: d.update(batch_scope="нигде"),
-        "is not among the scopes",
-        "batch_scope",
-    ),
+    (lambda d: d.update(batch_scope="нигде"), "is not among the scopes", "batch_scope"),
     (_kind_set("Развесить", entity="Нет"), "unknown entity", "kind Развесить"),
     (_kind_set("Развесить", axis="нет"), "unknown axis", "kind Развесить"),
     (_kind_set("Развесить", to="нет"), "unknown value", "kind Развесить"),
+    (_kind_set("Развесить", to="постирано"), "from equals to", "kind Развесить"),
     (
-        _kind_set("Развесить", to="постирано"),
-        "from equals to",
-        "kind Развесить",
-    ),
-    (
-        _kind_set(
-            "Постирать", requires=[["Цикл стирки", "наличие", "возможно"]]
-        ),
+        _kind_set("Постирать", requires=[["Цикл стирки", "наличие", "возможно"]]),
         "condition: unknown",
         "kind Постирать",
     ),
@@ -419,9 +340,7 @@ DICTIONARY = [
         "kind Постирать",
     ),
     (
-        lambda d: d["named_slices"].update(
-            final=d["named_slices"]["постирано"]
-        ),
+        lambda d: d["named_slices"].update(final=d["named_slices"]["постирано"]),
         "reserved",
         "named slice final",
     ),
@@ -441,9 +360,7 @@ DICTIONARY = [
             variant(d, "А").update(params={"p": "Человек"}),
             variant(d, "Б").update(params={"p": "Человек"}),
             variant(d, "В").update(params={"p": "Человек"}),
-            d["named_slices"]["постирано"].update(
-                any=[{"params": [["p", "Робот"]]}]
-            ),
+            d["named_slices"]["постирано"].update(any=[{"params": [["p", "Робот"]]}]),
         ),
         "unknown executor Робот",
         "named slice",
@@ -499,23 +416,13 @@ VARIANT_NAMES = [
         "variant А",
     ),
     (
-        lambda d: variant(d, "А").update(
-            initial={"Бельё": {"состояние": "мокрое"}}
-        ),
+        lambda d: variant(d, "А").update(initial={"Бельё": {"состояние": "мокрое"}}),
         "unknown Бельё/состояние=мокрое",
         "variant А, initial",
     ),
-    (
-        _call_set(0, 0, "Нет такого"),
-        "unknown kind Нет такого",
-        "variant Б, call 1",
-    ),
+    (_call_set(0, 0, "Нет такого"), "unknown kind Нет такого", "variant Б, call 1"),
     (_call_set(0, 1, "Робот"), "unknown executor Робот", "variant Б, call 1"),
-    (
-        _call_set(0, 2, "лопата"),
-        "unknown instrument лопата",
-        "variant Б, call 1",
-    ),
+    (_call_set(0, 2, "лопата"), "unknown instrument лопата", "variant Б, call 1"),
     (_call_set(0, 3, "всё"), "unknown scope всё", "variant Б, call 1"),
 ]
 
@@ -555,11 +462,7 @@ NORMALIZATION = [
         "kind without cost: Развесить",
         "kind_costs",
     ),
-    (
-        _norm("kind_costs", "Лишний", 1),
-        "cost of unknown kind: Лишний",
-        "kind_costs",
-    ),
+    (_norm("kind_costs", "Лишний", 1), "cost of unknown kind: Лишний", "kind_costs"),
     (
         _norm("kind_costs", "Развесить", -1),
         "kind Развесить: cost below zero",
@@ -608,9 +511,7 @@ NORMALIZATION = [
         "axis_skip_prices",
     ),
     (
-        lambda d: d["normalization"]["axis_skip_prices"]["Бельё"].update(
-            {"цвета": 0}
-        ),
+        lambda d: d["normalization"]["axis_skip_prices"]["Бельё"].update({"цвета": 0}),
         "Бельё/цвета: price must be above zero",
         "axis_skip_prices",
     ),
@@ -633,13 +534,7 @@ def test_normalization_rules(mutate, fragment, where):
 
 
 def _add_kind(d, name, src, dst, cost=1, **kw):
-    k = {
-        "name": name,
-        "entity": "Бельё",
-        "axis": "состояние",
-        "from": src,
-        "to": dst,
-    }
+    k = {"name": name, "entity": "Бельё", "axis": "состояние", "from": src, "to": dst}
     k.update(kw)
     d["kinds"].append(k)
     d["normalization"]["kind_costs"][name] = cost
@@ -647,8 +542,9 @@ def _add_kind(d, name, src, dst, cost=1, **kw):
 
 def test_variant_run_failure():
     d = base()
-    # no wash cycle: the washing has no required condition
-    del variant(d, "Б")["calls"][0]
+    del variant(d, "Б")["calls"][
+        0
+    ]  # no wash cycle: the washing has no required condition
     r = remarks_of(d)
     assert r and all(x.where == "" for x in r)
 
@@ -704,8 +600,7 @@ def test_dictionary_mistake_keeps_norm_of_other_kinds():
 
 
 def _broken_entity(d):
-    """Add an entity no variant touches, its existence axis without the absent
-    value."""
+    """Add an entity no variant touches, its existence axis without the absent value."""
     d["entities"].append(
         {"name": "Таз", "axes": [{"name": "наличие", "values": ["есть"]}]}
     )
@@ -796,10 +691,7 @@ def test_cost_zero_without_zero_weight_is_remark():
     d = base()
     d["normalization"]["kind_costs"]["Развесить"] = 0
     r = remarks_of(d)
-    text = (
-        "normalization, kind_costs: Развесить costs 0; a kind without "
-        "labour needs zero_weight"
-    )
+    text = "normalization, kind_costs: Развесить costs 0; a kind without labour needs zero_weight"
     assert [str(x) for x in r] == [text]
 
 
@@ -839,7 +731,7 @@ def test_zero_weight_cost_absent_ok():
 def test_zero_weight_cost_zero_ok():
     d = base()
     d["normalization"]["kind_costs"]["Дождаться высыхания"] = 0
-    project, remarks = read_project(d)
+    _project, remarks = read_project(d)
     assert remarks == []
 
 
@@ -875,9 +767,7 @@ def test_task_reaches_project():
     }
 
 
-@pytest.mark.parametrize(
-    "value", ["", "   ", "\t\n", 5, True, None, ["x"], {"a": "b"}]
-)
+@pytest.mark.parametrize("value", ["", "   ", "\t\n", 5, True, None, ["x"], {"a": "b"}])
 def test_task_must_be_a_text(value):
     d = base()
     variant(d, "Б")["task"] = value
@@ -915,9 +805,7 @@ def test_task_missing_lenient_read_has_no_remark():
 
 
 def steps_of(count_each):
-    return [
-        {"text": f"Шаг {i}", "calls": n} for i, n in enumerate(count_each, 1)
-    ]
+    return [{"text": f"Шаг {i}", "calls": n} for i, n in enumerate(count_each, 1)]
 
 
 def test_laundry_has_steps_on_every_variant():
@@ -936,38 +824,26 @@ def test_steps_reach_project():
     ]
     project, remarks = read_project(d)
     assert remarks == []
-    assert project.steps["Б"] == [
-        (" Включить ", 2),
-        ("Ждать", 0),
-        ("Развесить", 3),
-    ]
+    assert project.steps["Б"] == [(" Включить ", 2), ("Ждать", 0), ("Развесить", 3)]
     assert project.steps["А"] is None and project.steps["В"] is None
 
 
 def test_steps_empty_list_covers_nothing():
     d = base()
     variant(d, "Б")["steps"] = []
-    assert has(
-        remarks_of(d), "steps cover 0 calls, the variant has 5", "variant Б"
-    )
+    assert has(remarks_of(d), "steps cover 0 calls, the variant has 5", "variant Б")
 
 
 def test_steps_sum_must_match_calls():
     d = base()
     variant(d, "А")["steps"] = steps_of([2, 1])
     remarks = remarks_of(d)
-    assert [r.text for r in remarks] == [
-        "steps cover 3 calls, the variant has 7"
-    ]
+    assert [r.text for r in remarks] == ["steps cover 3 calls, the variant has 7"]
     assert remarks[0].where == "variant А"
-    assert (
-        str(remarks[0]) == "variant А: steps cover 3 calls, the variant has 7"
-    )
+    assert str(remarks[0]) == "variant А: steps cover 3 calls, the variant has 7"
 
 
-@pytest.mark.parametrize(
-    "value", ["x", 5, None, {"text": "a", "calls": 1}, True]
-)
+@pytest.mark.parametrize("value", ["x", 5, None, {"text": "a", "calls": 1}, True])
 def test_steps_must_be_a_list(value):
     d = base()
     variant(d, "Б")["steps"] = value
@@ -1001,9 +877,7 @@ def test_step_text_must_be_a_text(value):
     assert has(remarks_of(d), "text must be a text", "variant Б, step 1")
 
 
-@pytest.mark.parametrize(
-    "value", [-1, 1.5, Decimal("2.0"), True, "2", None, [1]]
-)
+@pytest.mark.parametrize("value", [-1, 1.5, Decimal("2.0"), True, "2", None, [1]])
 def test_step_calls_must_be_a_non_negative_integer(value):
     d = base()
     variant(d, "Б")["steps"] = [
@@ -1011,7 +885,5 @@ def test_step_calls_must_be_a_non_negative_integer(value):
         {"text": "b", "calls": 5},
     ]
     remarks = remarks_of(d)
-    assert has(
-        remarks, "calls must be an integer, 0 or more", "variant Б, step 1"
-    )
+    assert has(remarks, "calls must be an integer, 0 or more", "variant Б, step 1")
     assert not has(remarks, "steps cover")

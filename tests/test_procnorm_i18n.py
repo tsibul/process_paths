@@ -1,5 +1,4 @@
-"""Tests of the translation mechanism: the language key, loading `.qm`, dates,
-direction."""
+"""Tests of the translation mechanism: the language key, loading `.qm`, dates, direction."""
 
 import os
 
@@ -9,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 
 import pytest
 from PySide6.QtCore import QCoreApplication, QLocale, QSettings, Qt
+from PySide6.QtWidgets import QApplication
 
 from measure_twice import i18n
 from measure_twice.ui.tables import project_note
@@ -34,6 +34,11 @@ TEST_TS = """<?xml version="1.0" encoding="utf-8"?>
 </context>
 </TS>
 """
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
 
 
 @pytest.fixture(autouse=True)
@@ -83,10 +88,7 @@ def test_language_without_file_is_english(app, tmp_path):
     empty = tmp_path / "qm"
     empty.mkdir()
     i18n.apply_language(app, "ru", empty)
-    assert (
-        QCoreApplication.translate("MainWindow", "Restart now")
-        == "Restart now"
-    )
+    assert QCoreApplication.translate("MainWindow", "Restart now") == "Restart now"
 
 
 def test_build_without_sources_makes_nothing(tmp_path):
@@ -111,8 +113,7 @@ def test_test_translation_changes_strings_and_dates(app, tmp_path):
     assert "18 Nov 14:32" in project_note(6, UPDATED, NOW)
     i18n.apply_language(app, "ru", out)
     assert (
-        QCoreApplication.translate("MainWindow", "Restart now")
-        == MARK + "Restart now"
+        QCoreApplication.translate("MainWindow", "Restart now") == MARK + "Restart now"
     )
     note = project_note(6, UPDATED, NOW)
     assert "Nov" not in note
@@ -128,10 +129,7 @@ def test_english_back_removes_translation(app, tmp_path):
     i18n.build_qm(src, out)
     i18n.apply_language(app, "ru", out)
     i18n.apply_language(app, "en", out)
-    assert (
-        QCoreApplication.translate("MainWindow", "Restart now")
-        == "Restart now"
-    )
+    assert QCoreApplication.translate("MainWindow", "Restart now") == "Restart now"
     assert "18 Nov 14:32" in project_note(6, UPDATED, NOW)
 
 
@@ -142,8 +140,7 @@ def test_left_to_right_languages(app, tmp_path):
 
 
 def test_right_to_left_language_turns_the_window(app, tmp_path):
-    # No Hebrew translation is needed: the direction comes from the locale
-    # alone.
+    # No Hebrew translation is needed: the direction comes from the locale alone.
     i18n.apply_language(app, "he", tmp_path)
     assert app.layoutDirection() == Qt.LayoutDirection.RightToLeft
     i18n.apply_language(app, "en", tmp_path)

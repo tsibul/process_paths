@@ -1,5 +1,4 @@
-"""Tests of the report window opened by `Report (PDF)…` on the Comparison tab
-(piece 23)."""
+"""Tests of the report window opened by `Report (PDF)…` on the Comparison tab (piece 23)."""
 
 import os
 
@@ -12,6 +11,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QCheckBox, QDialog, QPushButton
 
 from measure_twice import report
+from measure_twice.store import Store
 from measure_twice.ui import app as app_module
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.report_dialog import ReportDialog
@@ -19,6 +19,18 @@ from measure_twice.ui.report_dialog import ReportDialog
 EXAMPLE = Path(__file__).parent / "data" / "laundry.json"
 KEPT = "Аккуратная стирка"
 DROPPED = "Быстрая стирка"
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def store(tmp_path):
+    s = Store(tmp_path / "t.db")
+    yield s
+    s.close()
 
 
 @pytest.fixture
@@ -29,6 +41,21 @@ def win(app, store):
     QApplication.processEvents()
     yield w
     w.close()
+
+
+@pytest.fixture
+def opened(monkeypatch):
+    """Replace the modal exec by a stub that records the window and runs a given action."""
+    log = {"dialogs": [], "act": None}
+
+    def exec_(dialog):
+        log["dialogs"].append(dialog)
+        if log["act"] is not None:
+            log["act"](dialog)
+        return dialog.result()
+
+    monkeypatch.setattr(QDialog, "exec", exec_)
+    return log
 
 
 @pytest.fixture
@@ -64,16 +91,12 @@ def written(monkeypatch):
 
 
 def _button(dialog, text) -> QPushButton:
-    return next(
-        b for b in dialog.findChildren(QPushButton) if b.text() == text
-    )
+    return next(b for b in dialog.findChildren(QPushButton) if b.text() == text)
 
 
 def _page_box(dialog, kind) -> QCheckBox:
     return next(
-        b
-        for b in dialog.findChildren(QCheckBox)
-        if b.text() == report.HEADINGS[kind]
+        b for b in dialog.findChildren(QCheckBox) if b.text() == report.HEADINGS[kind]
     )
 
 
@@ -139,9 +162,7 @@ def test_unchecked_way_is_on_no_page(win, opened, saved, written):
     laid = report.pages(call["project"], call["chosen"], call["ways"])
     assert {p.kind for p in laid} == set(report.PAGES)
     for kind in report.PAGES:
-        texts = " ".join(
-            t.text for p in laid if p.kind == kind for t in p.texts
-        )
+        texts = " ".join(t.text for p in laid if p.kind == kind for t in p.texts)
         assert DROPPED not in texts, kind
     texts = " ".join(t.text for p in laid for t in p.texts)
     assert KEPT in texts

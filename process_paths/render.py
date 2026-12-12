@@ -33,10 +33,7 @@ def slice_line(
             keys = [ex_key]
         else:
             keys = [(name, a.name) for a in ent.axes]
-        vals = [
-            f"**{s[k]}**" if changed and k in changed else str(s[k])
-            for k in keys
-        ]
+        vals = [f"**{s[k]}**" if changed and k in changed else str(s[k]) for k in keys]
         parts.append(f"{name}: " + "; ".join(vals))
     return " | ".join(parts)
 
@@ -88,10 +85,7 @@ def _cost_block(model: Model) -> list[str]:
     out = [
         "### 2.4. Стоимость и безопасность",
         "",
-        (
-            f"Стоимость — на один документ, размер пачки "
-            f"{analysis.DEFAULT_BATCH}."
-        ),
+        f"Стоимость — на один документ, размер пачки {analysis.DEFAULT_BATCH}.",
         "",
         "| Вариант | Стоимость | Безопасность |",
         "|---|---|---|",
@@ -107,8 +101,7 @@ def _cost_block(model: Model) -> list[str]:
     out.append("")
     if ranking is not None:
         out += [
-            f"- Пачка {n}: " + ", ".join(codes) + "."
-            for n, codes in ranking.items()
+            f"- Пачка {n}: " + ", ".join(codes) + "." for n, codes in ranking.items()
         ]
         orders = {tuple(c) for c in ranking.values()}
         out.append(
@@ -134,10 +127,10 @@ def render_markdown(model: Model) -> str:
     bad = analysis.decomposable_kinds(model) + [
         (a, [b]) for a, b in analysis.duplicate_kinds(model)
     ]
-    md = [f"# {t.get('title', '')}", ""]
+    L = [f"# {t.get('title', '')}", ""]
     if t.get("header"):
-        md += [t["header"], ""]
-    md += [
+        L += [t["header"], ""]
+    L += [
         "## 1. Определения",
         "",
         t.get("definitions", "").strip(),
@@ -153,8 +146,7 @@ def render_markdown(model: Model) -> str:
         f"- Значений: {n['values']}; по сущностям: "
         + "; ".join(f"{e} — {c}" for e, c in n["values_by_entity"].items())
         + ".",
-        f"- Видов переходов: {n['kinds']}; не задействованы ни в "
-        f"одном варианте: {len(unused)}"
+        f"- Видов переходов: {n['kinds']}; не задействованы ни в одном варианте: {len(unused)}"
         + (" (" + ", ".join(unused) + ")" if unused else "")
         + ".",
         f"- Исполнителей: {n['executors']}"
@@ -171,10 +163,8 @@ def render_markdown(model: Model) -> str:
         "",
         "### 2.2. Проверка разделения переходов",
         "",
-        "- Механически: ни один вид перехода «из X в Z» не "
-        "повторяется цепочкой из двух и более "
-        "других видов по той же оси той же сущности, одинаковых "
-        "четвёрок нет — "
+        "- Механически: ни один вид перехода «из X в Z» не повторяется цепочкой из двух и более "
+        "других видов по той же оси той же сущности, одинаковых четвёрок нет — "
         + (
             "нарушений нет."
             if not bad
@@ -184,46 +174,42 @@ def render_markdown(model: Model) -> str:
         ),
     ]
     if t.get("split_semantic"):
-        md.append(f"- По смыслу: {t['split_semantic']}")
-    md += [
+        L.append(f"- По смыслу: {t['split_semantic']}")
+    L += [
         "",
         "### 2.3. Варианты пути",
         "",
         "| Вариант | Переходов всего | Видов переходов задействовано |",
         "|---|---|---|",
     ]
-    md += [f"| {c} {title} | {a} | {b} |" for c, title, a, b in rows]
-    md += [
+    L += [f"| {c} {title} | {a} | {b} |" for c, title, a, b in rows]
+    L += [
         "",
         (
-            "Механическая проверка вариантов: все названия из "
-            "справочников; каждый переход меняет "
-            "значение ровно одной оси одной сущности; при создании "
-            "сущности вместе с наличием получают "
-            "начальные значения остальные её оси (место — по правилу "
-            "наличия); больше соседние срезы "
+            "Механическая проверка вариантов: все названия из справочников; каждый переход меняет "
+            "значение ровно одной оси одной сущности; при создании сущности вместе с наличием получают "
+            "начальные значения остальные её оси (место — по правилу наличия); больше соседние срезы "
             "ничем не различаются; числа совпадают с подсчётом."
         ),
         "",
     ]
     if analysis.has_numbers(model):
-        md += _cost_block(model)
-    md += ["## 3. Справочники", "", "### 3.1. Сущности", ""]
-    md += [f"- {e.name}" for e in model.entities]
-    md += ["", "### 3.2. Оси и значения", ""]
+        L += _cost_block(model)
+    L += ["## 3. Справочники", "", "### 3.1. Сущности", ""]
+    L += [f"- {e.name}" for e in model.entities]
+    L += ["", "### 3.2. Оси и значения", ""]
     for e in model.entities:
-        md.append(f"- **{e.name}**")
-        md += [f"  - {a.name}: " + "; ".join(a.values) for a in e.axes]
-    md += [
+        L.append(f"- **{e.name}**")
+        L += [f"  - {a.name}: " + "; ".join(a.values) for a in e.axes]
+    L += [
         "",
         "### 3.3. Виды переходов",
         "",
         "| № | Вид перехода | Сущность | Ось | Из | В | Условие | Вес 0 |",
         "|---|---|---|---|---|---|---|---|",
     ]
-    md += [
-        f"| {i} | {k.name} | {k.entity} | {k.axis} | {k.source} | "
-        f"{k.target} | "
+    L += [
+        f"| {i} | {k.name} | {k.entity} | {k.axis} | {k.source} | {k.target} | "
         + ("; ".join(f"{e}: {a} = {v}" for e, a, v in k.requires) or "—")
         + " | "
         + (
@@ -234,27 +220,23 @@ def render_markdown(model: Model) -> str:
         + " |"
         for i, k in enumerate(model.kinds, 1)
     ]
-    md += ["", "### 3.4. Исполнители", ""] + [
-        f"- {x.name}" for x in model.executors
-    ]
-    md += ["", "### 3.5. Инструменты", ""] + [
-        f"- {x}" for x in model.instruments
-    ]
-    md += ["", "### 3.6. Охваты", ""] + [f"- {x}" for x in model.scopes]
+    L += ["", "### 3.4. Исполнители", ""] + [f"- {x.name}" for x in model.executors]
+    L += ["", "### 3.5. Инструменты", ""] + [f"- {x}" for x in model.instruments]
+    L += ["", "### 3.6. Охваты", ""] + [f"- {x}" for x in model.scopes]
     if model.variant_params:
-        md += ["", "### 3.7. Параметры варианта", ""] + [
+        L += ["", "### 3.7. Параметры варианта", ""] + [
             f"- {x}" for x in model.variant_params
         ]
-    md += ["", "## 4. Варианты пути", ""]
+    L += ["", "## 4. Варианты пути", ""]
     if t.get("variants_note"):
-        md += [t["variants_note"], ""]
+        L += [t["variants_note"], ""]
     for v in model.variants:
-        md += _variant_block(model, v)
-    md += [
+        L += _variant_block(model, v)
+    L += [
         "## 5. Сводная таблица",
         "",
         "| Вариант | Переходов всего | Видов переходов |",
         "|---|---|---|",
     ]
-    md += [f"| {c} {title} | {a} | {b} |" for c, title, a, b in rows]
-    return "\n".join(md) + "\n"
+    L += [f"| {c} {title} | {a} | {b} |" for c, title, a, b in rows]
+    return "\n".join(L) + "\n"

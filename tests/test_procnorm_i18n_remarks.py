@@ -1,12 +1,10 @@
 """Test of the remarks and the export in the window language (piece 27).
 
-The core does not know Qt: a remark keeps its English template and its
-substitutions, and the window translates it when it shows it. A test
-translation puts every source string of the program in guillemets, so a
-translated template is seen with its substitutions filled in. The command line
-stays in English; the Markdown and CSV export and the PDF report follow the
-window, and the numbers of the CSV keep the point under a language with a
-decimal comma.
+The core does not know Qt: a remark keeps its English template and its substitutions, and the
+window translates it when it shows it. A test translation puts every source string of the
+program in guillemets, so a translated template is seen with its substitutions filled in. The
+command line stays in English; the Markdown and CSV export and the PDF report follow the window,
+and the numbers of the CSV keep the point under a language with a decimal comma.
 """
 
 import os
@@ -27,6 +25,7 @@ from pathlib import Path
 
 import pytest
 from PySide6.QtCore import QLocale, QSettings
+from PySide6.QtWidgets import QApplication
 
 from measure_twice import edit, export, i18n, report
 from measure_twice.calc import compare
@@ -35,14 +34,10 @@ from measure_twice.project import read_project
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.remarks import RemarksPanel
-from tests.ui_helpers import mark_translations
 
 ROOT = Path(__file__).parent.parent
 PACKAGE = ROOT / "measure_twice"
-CORE = [
-    PACKAGE / name
-    for name in ("project.py", "edit.py", "calc.py", "export.py")
-]
+CORE = [PACKAGE / name for name in ("project.py", "edit.py", "calc.py", "export.py")]
 SOURCES = sorted(PACKAGE.glob("*.py")) + sorted((PACKAGE / "ui").glob("*.py"))
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 MARK = "«"
@@ -63,6 +58,7 @@ def extract(files: list[Path], ts: Path) -> ET.ElementTree:
         capture_output=True,
         text=True,
         cwd=ROOT,
+        check=False,
     )
     assert done.returncode == 0, done.stderr
     return ET.parse(ts)
@@ -73,15 +69,41 @@ def laundry() -> dict:
 
 
 @pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture(scope="module")
 def marked(tmp_path_factory) -> Path:
-    """The folder with the `.qm` where every source string is translated to
-    «string»."""
+    """The folder with the `.qm` where every source string is translated to «string»."""
     if i18n._lrelease() is None:
         pytest.skip("pyside6-lrelease is needed")
     folder = tmp_path_factory.mktemp("marked")
     ts = folder / "measure_twice_ru.ts"
     tree = extract(SOURCES, ts)
-    return mark_translations(tree, ts, folder)
+    for message in tree.iter("message"):
+        source = message.find("source").text or ""
+        translation = message.find("translation")
+        translation.attrib.pop("type", None)
+        if message.get("numerus") == "yes":
+            for form in list(translation):
+                translation.remove(form)
+            for _ in range(3):
+                ET.SubElement(translation, "numerusform").text = MARK + source + "»"
+        else:
+            translation.text = MARK + source + "»"
+    tree.write(ts, encoding="utf-8", xml_declaration=True)
+    i18n.build_qm(folder, folder)
+    return folder
+
+
+@pytest.fixture
+def russian(app, marked):
+    old = QLocale()
+    i18n.apply_language(app, "ru", marked)
+    yield
+    i18n.apply_language(app, "en", marked)
+    QLocale.setDefault(old)
 
 
 def remarks_of(data: dict) -> list:
@@ -118,9 +140,7 @@ def test_lupdate_finds_core_templates(tmp_path):
 def test_numerus_template_is_found(tmp_path):
     tree = extract(CORE, tmp_path / "core.ts")
     numerus = {
-        m.find("source").text
-        for m in tree.iter("message")
-        if m.get("numerus") == "yes"
+        m.find("source").text for m in tree.iter("message") if m.get("numerus") == "yes"
     }
     assert "steps cover %n calls, the variant has {count}" in numerus
     assert "%n variants" in numerus
@@ -154,22 +174,16 @@ def test_plural_template(russian):
     data["variants"][0]["steps"] = [{"text": "Wash", "calls": 1}]
     remark = next(r for r in remarks_of(data) if "steps cover" in r.text)
     assert remark.text == f"steps cover 1 calls, the variant has {count}"
-    assert (
-        i18n.shown(remark.text)
-        == f"«steps cover 1 calls, the variant has {count}»"
-    )
+    assert i18n.shown(remark.text) == f"«steps cover 1 calls, the variant has {count}»"
 
 
 def test_edit_refusal_translated(russian):
     data = laundry()
     _, remarks = edit.set_number(data, "kind_costs", "Постирать", "abc")
-    assert (
-        str(remarks[0])
-        == "normalization, kind_costs: Постирать: not a number: abc"
+    assert str(remarks[0]) == "normalization, kind_costs: Постирать: not a number: abc"
+    assert i18n.shown(remarks[0].text) == "«{name}: not a number: {text}»".format(
+        name="Постирать", text="abc"
     )
-    assert i18n.shown(
-        remarks[0].text
-    ) == "«{name}: not a number: {text}»".format(name="Постирать", text="abc")
 
 
 def test_delete_places_translated(russian):
@@ -186,7 +200,7 @@ def test_panel_shows_translated_remarks(russian, tmp_path):
     data = laundry()
     data["entities"][0]["colour"] = 1
     panel = RemarksPanel()
-    project, remarks = read_project(data)
+    _project, remarks = read_project(data)
     panel.show_remarks(tmp_path / "bad.json", remarks)
     assert panel.lines() and all(MARK in line for line in panel.lines())
 
@@ -197,9 +211,7 @@ def test_reason_translated(russian):
     project, remarks = read_project(data, strict=False)
     assert project is not None, remarks
     row = next(
-        r
-        for r in compare(project).rows + compare(project).excluded_rows
-        if r.missing
+        r for r in compare(project).rows + compare(project).excluded_rows if r.missing
     )
     assert str(row.reason).startswith("Not set: cost of ")
     assert i18n.shown(row.reason).startswith("«Not set: «cost of ")
@@ -241,9 +253,7 @@ def check_csv(text: str) -> None:
     assert all(cell.startswith(MARK) for cell in rows[0])
     total = rows[0].index("«Labour · total»")
     numbers = [r[total] for r in rows[1:]]
-    assert numbers and all(re.fullmatch(r"\d+\.\d\d", n) for n in numbers), (
-        numbers
-    )
+    assert numbers and all(re.fullmatch(r"\d+\.\d\d", n) for n in numbers), numbers
     cells = [c for r in rows[1:] for c in r]
     assert not any(re.fullmatch(r"\d+,\d+", c) for c in cells)
 
@@ -270,9 +280,7 @@ def test_window_export(russian, tmp_path):
         win.comparison.export_path(tmp_path / "out.csv")
         check_csv((tmp_path / "out.csv").read_text(encoding="utf-8"))
         win.comparison.export_path(tmp_path / "out.md")
-        assert "## «Details»" in (tmp_path / "out.md").read_text(
-            encoding="utf-8"
-        )
+        assert "## «Details»" in (tmp_path / "out.md").read_text(encoding="utf-8")
     finally:
         win.close()
         store.close()

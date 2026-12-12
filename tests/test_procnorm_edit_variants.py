@@ -1,8 +1,7 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the edits of transitions and variants: add, remove, move, copy,
-delete, rename."""
+"""Tests of the edits of transitions and variants: add, remove, move, copy, delete, rename."""
 
 import copy
 import json
@@ -21,9 +20,7 @@ from measure_twice.edit import (
 )
 from measure_twice.project import read_project
 
-TEXT = (Path(__file__).parent / "data" / "laundry.json").read_text(
-    encoding="utf-8"
-)
+TEXT = (Path(__file__).parent / "data" / "laundry.json").read_text(encoding="utf-8")
 A, B = "А", "Б"
 # variant А: 7 calls; steps hold 0, 1, 1, 2, 1, 1, 1 of them
 STEPS_A = [0, 1, 1, 2, 1, 1, 1]
@@ -64,8 +61,7 @@ def test_laundry_steps_are_as_assumed():
 def test_add_call_equals_file_and_joins_step_of_row_above():
     d = base()
     before = copy.deepcopy(d)
-    # a copy of call 2, harmless in the run
-    call = list(variant(d)["calls"][1])
+    call = list(variant(d)["calls"][1])  # a copy of call 2, harmless in the run
     new = ok(add_call(d, A, 2, call))
     assert d == before  # the argument is not changed
     expected = base()
@@ -89,9 +85,7 @@ def test_add_call_at_start_without_step_goes_to_first_step():
 
 
 def test_add_call_step_must_contain_the_place():
-    new, remarks = add_call(
-        base(), A, 3, list(variant(base())["calls"][0]), step=5
-    )
+    new, remarks = add_call(base(), A, 3, list(variant(base())["calls"][0]), step=5)
     assert new is None and remarks
 
 
@@ -106,16 +100,12 @@ def test_add_call_to_variant_without_steps_changes_only_calls():
 
 @pytest.mark.parametrize("after", [-1, 8])
 def test_add_call_bad_place_refused(after):
-    new, remarks = add_call(
-        base(), A, after, list(variant(base())["calls"][0])
-    )
+    new, remarks = add_call(base(), A, after, list(variant(base())["calls"][0]))
     assert new is None and remarks
 
 
 def test_add_call_unknown_variant_refused():
-    new, remarks = add_call(
-        base(), "нет", 1, list(variant(base())["calls"][0])
-    )
+    new, remarks = add_call(base(), "нет", 1, list(variant(base())["calls"][0]))
     assert new is None and remarks
 
 
@@ -127,8 +117,9 @@ def test_add_call_unknown_kind_refused():
 
 
 def test_add_call_that_breaks_the_run_is_accepted_with_error_number():
-    # wash before the machine
-    new = ok(add_call(base(), A, 2, list(variant(base())["calls"][3])))
+    new = ok(
+        add_call(base(), A, 2, list(variant(base())["calls"][3]))
+    )  # wash before the machine
     project, _ = read_project(new, strict=False)
     assert list(project.errors) == [A] and project.errors[A][0] == 3
 
@@ -178,14 +169,12 @@ def test_move_within_step_swaps_calls_keeps_counts():
 
 def test_move_up_first_call_of_step_goes_to_previous_step():
     new = ok(move_call(base(), A, 2, -1))  # first and only call of step 2
-    # the order is the same
-    assert variant(new)["calls"] == variant(base())["calls"]
+    assert variant(new)["calls"] == variant(base())["calls"]  # the order is the same
     assert counts(new) == [0, 2, 0, 2, 1, 1, 1]
 
 
 def test_move_up_into_empty_previous_step_is_the_same_rule():
-    # call 1 is in step 1, step 0 is empty
-    new = ok(move_call(base(), A, 1, -1))
+    new = ok(move_call(base(), A, 1, -1))  # call 1 is in step 1, step 0 is empty
     assert counts(new) == [1, 0, 1, 2, 1, 1, 1]
 
 
@@ -308,9 +297,7 @@ def test_rename_to_duplicate_code_refused():
     assert new is None and remarks
 
 
-@pytest.mark.parametrize(
-    "code,title", [("", "x"), ("  ", "x"), ("Б", ""), ("Б", "  ")]
-)
+@pytest.mark.parametrize("code,title", [("", "x"), ("  ", "x"), ("Б", ""), ("Б", "  ")])
 def test_rename_empty_refused(code, title):
     new, remarks = rename_variant(base(), B, code, title)
     assert new is None and remarks

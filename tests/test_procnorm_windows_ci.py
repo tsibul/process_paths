@@ -46,8 +46,26 @@ def test_builds_with_build_script():
     assert "uv run python packaging/build.py" in _text()
 
 
-def test_uploads_the_zip():
+def test_builds_the_installer_with_inno_setup():
+    text = _text()
+    assert "packaging\\measure_twice.iss" in text
+    assert "/DAppVersion=" in text
+
+
+def test_uploads_the_installer_not_the_zip():
     text = _text()
     assert "actions/upload-artifact@" in text
-    assert "dist/measure_twice-*-windows-*.zip" in text
+    assert "dist/measure_twice-*-windows-*-setup.exe" in text
+    assert "-windows-*.zip" not in text
+    assert "windows-x86_64-setup.exe" in text
     assert "if-no-files-found: error" in text
+
+
+def test_installer_script_installs_per_user():
+    text = (ROOT / "packaging" / "measure_twice.iss").read_text(encoding="utf-8")
+    assert "PrivilegesRequired=lowest" in text
+    assert "{autoprograms}" in text
+    assert "{autodesktop}" in text
+    assert "Flags: unchecked" in text
+    assert "UninstallDisplayIcon" in text
+    assert "SetupIconFile=..\\build\\icon\\measure_twice.ico" in text

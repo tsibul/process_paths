@@ -1,18 +1,16 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Step chains tab: the paths by group on the left, the human steps of one path
-with their transitions.
+"""Step chains tab: the paths by group on the left, the human steps of one path with their transitions.
 
-The header holds the editable code and title and the buttons ``Copy`` and
-``Delete``; under them the side, the task, the reason to keep the path out of
-comparison and the variant parameters; under them the folded block ``Entities
-and initial state``. ``New`` above the path list adds a variant. Each
-transition has the buttons ``↑ ↓ ✕ +`` right of ``Scope``; ``+`` opens an input
-row under it. Its list ``Kind`` offers the kinds allowed at that place, the
-others grey with their reason; under it ``State here`` shows the slice at that
-place. The tab only asks for an edit (``edit_requested``); the window applies
-it and refills the tab."""
+The header holds the editable code and title and the buttons ``Copy`` and ``Delete``; under them
+the side, the task, the reason to keep the path out of comparison and the variant parameters;
+under them the folded block ``Entities and initial state``.
+``New`` above the path list adds a variant.
+Each transition has the buttons ``↑ ↓ ✕ +`` right of ``Scope``; ``+`` opens an input row under it.
+Its list ``Kind`` offers the kinds allowed at that place, the others grey with their reason; under
+it ``State here`` shows the slice at that place. The tab only asks for an edit
+(``edit_requested``); the window applies it and refills the tab."""
 
 from __future__ import annotations
 
@@ -41,32 +39,27 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QRadioButton,
+    QStyle,
     QStyledItemDelegate,
     QVBoxLayout,
     QWidget,
 )
 
+from measure_twice import i18n
 from measure_twice.calc import (
     Link,
     Obstacle,
     Row,
-    kind_obstacles,
     chain,
     compare,
     empty_steps,
     groups,
+    kind_obstacles,
     slice_at,
 )
-from measure_twice import i18n
 from measure_twice.project import Project
 from measure_twice.ui import style
-from measure_twice.ui.comparison import (
-    NO_PAIR,
-    OUT,
-    PAD_X,
-    GroupHeader,
-    cell_pad,
-)
+from measure_twice.ui.comparison import NO_PAIR, OUT, PAD_X, GroupHeader
 from measure_twice.ui.pages import Page
 from measure_twice.ui.tables import Table, item, label, mono, plural, translate
 
@@ -89,9 +82,7 @@ TIPS = {
     ADD: QT_TRANSLATE_NOOP("ChainsPage", "Add transition below"),
 }
 FIELDS = ("kind", "executor", "instrument", "scope")
-TASK_HINT = QT_TRANSLATE_NOOP(
-    "ChainsPage", "variants with the same task are compared"
-)
+TASK_HINT = QT_TRANSLATE_NOOP("ChainsPage", "variants with the same task are compared")
 SIDES = ("own", "other")
 FOLD_TITLE = QT_TRANSLATE_NOOP("ChainsPage", "Entities and initial state")
 FOLD_NOTE = QT_TRANSLATE_NOOP(
@@ -105,11 +96,9 @@ STATE_HERE = QT_TRANSLATE_NOOP("ChainsPage", "State here:")
 NO_VALUE = "—"  # an axis of an entity that does not exist, or an empty slice
 STATE_GAP = "   "  # between the axes of State here; it wraps only there
 KIND_POPUP = 440  # least width of the open list Kind, px, as the mockup
-# the reason of a kind not allowed here
-REASON_ROLE = Qt.ItemDataRole.UserRole + 1
+REASON_ROLE = Qt.ItemDataRole.UserRole + 1  # the reason of a kind not allowed here
 SEPARATOR_ROLE = Qt.ItemDataRole.UserRole + 2  # the line Not allowed here
-# Why a kind is not allowed, by the cause of calc.Obstacle; never the words of
-# the engine.
+# Why a kind is not allowed, by the cause of calc.Obstacle; never the words of the engine.
 REASONS = {
     "already": QT_TRANSLATE_NOOP("ChainsPage", "{axis} is already {value}"),
     "needs": QT_TRANSLATE_NOOP("ChainsPage", "needs {axis} {value}"),
@@ -131,8 +120,7 @@ CLEARED_NOTE = QT_TRANSLATE_NOOP(
 
 
 def new_is_off(p: Project | None) -> bool:
-    """Whether a new path cannot be made: variant parameters exist and no
-    executor does."""
+    """Whether a new path cannot be made: variant parameters exist and no executor does."""
     m = p.model if p is not None else None
     if m is None:
         return False
@@ -157,9 +145,7 @@ def _transitions(n: int) -> str:
 
 
 def _steps(n: int) -> str:
-    return plural(
-        translate("ChainsPage", "%n step", "", n), "%n step", "%n steps", n
-    )
+    return plural(translate("ChainsPage", "%n step", "", n), "%n step", "%n steps", n)
 
 
 def _slice_text(name: str) -> str:
@@ -171,8 +157,8 @@ def _title_html(code: str, title: str) -> str:
 
 
 def _shown_entities(p: Project, v: dict) -> list[str]:
-    """Entities of a stored variant in dictionary order: the ticked ones, else
-    those of its transitions."""
+    """Entities of a stored variant in dictionary order: the ticked ones, else those of its
+    transitions."""
     m = p.model
     names = set(v.get("entities") or [])
     if not names:
@@ -193,9 +179,9 @@ def obstacle_text(o: Obstacle) -> str:
 def _place(
     p: Project, code: str, after: int
 ) -> tuple[dict[str, str | None], list[str] | None]:
-    """The kinds allowed under transition ``after`` of a variant with the
-    reason of the others, and ``State here`` there: ``entity / axis = value``
-    in the order of the slice; ``None`` when the run failed before."""
+    """The kinds allowed under transition ``after`` of a variant with the reason of the others,
+    and ``State here`` there: ``entity / axis = value`` in the order of the slice; ``None`` when
+    the run failed before."""
     allowed = {
         name: None if o is None else obstacle_text(o)
         for name, o in kind_obstacles(p, code, after).items()
@@ -220,16 +206,23 @@ def _clear(layout) -> None:
 
 
 class PathItem(QFrame):
-    """One path of the list: code and title; side and transitions; steps
-    without transitions."""
+    """One path of the list: code and title; side and transitions; steps without transitions.
+
+    The side is left out when the project has variants of one side only.
+    """
 
     def __init__(
-        self, row: Row, empty: int, grey: bool, chosen: Callable[[str], None]
+        self,
+        row: Row,
+        empty: int,
+        grey: bool,
+        chosen: Callable[[str], None],
+        side: bool = True,
     ) -> None:
         super().__init__()
         self.setObjectName("path")
         self.code = row.code
-        self.own = row.side == "own"
+        self.own = row.side == "own" and side
         self.grey = grey
         self.selected = False
         self._chosen = chosen
@@ -245,9 +238,10 @@ class PathItem(QFrame):
         self.title.setObjectName("pathTitle")
         self.title.setWordWrap(True)
         box.addWidget(self.title)
-        self.meta = QLabel(
-            f"{style.side_text(row.side)}{SEP}{_transitions(row.steps)}"
-        )
+        meta = _transitions(row.steps)
+        if side:
+            meta = f"{style.side_text(row.side)}{SEP}{meta}"
+        self.meta = QLabel(meta)
         self.meta.setObjectName("groupNote")
         under = QHBoxLayout()
         under.setContentsMargins(0, 0, 0, 0)
@@ -278,7 +272,7 @@ class PathItem(QFrame):
         self.style().unpolish(self)
         self.style().polish(self)
 
-    def mousePressEvent(self, event) -> None:  # noqa: N802 (Qt name)
+    def mousePressEvent(self, event) -> None:
         if event.button() == Qt.MouseButton.LeftButton:
             self._chosen(self.code)
         super().mousePressEvent(event)
@@ -288,7 +282,7 @@ class PathItem(QFrame):
         return self._plain_title
 
     def meta_text(self) -> str:
-        """``● Ours`` / ``○ Theirs`` · ``N transitions``."""
+        """``● Mine`` / ``○ Another's`` · ``N transitions``."""
         return self.meta.text()
 
     def error_text(self) -> str | None:
@@ -296,14 +290,12 @@ class PathItem(QFrame):
         return self.mark.text() if self.mark is not None else None
 
     def warn_text(self) -> str | None:
-        """``N step(s) without transitions``; ``None`` when every step has
-        transitions."""
+        """``N step(s) without transitions``; ``None`` when every step has transitions."""
         return self.warn.text() if self.warn is not None else None
 
 
 class SliceMark(QWidget):
-    """A dashed accent line across the chain with ``slice “<name>” reached`` on
-    it."""
+    """A dashed accent line across the chain with ``slice “<name>” reached`` on it."""
 
     def __init__(self, text: str, offset: Callable[[], int]) -> None:
         super().__init__()
@@ -311,7 +303,7 @@ class SliceMark(QWidget):
         self._offset = offset
         self.setAutoFillBackground(False)
 
-    def paintEvent(self, event) -> None:  # noqa: N802 (Qt name)
+    def paintEvent(self, event) -> None:
         p = QPainter(self)
         p.fillRect(self.rect(), QColor(style.BG))
         accent = QColor(style.ACCENT_FG)
@@ -334,11 +326,9 @@ class SliceMark(QWidget):
 
 
 class CallButtons(QWidget):
-    """The editing buttons of one row: ``↑ ↓ ✕ +`` of a transition, or only
-    ``+`` of an empty step.
+    """The editing buttons of one row: ``↑ ↓ ✕ +`` of a transition, or only ``+`` of an empty step.
 
-    :ivar up: ``↑``, ``None`` on an empty step; likewise ``down`` and
-        ``remove``.
+    :ivar up: ``↑``, ``None`` on an empty step; likewise ``down`` and ``remove``.
     :ivar add: ``+``.
     """
 
@@ -372,9 +362,8 @@ class CallButtons(QWidget):
 
 
 class KindDelegate(QStyledItemDelegate):
-    """Draws the open list ``Kind``: the line ``Not allowed here`` on a panel,
-    and a kind not allowed in grey with its reason on a small second line, cut
-    with ``…`` when long."""
+    """Draws the open list ``Kind``: the line ``Not allowed here`` on a panel, and a kind not
+    allowed in grey with its reason on a small second line, cut with ``…`` when long."""
 
     def paint(self, painter, option, index) -> None:
         separator = index.data(SEPARATOR_ROLE)
@@ -400,18 +389,14 @@ class KindDelegate(QStyledItemDelegate):
         small_metrics = QFontMetrics(small)
         top = (
             box.top()
-            + (box.height() - name_metrics.height() - small_metrics.height())
-            // 2
+            + (box.height() - name_metrics.height() - small_metrics.height()) // 2
         )
         painter.setFont(option.font)
         name_box = QRect(box.left(), top, box.width(), name_metrics.height())
         painter.drawText(name_box, Qt.AlignmentFlag.AlignVCenter, index.data())
         painter.setFont(small)
         reason_box = QRect(
-            box.left(),
-            name_box.bottom() + 1,
-            box.width(),
-            small_metrics.height(),
+            box.left(), name_box.bottom() + 1, box.width(), small_metrics.height()
         )
         text = small_metrics.elidedText(
             reason, Qt.TextElideMode.ElideRight, box.width()
@@ -419,7 +404,7 @@ class KindDelegate(QStyledItemDelegate):
         painter.drawText(reason_box, Qt.AlignmentFlag.AlignVCenter, text)
         painter.restore()
 
-    def sizeHint(self, option, index) -> QSize:  # noqa: N802 (Qt name)
+    def sizeHint(self, option, index) -> QSize:
         size = super().sizeHint(option, index)
         if index.data(REASON_ROLE) is None:
             return size
@@ -434,8 +419,8 @@ class KindDelegate(QStyledItemDelegate):
 
 
 class StateHere(QWidget):
-    """``State here:`` and the slice at a place, ``entity / axis = value``, in
-    one monospace line that wraps between the axes."""
+    """``State here:`` and the slice at a place, ``entity / axis = value``, in one monospace line
+    that wraps between the axes."""
 
     def __init__(self, lines: list[str]) -> None:
         super().__init__()
@@ -453,8 +438,7 @@ class StateHere(QWidget):
         row.addWidget(head, 0, Qt.AlignmentFlag.AlignTop)
         parts = []
         for line in self.lines:
-            # no break inside one axis
-            parts.append(line.replace(" ", "\u00a0"))
+            parts.append(line.replace(" ", "\u00a0"))  # no break inside one axis
         self.label = QLabel(STATE_GAP.join(parts) or NO_VALUE)
         self.label.setObjectName("stateLines")
         self.label.setFont(mono())
@@ -463,8 +447,7 @@ class StateHere(QWidget):
 
 
 def widen_popup(box: QComboBox) -> None:
-    """Make the open list of ``box`` wide enough for its longest name, the
-    scroll bar beside it."""
+    """Make the open list of ``box`` wide enough for its longest name, the scroll bar beside it."""
     view = box.view()
     need = view.sizeHintForColumn(0) + 2 * view.frameWidth()
     if box.count() > box.maxVisibleItems():
@@ -473,39 +456,37 @@ def widen_popup(box: QComboBox) -> None:
 
 
 class FitBox(QComboBox):
-    """A list never narrower than its longest name with the arrow; open, no
-    name in it is cut."""
+    """A list never narrower than its longest name with the arrow; open, no name in it is cut."""
 
     def __init__(self) -> None:
         super().__init__()
         self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
 
-    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt name)
+    def minimumSizeHint(self) -> QSize:
         return self.sizeHint()
 
     def event(self, e) -> bool:
         done = super().event(e)
         if e.type() == QEvent.Type.Polish:
-            # the stylesheet's ``min-width`` would let a layout cut it
-            self.setMinimumWidth(0)
+            self.setMinimumWidth(
+                0
+            )  # the stylesheet's ``min-width`` would let a layout cut it
         return done
 
-    def showPopup(self) -> None:  # noqa: N802 (Qt name)
+    def showPopup(self) -> None:
         widen_popup(self)
         super().showPopup()
 
 
 class InputRow(QWidget):
-    """Four lists of a new transition: ``Kind``, ``Executor``, ``Instrument``,
-    ``Scope``.
+    """Four lists of a new transition: ``Kind``, ``Executor``, ``Instrument``, ``Scope``.
 
-    ``actions`` holds ``Add`` and ``Cancel``; the table puts it in the buttons
-    column. With ``allowed`` the list ``Kind`` has the allowed kinds first,
-    then ``Not allowed here`` and the others in grey with their reason; those
-    cannot be chosen.
+    ``actions`` holds ``Add`` and ``Cancel``; the table puts it in the buttons column.
+    With ``allowed`` the list ``Kind`` has the allowed kinds first, then ``Not allowed here`` and
+    the others in grey with their reason; those cannot be chosen.
 
-    Each list is as wide as its longest name with the arrow; when the four do
-    not fit in one line they go in two lines of two, or in four lines.
+    Each list is as wide as its longest name with the arrow; when the four do not fit in one line
+    they go in two lines of two, or in four lines.
     """
 
     def __init__(
@@ -567,8 +548,7 @@ class InputRow(QWidget):
         return 1
 
     def _place_lists(self, n: int) -> None:
-        """Put the lists in lines of ``n``; ``Kind`` takes more of a full
-        line."""
+        """Put the lists in lines of ``n``; ``Kind`` takes more of a full line."""
         if n == self._per_line:
             return
         self._per_line = n
@@ -579,14 +559,12 @@ class InputRow(QWidget):
         for i, box in enumerate(self.lists.values()):
             self.grid.addWidget(box, i // n, i % n)
         for c in range(n):
-            self.grid.setColumnStretch(
-                c, 2 if n == len(FIELDS) and c == 0 else 1
-            )
+            self.grid.setColumnStretch(c, 2 if n == len(FIELDS) and c == 0 else 1)
 
-    def hasHeightForWidth(self) -> bool:  # noqa: N802 (Qt name)
+    def hasHeightForWidth(self) -> bool:
         return True
 
-    def heightForWidth(self, width: int) -> int:  # noqa: N802 (Qt name)
+    def heightForWidth(self, width: int) -> int:
         lines = -(-len(FIELDS) // self.per_line(width))
         line = max(b.sizeHint().height() for b in self.lists.values())
         margins = self.grid.contentsMargins()
@@ -597,7 +575,7 @@ class InputRow(QWidget):
             + margins.bottom()
         )
 
-    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
+    def resizeEvent(self, event) -> None:
         self._place_lists(self.per_line(event.size().width()))
         super().resizeEvent(event)
 
@@ -612,9 +590,9 @@ class InputRow(QWidget):
     def _fill_kinds(
         self, box: QComboBox, allowed: dict[str, str | None], value: str
     ) -> None:
-        """The allowed kinds, then ``Not allowed here`` and the others greyed
-        with their reason. The kind given stays chosen when allowed, else the
-        first allowed one; none when no kind is allowed."""
+        """The allowed kinds, then ``Not allowed here`` and the others greyed with their reason.
+        The kind given stays chosen when allowed, else the first allowed one; none when no kind
+        is allowed."""
         model = QStandardItemModel(box)
         free = []
         for name, reason in allowed.items():
@@ -667,8 +645,7 @@ class InputRow(QWidget):
         return dict(self._reasons)
 
     def set_value(self, field_: str, name: str) -> None:
-        """Choose a name in a list, as the user does: a grey kind cannot be
-        chosen."""
+        """Choose a name in a list, as the user does: a grey kind cannot be chosen."""
         box = self.lists[field_]
         index = box.findText(name)
         if index < 0:
@@ -684,19 +661,16 @@ class InputRow(QWidget):
 
 
 class ChainTable(Table):
-    """Human steps across the table, each followed by its transitions; slice
-    markers between them.
+    """Human steps across the table, each followed by its transitions; slice markers between them.
 
-    Columns: step number, ``#``, ``Kind``, ``Executor``, ``Instrument``,
-    ``Scope`` and the editing buttons. ``Kind`` takes the rest of the width.
+    Columns: step number, ``#``, ``Kind``, ``Executor``, ``Instrument``, ``Scope`` and the editing
+    buttons. ``Kind`` takes the rest of the width.
 
-    ``edit(op, args)`` asks for an edit of the shown path: ``("move", (number,
-    ±1))``, ``("remove", (number,))``, ``("add", (after, [kind, executor,
-    instrument, scope], step))``.
+    ``edit(op, args)`` asks for an edit of the shown path: ``("move", (number, ±1))``,
+    ``("remove", (number,))``, ``("add", (after, [kind, executor, instrument, scope], step))``.
 
-    ``place(after)`` gives, for the place under transition ``after``, ``{kind:
-    reason or None}`` and the lines of ``State here`` (``None`` for no slice
-    there); unset, every kind is offered.
+    ``place(after)`` gives, for the place under transition ``after``, ``{kind: reason or None}``
+    and the lines of ``State here`` (``None`` for no slice there); unset, every kind is offered.
     """
 
     edit = Signal(str, tuple)
@@ -709,15 +683,12 @@ class ChainTable(Table):
         self.state_label: QLabel | None = None
         self.choices: dict[str, list[str]] = {}
         self.place: (
-            Callable[[int], tuple[dict[str, str | None], list[str] | None]]
-            | None
+            Callable[[int], tuple[dict[str, str | None], list[str] | None]] | None
         ) = None
         self._links: list[Link] = []
         self._error: tuple[int, str] | None = None
         self.setWordWrap(True)
-        self.setHorizontalScrollBarPolicy(
-            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
-        )
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
 
     def set_chain(
         self,
@@ -728,12 +699,10 @@ class ChainTable(Table):
         """Replace all rows with the links of one path.
 
         :param links: the chain.
-        :param error: ``(call number, text)`` of a run error: that call is
-            drawn in the error colour, bold, and the text goes on the row under
-            it.
-        :param adding: where the input row of a new transition is open:
-            ``("call", number)`` under a transition, ``("none", link index)``
-            under an empty step; ``None`` for no input row.
+        :param error: ``(call number, text)`` of a run error: that call is drawn in the error colour,
+            bold, and the text goes on the row under it.
+        :param adding: where the input row of a new transition is open: ``("call", number)`` under a
+            transition, ``("none", link index)`` under an empty step; ``None`` for no input row.
         """
         self.clearSpans()
         self.setRowCount(0)
@@ -753,10 +722,8 @@ class ChainTable(Table):
             if link.empty or (link.text is None and not link.calls):
                 rows.append(("none", (k, before, step)))
                 if adding == ("none", k):
-                    rows += self._input_rows(
-                        self._defaults(before), before, step
-                    )
-            marks = dict()
+                    rows += self._input_rows(self._defaults(before), before, step)
+            marks = {}
             for number, name in link.slices:
                 marks.setdefault(number, []).append(name)
             for c in link.calls:
@@ -793,16 +760,11 @@ class ChainTable(Table):
             elif kind == "none":
                 it = item(translate("ChainsPage", NO_TRANSITIONS))
                 it.setForeground(QColor(style.TEXT2))
-                f = it.font()
-                f.setItalic(True)
-                it.setFont(f)
                 self.setItem(r, 2, it)
                 self.setSpan(r, 2, 1, 4)
                 k, after, step = data
                 b = CallButtons(False)
-                b.add.clicked.connect(
-                    lambda _=False, k=k: self.open_input(("none", k))
-                )
+                b.add.clicked.connect(lambda _=False, k=k: self.open_input(("none", k)))
                 self.setCellWidget(r, 6, b)
             elif kind == "input":
                 values, after, step, allowed = data
@@ -812,9 +774,7 @@ class ChainTable(Table):
                         "add", (a, self.input.values(), s)
                     )
                 )
-                self.input.cancel_button.clicked.connect(
-                    lambda: self.open_input(None)
-                )
+                self.input.cancel_button.clicked.connect(lambda: self.open_input(None))
                 self.setSpan(r, 1, 1, 5)
                 self.setCellWidget(r, 1, self.input)
                 self.setCellWidget(r, 6, self.input.actions)
@@ -868,27 +828,22 @@ class ChainTable(Table):
                 self.setSpan(r, 1, 1, 5)
             else:
                 self.setSpan(r, 0, 1, self.columnCount())
-                self.setCellWidget(
-                    r, 0, SliceMark(_slice_text(data), self._kind_left)
-                )
+                self.setCellWidget(r, 0, SliceMark(_slice_text(data), self._kind_left))
         self.fit()
 
     def _input_rows(
         self, values: list[str], after: int, step: int | None
     ) -> list[tuple]:
-        """The input row under transition ``after`` and, when there is a slice,
-        ``State here``."""
-        allowed, lines = (
-            self.place(after) if self.place is not None else (None, None)
-        )
+        """The input row under transition ``after`` and, when there is a slice, ``State here``."""
+        allowed, lines = self.place(after) if self.place is not None else (None, None)
         rows: list[tuple] = [("input", (values, after, step, allowed))]
         if lines is not None:
             rows.append(("state", lines))
         return rows
 
     def _defaults(self, before: int) -> list[str]:
-        """Values of a new transition in an empty step: the transition above
-        it, else the one below, else the first names of the dictionary."""
+        """Values of a new transition in an empty step: the transition above it, else the one below,
+        else the first names of the dictionary."""
         calls = [c for link in self._links for c in link.calls]
         if calls:
             c = calls[before - 1] if before > 0 else calls[0]
@@ -896,8 +851,7 @@ class ChainTable(Table):
         return [(self.choices.get(f) or [""])[0] for f in FIELDS]
 
     def open_input(self, adding: tuple[str, int] | None) -> None:
-        """Open the input row under a transition or an empty step (closing any
-        other); ``None`` closes it."""
+        """Open the input row under a transition or an empty step (closing any other); ``None`` closes it."""
         self.set_chain(self._links, self._error, adding)
 
     def buttons_at(self, r: int) -> CallButtons | None:
@@ -917,12 +871,10 @@ class ChainTable(Table):
         return self.columnWidth(0) + self.columnWidth(1)
 
     def fit(self) -> None:
-        """Columns by the transitions and the labels; ``Kind`` takes the rest;
-        rows by wrapped text."""
+        """Columns by the transitions and the labels; ``Kind`` takes the rest; rows by wrapped text."""
         if not hasattr(self, "kinds"):
             return
-        # the stylesheet's font, before the columns are measured
-        self.ensurePolished()
+        self.ensurePolished()  # the stylesheet's font, before the columns are measured
         hh = self.horizontalHeader()
         hh.setStretchLastSection(False)
         hh.setMinimumSectionSize(0)
@@ -937,28 +889,21 @@ class ChainTable(Table):
             QFontMetrics(mono()),
             QFontMetrics(bold),
         )
-        pad = 2 * cell_pad(self) + SLACK
+        pad = 2 * self._pad() + SLACK
         for c in range(1, 6):
             width = hm.horizontalAdvance(_headers()[c]) + pad
             for r, kind in enumerate(self.kinds):
                 it = self.item(r, c)
                 if kind == "call" and it is not None:
-                    # the failed one is bold
                     m = (
-                        nm
-                        if c in self.numeric
-                        else bm
-                        if r in self.failed
-                        else fm
-                    )
+                        nm if c in self.numeric else bm if r in self.failed else fm
+                    )  # the failed one is bold
                     width = max(width, m.horizontalAdvance(it.text()) + pad)
             hh.setSectionResizeMode(c, QHeaderView.ResizeMode.Fixed)
             self.setColumnWidth(c, width)
         buttons = RESERVED
         if "input" in self.kinds:  # Add and Cancel whole, in any language
-            buttons = max(
-                buttons, self.input.actions.sizeHint().width() + 2 * PAD_X
-            )
+            buttons = max(buttons, self.input.actions.sizeHint().width() + 2 * PAD_X)
         for c, w in ((0, STEP_COL), (6, buttons)):
             hh.setSectionResizeMode(c, QHeaderView.ResizeMode.Fixed)
             self.setColumnWidth(c, w)
@@ -966,32 +911,38 @@ class ChainTable(Table):
         self._content_width = 0
         self._fit_rows()
 
+    def _pad(self) -> int:
+        """Space between a cell's edge and its text: stylesheet padding plus the style's text margin."""
+        return (
+            PAD_X
+            + self.style().pixelMetric(
+                QStyle.PixelMetric.PM_FocusFrameHMargin, None, self
+            )
+            + 1
+        )
+
     def _fit_rows(self) -> None:
-        """Every row tall enough for its wrapped text; slice markers of a fixed
-        height."""
+        """Every row tall enough for its wrapped text; slice markers of a fixed height."""
         fm = self.fontMetrics()
         bold = QFont(self.font())
         bold.setBold(True)
         bm = QFontMetrics(bold)
-        pad = 2 * cell_pad(self)
+        pad = 2 * self._pad()
         for r, kind in enumerate(self.kinds):
             if kind == "slice":
                 self.setRowHeight(r, SLICE_ROW)
                 continue
             if kind == "input":
-                span = (
-                    sum(self.columnWidth(c) for c in range(1, 6)) - 2 * PAD_X
+                span = sum(self.columnWidth(c) for c in range(1, 6)) - 2 * PAD_X
+                more = self.input.heightForWidth(span) - self.input.heightForWidth(
+                    OPEN_WIDTH
                 )
-                more = self.input.heightForWidth(
-                    span
-                ) - self.input.heightForWidth(OPEN_WIDTH)
-                # taller by the lines that wrapped
-                self.setRowHeight(r, INPUT_ROW + more)
+                self.setRowHeight(
+                    r, INPUT_ROW + more
+                )  # taller by the lines that wrapped
                 continue
             if kind == "state":
-                span = sum(
-                    self.columnWidth(c) for c in range(1, self.columnCount())
-                )
+                span = sum(self.columnWidth(c) for c in range(1, self.columnCount()))
                 w = self.cellWidget(r, 1)
                 need = w.heightForWidth(span)
                 if need <= 0:
@@ -1004,46 +955,36 @@ class ChainTable(Table):
                 if it is None or not it.text():
                     continue
                 span = sum(
-                    self.columnWidth(c + i)
-                    for i in range(self.columnSpan(r, c))
+                    self.columnWidth(c + i) for i in range(self.columnSpan(r, c))
                 )
                 m = bm if kind == "step" else fm
                 box = QRect(0, 0, max(span - pad, 1), 100000)
                 need = max(
                     need,
-                    m.boundingRect(
-                        box, Qt.TextFlag.TextWordWrap, it.text()
-                    ).height(),
+                    m.boundingRect(box, Qt.TextFlag.TextWordWrap, it.text()).height(),
                 )
             self.setRowHeight(r, need + ROW_PAD)
         self._fit_height()
 
-    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
+    def resizeEvent(self, event) -> None:
         super().resizeEvent(event)
         self._fit_rows()
 
     def rows(self) -> list[tuple[str, ...]]:
-        """Rows as texts: ``("step", n, text)``, ``("call", #, kind, executor,
-        instrument, scope)``,
-        ``("none", "No transitions")``, ``("slice", "slice “<name>”
-        reached")``,
-        ``("error", "Error at transition N: …")`` under the failed call,
-        ``("input", kind, executor,
-        instrument, scope)`` for the open input row, ``("state", "State here:",
-        line, …)`` under
+        """Rows as texts: ``("step", n, text)``, ``("call", #, kind, executor, instrument, scope)``,
+        ``("none", "No transitions")``, ``("slice", "slice “<name>” reached")``,
+        ``("error", "Error at transition N: …")`` under the failed call, ``("input", kind, executor,
+        instrument, scope)`` for the open input row, ``("state", "State here:", line, …)`` under
         it."""
         out: list[tuple[str, ...]] = []
         for r, kind in enumerate(self.kinds):
             if kind == "step":
-                out.append(
-                    ("step", self.item(r, 0).text(), self.item(r, 1).text())
-                )
+                out.append(("step", self.item(r, 0).text(), self.item(r, 1).text()))
             elif kind == "none":
                 out.append(("none", self.item(r, 2).text()))
             elif kind == "call":
                 out.append(
-                    ("call",)
-                    + tuple(self.item(r, c).text() for c in range(1, 6))
+                    ("call",) + tuple(self.item(r, c).text() for c in range(1, 6))
                 )
             elif kind == "error":
                 out.append(("error", self.item(r, 1).text()))
@@ -1051,21 +992,17 @@ class ChainTable(Table):
                 out.append(("input",) + tuple(self.input.values()))
             elif kind == "state":
                 head = translate("ChainsPage", STATE_HERE)
-                out.append(
-                    ("state", head) + tuple(self.cellWidget(r, 1).lines)
-                )
+                out.append(("state", head) + tuple(self.cellWidget(r, 1).lines))
             else:
                 out.append(("slice", self.cellWidget(r, 0).text))
         return out
 
     def failed_rows(self) -> list[int]:
-        """Rows of the failed call: one for a path with a run error, none
-        otherwise."""
+        """Rows of the failed call: one for a path with a run error, none otherwise."""
         return list(self.failed)
 
     def state_lines(self) -> list[str]:
-        """``entity / axis = value`` of ``State here``; empty when it is not
-        shown."""
+        """``entity / axis = value`` of ``State here``; empty when it is not shown."""
         for r, kind in enumerate(self.kinds):
             if kind == "state":
                 return list(self.cellWidget(r, 1).lines)
@@ -1075,14 +1012,13 @@ class ChainTable(Table):
 class ChainsPage(Page):
     """Paths of the current project by group, and the chain of the chosen one.
 
-    ``edit_requested(op, args)`` asks the window for an edit of the chosen
-    path; ``args`` start with its code: ``("move", (code, number, ±1))``,
-    ``("remove", (code, number))``, ``("add", (code, after, call, step))``,
-    ``("copy", (code,))``, ``("delete", (code,))``, ``("rename", (code, new
-    code, title))``, ``("header", (code, field, value))`` with a field of
-    :func:`measure_twice.edit.set_variant` (``side``, ``task``,
-    ``out_of_comparison``, ``params``, ``entities``, ``initial``). ``("new",
-    ())`` asks for a new variant.
+    ``edit_requested(op, args)`` asks the window for an edit of the chosen path; ``args`` start with
+    its code: ``("move", (code, number, ±1))``, ``("remove", (code, number))``,
+    ``("add", (code, after, call, step))``, ``("copy", (code,))``, ``("delete", (code,))``,
+    ``("rename", (code, new code, title))``, ``("header", (code, field, value))`` with a field of
+    :func:`measure_twice.edit.set_variant` (``side``, ``task``, ``out_of_comparison``, ``params``,
+    ``entities``, ``initial``).
+    ``("new", ())`` asks for a new variant.
     """
 
     edit_requested = Signal(str, tuple)
@@ -1134,8 +1070,9 @@ class ChainsPage(Page):
         head.addWidget(self.copy_button, 0)
         head.addWidget(self.delete_button, 0)
         right.addLayout(head)
-        # on its own line under the title, wrapping in a narrow window
-        self.meta = QLabel("")
+        self.meta = QLabel(
+            ""
+        )  # on its own line under the title, wrapping in a narrow window
         self.meta.setObjectName("groupNote")
         self.meta.setWordWrap(True)
         self.meta.setContentsMargins(0, 0, 10, 8)
@@ -1165,29 +1102,23 @@ class ChainsPage(Page):
         self.new_button.setObjectName("small")
         self.new_button.setProperty("primary", True)
         self.new_button.setToolTip(self.tr("Add a variant"))
-        self.new_button.clicked.connect(
-            lambda: self.edit_requested.emit("new", ())
-        )
+        self.new_button.clicked.connect(lambda: self.edit_requested.emit("new", ()))
         line.addWidget(self.new_button)
         line.addStretch(1)
         column.addLayout(line)
-        self.new_hint = label(
-            translate("ChainsPage", NO_EXECUTOR_HINT), "note"
-        )
+        self.new_hint = label(translate("ChainsPage", NO_EXECUTOR_HINT), "note")
         self.new_hint.hide()
         column.addWidget(self.new_hint)
         return row
 
     def _show_new_state(self) -> None:
-        """``New`` is off, with a hint, while variant parameters have no
-        executor to take."""
+        """``New`` is off, with a hint, while variant parameters have no executor to take."""
         off = new_is_off(self._project)
         self.new_button.setEnabled(not off)
         self.new_hint.setVisible(off)
 
     def _header_fields(self) -> QWidget:
-        """Side, task, out of comparison with its reason, and a list of
-        executors per parameter."""
+        """Side, task, out of comparison with its reason, and a list of executors per parameter."""
         self.fields = QWidget()
         self.fields.setObjectName("chainFields")
         rows = QVBoxLayout(self.fields)
@@ -1199,6 +1130,8 @@ class ChainsPage(Page):
         first.addWidget(self._field_label(self.tr("Side")))
         self.ours_radio = QRadioButton(style.side_name("own"))
         self.theirs_radio = QRadioButton(style.side_name("other"))
+        for radio in (self.ours_radio, self.theirs_radio):
+            radio.setToolTip(style.side_tip())
         self.side_group = QButtonGroup(self)
         self.side_group.addButton(self.ours_radio, 0)
         self.side_group.addButton(self.theirs_radio, 1)
@@ -1240,8 +1173,7 @@ class ChainsPage(Page):
         return self.fields
 
     def _entities_block(self) -> QFrame:
-        """The folded block: a tick per entity and a list per axis of the
-        initial state."""
+        """The folded block: a tick per entity and a list per axis of the initial state."""
         self.fold = QFrame()
         self.fold.setObjectName("fold")
         box = QVBoxLayout(self.fold)
@@ -1286,9 +1218,7 @@ class ChainsPage(Page):
 
     def _show_fold(self) -> None:
         mark = FOLD_OPEN if self._fold_open else FOLD_SHUT
-        self.fold_button.setText(
-            f"{mark} {translate('ChainsPage', FOLD_TITLE)}"
-        )
+        self.fold_button.setText(f"{mark} {translate('ChainsPage', FOLD_TITLE)}")
         self.entities_body.setVisible(self._fold_open)
 
     def _fold_clicked(self) -> None:
@@ -1308,8 +1238,7 @@ class ChainsPage(Page):
         """Rebuild the list and show the first path; ``None`` empties the tab.
 
         :param p: the project.
-        :param keep: after an edit of the same project: keep the chosen path
-            and the scroll place.
+        :param keep: after an edit of the same project: keep the chosen path and the scroll place.
         """
         chosen = self._current if keep else None
         scroll = self.verticalScrollBar().value()
@@ -1340,9 +1269,7 @@ class ChainsPage(Page):
             self.list_box.addWidget(head)
             for g in groups(compare(p)):
                 if g.kind == "task":
-                    title = translate("ChainsPage", "Task: {task}").format(
-                        task=g.task
-                    )
+                    title = translate("ChainsPage", "Task: {task}").format(task=g.task)
                     grey = False
                 else:
                     name = NO_PAIR if g.kind == "no-pair" else OUT
@@ -1356,20 +1283,18 @@ class ChainsPage(Page):
                         empty_steps(p, r.code),
                         g.kind == "out",
                         self.select_path,
+                        p.both_sides,
                     )
                     self._items[r.code] = it
                     self.list_box.addWidget(it)
                 self._groups.append((title, grey, [r.code for r in g.rows]))
         codes = self.codes()
-        self.select_path(
-            chosen if chosen in codes else codes[0] if codes else None
-        )
+        self.select_path(chosen if chosen in codes else codes[0] if codes else None)
         if keep:
             self.verticalScrollBar().setValue(scroll)
 
     def select_path(self, code: str | None) -> None:
-        """Show the chain of a path and highlight it in the list; ``None``
-        shows nothing."""
+        """Show the chain of a path and highlight it in the list; ``None`` shows nothing."""
         if code is not None and code not in self._items:
             return
         self._current = code
@@ -1388,9 +1313,7 @@ class ChainsPage(Page):
         steps = self._project.steps.get(code)
         parts = [style.side_text(r.side)]
         if r.task is not None:
-            parts.append(
-                translate("ChainsPage", "Task: {task}").format(task=r.task)
-            )
+            parts.append(translate("ChainsPage", "Task: {task}").format(task=r.task))
         if steps is None:
             parts.append(translate("ChainsPage", STEPS_NOT_GIVEN))
         else:
@@ -1409,8 +1332,8 @@ class ChainsPage(Page):
     # --- editing
 
     def _edit(self, op: str, args: tuple) -> None:
-        """Ask for an edit of the chosen path; after an accepted ``add`` the
-        input row opens under the new transition."""
+        """Ask for an edit of the chosen path; after an accepted ``add`` the input row opens under
+        the new transition."""
         if self._current is None:
             return
         if op == "add":
@@ -1426,22 +1349,16 @@ class ChainsPage(Page):
             e.setCursorPosition(0)
         bold = QFont(self.code_edit.font())
         bold.setBold(True)
-        self.code_edit.setFixedWidth(
-            QFontMetrics(bold).horizontalAdvance(code) + 28
-        )
+        self.code_edit.setFixedWidth(QFontMetrics(bold).horizontalAdvance(code) + 28)
         for b in (self.copy_button, self.delete_button):
             b.setEnabled(bool(code))
 
     def _renamed(self) -> None:
-        """Code or title left by the user: ask for a rename if either
-        changed."""
+        """Code or title left by the user: ask for a rename if either changed."""
         r = self._rows.get(self._current) if self._current else None
         if r is None:
             return
-        code, title = (
-            self.code_edit.text().strip(),
-            self.title_edit.text().strip(),
-        )
+        code, title = self.code_edit.text().strip(), self.title_edit.text().strip()
         if (code, title) != (r.code, r.title):
             self.edit_requested.emit("rename", (r.code, code, title))
 
@@ -1453,8 +1370,7 @@ class ChainsPage(Page):
         return next((v for v in variants if v.get("code") == code), None)
 
     def _fill_fields(self, code: str | None) -> None:
-        """Put the stored header of a path into the fields; hide them for no
-        path."""
+        """Put the stored header of a path into the fields; hide them for no path."""
         v = self._stored(code)
         if v is None:
             self.fields.hide()
@@ -1475,8 +1391,7 @@ class ChainsPage(Page):
         self._fill_entities(v)
 
     def _fill_params(self, params: dict) -> None:
-        """A label and a list of executors for every variant parameter of the
-        project."""
+        """A label and a list of executors for every variant parameter of the project."""
         while self.params_line.count():
             w = self.params_line.takeAt(0).widget()
             if w is not None:
@@ -1499,9 +1414,8 @@ class ChainsPage(Page):
             self.param_boxes[name] = box
 
     def _fill_entities(self, v: dict) -> None:
-        """Ticks of the stored entities; a list per axis of the entities the
-        path has, with the stored deviation chosen or ``as in dictionary:
-        <first value>``."""
+        """Ticks of the stored entities; a list per axis of the entities the path has, with the
+        stored deviation chosen or ``as in dictionary: <first value>``."""
         _clear(self.ticks_line)
         _clear(self.axes_grid)
         self.entity_checks = {}
@@ -1527,9 +1441,7 @@ class ChainsPage(Page):
                 self.axes_grid.addWidget(lab, row, 0)
                 box = QComboBox()
                 box.setObjectName("pick")
-                box.addItem(
-                    translate("ChainsPage", AS_DICTIONARY).format(ax.values[0])
-                )
+                box.addItem(translate("ChainsPage", AS_DICTIONARY).format(ax.values[0]))
                 box.addItems(list(ax.values))
                 value = initial.get(name, {}).get(ax.name)
                 index = box.findText(value) if value is not None else 0
@@ -1537,16 +1449,13 @@ class ChainsPage(Page):
                 box.activated.connect(
                     lambda _=0, e=name, a=ax.name: self._initial_chosen(e, a)
                 )
-                self.axes_grid.addWidget(
-                    box, row, 1, Qt.AlignmentFlag.AlignLeft
-                )
+                self.axes_grid.addWidget(box, row, 1, Qt.AlignmentFlag.AlignLeft)
                 self.initial_boxes[(name, ax.name)] = box
                 row += 1
         self.axes_grid.setColumnStretch(2, 1)
 
     def _entity_clicked(self) -> None:
-        """The ticked entities, in dictionary order; none ticked removes
-        ``entities``."""
+        """The ticked entities, in dictionary order; none ticked removes ``entities``."""
         v = self._stored(self._current)
         if v is None:
             return
@@ -1569,20 +1478,16 @@ class ChainsPage(Page):
                 initial[name] = axes
         cleared = [name for name in unticked if name in stored]
         if cleared:
-            note = translate("ChainsPage", CLEARED_NOTE).format(
-                ", ".join(cleared)
-            )
+            note = translate("ChainsPage", CLEARED_NOTE).format(", ".join(cleared))
             self._cleared = (self._current, note)
             self.edit_requested.emit(
-                "variant",
-                (self._current, {"entities": names, "initial": initial}),
+                "variant", (self._current, {"entities": names, "initial": initial})
             )
         else:
             self._header("entities", names)
 
     def _initial_chosen(self, entity: str, axis: str) -> None:
-        """A value deviates the initial state; ``as in dictionary`` removes the
-        deviation."""
+        """A value deviates the initial state; ``as in dictionary`` removes the deviation."""
         v = self._stored(self._current)
         if v is None:
             return
@@ -1618,8 +1523,7 @@ class ChainsPage(Page):
             self._header("task", task)
 
     def _out_clicked(self, checked: bool) -> None:
-        """A tick only opens the reason; the path leaves comparison once a
-        reason is typed.
+        """A tick only opens the reason; the path leaves comparison once a reason is typed.
         Taking the tick off brings the path back."""
         v = self._stored(self._current)
         if v is None:
@@ -1649,13 +1553,11 @@ class ChainsPage(Page):
         self._header("params", params)
 
     def choose_next(self, code: str | None) -> None:
-        """Name the path to show after the next ``show_project(keep=True)``;
-        unknown codes are ignored."""
+        """Name the path to show after the next ``show_project(keep=True)``; unknown codes are ignored."""
         self._current = code
 
     def show_refusal(self, text: str) -> None:
-        """Show under the chain why an edit was refused, and give the header
-        its stored texts back."""
+        """Show under the chain why an edit was refused, and give the header its stored texts back."""
         self._cleared = None
         r = self._rows.get(self._current) if self._current else None
         if r is not None:
@@ -1693,8 +1595,7 @@ class ChainsPage(Page):
         return f"{r.code} {r.title}" if r else ""
 
     def head_meta(self) -> str:
-        """Side · ``Task: <task>`` · ``N steps`` or ``Steps not given`` · ``M
-        transitions``."""
+        """Side · ``Task: <task>`` · ``N steps`` or ``Steps not given`` · ``M transitions``."""
         return self.meta.text()
 
     def rows(self) -> list[tuple[str, ...]]:
@@ -1702,6 +1603,5 @@ class ChainsPage(Page):
         return self.table.rows()
 
     def row_kinds(self) -> list[str]:
-        """``step``, ``call``, ``none``, ``slice``, ``error`` or ``input`` for
-        every row of the chain."""
+        """``step``, ``call``, ``none``, ``slice``, ``error`` or ``input`` for every row of the chain."""
         return list(self.table.kinds)

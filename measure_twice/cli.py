@@ -1,8 +1,7 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Command line: ``check`` and ``table``; without arguments the window
-opens."""
+"""Command line: ``check`` and ``table``; without arguments the window opens."""
 
 from __future__ import annotations
 
@@ -24,17 +23,14 @@ def _parser() -> argparse.ArgumentParser:
     c.add_argument("file")
     t = sub.add_parser("table", help="print the comparison")
     t.add_argument("file")
-    t.add_argument(
-        "--csv", action="store_true", help="CSV instead of Markdown"
-    )
+    t.add_argument("--csv", action="store_true", help="CSV instead of Markdown")
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
     """Run the command line.
 
-    :param argv: arguments without the program name; ``None`` takes them from
-        ``sys.argv``.
+    :param argv: arguments without the program name; ``None`` takes them from ``sys.argv``.
     :return: exit code.
     :rtype: int
     """
@@ -56,7 +52,5 @@ def main(argv: list[str] | None = None) -> int:
         for r in remarks:
             print(str(r), file=sys.stderr)
         return 1
-    sys.stdout.write(
-        export.csv_text(project) if args.csv else export.markdown(project)
-    )
+    sys.stdout.write(export.csv_text(project) if args.csv else export.markdown(project))
     return 0

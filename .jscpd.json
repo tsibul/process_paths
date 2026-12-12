@@ -1,0 +1,9 @@
+{
+  "ignore": [
+    "**/.venv/**",
+    "**/.claude/**",
+    "**/tests/**",
+    "**/i18n/*.ts"
+  ],
+  "reporters": ["console"]
+}

@@ -88,7 +88,9 @@ window only: the command line (`check`, `table`) is supported when running from 
 To make the build, on the system it is for: `.venv/bin/python packaging/build.py` (on Windows
 `.venv\Scripts\python packaging\build.py`). It builds the `.qm` files, the folder
 `dist/measure_twice` and next to it the archive: `.tar.gz` on Linux, `.zip` on Windows. The
-build is meant for the system it was made on.
+build is meant for the system it was made on. The Windows release is a self-installing
+`measure_twice-<version>-windows-x86_64-setup.exe` (Inno Setup, `packaging/measure_twice.iss`;
+per user, no administrator rights, a Start menu entry, a desktop shortcut on request).
 
 ## License
 

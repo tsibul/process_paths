@@ -21,8 +21,8 @@ class Axis:
 
     :ivar name: axis name, unique within the entity.
     :ivar values: allowed values; the first one is the initial value.
-    :ivar inherit: ``(entity, axis)`` sources; when the entity is created, the
-        axis takes the value of the first source that has a value in the slice.
+    :ivar inherit: ``(entity, axis)`` sources; when the entity is created, the axis
+        takes the value of the first source that has a value in the slice.
     """
 
     name: str
@@ -53,8 +53,7 @@ class Entity:
 
 @dataclass(frozen=True)
 class Kind:
-    """A transition kind: a change of one axis of one entity from one value to
-    another.
+    """A transition kind: a change of one axis of one entity from one value to another.
 
     :ivar name: kind name.
     :ivar entity: entity name.
@@ -64,10 +63,10 @@ class Kind:
     :ivar cost: optional cost of the kind.
     :ivar instrument_costs: optional cost of the kind per instrument.
     :ivar check: optional flag: the kind is a check.
-    :ivar requires: condition: ``(entity, axis, value)`` triples that must all
-        hold in the current slice for the transition to be allowed.
-    :ivar zero_weight: optional flag: the transition stays in the path but does
-        not count in the labour estimate.
+    :ivar requires: condition: ``(entity, axis, value)`` triples that must all hold
+        in the current slice for the transition to be allowed.
+    :ivar zero_weight: optional flag: the transition stays in the path but does not
+        count in the labour estimate.
     :ivar zero_weight_note: optional note to the zero weight.
     """
 
@@ -105,8 +104,7 @@ class Executor:
 
 @dataclass(frozen=True)
 class Call:
-    """A transition in a variant: a kind with an executor, an instrument and a
-    scope.
+    """A transition in a variant: a kind with an executor, an instrument and a scope.
 
     :ivar kind: kind name.
     :ivar executor: executor name.
@@ -127,14 +125,12 @@ class Variant:
     :ivar code: short code, unique.
     :ivar title: title.
     :ivar calls: transitions in order.
-    :ivar entities: entities of the variant; empty means the entities touched
-        by the calls.
+    :ivar entities: entities of the variant; empty means the entities touched by the calls.
     :ivar initial: initial slice deviations, ``{entity: {axis: value}}``.
-    :ivar out_of_comparison: optional reason why the variant is not compared
-        with the competitors.
+    :ivar out_of_comparison: optional reason why the variant is not compared with
+        the competitors.
     :ivar params: variant parameters, ``{parameter: executor}``.
-    :ivar task: the task the variant solves, or ``None``; paths of one task are
-        compared.
+    :ivar task: the task the variant solves, or ``None``; paths of one task are compared.
     """
 
     code: str
@@ -161,8 +157,7 @@ class SliceGroup:
 
 @dataclass(frozen=True)
 class NamedSlice:
-    """A named slice given by a condition: the first slice of a variant where
-    any group holds.
+    """A named slice given by a condition: the first slice of a variant where any group holds.
 
     :ivar name: slice name.
     :ivar groups: the groups ("or" between them).
@@ -187,10 +182,8 @@ class Model:
     :ivar variants: variants in order.
     :ivar texts: free texts used by the Markdown output.
     :ivar forbidden: forbidden word stems.
-    :ivar forbidden_exceptions: phrases removed before the forbidden word
-        search.
-    :ivar variant_params: names of the variant parameters; each variant sets
-        every one.
+    :ivar forbidden_exceptions: phrases removed before the forbidden word search.
+    :ivar variant_params: names of the variant parameters; each variant sets every one.
     :ivar named_slices: named slices given by a condition, in file order.
     """
 
@@ -249,8 +242,8 @@ def _dec(value: object, where: str) -> Decimal | None:
 def _parse_named_slices(data: object) -> list[NamedSlice]:
     """Build named slices from parsed JSON.
 
-    Format: ``{name: {"any": [{"states": [[entity, axis, value], …], "params":
-    [[parameter, executor], …]}, …]}}``; a group needs at least one term.
+    Format: ``{name: {"any": [{"states": [[entity, axis, value], …],
+    "params": [[parameter, executor], …]}, …]}}``; a group needs at least one term.
 
     :param data: parsed JSON.
     :return: the named slices in file order.
@@ -275,32 +268,27 @@ def _parse_named_slices(data: object) -> list[NamedSlice]:
             if not isinstance(states, list) or any(
                 not isinstance(s, list) or len(s) != 3 for s in states
             ):
-                raise ModelError(
-                    f"{where}: states must be [[entity, axis, value], …]"
-                )
+                raise ModelError(f"{where}: states must be [[entity, axis, value], …]")
             if not isinstance(params, list) or any(
                 not isinstance(c, list) or len(c) != 2 for c in params
             ):
-                raise ModelError(
-                    f"{where}: params must be [[parameter, executor], …]"
-                )
+                raise ModelError(f"{where}: params must be [[parameter, executor], …]")
             if not states and not params:
                 raise ModelError(f"{where}: empty group")
             groups.append(
                 SliceGroup(
-                    tuple(tuple(s) for s in states),
-                    tuple(tuple(c) for c in params),
+                    tuple(tuple(s) for s in states), tuple(tuple(c) for c in params)
                 )
             )
         result.append(NamedSlice(name, tuple(groups)))
     return result
 
 
-def parse_entities(items: list[dict]) -> list[Entity]:
-    """Build the entities and their axes from the ``entities`` of a file.
+def build_entities(data: dict) -> list[Entity]:
+    """Build the entities with their axes from parsed JSON.
 
-    :param items: the ``entities`` list of parsed JSON.
-    :return: the entities, in file order.
+    :param data: parsed JSON with the key ``entities``.
+    :return: the entities, in the order of the file.
     :rtype: list[Entity]
     """
     return [
@@ -315,7 +303,7 @@ def parse_entities(items: list[dict]) -> list[Entity]:
                 for a in e["axes"]
             ),
         )
-        for e in items
+        for e in data["entities"]
     ]
 
 
@@ -328,7 +316,7 @@ def parse_model(data: dict) -> Model:
     """
     try:
         ex = data["existence_axis"]
-        entities = parse_entities(data["entities"])
+        entities = build_entities(data)
         kinds = [
             Kind(
                 k["name"],
@@ -352,8 +340,7 @@ def parse_model(data: dict) -> Model:
             Executor(x, None)
             if isinstance(x, str)
             else Executor(
-                x["name"],
-                _dec(x.get("factor"), f"executor {x['name']}: factor"),
+                x["name"], _dec(x.get("factor"), f"executor {x['name']}: factor")
             )
             for x in data["executors"]
         ]
@@ -433,22 +420,17 @@ def validate_model(model: Model) -> None:
                 src = model.entity(se)
                 if src is None or src.axis(sa) is None:
                     raise ModelError(
-                        f"axis {e.name}/{a.name}: unknown inherit "
-                        f"source {se}/{sa}"
+                        f"axis {e.name}/{a.name}: unknown inherit source {se}/{sa}"
                     )
         ex = e.axis(model.existence_axis)
         if ex is not None and model.absent_value not in ex.values:
-            raise ModelError(
-                f"existence axis of {e.name} lacks {model.absent_value!r}"
-            )
+            raise ModelError(f"existence axis of {e.name} lacks {model.absent_value!r}")
     _unique([k.name for k in model.kinds], "kind")
     _unique([x.name for x in model.executors], "executor")
     _unique(model.instruments, "instrument")
     _unique(model.scopes, "scope")
     if model.batch_scope not in model.scopes:
-        raise ModelError(
-            f"batch scope {model.batch_scope!r} is not among the scopes"
-        )
+        raise ModelError(f"batch scope {model.batch_scope!r} is not among the scopes")
     for k in model.kinds:
         ent = model.entity(k.entity)
         if ent is None:
@@ -467,17 +449,14 @@ def validate_model(model: Model) -> None:
         if k.check is not None and not isinstance(k.check, bool):
             raise ModelError(f"kind {k.name}: check must be true or false")
         if k.zero_weight is not None and not isinstance(k.zero_weight, bool):
-            raise ModelError(
-                f"kind {k.name}: zero_weight must be true or false"
-            )
+            raise ModelError(f"kind {k.name}: zero_weight must be true or false")
         if k.zero_weight_note is not None and (
             not isinstance(k.zero_weight_note, str)
             or not k.zero_weight_note.strip()
             or k.zero_weight is not True
         ):
             raise ModelError(
-                f"kind {k.name}: zero_weight_note needs zero_weight "
-                f"true and text"
+                f"kind {k.name}: zero_weight_note needs zero_weight true and text"
             )
         for r in k.requires:
             if len(r) != 3:
@@ -488,9 +467,7 @@ def validate_model(model: Model) -> None:
             rent = model.entity(re_)
             rax = rent.axis(ra) if rent else None
             if rax is None or rv not in rax.values:
-                raise ModelError(
-                    f"kind {k.name}: condition: unknown {re_}/{ra}={rv}"
-                )
+                raise ModelError(f"kind {k.name}: condition: unknown {re_}/{ra}={rv}")
             if (re_, ra) == (k.entity, k.axis):
                 raise ModelError(f"kind {k.name}: condition on its own axis")
     _unique(model.variant_params, "variant parameter")
@@ -501,38 +478,28 @@ def validate_model(model: Model) -> None:
                 ent = model.entity(e)
                 ax = ent.axis(a) if ent else None
                 if ax is None or val not in ax.values:
-                    raise ModelError(
-                        f"named slice {ns.name!r}: unknown {e}/{a}={val}"
-                    )
+                    raise ModelError(f"named slice {ns.name!r}: unknown {e}/{a}={val}")
             for prm, x in g.params:
                 if prm not in model.variant_params:
                     raise ModelError(
-                        f"named slice {ns.name!r}: unknown variant "
-                        f"parameter {prm}"
+                        f"named slice {ns.name!r}: unknown variant parameter {prm}"
                     )
                 if model.executor(x) is None:
-                    raise ModelError(
-                        f"named slice {ns.name!r}: unknown executor {x}"
-                    )
+                    raise ModelError(f"named slice {ns.name!r}: unknown executor {x}")
     _unique([v.code for v in model.variants], "variant code")
     for v in model.variants:
         for prm in model.variant_params:
             if prm not in v.params:
-                raise ModelError(
-                    f"variant {v.code}: variant parameter {prm} not set"
-                )
+                raise ModelError(f"variant {v.code}: variant parameter {prm} not set")
         for prm, x in v.params.items():
             if prm not in model.variant_params:
-                raise ModelError(
-                    f"variant {v.code}: unknown variant parameter {prm}"
-                )
+                raise ModelError(f"variant {v.code}: unknown variant parameter {prm}")
             if model.executor(x) is None:
                 raise ModelError(
                     f"variant {v.code}: parameter {prm}: unknown executor {x}"
                 )
         if v.out_of_comparison is not None and (
-            not isinstance(v.out_of_comparison, str)
-            or not v.out_of_comparison.strip()
+            not isinstance(v.out_of_comparison, str) or not v.out_of_comparison.strip()
         ):
             raise ModelError(
                 f"variant {v.code}: out_of_comparison must be a reason text"
@@ -543,9 +510,7 @@ def validate_model(model: Model) -> None:
         for en, axes in v.initial.items():
             ent = model.entity(en)
             if ent is None:
-                raise ModelError(
-                    f"variant {v.code}: initial: unknown entity {en}"
-                )
+                raise ModelError(f"variant {v.code}: initial: unknown entity {en}")
             for an, val in axes.items():
                 ax = ent.axis(an)
                 if ax is None or val not in ax.values:

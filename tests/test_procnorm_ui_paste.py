@@ -7,16 +7,24 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import json
 
 import pytest
-from PySide6.QtWidgets import (
-    QApplication,
-    QDialog,
-    QPlainTextEdit,
-    QPushButton,
-)
+from PySide6.QtWidgets import QApplication, QDialog, QPlainTextEdit, QPushButton
 
+from measure_twice.store import Store
 from measure_twice.ui import app as app_module
 from measure_twice.ui.app import MainWindow
 from tests.test_procnorm_ai import _example_text
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def store(tmp_path):
+    s = Store(tmp_path / "t.db")
+    yield s
+    s.close()
 
 
 @pytest.fixture
@@ -28,10 +36,23 @@ def win(app, store):
     w.close()
 
 
+@pytest.fixture
+def opened(monkeypatch):
+    """Replace the modal exec by a stub that records the window and runs a given action."""
+    log = {"dialogs": [], "act": None}
+
+    def exec_(dialog):
+        log["dialogs"].append(dialog)
+        if log["act"] is not None:
+            log["act"](dialog)
+        return dialog.result()
+
+    monkeypatch.setattr(QDialog, "exec", exec_)
+    return log
+
+
 def _button(dialog, text) -> QPushButton:
-    return next(
-        b for b in dialog.findChildren(QPushButton) if b.text() == text
-    )
+    return next(b for b in dialog.findChildren(QPushButton) if b.text() == text)
 
 
 def _good() -> str:

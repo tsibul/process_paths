@@ -1,5 +1,4 @@
-"""Tests of editing the normalization numbers on the second tab and of the
-recalculation after it."""
+"""Tests of editing the normalization numbers on the second tab and of the recalculation after it."""
 
 import os
 
@@ -18,23 +17,43 @@ from measure_twice.cli import main as cli
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.comparison import SIDES
-from tests.ui_helpers import open_window
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 WASH = "Постирать"  # cost 1, every variant uses it
 NOTE = "Changes are saved at once. To keep the old numbers, copy the project."
 
 
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def db(tmp_path):
+    return tmp_path / "t.db"
+
+
+@pytest.fixture
+def store(db):
+    s = Store(db)
+    yield s
+    s.close()
+
+
 @pytest.fixture
 def win(app, store):
-    w = open_window(store, LAUNDRY, "norm")
+    w = MainWindow(store)
+    assert w.load_path(LAUNDRY)
+    w.resize(1200, 900)
+    w.show()
+    w.tabs.setCurrentWidget(w.norm)
+    QApplication.processEvents()
     yield w
     w.close()
 
 
 def _type(w, table: str, key, text: str, key_press=Qt.Key.Key_Return) -> None:
-    """Open the editor of a number cell, type, then Enter (or another key that
-    leaves the cell)."""
+    """Open the editor of a number cell, type, then Enter (or another key that leaves the cell)."""
     t = w.norm.number_table(table)
     it = w.norm.number_item(table, key)
     t.setCurrentItem(it)
@@ -69,9 +88,7 @@ def test_only_number_column_is_editable(win):
         assert t.rowCount() > 0
         for r in range(t.rowCount()):
             for c in range(t.columnCount()):
-                editable = bool(
-                    t.item(r, c).flags() & Qt.ItemFlag.ItemIsEditable
-                )
+                editable = bool(t.item(r, c).flags() & Qt.ItemFlag.ItemIsEditable)
                 zero = (
                     table == "kind_costs"
                     and t.item(r, 0).text() == "Дождаться высыхания"
@@ -126,13 +143,8 @@ def test_comparison_equals_cli_table_of_saved_file(win, tmp_path, capsys):
 
 
 def test_leaving_cell_commits(win, store):
-    _type(
-        win, "executor_coefficients", "Человек", "2", key_press=Qt.Key.Key_Tab
-    )
-    assert (
-        str(store.get(win.current_id).norm.executor_coefficients["Человек"])
-        == "2"
-    )
+    _type(win, "executor_coefficients", "Человек", "2", key_press=Qt.Key.Key_Tab)
+    assert str(store.get(win.current_id).norm.executor_coefficients["Человек"]) == "2"
 
 
 def test_number_kept_after_restart(app, win, db):
@@ -142,9 +154,7 @@ def test_number_kept_after_restart(app, win, db):
         w = MainWindow(again)
         try:
             assert (
-                w.norm.number_item(
-                    "axis_skip_prices", ("Бельё", "цвета")
-                ).text()
+                w.norm.number_item("axis_skip_prices", ("Бельё", "цвета")).text()
                 == "7.5"
             )
         finally:
@@ -247,8 +257,7 @@ def test_side_sort_and_path_kept(win):
     c.toggle("Б")
     win.chains.select_path("Б")
     win.norm.select_variant("В")
-    # only В hangs out: it stays the larger
-    _type(win, "kind_costs", "Развесить", "10")
+    _type(win, "kind_costs", "Развесить", "10")  # only В hangs out: it stays the larger
     _type(win, "kind_costs", "Убрать в шкаф", "0")
     assert c.codes() == ["В", "Б"]
     col = c.headers().index("Labour · total")
@@ -256,9 +265,7 @@ def test_side_sort_and_path_kept(win):
     assert c.tree.header().sortIndicatorOrder() == Qt.SortOrder.DescendingOrder
     assert c.open_codes() == ["Б"]
     assert [
-        k
-        for b, (k, _) in zip(c.side_buttons.buttons(), SIDES)
-        if b.isChecked()
+        k for b, (k, _) in zip(c.side_buttons.buttons(), SIDES) if b.isChecked()
     ] == ["other"]
     assert win.chains.current_code() == "Б"
     rows = win.norm.variants.selectionModel().selectedRows()
@@ -269,23 +276,17 @@ def test_sort_follows_new_numbers(win):
     c = win.comparison
     c.sort("Labour · total", Qt.SortOrder.AscendingOrder)
     assert c.codes() == ["А", "Б", "В"]  # ours above theirs
-    # 4 → 40 on the whole load: +3.60 for every one
-    _type(win, "kind_costs", "Запустить машину", "40")
-    assert [c.cell(x, "Labour · total") for x in c.codes()] == [
-        "12.00",
-        "7.00",
-        "9.00",
-    ]
-    assert c.tree.header().sortIndicatorSection() == c.headers().index(
-        "Labour · total"
-    )
+    _type(
+        win, "kind_costs", "Запустить машину", "40"
+    )  # 4 → 40 on the whole load: +3.60 for every one
+    assert [c.cell(x, "Labour · total") for x in c.codes()] == ["12.00", "7.00", "9.00"]
+    assert c.tree.header().sortIndicatorSection() == c.headers().index("Labour · total")
 
 
 def test_number_typed_in_cell_kept_on_language_change(
     win, store, monkeypatch, tmp_path
 ):
-    # The editor is still open with a typed number when another language is
-    # chosen.
+    # The editor is still open with a typed number when another language is chosen.
     from measure_twice import i18n
 
     monkeypatch.setattr(i18n, "BUILD", tmp_path)

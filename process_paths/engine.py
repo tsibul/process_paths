@@ -7,8 +7,7 @@ from __future__ import annotations
 
 from .model import Model, ModelError, Variant
 
-# : A slice: ``{(entity, axis): value}``; ``None`` for an axis of a
-# non-existing entity.
+#: A slice: ``{(entity, axis): value}``; ``None`` for an axis of a non-existing entity.
 Slice = dict[tuple[str, str], str | None]
 
 
@@ -118,15 +117,11 @@ def apply(model: Model, s: Slice, variant: Variant, number: int) -> Slice:
     if key not in s:
         raise fail(f"entity {kind.entity} is not in the variant")
     if s[key] != kind.source:
-        raise fail(
-            f"{kind.entity}/{kind.axis} is {s[key]!r}, expected "
-            f"{kind.source!r}"
-        )
+        raise fail(f"{kind.entity}/{kind.axis} is {s[key]!r}, expected {kind.source!r}")
     for re_, ra, rv in kind.requires:
         if s.get((re_, ra)) != rv:
             raise fail(
-                f"condition not met: {re_}/{ra} is "
-                f"{s.get((re_, ra))!r}, required {rv!r}"
+                f"condition not met: {re_}/{ra} is {s.get((re_, ra))!r}, required {rv!r}"
             )
     nxt = dict(s)
     nxt[key] = kind.target
@@ -157,8 +152,7 @@ def run_variant(model: Model, variant: Variant) -> list[Slice]:
 def changed_keys(before: Slice, after: Slice) -> set[tuple[str, str]]:
     """Return the axes whose value differs between two slices.
 
-    On a creation these are the existence axis and every axis that got its
-    initial value.
+    On a creation these are the existence axis and every axis that got its initial value.
 
     :param before: slice before.
     :param after: slice after.

@@ -68,16 +68,12 @@ def compile_qm(sources: Path, out: Path, tool: Path) -> list[Path]:
     built = []
     for ts in sorted(sources.glob(f"{NAME}_*.ts")):
         qm = out / (ts.stem + ".qm")
-        subprocess.run(
-            [str(tool), "-silent", str(ts), "-qm", str(qm)], check=True
-        )
+        subprocess.run([str(tool), "-silent", str(ts), "-qm", str(qm)], check=True)
         built.append(qm)
     return built
 
 
-def make_ico(
-    svg: Path, out: Path, sizes: tuple[int, ...] = ICON_SIZES
-) -> Path:
+def make_ico(svg: Path, out: Path, sizes: tuple[int, ...] = ICON_SIZES) -> Path:
     """Draw the SVG icon at every size and write them as one `.ico` file.
 
     Each picture is kept in the `.ico` as PNG. Qt draws and encodes them; the
@@ -115,9 +111,7 @@ def make_ico(
     entries = b""
     for size, png in pictures:
         side = size % 256  # 0 stands for 256
-        entries += struct.pack(
-            "<BBBBHHII", side, side, 0, 0, 1, 32, len(png), offset
-        )
+        entries += struct.pack("<BBBBHHII", side, side, 0, 0, 1, 32, len(png), offset)
         offset += len(png)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_bytes(header + entries + b"".join(png for size, png in pictures))
@@ -158,9 +152,7 @@ def main() -> int:
     ico = ROOT / "build" / "icon" / f"{NAME}.ico"
     compile_qm(ROOT / NAME / "i18n", qm, lrelease_path(python, sys.platform))
     _make_ico_offscreen(ROOT / NAME / "data" / "icon.svg", ico)
-    env = dict(
-        os.environ, MEASURE_TWICE_QM=str(qm), MEASURE_TWICE_ICO=str(ico)
-    )
+    env = dict(os.environ, MEASURE_TWICE_QM=str(qm), MEASURE_TWICE_ICO=str(ico))
     command = [
         str(python),
         "-m",
@@ -173,7 +165,7 @@ def main() -> int:
         str(ROOT / "build" / "pyinstaller"),
         str(ROOT / "packaging" / f"{NAME}.spec"),
     ]
-    done = subprocess.run(command, env=env)
+    done = subprocess.run(command, env=env, check=False)
     if done.returncode != 0:
         return done.returncode
     folder = dist / NAME

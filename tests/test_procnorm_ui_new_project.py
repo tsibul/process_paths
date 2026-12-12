@@ -1,5 +1,4 @@
-"""Tests of the Empty item of the New menu: an empty project made in the
-window."""
+"""Tests of the Empty item of the New menu: an empty project made in the window."""
 
 import os
 
@@ -8,10 +7,28 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import json
 
 import pytest
+from PySide6.QtWidgets import QApplication
 
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 from tests.test_procnorm_edit_delete import with_spares
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def db(tmp_path):
+    return tmp_path / "t.db"
+
+
+@pytest.fixture
+def store(db):
+    s = Store(db)
+    yield s
+    s.close()
 
 
 @pytest.fixture
@@ -24,8 +41,8 @@ def win(app, store):
 
 
 def _answer(win, monkeypatch, name):
-    """Stub the name prompt: it answers ``name`` (``None`` is a cancel) and
-    records the prefilled text it was shown."""
+    """Stub the name prompt: it answers ``name`` (``None`` is a cancel) and records the
+    prefilled text it was shown."""
     asked = []
 
     def ask(text):
@@ -64,8 +81,7 @@ def test_new_project_listed_selected_dictionary_open(win, store, monkeypatch):
 def test_new_project_beside_loaded_one(win, store, monkeypatch, tmp_path):
     f = tmp_path / "shipping.json"
     f.write_text(
-        json.dumps(with_spares(), default=float, ensure_ascii=False),
-        encoding="utf-8",
+        json.dumps(with_spares(), default=float, ensure_ascii=False), encoding="utf-8"
     )
     assert win.load_path(f)
     _answer(win, monkeypatch, "  Garden shed  ")

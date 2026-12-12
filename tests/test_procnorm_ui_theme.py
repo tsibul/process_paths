@@ -1,5 +1,4 @@
-"""The dark theme (piece 43): tokens, contrast, opaque popups, the switch
-``More → Theme``."""
+"""The dark theme (piece 43): tokens, contrast, opaque popups, the switch ``More → Theme``."""
 
 import os
 import re
@@ -35,7 +34,6 @@ from measure_twice.ui.app import MainWindow
 from measure_twice.ui.guide import GuideDialog
 from measure_twice.ui.paste import PasteDialog
 from measure_twice.ui.report_dialog import ReportDialog
-from tests.ui_helpers import alphas
 
 UI = Path(style.__file__).parent
 LEAST = 4.5
@@ -82,16 +80,27 @@ def luminance(c: QColor) -> float:
     def lin(v: float) -> float:
         return v / 12.92 if v <= 0.03928 else ((v + 0.055) / 1.055) ** 2.4
 
-    return (
-        0.2126 * lin(c.redF())
-        + 0.7152 * lin(c.greenF())
-        + 0.0722 * lin(c.blueF())
-    )
+    return 0.2126 * lin(c.redF()) + 0.7152 * lin(c.greenF()) + 0.0722 * lin(c.blueF())
 
 
 def contrast(a, b) -> float:
     x, y = sorted((luminance(QColor(a)), luminance(QColor(b))), reverse=True)
     return (x + 0.05) / (y + 0.05)
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
+
+
+@pytest.fixture
+def system(app):
+    """Puts back the palette, the language and the light tokens after a test."""
+    palette = QPalette(app.palette())
+    yield app
+    app.setPalette(palette)
+    i18n.apply_language(app, "en")
+    style.use(False)
 
 
 @pytest.fixture
@@ -141,9 +150,7 @@ def test_no_colours_outside_tokens():
     for path in sorted(UI.glob("*.py")):
         if path.name == "style.py":
             continue
-        for n, line in enumerate(
-            path.read_text(encoding="utf-8").splitlines(), 1
-        ):
+        for n, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if HEX.search(line) or NAMED.search(line):
                 found.append(f"{path.name}:{n}: {line.strip()}")
     assert found == []
@@ -167,14 +174,10 @@ def test_light_and_dark_sets_alike():
 def test_dark_tokens_of_mockup():
     d = style.DARK
     assert (
-        d["BG"] == "#14161F"
-        and d["FIELD"] == "#1B1E2B"
-        and d["POPUP_BG"] == "#2D3350"
+        d["BG"] == "#14161F" and d["FIELD"] == "#1B1E2B" and d["POPUP_BG"] == "#2D3350"
     )
     assert (
-        d["TEXT"] == "#E6E8F2"
-        and d["TEXT2"] == "#A3A9C2"
-        and d["BORDER"] == "#3A405A"
+        d["TEXT"] == "#E6E8F2" and d["TEXT2"] == "#A3A9C2" and d["BORDER"] == "#3A405A"
     )
     assert d["ACCENT"] == "#4F46E5" and d["ACCENT_FG"] == "#A5B4FC"
     assert d["SELECT_BG"] == "#3A4291" and d["SELECT_TEXT"] == "#FFFFFF"
@@ -184,14 +187,10 @@ def test_dark_tokens_of_mockup():
 def test_use_switches_tokens():
     try:
         style.use(True)
-        assert (
-            style.BG == style.DARK["BG"]
-            and style.DARK["BG"] in style.stylesheet()
-        )
+        assert style.BG == style.DARK["BG"] and style.DARK["BG"] in style.stylesheet()
         style.use(False)
         assert (
-            style.BG == style.LIGHT["BG"]
-            and style.DARK["BG"] not in style.stylesheet()
+            style.BG == style.LIGHT["BG"] and style.DARK["BG"] not in style.stylesheet()
         )
     finally:
         style.use(False)
@@ -249,8 +248,7 @@ def test_dark_scale_labels_readable():
 
 
 def _ground(w: QWidget) -> QColor:
-    """The colour a widget stands on: its own ground, else the first opaque one
-    above it."""
+    """The colour a widget stands on: its own ground, else the first opaque one above it."""
     while w is not None:
         c = w.palette().color(w.backgroundRole())
         if c.alpha() == 255:
@@ -280,10 +278,7 @@ def _bad_pairs(root: QWidget) -> list[str]:
         p = w.palette()
         if isinstance(w, QAbstractItemView):
             pairs = [
-                (
-                    p.color(QPalette.ColorRole.Text),
-                    p.color(QPalette.ColorRole.Base),
-                )
+                (p.color(QPalette.ColorRole.Text), p.color(QPalette.ColorRole.Base))
             ]
             pairs += _item_pairs(w)
         elif isinstance(w, (QLineEdit, QPlainTextEdit, QTextEdit)):
@@ -297,15 +292,13 @@ def _bad_pairs(root: QWidget) -> list[str]:
         for fg, bg in pairs:
             if contrast(fg, bg) < LEAST:
                 bad.append(
-                    f"{type(w).__name__}#{w.objectName()} {fg.name()} "
-                    f"on {bg.name()}"
+                    f"{type(w).__name__}#{w.objectName()} {fg.name()} on {bg.name()}"
                 )
     return bad
 
 
 def _item_pairs(view: QAbstractItemView) -> list[tuple[QColor, QColor]]:
-    """The colours set on items: their text and ground, the view's where an
-    item sets none."""
+    """The colours set on items: their text and ground, the view's where an item sets none."""
     model = view.model()
     if model is None:
         return []
@@ -340,9 +333,7 @@ def _item_pairs(view: QAbstractItemView) -> list[tuple[QColor, QColor]]:
 
 
 @pytest.mark.parametrize("theme, sys_kind", THEMES)
-def test_window_contrast_on_every_tab(
-    system, store, tmp_path, theme, sys_kind
-):
+def test_window_contrast_on_every_tab(system, store, tmp_path, theme, sys_kind):
     w = _window(system, store, tmp_path, theme, sys_kind)
     try:
         bad = []
@@ -361,26 +352,17 @@ def test_system_palette_not_mixed(system, store, tmp_path, theme, sys_kind):
     try:
         tokens = style.DARK if theme == "dark" else style.LIGHT
         p = QApplication.palette()
+        assert p.color(QPalette.ColorRole.Window).name() == tokens["BG"].lower()
+        assert p.color(QPalette.ColorRole.Base).name() == tokens["FIELD"].lower()
+        assert p.color(QPalette.ColorRole.Text).name() == tokens["TEXT"].lower()
         assert (
-            p.color(QPalette.ColorRole.Window).name() == tokens["BG"].lower()
+            p.color(QPalette.ColorRole.Highlight).name() == tokens["SELECT_BG"].lower()
         )
         assert (
-            p.color(QPalette.ColorRole.Base).name() == tokens["FIELD"].lower()
+            p.color(QPalette.ColorRole.ToolTipBase).name() == tokens["POPUP_BG"].lower()
         )
         assert (
-            p.color(QPalette.ColorRole.Text).name() == tokens["TEXT"].lower()
-        )
-        assert (
-            p.color(QPalette.ColorRole.Highlight).name()
-            == tokens["SELECT_BG"].lower()
-        )
-        assert (
-            p.color(QPalette.ColorRole.ToolTipBase).name()
-            == tokens["POPUP_BG"].lower()
-        )
-        assert (
-            w.palette().color(QPalette.ColorRole.Window).name()
-            == tokens["BG"].lower()
+            w.palette().color(QPalette.ColorRole.Window).name() == tokens["BG"].lower()
         )
     finally:
         w.close()
@@ -429,8 +411,7 @@ def test_lists_contrast_and_opaque(system, store, tmp_path, theme, sys_kind):
             p = view.palette()
             assert (
                 contrast(
-                    p.color(QPalette.ColorRole.Text),
-                    p.color(QPalette.ColorRole.Base),
+                    p.color(QPalette.ColorRole.Text), p.color(QPalette.ColorRole.Base)
                 )
                 >= LEAST
             ), c
@@ -451,16 +432,17 @@ def test_menus_opaque_and_framed(system, store, tmp_path, theme, sys_kind):
     try:
         for m in _menus(w):
             img = _shown(m).grab().toImage()
-            alpha = alphas(img)
+            alpha = {
+                img.pixelColor(x, y).alpha()
+                for y in range(0, img.height(), 2)
+                for x in range(0, img.width(), 2)
+            }
             assert alpha == {255}, m
             assert (
                 img.pixelColor(0, img.height() // 2).name()
                 == style.POPUP_BORDER.lower()
             )
-            assert (
-                img.pixelColor(img.width() // 2, 3).name()
-                == style.POPUP_BG.lower()
-            )
+            assert img.pixelColor(img.width() // 2, 3).name() == style.POPUP_BG.lower()
     finally:
         w.close()
 
@@ -511,8 +493,7 @@ def test_dialogs_and_guide_contrast(system, store, tmp_path, theme, sys_kind):
             d.show()
             QApplication.processEvents()
             assert (
-                d.palette().color(QPalette.ColorRole.Window).name()
-                == style.BG.lower()
+                d.palette().color(QPalette.ColorRole.Window).name() == style.BG.lower()
             ), d
             assert _bad_pairs(d) == [], d
             d.close()
@@ -520,10 +501,7 @@ def test_dialogs_and_guide_contrast(system, store, tmp_path, theme, sys_kind):
         p = guide.palette()
         assert p.color(QPalette.ColorRole.Base).name() == style.FIELD.lower()
         assert (
-            contrast(
-                p.color(QPalette.ColorRole.Link),
-                p.color(QPalette.ColorRole.Base),
-            )
+            contrast(p.color(QPalette.ColorRole.Link), p.color(QPalette.ColorRole.Base))
             >= LEAST
         )
     finally:
@@ -568,9 +546,7 @@ def test_switch_translated(system, store, tmp_path, lang):
     i18n.apply_language(system, lang, out)
     w = _window(system, store, tmp_path, None)
     try:
-        theme = next(
-            a for a in w.more_menu.actions() if a.menu() is w.theme_menu
-        )
+        theme = next(a for a in w.more_menu.actions() if a.menu() is w.theme_menu)
         got = [theme.text()] + [a.text() for a in w.theme_menu.actions()]
         assert got == WORDS[lang]
     finally:
@@ -584,8 +560,7 @@ def test_system_follows_system_palette(system, store, tmp_path, sys_kind):
         tokens = style.DARK if sys_kind == "dark" else style.LIGHT
         assert style.BG == tokens["BG"]
         assert (
-            w.palette().color(QPalette.ColorRole.Window).name()
-            == tokens["BG"].lower()
+            w.palette().color(QPalette.ColorRole.Window).name() == tokens["BG"].lower()
         )
     finally:
         w.close()
@@ -597,18 +572,16 @@ def test_choice_applies_at_once_and_is_kept(system, store, tmp_path):
     new = w.choose_theme("dark")
     try:
         assert new is not w and new.isVisible() and not w.isVisible()
-        assert (
-            new.tabs.currentIndex() == tab and new.current_id == w.current_id
-        )
+        assert new.tabs.currentIndex() == tab and new.current_id == w.current_id
         assert (
             new.palette().color(QPalette.ColorRole.Window).name()
             == style.DARK["BG"].lower()
         )
         assert _theme_actions(new)["dark"].isChecked()
         assert (
-            QSettings(
-                str(tmp_path / "s.ini"), QSettings.Format.IniFormat
-            ).value(style.THEME_KEY)
+            QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat).value(
+                style.THEME_KEY
+            )
             == "dark"
         )
         again = MainWindow(store, _settings(tmp_path))
@@ -635,18 +608,18 @@ def test_same_look_keeps_the_window(system, store, tmp_path):
 class _Hints(QObject):
     """Style hints of a system that knows its colour scheme, as Windows does.
 
-    A scheme the application sets takes effect at once and signals, before
-    ``setColorScheme`` returns; so does a return to the system scheme.
+    A scheme the application sets takes effect at once and signals, before ``setColorScheme``
+    returns; so does a return to the system scheme.
     """
 
-    colorSchemeChanged = Signal(Qt.ColorScheme)  # noqa: N815 (Qt name)
+    colorSchemeChanged = Signal(Qt.ColorScheme)
 
     def __init__(self, system: Qt.ColorScheme) -> None:
         super().__init__()
         self.system = system
         self.chosen: Qt.ColorScheme | None = None
 
-    def colorScheme(self) -> Qt.ColorScheme:  # noqa: N802 (Qt name)
+    def colorScheme(self) -> Qt.ColorScheme:
         return self.chosen if self.chosen is not None else self.system
 
     def _set(self, chosen: Qt.ColorScheme | None) -> None:
@@ -655,10 +628,10 @@ class _Hints(QObject):
         if self.colorScheme() != was:
             self.colorSchemeChanged.emit(self.colorScheme())
 
-    def setColorScheme(self, scheme: Qt.ColorScheme) -> None:  # noqa: N802 (Qt name)
+    def setColorScheme(self, scheme: Qt.ColorScheme) -> None:
         self._set(scheme)
 
-    def unsetColorScheme(self) -> None:  # noqa: N802 (Qt name)
+    def unsetColorScheme(self) -> None:
         self._set(None)
 
 
@@ -666,9 +639,7 @@ class _Hints(QObject):
 def dark_system(system, monkeypatch):
     """A dark system whose colour scheme Qt reads, as on Windows."""
     hints = _Hints(Qt.ColorScheme.Dark)
-    monkeypatch.setattr(
-        QApplication, "styleHints", staticmethod(lambda: hints)
-    )
+    monkeypatch.setattr(QApplication, "styleHints", staticmethod(lambda: hints))
     system.setPalette(system_palette("dark"))
     return system
 
@@ -676,9 +647,7 @@ def dark_system(system, monkeypatch):
 def _visible_windows(app) -> list[MainWindow]:
     QApplication.processEvents()
     return [
-        w
-        for w in app.topLevelWidgets()
-        if isinstance(w, MainWindow) and w.isVisible()
+        w for w in app.topLevelWidgets() if isinstance(w, MainWindow) and w.isVisible()
     ]
 
 
@@ -691,9 +660,7 @@ def _visible_windows(app) -> list[MainWindow]:
         ("dark", "light"),
     ],
 )
-def test_choice_over_dark_system_scheme(
-    dark_system, store, tmp_path, start, chosen
-):
+def test_choice_over_dark_system_scheme(dark_system, store, tmp_path, start, chosen):
     w = MainWindow(store, _settings(tmp_path, start))
     w.show()
     QApplication.processEvents()
@@ -705,8 +672,7 @@ def test_choice_over_dark_system_scheme(
     assert style.BG == tokens["BG"]
     assert window.theme == chosen
     assert (
-        window.palette().color(QPalette.ColorRole.Window).name()
-        == tokens["BG"].lower()
+        window.palette().color(QPalette.ColorRole.Window).name() == tokens["BG"].lower()
     )
     assert window.styleSheet() == style.stylesheet()
     assert _theme_actions(window)[chosen].isChecked()
@@ -727,24 +693,27 @@ def test_report_charts_light_in_dark_theme(app, store):
     from measure_twice import report
 
     project = store.get(store.list()[0].id)
-    charts = [c for page in report.pages(project) for c in page.charts]
-    assert charts
+    laid = [page for page in report.pages(project) if page.charts]
+    assert laid
     try:
         style.use(True)
-        for c in charts:
-            size = (int(c.x + c.width) + 2, int(c.y + c.height) + 2)
-            img = QImage(*size, QImage.Format.Format_RGB32)
+        for page in laid:
+            img = QImage(
+                int(report.PAGE_WIDTH),
+                int(report.PAGE_HEIGHT),
+                QImage.Format.Format_RGB32,
+            )
             img.fill(QColor("#808080"))
             painter = QPainter(img)
-            report._draw_chart(painter, c)
+            report._draw(painter, page)
             painter.end()
             seen = {
                 img.pixelColor(x, y).name()
-                for y in range(int(c.y), img.height(), 4)
-                for x in range(int(c.x), img.width(), 4)
+                for y in range(0, img.height(), 4)
+                for x in range(0, img.width(), 4)
             }
-            assert style.LIGHT["BG"].lower() in seen, c.kind
-            assert style.DARK["BG"].lower() not in seen, c.kind
+            assert style.LIGHT["BG"].lower() in seen
+            assert style.DARK["BG"].lower() not in seen
         assert style.is_dark()  # the window keeps its theme
     finally:
         style.use(False)

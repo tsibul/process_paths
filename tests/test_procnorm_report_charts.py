@@ -1,8 +1,7 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the charts in the PDF report (piece 22): charts on the answer page,
-then the file."""
+"""Tests of the charts in the PDF report (piece 22): charts on the answer page, then the file."""
 
 import os
 
@@ -14,6 +13,7 @@ from decimal import Decimal
 from pathlib import Path
 
 import pytest
+from PySide6.QtWidgets import QApplication
 
 from measure_twice import report
 from measure_twice.calc import compare, groups, series, start_point
@@ -24,6 +24,11 @@ LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 LINES = ["labour", "checks"]
 LINES_WAITING = ["labour", "labour_waiting", "checks"]
 SCALE = "scale"
+
+
+@pytest.fixture(scope="module")
+def app():
+    return QApplication.instance() or QApplication([])
 
 
 def _project(data: dict):
@@ -60,10 +65,7 @@ def _charts(pages):
 def _task_codes(project) -> list[str]:
     """Codes of the ways of the task groups, in the order of the table."""
     return [
-        r.code
-        for g in groups(compare(project))
-        if g.kind == "task"
-        for r in g.rows
+        r.code for g in groups(compare(project)) if g.kind == "task" for r in g.rows
     ]
 
 
@@ -104,9 +106,7 @@ def test_no_charts_without_chosen_task_ways(app, laundry):
 def test_charts_only_on_answer_pages(app, laundry):
     pages = report.pages(laundry)
     assert all(not p.charts for p in pages if p.kind != report.ANSWER)
-    assert (
-        _charts(report.pages(laundry, chosen=["steps", "assumptions"])) == []
-    )
+    assert _charts(report.pages(laundry, chosen=["steps", "assumptions"])) == []
 
 
 def _overlap(a, b) -> bool:
@@ -147,13 +147,9 @@ def _pdf_pages(data: bytes) -> int:
 
 def _media_boxes(data: bytes) -> list[tuple[float, float]]:
     found = re.findall(
-        rb"/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]",
-        data,
+        rb"/MediaBox\s*\[\s*([\d.]+)\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)\s*\]", data
     )
-    return [
-        (float(x2) - float(x1), float(y2) - float(y1))
-        for x1, y1, x2, y2 in found
-    ]
+    return [(float(x2) - float(x1), float(y2) - float(y1)) for x1, y1, x2, y2 in found]
 
 
 @pytest.mark.parametrize("which", ["laundry", "big"])
