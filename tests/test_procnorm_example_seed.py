@@ -165,3 +165,28 @@ def test_store_of_0_1_5_without_settings_gets_no_duplicates(
     assert len(names(store)) == ALL
     assert not any("(2)" in name for name in names(store))
     assert_every_language_complete(store)
+
+
+@pytest.mark.parametrize("lang", LANGUAGES)
+@pytest.mark.parametrize("which", EXAMPLES)
+def test_copies_under_the_names_before_the_number_are_found(
+    store, settings, lang, which
+):
+    """A copy named before the examples got a number is the example: it
+    keeps its name, and no new copy is added beside it."""
+    label, title = example_name(lang, which).split(": ", 1)
+    old = f"{label.rsplit(' ', 1)[0]}: {title}"
+    project = load_example(lang, which)
+    project.name = old
+    store.add(project)
+    mine(store)
+    settings.setValue(seeded_key(which), True)
+    seed_examples(store, settings, lang)
+    seed_examples(store, settings, lang)
+    assert find_example(store, lang, which) is not None
+    assert names(store).count(old) == 1
+    assert example_name(lang, which) not in names(store)
+    assert "Mine" in names(store)
+    assert [i.name for i in shown(store.list(), lang)][0] == (
+        old if which == FACTORY else example_name(lang, FACTORY)
+    )

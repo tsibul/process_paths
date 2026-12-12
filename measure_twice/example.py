@@ -38,9 +38,9 @@ EXAMPLES = (
 )  # the main one first: the order of seeding and of the menu
 
 EXAMPLE_FILE = DATA / f"{TAP}.json"
-EXAMPLE_NAME = "Example: Fix a leaking tap"
+EXAMPLE_NAME = "Example 2: Fix a leaking tap"
 FACTORY_FILE = DATA / f"{FACTORY}.json"
-FACTORY_NAME = "Example: Set up the warehouse or write an import?"
+FACTORY_NAME = "Example 1: Set up the warehouse or write an import?"
 SOURCE = "en"  # the language of the English files
 
 # The name of each example in English and in the other languages, as in their
@@ -48,13 +48,13 @@ SOURCE = "en"  # the language of the English files
 NAMES = {
     TAP: {
         SOURCE: EXAMPLE_NAME,
-        "ru": "Пример: Починить подтекающий кран",
-        "el": "Παράδειγμα: Επισκευή βρύσης που στάζει",
+        "ru": "Пример 2: Починить подтекающий кран",
+        "el": "Παράδειγμα 2: Επισκευή βρύσης που στάζει",
     },
     FACTORY: {
         SOURCE: FACTORY_NAME,
-        "ru": "Пример: Настраивать склад или писать импорт?",
-        "el": "Παράδειγμα: Να στηθεί η αποθήκη ή να γραφτεί εισαγωγή;",
+        "ru": "Пример 1: Настраивать склад или писать импорт?",
+        "el": "Παράδειγμα 1: Να στηθεί η αποθήκη ή να γραφτεί εισαγωγή;",
     },
 }
 
@@ -105,12 +105,15 @@ def example_names(lang: str = SOURCE, which: str = TAP) -> set[str]:
 
     :param lang: the window language.
     :param which: the example.
-    :return: the name of :func:`example_name` and the same name without its
-        first word ("Example: "), which the examples had before.
+    :return: the name of :func:`example_name` and the names the examples had
+        before: without the number ("Example: ...", up to 0.1.5) and without
+        the first word too (up to 0.1.3). Such a copy keeps its name.
     :rtype: set[str]
     """
     name = example_name(lang, which)
-    return {name, name.split(": ", 1)[1]}
+    label, title = name.split(": ", 1)
+    word = label.rsplit(" ", 1)[0]
+    return {name, f"{word}: {title}", title}
 
 
 def load_example(lang: str = SOURCE, which: str = TAP) -> Project:

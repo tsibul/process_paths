@@ -201,7 +201,7 @@ def test_example_item_adds_example(app, store, settings):
     assert window.tabs.currentWidget() is window.comparison
     assert (
         window.statusBar().currentMessage()
-        == "Added Example: Fix a leaking tap"
+        == "Added Example 2: Fix a leaking tap"
     )
     window.close()
 
