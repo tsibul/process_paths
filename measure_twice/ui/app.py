@@ -538,11 +538,6 @@ class MainWindow(QMainWindow):
         )
         self.more_menu.addSeparator()
         self._build_theme()
-        self.guide_action = self._item(
-            self.more_menu,
-            translate("MainWindow", GUIDE_TITLE),
-            self.show_guide,
-        )
         self.updater = None
         self.update_action = None
         if updates_enabled(self.settings):
