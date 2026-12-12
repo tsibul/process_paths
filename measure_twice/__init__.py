@@ -5,5 +5,5 @@
 variants."""
 
 __version__ = (
-    "0.1.5"  # the same as in pyproject.toml; a frozen build has no pyproject
+    "0.1.6"  # the same as in pyproject.toml; a frozen build has no pyproject
 )
