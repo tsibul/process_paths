@@ -142,7 +142,23 @@ def test_main_signs_with_the_key_from_the_variable(
     key_path, keys = key
     monkeypatch.setenv(signer.KEY_PATH_VARIABLE, str(key_path))
     monkeypatch.setattr(signer, "RELEASE_PUBLIC_KEYS", keys)
+    monkeypatch.setattr(signer, "check_release_tree", lambda root: None)
     manifest = _latest(tmp_path)
     assert signer.main([str(manifest)]) == 0
     text = (tmp_path / "latest.json.sig").read_text(encoding="utf-8")
     verify_manifest(manifest.read_bytes(), text, keys)
+
+
+def test_main_stops_when_the_tree_is_not_fit(
+    signer, key, tmp_path, monkeypatch, capsys
+):
+    key_path, _ = key
+    monkeypatch.setenv(signer.KEY_PATH_VARIABLE, str(key_path))
+
+    def refuse(root):
+        raise signer.ReleaseGuardError("the branch is 'develop'")
+
+    monkeypatch.setattr(signer, "check_release_tree", refuse)
+    assert signer.main([str(_latest(tmp_path))]) == 1
+    assert "STOP: the branch is 'develop'" in capsys.readouterr().err
+    assert not (tmp_path / "latest.json.sig").exists()

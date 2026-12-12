@@ -16,6 +16,7 @@ as VATelse.
 6. Technical decisions that do not change the agreed behaviour (fixing errors, internals of the
    code, tests, formatting) are made without a question; one line about them goes in the report.
    A change of behaviour is the customer's decision.
+7. Внешние модели (`ext-llm`) берутся вместо Claude для открытого материала: тексты сайта, руководства, переводы, код открытых репозиториев. Закрытое (код закрытых проектов, ТЗ, данные клиентов, секреты, сервер, выпуски) — только Claude. Порядок по ступеням, следующий — при отказе или лимите (429, 503) предыдущего: чтение и поиск — gemini-flash-lite-latest → qwen3.8-27b → Haiku; рутина и перевод — gemini-flash-latest → gemini-flash-lite-latest → glm-5.3 (запасная deepseek-v4.1-flash) → Sonnet; сложное — gemini-4-hydrogen → gemini-flash-lite-latest → kimi-k3.1-pro → Opus; старшие Gemini быстро упираются в лимит, поэтому обычно работает gemini-flash-lite-latest; Fable — только Claude. Gemini — только бесплатные модели (`ext-llm -p gemini`). Перед переходом на Claude спросить пользователя; без ответа ждать. Итог внешней модели проверяет Claude. Порядок пробный, меняется по опыту.
 
 ## Code
 
@@ -46,6 +47,20 @@ as VATelse.
   system monospace font (`mono()`), by the decision of 28 Nov.
 - New screens take their styles from the approved ones; new styles for each screen are not
   written.
+
+## Branches and release
+
+- Two permanent branches: `main` holds only what is ready to release, `develop` is the build of
+  the work. `main` stands in the main folder of the repository, `develop` in its own permanent
+  folder beside it (`process_paths-develop`); nobody switches these folders.
+- Sessions work in `.claude/worktrees/…`, branches are cut from `develop`. A child session runs
+  the tests of its part only; the full run is on `develop` before the merge into `main`.
+- The customer merges into `main` and pushes, by ready commands. An urgent fix: a branch from
+  `main`, merged into `main` and at once into `develop`.
+- A script that publishes (`packaging/sign_latest.py`; every new one too) first runs
+  `packaging/release_guard.py`: the main folder (not a worktree), branch `main`, HEAD equal to
+  `origin/main`, nothing uncommitted; otherwise it stops with `STOP: <reason>`. The check is in
+  that one file; a new publishing script calls it and does not repeat it.
 
 ## Git
 

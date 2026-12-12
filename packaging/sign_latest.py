@@ -32,6 +32,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
+if str(Path(__file__).resolve().parent) not in sys.path:
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from measure_twice.update.errors import UpdateError  # noqa: E402 (after sys.path)
 from measure_twice.update.manifest import (  # noqa: E402 (after sys.path)
@@ -39,6 +41,11 @@ from measure_twice.update.manifest import (  # noqa: E402 (after sys.path)
     SIGNATURE_FILE,
     parse_manifest,
     verify_manifest,
+)
+
+from release_guard import (  # noqa: E402 (after sys.path)
+    ReleaseGuardError,
+    check_release_tree,
 )
 
 KEY_PATH_VARIABLE = "MEASURE_TWICE_RELEASE_KEY"
@@ -135,6 +142,11 @@ def main(argv: list[str]) -> int:
             f"set {KEY_PATH_VARIABLE} to the release key file", file=sys.stderr
         )
         return 2
+    try:
+        check_release_tree(ROOT)
+    except ReleaseGuardError as error:
+        print(f"STOP: {error}", file=sys.stderr)
+        return 1
     try:
         target = sign(Path(argv[0]), Path(key_path).expanduser())
     except (OSError, SignError) as error:
