@@ -87,9 +87,10 @@ repository: an untracked file stops the guard.
    workflow makes the GitHub release `v<version>` with the `.deb` and the Windows installer.
 3. One command: `packaging/release.sh <version> <path to notes.json>`. It waits for the assets
    of the release, makes and signs `latest.json` (in a temporary folder outside the
-   repository), puts `latest.json` and `latest.json.sig` on the server and compares them with
-   what the site gives, publishes the apt index (`publish_apt.sh`; gpg asks its password) and
-   loads both installers to the cabinet of the site. It stops at the first failure.
+   repository), publishes the apt index (`publish_apt.sh`; gpg asks its password), loads both
+   installers to the cabinet of the site and only then puts `latest.json` and
+   `latest.json.sig` on the server, comparing them with what the site gives. It stops at the
+   first failure. The ssh key is `~/.ssh/vatelse_server`, or the path in `VATELSE_SSH_KEY`.
 
 The single steps stay available: `packaging/make_latest.py`, `packaging/sign_latest.py`,
 `packaging/publish_apt.sh`.
