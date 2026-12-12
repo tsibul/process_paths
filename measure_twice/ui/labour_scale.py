@@ -219,7 +219,7 @@ class LabourScale(QWidget):
         self.setSizePolicy(sp)
 
     # What is drawn
-    # ----------------------------------------------------------------------------------
+    # -------------------------------------------------------------------------
 
     def rows(self) -> list[ScaleRow]:
         """What each row draws, top to bottom."""
@@ -243,7 +243,7 @@ class LabourScale(QWidget):
         return [(t, c) for _, t, c in self._legend]
 
     # Geometry
-    # ---------------------------------------------------------------------------------------
+    # -------------------------------------------------------------------------
 
     def _plot_w(self) -> float:
         return max(100.0, self.width() - LABEL_W - END_ROOM)
@@ -326,7 +326,7 @@ class LabourScale(QWidget):
         return super().event(e)
 
     # Painting
-    # ---------------------------------------------------------------------------------------
+    # -------------------------------------------------------------------------
 
     def paintEvent(self, _e) -> None:
         p = QPainter(self)

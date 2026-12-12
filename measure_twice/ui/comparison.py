@@ -489,7 +489,8 @@ class StepsPanel(QFrame):
                 + [
                     DASH if failed else str(points[i].skips_count),
                     "; ".join(
-                        f"{e}/{a}: {b if b is not None else DASH} {ARROW} {x if x is not None else DASH}"
+                        f"{e}/{a}: {b if b is not None else DASH} "
+                        f"{ARROW} {x if x is not None else DASH}"
                         for e, a, b, x in s.changes
                     ),
                 ]
@@ -1008,7 +1009,10 @@ class ComparisonPage(Page):
         fm = QFontMetrics(style.font(13, True))
 
         def two_lines(a: str, b: str) -> str:
-            return f"{a}\n{fm.elidedText(b, Qt.TextElideMode.ElideRight, HEAD_LINE)}"
+            return (
+                f"{a}\n"
+                f"{fm.elidedText(b, Qt.TextElideMode.ElideRight, HEAD_LINE)}"
+            )
 
         self._keys = (
             ["Code", "Title", "Side", "Steps"]

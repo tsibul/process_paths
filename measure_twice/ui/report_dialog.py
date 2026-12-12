@@ -33,7 +33,8 @@ from measure_twice.ui.tables import label
 CODE_ROLE = Qt.ItemDataRole.UserRole
 
 Saver = Callable[[list[str], list[str]], bool]
-"""Asks for the file and writes the report of the chosen pages and ways; ``False``: not saved."""
+"""Asks for the file and writes the report of the chosen pages and ways;
+``False``: not saved."""
 
 
 class ReportDialog(QDialog):

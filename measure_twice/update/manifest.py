@@ -1,4 +1,5 @@
-"""The release description ``latest.json`` and its signature ``latest.json.sig``.
+"""The release description ``latest.json`` and its signature
+``latest.json.sig``.
 
 ``latest.json`` (UTF-8)::
 
@@ -7,10 +8,11 @@
      "files": {"linux-x86_64": {"url": "<RELEASES_URL>v0.1.4/<file name>",
                                 "sha256": "<64 hex>", "size": 123456789}, ...}}
 
-``latest.json.sig`` holds one line ``<key_id>.<base64url Ed25519 signature>`` over the
-exact bytes of ``latest.json``. The description and its signature are taken from
-:data:`UPDATES_URL`; the ``url`` of a file is an asset of a release of the project on
-GitHub, under :data:`RELEASES_URL`, and nothing is taken from another place.
+``latest.json.sig`` holds one line ``<key_id>.<base64url Ed25519 signature>``
+over the exact bytes of ``latest.json``. The description and its signature are
+taken from :data:`UPDATES_URL`; the ``url`` of a file is an asset of a release
+of the project on GitHub, under :data:`RELEASES_URL`, and nothing is taken from
+another place.
 """
 
 from __future__ import annotations

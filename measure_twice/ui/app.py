@@ -1015,7 +1015,10 @@ class MainWindow(QMainWindow):
             new, remarks = edit.delete(data, what, old)
         if new is None:
             short = old[-1] if isinstance(old, tuple) else old
-            own = f"{what.replace('_', ' ')} {'/'.join(old) if isinstance(old, tuple) else old}"
+            own = (
+                f"{what.replace('_', ' ')} "
+                f"{'/'.join(old) if isinstance(old, tuple) else old}"
+            )
             text = "; ".join(
                 i18n.shown(r.text) if r.where == own else i18n.remark(r)
                 for r in remarks

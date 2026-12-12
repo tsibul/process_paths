@@ -34,7 +34,8 @@ log = logging.getLogger(__name__)
 LIGHT = {
     "BG": "#FFFFFF",  # the window
     "FIELD": "#FFFFFF",  # fields, buttons, tables, lists
-    "SUB": "#FAFAFB",  # a quiet ground: disabled buttons, grey groups, empty cells
+    # a quiet ground: disabled buttons, grey groups, empty cells
+    "SUB": "#FAFAFB",
     "HEAD": "#FAFAFB",  # table headers
     "HOVER": "#FAFAFB",  # a row under the pointer
     "PANEL": "#F4F4F6",
@@ -53,7 +54,8 @@ LIGHT = {
     "SELECT_TEXT": "#18181B",
     "MISSING_BG": "#FEF3C7",  # a number cell not set
     "OFF": "#D4D4D8",  # an arrow that cannot move its word
-    "NOT_ALLOWED": "#6B6F80",  # disabled items; a kind not allowed here and its reason
+    # disabled items; a kind not allowed here and its reason
+    "NOT_ALLOWED": "#6B6F80",
     # The amber line about variants that got errors after a dictionary edit:
     # text, fill, edge.
     "AMBER_TEXT": "#92400E",
@@ -844,4 +846,4 @@ QLabel#amber {{
     border-left: 3px solid {AMBER_EDGE};
     padding: 7px 12px;
 }}
-"""
+"""  # noqa: E501 (the stylesheet text is kept as it is)
