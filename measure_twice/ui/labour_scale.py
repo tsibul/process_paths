@@ -299,16 +299,16 @@ class LabourScale(QWidget):
     def _body_h(self) -> int:
         return AXIS_H + len(self._rows) * ROW_H
 
-    def hasHeightForWidth(self) -> bool:
+    def hasHeightForWidth(self) -> bool:  # noqa: N802 (Qt name)
         return True
 
-    def heightForWidth(self, width: int) -> int:
+    def heightForWidth(self, width: int) -> int:  # noqa: N802 (Qt name)
         return self._body_h() + 12 + self._legend_layout(width - 4)[1]
 
-    def sizeHint(self) -> QSize:
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt name)
         return QSize(1100, self.heightForWidth(1100))
 
-    def minimumSizeHint(self) -> QSize:
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt name)
         return QSize(
             LABEL_W + END_ROOM + 100,
             self.heightForWidth(LABEL_W + END_ROOM + 100),
@@ -328,7 +328,7 @@ class LabourScale(QWidget):
     # Painting
     # -------------------------------------------------------------------------
 
-    def paintEvent(self, _e) -> None:
+    def paintEvent(self, _e) -> None:  # noqa: N802 (Qt name)
         p = QPainter(self)
         self.paint(p)
         p.end()

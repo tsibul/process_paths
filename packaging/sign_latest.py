@@ -33,8 +33,8 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from measure_twice.update.errors import UpdateError
-from measure_twice.update.manifest import (
+from measure_twice.update.errors import UpdateError  # noqa: E402 (after sys.path)
+from measure_twice.update.manifest import (  # noqa: E402 (after sys.path)
     RELEASE_PUBLIC_KEYS,
     SIGNATURE_FILE,
     parse_manifest,

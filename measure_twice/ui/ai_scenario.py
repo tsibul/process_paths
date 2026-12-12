@@ -104,7 +104,7 @@ class ElidedLabel(QLabel):
             QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred
         )
 
-    def paintEvent(self, event) -> None:
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt name)
         painter = QPainter(self)
         metrics = self.fontMetrics()
         shown = metrics.elidedText(

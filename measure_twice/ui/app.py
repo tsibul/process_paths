@@ -165,7 +165,7 @@ class WindowMenu(QMenu):
     """A menu that opens inside its window: one that would cross the right edge
     moves left."""
 
-    def showEvent(
+    def showEvent(  # noqa: N802 (Qt name)
         self, event
     ) -> None:  # the place is set before the system shows the menu
         super().showEvent(event)
@@ -203,7 +203,7 @@ class ProjectBox(QComboBox):
             )  # in place of the stylesheet's ``min-width``
         return done
 
-    def initStyleOption(self, option) -> None:
+    def initStyleOption(self, option) -> None:  # noqa: N802 (Qt name)
         super().initStyleOption(option)
         field = self.style().subControlRect(
             QStyle.ComplexControl.CC_ComboBox,
@@ -215,7 +215,7 @@ class ProjectBox(QComboBox):
             option.currentText, Qt.TextElideMode.ElideRight, field.width() - 2
         )
 
-    def showPopup(self) -> None:
+    def showPopup(self) -> None:  # noqa: N802 (Qt name)
         widen_popup(self)
         super().showPopup()
 
@@ -240,7 +240,7 @@ class AiButton(QPushButton):
             + metrics.horizontalAdvance(text)
         )
 
-    def minimumSizeHint(self):
+    def minimumSizeHint(self):  # noqa: N802 (Qt name)
         size = self.sizeHint()
         size.setWidth(self.width_for(AI_SHORT))
         return size
@@ -575,11 +575,11 @@ class MainWindow(QMainWindow):
         hint.setFixedWidth(widest + 40 + margins.left() + margins.right())
         hint.setFixedHeight(hint.heightForWidth(hint.width()))
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
         super().resizeEvent(event)
         self._fit_ai_label()
 
-    def showEvent(self, event) -> None:
+    def showEvent(self, event) -> None:  # noqa: N802 (Qt name)
         super().showEvent(event)
         self._fit_ai_label()
 

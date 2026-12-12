@@ -179,7 +179,7 @@ class ChartView(QChartView):
         QGuiApplication.clipboard().setImage(image)
         self.copied.emit(self.tr("Copied chart"))
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
         super().resizeEvent(event)
         self._place()
 

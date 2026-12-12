@@ -101,7 +101,7 @@ def _filled(
     return Message(_english(template, args, n), context, template, args, n)
 
 
-def QT_TRANSLATE_NOOP(context: str, text: str) -> Message:
+def QT_TRANSLATE_NOOP(context: str, text: str) -> Message:  # noqa: N802 (name read by lupdate)
     """Mark a template for `lupdate`; substitutions are given later by
     ``.format``."""
     return Message(text, context)

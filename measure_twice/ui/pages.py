@@ -243,7 +243,7 @@ def _icon(text: str, tip: str) -> QPushButton:
 class WideField(QLineEdit):
     """A name field wider than the others by ``WIDE``."""
 
-    def sizeHint(self) -> QSize:
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt name)
         hint = super().sizeHint()
         return QSize(round(hint.width() * WIDE), hint.height())
 
@@ -297,7 +297,7 @@ class AddEditor(QWidget):
         lay.addWidget(self.esc_button)
         lay.addStretch(1)
 
-    def keyPressEvent(self, event) -> None:
+    def keyPressEvent(self, event) -> None:  # noqa: N802 (Qt name)
         if event.key() == Qt.Key.Key_Escape:
             self.cancelled.emit()
             event.accept()
@@ -496,7 +496,7 @@ class _AddForm(QFrame):
         buttons = self._line([self.submit_button, self.cancel_button])
         grid.addLayout(buttons, row, 0, 1, 2)
 
-    def keyPressEvent(self, event) -> None:
+    def keyPressEvent(self, event) -> None:  # noqa: N802 (Qt name)
         if event.key() == Qt.Key.Key_Escape:
             self.cancelled.emit()
             event.accept()
@@ -976,7 +976,7 @@ class FormCell(QWidget):
         lay.setContentsMargins(36, 4, 10, 8)
         lay.addWidget(form)
 
-    def sizeHint(self) -> QSize:
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt name)
         margins = self.layout().contentsMargins()
         height = (
             self.form.sizeHint().height() + margins.top() + margins.bottom()
@@ -992,11 +992,11 @@ class WordDelegate(QStyledItemDelegate):
         super().__init__(table)
         self.table = table
 
-    def setEditorData(self, editor: QLineEdit, index: QModelIndex) -> None:
+    def setEditorData(self, editor: QLineEdit, index: QModelIndex) -> None:  # noqa: N802 (Qt name)
         _what, old = index.data(WORD)
         editor.setText(old[-1] if isinstance(old, tuple) else old)
 
-    def setModelData(
+    def setModelData(  # noqa: N802 (Qt name)
         self, editor: QLineEdit, model, index: QModelIndex
     ) -> None:
         text = editor.text()
@@ -1049,7 +1049,7 @@ class WordTable(Table):
         self._form_row = -1
         self.cellClicked.connect(self._clicked)
 
-    def sizeHintForColumn(self, column: int) -> int:
+    def sizeHintForColumn(self, column: int) -> int:  # noqa: N802 (Qt name)
         """As the table; a column of names is no wider than ``NAME_WIDTH``, an
         open input of a new word gets its whole width inside the cell
         padding."""
@@ -1336,7 +1336,7 @@ class EntityTable(WordTable):
 
     toggled = Signal(str)
 
-    def mousePressEvent(self, event) -> None:
+    def mousePressEvent(self, event) -> None:  # noqa: N802 (Qt name)
         index = self.indexAt(event.position().toPoint())
         head = self.item(index.row(), 0) if index.isValid() else None
         data = head.data(WORD) if head is not None else None
@@ -2008,10 +2008,10 @@ class NumberDelegate(QStyledItemDelegate):
             painter.fillRect(option.rect, bg)
         super().paint(painter, option, index)
 
-    def setEditorData(self, editor: QLineEdit, index: QModelIndex) -> None:
+    def setEditorData(self, editor: QLineEdit, index: QModelIndex) -> None:  # noqa: N802 (Qt name)
         editor.setText(index.data(RAW) or "")
 
-    def setModelData(
+    def setModelData(  # noqa: N802 (Qt name)
         self, editor: QLineEdit, model, index: QModelIndex
     ) -> None:
         text = editor.text()

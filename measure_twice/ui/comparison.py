@@ -180,7 +180,7 @@ class FirstCell(QStyledItemDelegate):
         opt.rect = r.adjusted(CHEVRON, 0, 0, 0)
         super().paint(painter, opt, index)
 
-    def updateEditorGeometry(self, editor, option, index) -> None:
+    def updateEditorGeometry(self, editor, option, index) -> None:  # noqa: N802 (Qt name)
         """Group headers and steps fill the whole row, without the item
         padding."""
         if index.data(KIND) in ("group", "steps"):
@@ -188,7 +188,7 @@ class FirstCell(QStyledItemDelegate):
         else:
             super().updateEditorGeometry(editor, option, index)
 
-    def sizeHint(self, option, index) -> QSize:
+    def sizeHint(self, option, index) -> QSize:  # noqa: N802 (Qt name)
         s = super().sizeHint(option, index)
         if index.data(KIND) == "variant":
             return QSize(s.width() + CHEVRON, s.height())
@@ -208,37 +208,37 @@ class FlowLayout(QLayout):
         self._items: list[QLayoutItem] = []
         self.setSpacing(spacing)
 
-    def addItem(self, item: QLayoutItem) -> None:
+    def addItem(self, item: QLayoutItem) -> None:  # noqa: N802 (Qt name)
         self._items.append(item)
 
     def count(self) -> int:
         return len(self._items)
 
-    def itemAt(self, index: int) -> QLayoutItem | None:
+    def itemAt(self, index: int) -> QLayoutItem | None:  # noqa: N802 (Qt name)
         return self._items[index] if 0 <= index < len(self._items) else None
 
-    def takeAt(self, index: int) -> QLayoutItem | None:
+    def takeAt(self, index: int) -> QLayoutItem | None:  # noqa: N802 (Qt name)
         return (
             self._items.pop(index) if 0 <= index < len(self._items) else None
         )
 
-    def expandingDirections(self) -> Qt.Orientation:
+    def expandingDirections(self) -> Qt.Orientation:  # noqa: N802 (Qt name)
         return Qt.Orientation(0)
 
-    def hasHeightForWidth(self) -> bool:
+    def hasHeightForWidth(self) -> bool:  # noqa: N802 (Qt name)
         return True
 
-    def heightForWidth(self, width: int) -> int:
+    def heightForWidth(self, width: int) -> int:  # noqa: N802 (Qt name)
         return self._place(QRect(0, 0, width, 0), move=False)
 
-    def setGeometry(self, rect: QRect) -> None:
+    def setGeometry(self, rect: QRect) -> None:  # noqa: N802 (Qt name)
         super().setGeometry(rect)
         self._place(rect, move=True)
 
-    def sizeHint(self) -> QSize:
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt name)
         return self.minimumSize()
 
-    def minimumSize(self) -> QSize:
+    def minimumSize(self) -> QSize:  # noqa: N802 (Qt name)
         size = QSize()
         for item in self._items:
             size = size.expandedTo(item.minimumSize())
@@ -267,13 +267,13 @@ class ElidedLabel(QLabel):
     """One line of text that gives way first when the row is narrow: cut with
     "…", the whole text in the tooltip."""
 
-    def minimumSizeHint(self) -> QSize:
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt name)
         fm = self.fontMetrics()
         return QSize(
             fm.horizontalAdvance("…") * 4, super().minimumSizeHint().height()
         )
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
         super().resizeEvent(event)
         cut = (
             self.fontMetrics().horizontalAdvance(self.text())
@@ -281,7 +281,7 @@ class ElidedLabel(QLabel):
         )
         self.setToolTip(self.text() if cut else "")
 
-    def paintEvent(self, event) -> None:
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt name)
         painter = QPainter(self)
         rect = self.contentsRect()
         text = self.fontMetrics().elidedText(
@@ -462,7 +462,7 @@ class WrapTable(Table):
         )
         self._fit_height()
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
         super().resizeEvent(event)
         self._wrap()
 
@@ -809,17 +809,17 @@ class GroupTree(QTreeWidget):
             + 2 * self.frameWidth()
         )
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
         super().resizeEvent(event)
         self._spread()
         self.sync_heights()
         self._pin_groups()
 
-    def updateGeometries(self) -> None:
+    def updateGeometries(self) -> None:  # noqa: N802 (Qt name)
         super().updateGeometries()
         self._pin_groups()
 
-    def scrollContentsBy(self, dx: int, dy: int) -> None:
+    def scrollContentsBy(self, dx: int, dy: int) -> None:  # noqa: N802 (Qt name)
         super().scrollContentsBy(dx, dy)
         self._pin_groups()
 

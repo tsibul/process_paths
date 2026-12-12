@@ -50,10 +50,10 @@ class CheckButton(QPushButton):
     would be cut at the sides.
     """
 
-    def sizeHint(self) -> QSize:
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt name)
         return self._wider(super().sizeHint())
 
-    def minimumSizeHint(self) -> QSize:
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt name)
         return self._wider(super().minimumSizeHint())
 
     def _wider(self, size: QSize) -> QSize:
@@ -151,7 +151,7 @@ class NoteDelegate(QStyledItemDelegate):
         painter.drawText(rect, align, note)
         painter.restore()
 
-    def sizeHint(
+    def sizeHint(  # noqa: N802 (Qt name)
         self,
         option: QStyleOptionViewItem,
         index: QModelIndex | QPersistentModelIndex,
@@ -286,7 +286,7 @@ class Table(QTableWidget):
             h += self.horizontalScrollBar().sizeHint().height()
         self.setFixedHeight(h)
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
         super().resizeEvent(event)
         self._fit_height()
 

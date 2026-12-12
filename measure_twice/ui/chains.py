@@ -284,7 +284,7 @@ class PathItem(QFrame):
         self.style().unpolish(self)
         self.style().polish(self)
 
-    def mousePressEvent(self, event) -> None:
+    def mousePressEvent(self, event) -> None:  # noqa: N802 (Qt name)
         if event.button() == Qt.MouseButton.LeftButton:
             self._chosen(self.code)
         super().mousePressEvent(event)
@@ -317,7 +317,7 @@ class SliceMark(QWidget):
         self._offset = offset
         self.setAutoFillBackground(False)
 
-    def paintEvent(self, event) -> None:
+    def paintEvent(self, event) -> None:  # noqa: N802 (Qt name)
         p = QPainter(self)
         p.fillRect(self.rect(), QColor(style.BG))
         accent = QColor(style.ACCENT_FG)
@@ -425,7 +425,7 @@ class KindDelegate(QStyledItemDelegate):
         painter.drawText(reason_box, Qt.AlignmentFlag.AlignVCenter, text)
         painter.restore()
 
-    def sizeHint(self, option, index) -> QSize:
+    def sizeHint(self, option, index) -> QSize:  # noqa: N802 (Qt name)
         size = super().sizeHint(option, index)
         if index.data(REASON_ROLE) is None:
             return size
@@ -487,7 +487,7 @@ class FitBox(QComboBox):
         super().__init__()
         self.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
 
-    def minimumSizeHint(self) -> QSize:
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt name)
         return self.sizeHint()
 
     def event(self, e) -> bool:
@@ -498,7 +498,7 @@ class FitBox(QComboBox):
             )  # the stylesheet's ``min-width`` would let a layout cut it
         return done
 
-    def showPopup(self) -> None:
+    def showPopup(self) -> None:  # noqa: N802 (Qt name)
         widen_popup(self)
         super().showPopup()
 
@@ -591,10 +591,10 @@ class InputRow(QWidget):
                 c, 2 if n == len(FIELDS) and c == 0 else 1
             )
 
-    def hasHeightForWidth(self) -> bool:
+    def hasHeightForWidth(self) -> bool:  # noqa: N802 (Qt name)
         return True
 
-    def heightForWidth(self, width: int) -> int:
+    def heightForWidth(self, width: int) -> int:  # noqa: N802 (Qt name)
         lines = -(-len(FIELDS) // self.per_line(width))
         line = max(b.sizeHint().height() for b in self.lists.values())
         margins = self.grid.contentsMargins()
@@ -605,7 +605,7 @@ class InputRow(QWidget):
             + margins.bottom()
         )
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
         self._place_lists(self.per_line(event.size().width()))
         super().resizeEvent(event)
 
@@ -1034,7 +1034,7 @@ class ChainTable(Table):
             self.setRowHeight(r, need + ROW_PAD)
         self._fit_height()
 
-    def resizeEvent(self, event) -> None:
+    def resizeEvent(self, event) -> None:  # noqa: N802 (Qt name)
         super().resizeEvent(event)
         self._fit_rows()
 
