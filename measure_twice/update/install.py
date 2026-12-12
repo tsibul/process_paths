@@ -1,11 +1,12 @@
 """Installing a downloaded update.
 
-On Windows the update file is the installer: it is started and the program closes. On
-Linux it is the archive of the program folder ``measure_twice``: it is unpacked beside the
-program folder into ``<folder>.new``, then ``<folder>`` becomes ``<folder>.old`` and the
-unpacked folder takes its place; a failed rename is renamed back. ``<folder>.old`` is
-removed at the next start. A program run from the sources is not updated, nor one
-installed from a ``.deb`` package: the package manager updates it.
+On Windows the update file is the installer: it is started and the program
+closes. On Linux it is the archive of the program folder ``measure_twice``: it
+is unpacked beside the program folder into ``<folder>.new``, then ``<folder>``
+becomes ``<folder>.old`` and the unpacked folder takes its place; a failed
+rename is renamed back. ``<folder>.old`` is removed at the next start. A
+program run from the sources is not updated, nor one installed from a ``.deb``
+package: the package manager updates it.
 """
 
 from __future__ import annotations
@@ -79,7 +80,8 @@ def _remove_tree(folder: Path) -> None:
 
 
 def _clean(folder: Path) -> None:
-    """Remove a folder left by an attempt, as far as possible; what is left stays.
+    """Remove a folder left by an attempt, as far as possible; what is left
+    stays.
 
     :param folder: the folder.
     """
@@ -99,11 +101,13 @@ def remove_old(folder: Path | None) -> None:
 
 
 def _extract(archive: Path, target: Path) -> None:
-    """Unpack a ``tar.gz`` into a new folder, refusing anything that leads outside it.
+    """Unpack a ``tar.gz`` into a new folder, refusing anything that leads
+    outside it.
 
     :param archive: the archive.
     :param target: the folder; created.
-    :raises UpdateError: ``archive`` for a broken archive or a path out of the folder.
+    :raises UpdateError: ``archive`` for a broken archive or a path out of the
+        folder.
     """
     target.mkdir(parents=True)
     try:
@@ -122,14 +126,15 @@ def _extract(archive: Path, target: Path) -> None:
 def prepare(archive: Path, folder: Path) -> Path:
     """Unpack the downloaded archive beside the program folder and check it.
 
-    A folder left by an earlier attempt is removed first; on a failure the unpacked
-    folder is removed and the program stays as it is.
+    A folder left by an earlier attempt is removed first; on a failure the
+    unpacked folder is removed and the program stays as it is.
 
     :param archive: the checked archive.
     :param folder: the program folder.
     :return: the unpacked program folder.
     :rtype: Path
-    :raises UpdateError: ``archive``, or ``content`` when there is no program inside.
+    :raises UpdateError: ``archive``, or ``content`` when there is no program
+        inside.
     """
     target = _beside(folder, NEW_SUFFIX)
     _remove_tree(target)
@@ -149,8 +154,9 @@ def swap(folder: Path) -> None:
     """Put the unpacked program in place of the program folder.
 
     :param folder: the program folder.
-    :raises UpdateError: ``content`` if nothing is unpacked, ``disk`` if the folder of
-        the program before cannot be removed, ``swap`` if a rename fails.
+    :raises UpdateError: ``content`` if nothing is unpacked, ``disk`` if the
+        folder of the program before cannot be removed, ``swap`` if a rename
+        fails.
     """
     unpacked = _beside(folder, NEW_SUFFIX)
     prepared = unpacked / PROGRAM_NAME
@@ -182,13 +188,14 @@ def swap(folder: Path) -> None:
 def install(
     path: Path, folder: Path, platform: str = sys.platform
 ) -> list[str]:
-    """Install the downloaded update; the program then closes and starts the command.
+    """Install the downloaded update; the program then closes and starts the
+    command.
 
     :param path: the checked update file.
     :param folder: the program folder.
     :param platform: ``sys.platform``.
-    :return: the command to start after the program closes: the installer on Windows,
-        the new program on Linux.
+    :return: the command to start after the program closes: the installer on
+        Windows, the new program on Linux.
     :rtype: list[str]
     :raises UpdateError: ``package`` for a program installed from a package;
         ``archive``, ``content``, ``disk`` or ``swap``.

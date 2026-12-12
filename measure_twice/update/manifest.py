@@ -27,7 +27,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from measure_twice.update.errors import UpdateError
 
 UPDATES_URL = "https://vatelse.eu/updates/measure-twice/"
-# The release files: the assets of the GitHub releases, ``<tag>/<file name>`` under it.
+# The release files: the assets of the GitHub releases, ``<tag>/<file name>``
+# under it.
 RELEASES_URL = "https://github.com/tsibul/process_paths/releases/download/"
 MANIFEST_FILE = "latest.json"
 SIGNATURE_FILE = "latest.json.sig"
@@ -36,9 +37,10 @@ MANIFEST_FORMAT = 1
 SYSTEMS = {"linux": "linux", "win32": "windows"}
 # ``platform.machine()``, lowercased, to the machine in the names of the files.
 MACHINES = {"x86_64": "x86_64", "amd64": "x86_64"}
-# The release keys: ``key_id`` to the raw Ed25519 public key, base64url. A description
-# signed by a key that is not listed is refused. ``mt1``: made on 2 Dec 2026; its private
-# half is kept outside any repository and signs with ``packaging/sign_latest.py``.
+# The release keys: ``key_id`` to the raw Ed25519 public key, base64url. A
+# description signed by a key that is not listed is refused. ``mt1``: made on 2
+# Dec 2026; its private half is kept outside any repository and signs with
+# ``packaging/sign_latest.py``.
 RELEASE_PUBLIC_KEYS: dict[str, str] = {
     "mt1": "sn6RROAzGnkHPBmrC3tGQq3onXFmiYxAhzU2FNP35PM",
 }
@@ -114,11 +116,12 @@ def verify_manifest(
     """Check that the description is signed by a listed release key.
 
     :param raw: the exact bytes of ``latest.json``.
-    :param signature_text: the text of ``latest.json.sig``; space and a BOM around it
-        are ignored.
+    :param signature_text: the text of ``latest.json.sig``; space and a BOM
+        around it are ignored.
     :param keys: ``key_id`` to the raw public key, base64url.
-    :raises UpdateError: ``format`` for a signature of a wrong shape, ``unknown_key``
-        for a key that is not listed, ``signature`` for a wrong signature.
+    :raises UpdateError: ``format`` for a signature of a wrong shape,
+        ``unknown_key`` for a key that is not listed, ``signature`` for a wrong
+        signature.
     """
     match = _SIGNATURE.match(signature_text.strip().strip("﻿").strip())
     if not match:
@@ -161,7 +164,8 @@ def parse_manifest(raw: bytes) -> tuple[str, dict[str, str], dict]:
     :param raw: the bytes of ``latest.json``.
     :return: the version, the notes and the files as written.
     :rtype: tuple[str, dict[str, str], dict]
-    :raises UpdateError: ``format`` for anything that is not a release description.
+    :raises UpdateError: ``format`` for anything that is not a release
+        description.
     """
     try:
         data = json.loads(raw.decode("utf-8-sig"))
@@ -188,7 +192,8 @@ def file_key(platform: str, machine: str) -> str | None:
 
     :param platform: ``sys.platform``.
     :param machine: ``platform.machine()``.
-    :return: ``linux-x86_64`` or ``windows-x86_64``; ``None`` for another system.
+    :return: ``linux-x86_64`` or ``windows-x86_64``; ``None`` for another
+        system.
     :rtype: str | None
     """
     system = SYSTEMS.get(platform)
@@ -199,10 +204,11 @@ def file_key(platform: str, machine: str) -> str | None:
 
 
 def _release_url(url: object) -> str:
-    """Check that the address of a file is an asset of a release of the project.
+    """Check that the address of a file is an asset of a release of the
+    project.
 
-    :param url: the ``url`` of the entry: :data:`RELEASES_URL`, then the tag and the
-        file name, plain names.
+    :param url: the ``url`` of the entry: :data:`RELEASES_URL`, then the tag
+        and the file name, plain names.
     :return: the address.
     :rtype: str
     :raises UpdateError: ``url`` for any other address.
@@ -225,8 +231,8 @@ def release_file(files: dict, key: str | None) -> ReleaseFile | None:
     :param key: the key from :func:`file_key`.
     :return: the file; ``None`` if the release has none under the key.
     :rtype: ReleaseFile | None
-    :raises UpdateError: ``format`` for a wrong entry, ``url`` for an address that is
-        not a release asset.
+    :raises UpdateError: ``format`` for a wrong entry, ``url`` for an address
+        that is not a release asset.
     """
     if key is None or key not in files:
         return None
@@ -259,7 +265,8 @@ def find_update(
     :param current: the version of the running program.
     :param key: the key of the file of this system (:func:`file_key`).
     :param keys: the release keys; :data:`RELEASE_PUBLIC_KEYS` when absent.
-    :return: the offer; ``None`` if the release is not newer or has no file here.
+    :return: the offer; ``None`` if the release is not newer or has no file
+        here.
     :rtype: UpdateOffer | None
     :raises UpdateError: ``format``, ``unknown_key``, ``signature`` or ``url``.
     """

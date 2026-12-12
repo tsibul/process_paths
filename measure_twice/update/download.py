@@ -1,12 +1,14 @@
-"""Taking files from the site: the release description whole, the update file with resume.
+"""Taking files from the site: the release description whole, the update file
+with resume.
 
-The update file grows as ``<name>.part`` in the updates folder; a broken connection keeps
-it, and the next attempt asks only for the rest (``Range``). Every request carries only
-``User-Agent: MeasureTwice``: no cookies, no parameters. The release description and its
-signature are taken only from their own address: redirects are refused. The update file,
-a GitHub release asset, may be redirected a few times, only to HTTPS hosts under
-``githubusercontent.com``. The file appears under its name only when its size and
-SHA-256 match the signed release description.
+The update file grows as ``<name>.part`` in the updates folder; a broken
+connection keeps it, and the next attempt asks only for the rest (``Range``).
+Every request carries only ``User-Agent: MeasureTwice``: no cookies, no
+parameters. The release description and its signature are taken only from their
+own address: redirects are refused. The update file, a GitHub release asset,
+may be redirected a few times, only to HTTPS hosts under
+``githubusercontent.com``. The file appears under its name only when its size
+and SHA-256 match the signed release description.
 """
 
 from __future__ import annotations
@@ -49,7 +51,8 @@ def redirect_allowed(url: str) -> bool:
     """Whether the update file may be taken from this address after a redirect.
 
     :param url: the address the server points to.
-    :return: ``True`` for HTTPS on ``githubusercontent.com`` or a host under it.
+    :return: ``True`` for HTTPS on ``githubusercontent.com`` or a host under
+        it.
     :rtype: bool
     """
     parts = urlsplit(url)
@@ -84,7 +87,8 @@ _ASSET_OPENER = urllib.request.build_opener(_AssetRedirect)
 
 
 def _check_request(url: str, name: str) -> None:
-    """Refuse an address with parameters or not over HTTP, and a name that is not plain.
+    """Refuse an address with parameters or not over HTTP, and a name that is
+    not plain.
 
     :param url: the address of the file.
     :param name: the file name.
@@ -108,10 +112,11 @@ def _open(url: str, headers: dict[str, str], timeout: float, opener=_OPENER):
     :param url: the address.
     :param headers: the headers besides ``User-Agent``.
     :param timeout: seconds of waiting for the server.
-    :param opener: :data:`_ASSET_OPENER` for the update file, which may be redirected.
+    :param opener: :data:`_ASSET_OPENER` for the update file, which may be
+        redirected.
     :return: the answer.
-    :raises UpdateError: ``http`` for an error answer (its code in the message),
-        ``network`` when the site is not reached.
+    :raises UpdateError: ``http`` for an error answer (its code in the
+        message), ``network`` when the site is not reached.
     """
     request = urllib.request.Request(
         url, headers={"User-Agent": USER_AGENT, **headers}
@@ -128,14 +133,16 @@ def _open(url: str, headers: dict[str, str], timeout: float, opener=_OPENER):
 def fetch_bytes(
     url: str, limit: int = SMALL_FILE_LIMIT, timeout: float = TIMEOUT
 ) -> bytes:
-    """Take a small file of the site whole: the release description or its signature.
+    """Take a small file of the site whole: the release description or its
+    signature.
 
     :param url: the address of the file.
     :param limit: the most bytes taken; a longer file is refused.
     :param timeout: seconds of waiting for the server.
     :return: the content of the file.
     :rtype: bytes
-    :raises UpdateError: ``url``, ``network``, ``http`` (also for a redirect), ``size``.
+    :raises UpdateError: ``url``, ``network``, ``http`` (also for a redirect),
+        ``size``.
     """
     _check_request(url, url.rsplit("/", 1)[-1])
     with _open(url, {}, timeout) as response:
@@ -213,8 +220,8 @@ def _fetch(
     :param progress: called with the bytes done and the size, or ``None``.
     :param cancel: returns ``True`` to stop, or ``None``.
     :param timeout: seconds of waiting for the server.
-    :raises UpdateError: ``network`` or ``cancelled`` (part kept), ``http`` or ``size``
-        (part removed).
+    :raises UpdateError: ``network`` or ``cancelled`` (part kept), ``http`` or
+        ``size`` (part removed).
     """
     have = part.stat().st_size if part.exists() else 0
     headers = {"Range": f"bytes={have}-"} if have else {}
@@ -259,12 +266,14 @@ def download(
     :param size: the size from the release description.
     :param sha256: the hash from the release description, hex.
     :param progress: called with the bytes done and the size.
-    :param cancel: returns ``True`` to stop; the part is kept for the next attempt.
+    :param cancel: returns ``True`` to stop; the part is kept for the next
+        attempt.
     :param timeout: seconds of waiting for the server.
     :return: the checked file, ``<folder>/<name>``.
     :rtype: Path
-    :raises UpdateError: ``url``, ``network``, ``cancelled``, ``http``, ``size`` or
-        ``sha256``; after ``size`` and ``sha256`` nothing of the file is left.
+    :raises UpdateError: ``url``, ``network``, ``cancelled``, ``http``,
+        ``size`` or ``sha256``; after ``size`` and ``sha256`` nothing of the
+        file is left.
     """
     _check_request(url, name)
     folder = Path(folder)

@@ -2,11 +2,13 @@
 
 
 class UpdateError(Exception):
-    """A step of the update that cannot go on; the installed program stays as it was.
+    """A step of the update that cannot go on; the installed program stays as
+    it was.
 
-    :ivar code: what went wrong: ``format``, ``signature``, ``unknown_key``, ``url``
-        (release description); ``network``, ``http``, ``size``, ``sha256``,
-        ``cancelled`` (download); ``archive``, ``content``, ``swap`` (install).
+    :ivar code: what went wrong: ``format``, ``signature``, ``unknown_key``,
+        ``url`` (release description); ``network``, ``http``, ``size``,
+        ``sha256``, ``cancelled`` (download); ``archive``, ``content``,
+        ``swap`` (install).
     """
 
     def __init__(self, code: str, message: str = "") -> None:
