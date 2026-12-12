@@ -36,7 +36,15 @@ from PySide6.QtGui import (
     QPen,
 )
 
-from measure_twice.calc import Comparison, Point, Row, compare, fmt, groups, series
+from measure_twice.calc import (
+    Comparison,
+    Point,
+    Row,
+    compare,
+    fmt,
+    groups,
+    series,
+)
 from measure_twice.export import _group_name, _header, _row, number
 from measure_twice.i18n import shown
 from measure_twice.message import QT_TRANSLATE_NOOP, fill, joined
@@ -69,20 +77,27 @@ PAD = 3  # padding of a table cell, points
 GAP = 8  # space between blocks, points
 COLUMN_GAP = 24  # space between the two ways of a steps page, points
 RULE_WIDTH = 0.5
-CHART_WIDTH = 1000  # charts are laid out as on a screen this wide, pixels, then scaled
+CHART_WIDTH = (
+    1000  # charts are laid out as on a screen this wide, pixels, then scaled
+)
 SCALE = "scale"  # kind of chart: the labour scale
 
 SEP = " · "
 TASK = QT_TRANSLATE_NOOP("Report", "Task: {task}")
-SAME_UNIT = QT_TRANSLATE_NOOP("Report", "Risk left is in the same unit as labour.")
+SAME_UNIT = QT_TRANSLATE_NOOP(
+    "Report", "Risk left is in the same unit as labour."
+)
 REASON = QT_TRANSLATE_NOOP("Report", "Reason: {reason}")
 EXECUTOR_COEFFICIENTS = QT_TRANSLATE_NOOP("Report", "Executor coefficients")
 SCOPE_COEFFICIENTS = QT_TRANSLATE_NOOP("Report", "Scope coefficients")
 CHECK_PRICES = QT_TRANSLATE_NOOP("Report", "Check prices")
 CHECK_PRICE_NOTE = QT_TRANSLATE_NOOP(
-    "Report", "Check price is added to Risk left when a way does not do the check."
+    "Report",
+    "Check price is added to Risk left when a way does not do the check.",
 )
-WAITING_WEIGHT = QT_TRANSLATE_NOOP("Report", "Labour per hour of waiting: {value}")
+WAITING_WEIGHT = QT_TRANSLATE_NOOP(
+    "Report", "Labour per hour of waiting: {value}"
+)
 
 
 @dataclass
@@ -301,7 +316,9 @@ class _Flow:
         """
         header = [shown(c) for c in header]
         body = [
-            [shown(c) for c in r] if isinstance(r, list) else (shown(r[0]), r[1])
+            [shown(c) for c in r]
+            if isinstance(r, list)
+            else (shown(r[0]), r[1])
             for r in body
         ]
         if widths is None:
@@ -314,11 +331,17 @@ class _Flow:
             if not self.room(self._height(cells, row_widths, bold)):
                 self.new_page()
                 self._row(header, widths, True, rules)
-            self._row(cells, row_widths, bold, rules, grey[n] if grey else set())
+            self._row(
+                cells, row_widths, bold, rules, grey[n] if grey else set()
+            )
 
-    def _height(self, cells: list[str], widths: list[float], bold: bool) -> float:
+    def _height(
+        self, cells: list[str], widths: list[float], bold: bool
+    ) -> float:
         f = font(BODY, bold)
-        count = max(len(wrap(c, f, w - 2 * PAD)) for c, w in zip(cells, widths))
+        count = max(
+            len(wrap(c, f, w - 2 * PAD)) for c, w in zip(cells, widths)
+        )
         return count * line_height(f) + 2 * PAD
 
     def _row(
@@ -363,7 +386,9 @@ def _widths(header: list[str], body: list[list[str]]) -> list[float]:
     head, cell = font(BODY, True), font(BODY)
     natural = []
     for i, name in enumerate(header):
-        w = max([text_width(name, head)] + [text_width(r[i], cell) for r in body])
+        w = max(
+            [text_width(name, head)] + [text_width(r[i], cell) for r in body]
+        )
         natural.append(w + 2 * PAD + 1)
     return _fit(natural, CONTENT_WIDTH)
 
@@ -396,7 +421,9 @@ def _answer(project: Project, cmp: Comparison, ways: set[str]) -> list[Page]:
     return flow.pages
 
 
-def _charts(flow: _Flow, project: Project, cmp: Comparison, ways: set[str]) -> None:
+def _charts(
+    flow: _Flow, project: Project, cmp: Comparison, ways: set[str]
+) -> None:
     """Charts of each task group under the table, as on the tab: line charts, then the scale.
 
     The task name stays on a page with the first chart. A chart that does not fit below goes on
@@ -411,14 +438,18 @@ def _charts(flow: _Flow, project: Project, cmp: Comparison, ways: set[str]) -> N
         sizes = []
         for kind in line_charts.kinds(project):
             view = line_charts.chart(kind, project, rows, pts)
-            sizes.append((kind, math.ceil(line_charts.fit_height(view, CHART_WIDTH))))
+            sizes.append(
+                (kind, math.ceil(line_charts.fit_height(view, CHART_WIDTH)))
+            )
         scale = LabourScale(project, rows)
         sizes.append((SCALE, scale.heightForWidth(CHART_WIDTH)))
         title = shown(TASK.format(task=g.task))
         title_h = len(wrap(title, head, CONTENT_WIDTH)) * line_height(head)
         flow.gap()
         for i, (kind, h) in enumerate(sizes):
-            k = min(CONTENT_WIDTH / CHART_WIDTH, (BOTTOM - flow.top - title_h) / h)
+            k = min(
+                CONTENT_WIDTH / CHART_WIDTH, (BOTTOM - flow.top - title_h) / h
+            )
             if not flow.room(h * k + (title_h if i == 0 else 0)):
                 flow.new_page()
             if i == 0:
@@ -471,10 +502,17 @@ def _steps(project: Project, rows: list[Row]) -> list[Page]:
     out = []
     for i in range(0, len(rows), 2):
         pair = rows[i : i + 2]
-        header = [f"{r.code}: {r.title}" for r in pair] + [""] * (2 - len(pair))
-        columns = [_way_lines(project, r) for r in pair] + [[]] * (2 - len(pair))
+        header = [f"{r.code}: {r.title}" for r in pair] + [""] * (
+            2 - len(pair)
+        )
+        columns = [_way_lines(project, r) for r in pair] + [[]] * (
+            2 - len(pair)
+        )
         count = max(len(c) for c in columns)
-        body = [[c[n][0] if n < len(c) else "" for c in columns] for n in range(count)]
+        body = [
+            [c[n][0] if n < len(c) else "" for c in columns]
+            for n in range(count)
+        ]
         grey = [
             {k for k, c in enumerate(columns) if n < len(c) and c[n][1]}
             for n in range(count)
@@ -491,7 +529,9 @@ def _numbers(items: Iterable[tuple[str, Decimal]]) -> list[list[str]]:
 
 def _assumptions(project: Project, rows: list[Row]) -> list[Page]:
     codes = {r.code for r in rows}
-    calls = [c for v in project.model.variants if v.code in codes for c in v.calls]
+    calls = [
+        c for v in project.model.variants if v.code in codes for c in v.calls
+    ]
     executors = {c.executor for c in calls}
     scopes = {c.scope for c in calls}
     norm = project.norm
@@ -503,14 +543,18 @@ def _assumptions(project: Project, rows: list[Row]) -> list[Page]:
     flow.table(
         [QT_TRANSLATE_NOOP("Report", "Executor"), coefficient],
         _numbers(
-            (x, k) for x, k in norm.executor_coefficients.items() if x in executors
+            (x, k)
+            for x, k in norm.executor_coefficients.items()
+            if x in executors
         ),
     )
     flow.gap()
     flow.lines(SCOPE_COEFFICIENTS, SECTION, True)
     flow.table(
         [QT_TRANSLATE_NOOP("Report", "Scope"), coefficient],
-        _numbers((s, k) for s, k in norm.scope_coefficients.items() if s in scopes),
+        _numbers(
+            (s, k) for s, k in norm.scope_coefficients.items() if s in scopes
+        ),
     )
     flow.gap()
     flow.lines(CHECK_PRICES, SECTION, True)
@@ -519,7 +563,9 @@ def _assumptions(project: Project, rows: list[Row]) -> list[Page]:
         QT_TRANSLATE_NOOP("Report", "Check axis"),
         QT_TRANSLATE_NOOP("Report", "Check price"),
     ]
-    flow.table(head, [[e, a, fmt(p)] for (e, a), p in norm.skip_prices.items()])
+    flow.table(
+        head, [[e, a, fmt(p)] for (e, a), p in norm.skip_prices.items()]
+    )
     flow.lines(CHECK_PRICE_NOTE)
     flow.gap()
     flow.lines(WAITING_WEIGHT.format(value=fmt(norm.labour_per_waiting_hour)))
@@ -527,7 +573,9 @@ def _assumptions(project: Project, rows: list[Row]) -> list[Page]:
 
 
 def pages(
-    project: Project, chosen: Iterable[str] = PAGES, ways: Iterable[str] | None = None
+    project: Project,
+    chosen: Iterable[str] = PAGES,
+    ways: Iterable[str] | None = None,
 ) -> list[Page]:
     """The pages of the report, laid out, in the order answer, steps, assumptions.
 
@@ -565,7 +613,9 @@ def _draw(painter: QPainter, page: Page) -> None:
             painter.setFont(font(t.size, t.bold))
             box = QRectF(t.x, t.y, t.width, t.height)
             painter.drawText(
-                box, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, t.text
+                box,
+                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                t.text,
             )
         for c in page.charts:
             painter.save()
@@ -587,7 +637,9 @@ def _draw_chart(painter: QPainter, c: Chart) -> None:
         scale.paint(painter)
         return
     view = line_charts.chart(c.kind, c.project, c.rows, c.points)
-    line_charts.render(view, painter, QRectF(c.x, c.y, c.width, c.height), QSizeF(w, h))
+    line_charts.render(
+        view, painter, QRectF(c.x, c.y, c.width, c.height), QSizeF(w, h)
+    )
 
 
 def draw(laid: list[Page], path: Path, title: str = "") -> None:

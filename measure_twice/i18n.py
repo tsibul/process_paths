@@ -52,7 +52,9 @@ def qm_folder(frozen: bool | None = None) -> Path:
     """
     if frozen is None:
         frozen = _frozen()
-    return SOURCES if frozen else Path(tempfile.gettempdir()) / "measure_twice_qm"
+    return (
+        SOURCES if frozen else Path(tempfile.gettempdir()) / "measure_twice_qm"
+    )
 
 
 BUILD = qm_folder()
@@ -61,7 +63,9 @@ _current = SOURCE
 _translators: list[QTranslator] = []
 
 
-def read_language(settings: QSettings | None, system: str | None = None) -> str:
+def read_language(
+    settings: QSettings | None, system: str | None = None
+) -> str:
     """The language of the window.
 
     :param settings: application settings; ``None`` keeps nothing.
@@ -108,7 +112,9 @@ def build_qm(
         frozen = _frozen()
     if frozen:
         return sorted(out.glob("measure_twice_*.qm")) if out.is_dir() else []
-    ts_files = sorted(sources.glob("measure_twice_*.ts")) if sources.is_dir() else []
+    ts_files = (
+        sorted(sources.glob("measure_twice_*.ts")) if sources.is_dir() else []
+    )
     tool = _lrelease()
     if not ts_files or tool is None:
         return []
@@ -127,7 +133,9 @@ def build_qm(
     return built
 
 
-def apply_language(app: QCoreApplication, lang: str, qm_dir: Path = BUILD) -> None:
+def apply_language(
+    app: QCoreApplication, lang: str, qm_dir: Path = BUILD
+) -> None:
     """Make ``lang`` the language of the application: translations, locale, direction.
 
     The only place where the direction of the window is set. A language without its `.qm`
@@ -203,7 +211,9 @@ def shown(text: object) -> str:
         if text.n is None:
             template = QCoreApplication.translate(text.context, template)
         else:
-            template = QCoreApplication.translate(text.context, template, "", text.n)
+            template = QCoreApplication.translate(
+                text.context, template, "", text.n
+            )
     elif text.n is not None:
         template = template.replace("%n", str(text.n))
     if not text.args:

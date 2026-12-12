@@ -75,7 +75,9 @@ def _open(w, what, owner=()):
     assert it is not None
     t = it.tableWidget()
     rect = t.visualItemRect(it)
-    QTest.mouseClick(t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center())
+    QTest.mouseClick(
+        t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center()
+    )
     _settle()
     editor = page.open_editor()
     assert editor is not None
@@ -136,8 +138,13 @@ def test_add_row_under_every_entity_and_axis(win):
         assert it.row() == last_value.row() + 1
     axis_row = page.add_item("axis", ("Order",))
     assert axis_row.text() == ADD_TEXTS["axis"]
-    assert axis_row.row() == page.add_item("value", ("Order", "Spare axis")).row() + 1
-    assert t.item(axis_row.row() + 1, 0).data(Qt.ItemDataRole.UserRole + 2) == (
+    assert (
+        axis_row.row()
+        == page.add_item("value", ("Order", "Spare axis")).row() + 1
+    )
+    assert t.item(axis_row.row() + 1, 0).data(
+        Qt.ItemDataRole.UserRole + 2
+    ) == (
         "entity",
         "Box",
     )
@@ -230,11 +237,15 @@ def test_parameter_input_lists_executors_when_variants_exist(win, store):
     pid = win.current_id
     before = _data(store, pid)
     editor = _open(win, "variant_param")
-    items = [editor.executor.itemText(i) for i in range(editor.executor.count())]
+    items = [
+        editor.executor.itemText(i) for i in range(editor.executor.count())
+    ]
     assert items == before["executors"]
     editor.executor.setCurrentText("Robot")
     _type_enter(editor, "Checker")
-    expected = edit.add_word(before, "variant_param", "Checker", executor="Robot")[0]
+    expected = edit.add_word(
+        before, "variant_param", "Checker", executor="Robot"
+    )[0]
     assert _data(store, pid) == expected
 
 
@@ -264,14 +275,20 @@ def test_add_entity_row_shown_when_last_entity_collapsed(win):
     page.toggle_entity("Spare entity")
     it = page.add_item("entity")
     assert not page.entities.isRowHidden(it.row())
-    assert page.entities.isRowHidden(page.add_item("axis", ("Spare entity",)).row())
+    assert page.entities.isRowHidden(
+        page.add_item("axis", ("Spare entity",)).row()
+    )
 
 
 # ---------- order ----------
 
 ORDERED = [
     ("entity", ["Order", "Box", "Spare entity"], lambda n: n),
-    ("axis", ["status", "label", "wrap", "Spare axis"], lambda n: ("Order", n)),
+    (
+        "axis",
+        ["status", "label", "wrap", "Spare axis"],
+        lambda n: ("Order", n),
+    ),
     (
         "value",
         ["new", "packed", "sent", "Spare value"],
@@ -279,7 +296,15 @@ ORDERED = [
     ),
     (
         "kind",
-        ["Make box", "Pack", "Send", "Check label", "Wrap", "Inspect", "Spare kind"],
+        [
+            "Make box",
+            "Pack",
+            "Send",
+            "Check label",
+            "Wrap",
+            "Inspect",
+            "Spare kind",
+        ],
         lambda n: n,
     ),
     ("executor", ["Clerk", "Robot", "Spare executor"], lambda n: n),
@@ -373,7 +398,10 @@ def test_set_existence_axis_by_enter(win, store):
     QTest.keyClicks(page.existence_name, "exists")
     QTest.keyClick(page.existence_name, Qt.Key.Key_Return)
     _settle()
-    assert _data(store, pid) == edit.set_existence_axis(before, "exists", "none")[0]
+    assert (
+        _data(store, pid)
+        == edit.set_existence_axis(before, "exists", "none")[0]
+    )
     assert page.word_item("axis", ("Box", "exists")) is not None
 
 
@@ -386,7 +414,10 @@ def test_set_absent_value_by_enter(win, store):
     QTest.keyClicks(page.absent_value, "gone")
     QTest.keyClick(page.absent_value, Qt.Key.Key_Return)
     _settle()
-    assert _data(store, pid) == edit.set_existence_axis(before, "presence", "gone")[0]
+    assert (
+        _data(store, pid)
+        == edit.set_existence_axis(before, "presence", "gone")[0]
+    )
 
 
 def test_existence_refusal_red_line(win, store):

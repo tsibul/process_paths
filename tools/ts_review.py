@@ -119,7 +119,9 @@ def parse_ts(source):
         translation = message.find("translation")
         forms = []
         if translation is not None:
-            forms = [form.text or "" for form in translation.findall("numerusform")]
+            forms = [
+                form.text or "" for form in translation.findall("numerusform")
+            ]
             if not forms:
                 forms = [translation.text or ""]
         comment = message.find("translatorcomment")
@@ -171,7 +173,9 @@ def render_row(number, row):
 def render_html(rows, title):
     """Return the whole page for the rows, numbered from 1."""
     head = "".join(f"<th>{escape(name)}</th>" for name in HEADS)
-    body = "\n".join(render_row(number, row) for number, row in enumerate(rows, 1))
+    body = "\n".join(
+        render_row(number, row) for number, row in enumerate(rows, 1)
+    )
     return (
         "<!doctype html>\n"
         '<html lang="en">\n'
@@ -203,12 +207,18 @@ def build_parser():
     )
     parser.add_argument("ts", nargs="?", help="Qt .ts file (messages view)")
     parser.add_argument("--english", help="English text file (paragraph view)")
-    parser.add_argument("--translated", help="translated text file (paragraph view)")
+    parser.add_argument(
+        "--translated", help="translated text file (paragraph view)"
+    )
     parser.add_argument(
         "--comments", help="optional comments file, one paragraph per row"
     )
-    parser.add_argument("-o", "--output", required=True, help="HTML file to write")
-    parser.add_argument("--title", help="page title (default: input file name)")
+    parser.add_argument(
+        "-o", "--output", required=True, help="HTML file to write"
+    )
+    parser.add_argument(
+        "--title", help="page title (default: input file name)"
+    )
     return parser
 
 
@@ -224,7 +234,9 @@ def main(argv=None):
         title = args.title or Path(args.ts).name
     elif args.english and args.translated:
         comments = read(args.comments) if args.comments else ""
-        rows = pair_paragraphs(read(args.english), read(args.translated), comments)
+        rows = pair_paragraphs(
+            read(args.english), read(args.translated), comments
+        )
         title = args.title or Path(args.translated).name
     else:
         parser.error("give a .ts file or both --english and --translated")

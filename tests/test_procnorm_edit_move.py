@@ -191,7 +191,9 @@ def test_existence_axis_changes_everywhere_and_compare_is_the_same():
     assert remarks == []
     assert new["existence_axis"] == {"name": "exists", "absent": "gone"}
     for entity in new["entities"][1:]:
-        assert entity["axes"] == [{"name": "exists", "values": ["gone", "present"]}]
+        assert entity["axes"] == [
+            {"name": "exists", "values": ["gone", "present"]}
+        ]
     assert new["kinds"][1]["axis"] == "exists"
     assert new["kinds"][1]["from"] == "gone"
     assert new["named_slices"]["boxed"]["any"][0]["states"] == [
@@ -217,7 +219,8 @@ def test_existence_axis_taken_name_is_refused():
 
 
 @pytest.mark.parametrize(
-    "name, value", [("", "none"), ("presence", "  "), (None, "none"), ("presence", 5)]
+    "name, value",
+    [("", "none"), ("presence", "  "), (None, "none"), ("presence", 5)],
 )
 def test_existence_axis_empty_or_not_text_is_refused(name, value):
     new, remarks = edit.set_existence_axis(BASE, name, value)

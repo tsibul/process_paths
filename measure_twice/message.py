@@ -49,7 +49,13 @@ class Message(str):
         return self
 
     def __reduce__(self):
-        return Message, (str(self), self.context, self.template, self.args, self.n)
+        return Message, (
+            str(self),
+            self.context,
+            self.template,
+            self.args,
+            self.n,
+        )
 
     def format(self, **args) -> Message:
         """The same template with the substitutions: the English text, ready to translate."""
@@ -83,7 +89,9 @@ def _english(template: str, args: dict, n: int | None) -> str:
     return template.format_map({k: str(v) for k, v in args.items()})
 
 
-def _filled(context: str | None, template: str, args: dict, n: int | None) -> Message:
+def _filled(
+    context: str | None, template: str, args: dict, n: int | None
+) -> Message:
     return Message(_english(template, args, n), context, template, args, n)
 
 

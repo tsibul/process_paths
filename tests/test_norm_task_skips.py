@@ -23,9 +23,15 @@ def tap():
     n = data["normalization"]
     costs = dict(n["kind_costs"])
     for k in data["kinds"]:
-        if (k.get("zero_weight") or k.get("waiting")) and k["name"] not in costs:
+        if (k.get("zero_weight") or k.get("waiting")) and k[
+            "name"
+        ] not in costs:
             costs[k["name"]] = 0
-    prices = {a: p for axes in n["axis_skip_prices"].values() for a, p in axes.items()}
+    prices = {
+        a: p
+        for axes in n["axis_skip_prices"].values()
+        for a, p in axes.items()
+    }
     nrm = norm.parse_normalization(
         {**n, "kind_costs": costs, "axis_skip_prices": prices}
     )
@@ -50,14 +56,20 @@ def tea() -> dict:
                 "name": "Kettle",
                 "axes": [
                     {"name": "water", "values": ["empty", "filled"]},
-                    {"name": "boil check", "values": ["not checked", "checked"]},
+                    {
+                        "name": "boil check",
+                        "values": ["not checked", "checked"],
+                    },
                 ],
             },
             {
                 "name": "Cup",
                 "axes": [
                     {"name": "exists", "values": ["yes", "no"]},
-                    {"name": "crack check", "values": ["not checked", "checked"]},
+                    {
+                        "name": "crack check",
+                        "values": ["not checked", "checked"],
+                    },
                 ],
             },
             {

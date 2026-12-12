@@ -28,7 +28,9 @@ OPEN_EXAMPLE = {
 }
 # The title of the text "what it is and how it works", which Help shows before the guide.
 ABOUT = {
-    lang: (DATA / f"about_{lang}.md").read_text(encoding="utf-8").splitlines()[0][2:]
+    lang: (DATA / f"about_{lang}.md")
+    .read_text(encoding="utf-8")
+    .splitlines()[0][2:]
     for lang in ("en", "ru", "el")
 }
 HEADING = {"en": "user guide", "ru": "руководство", "el": "οδηγός χρήσης"}
@@ -108,7 +110,9 @@ def _translations(code: str) -> dict[str, set[str]]:
 
 
 def _shown(code: str, source: str) -> set[str]:
-    texts = {source} if code == "en" else _translations(code).get(source, set())
+    texts = (
+        {source} if code == "en" else _translations(code).get(source, set())
+    )
     return {t.replace("&&", "&") for t in texts}
 
 
@@ -130,7 +134,9 @@ def test_window_text(lang, store, tmp_path):
     text = dialog.browser.toMarkdown()
     assert HEADING[lang] in text.lower()
     assert len(text) > 2000  # the whole guide, not a part
-    assert text.index(ABOUT[lang]) < text.lower().index(HEADING[lang])  # about first
+    assert text.index(ABOUT[lang]) < text.lower().index(
+        HEADING[lang]
+    )  # about first
     assert dialog.windowTitle() == ITEM[lang]
     dialog.close()
     w.close()
@@ -138,7 +144,9 @@ def test_window_text(lang, store, tmp_path):
 
 def test_guide_file_by_language():
     assert guide.guide_file("el") == DATA / "user_guide_el.md"
-    assert guide.guide_file("xx") == DATA / "user_guide_en.md"  # unknown: English
+    assert (
+        guide.guide_file("xx") == DATA / "user_guide_en.md"
+    )  # unknown: English
     assert guide.guide_file("ru") == DATA / "user_guide_ru.md"
     assert guide.guide_file("en") == DATA / "user_guide_en.md"
 
@@ -149,7 +157,9 @@ def test_files_in_build():
     assert not list(
         (ROOT / "docs").glob("user_guide_*")
     )  # one copy, in the data folder
-    spec = (ROOT / "packaging" / "measure_twice.spec").read_text(encoding="utf-8")
+    spec = (ROOT / "packaging" / "measure_twice.spec").read_text(
+        encoding="utf-8"
+    )
     assert (
         '(PACKAGE / "data").iterdir()' in spec
     )  # every file of the data folder goes in
@@ -172,9 +182,13 @@ def test_names_match_program(code):
         assert _shown(code, source) & mentioned, source
 
 
-@pytest.mark.parametrize("code", [c for c in i18n.LANGUAGES if c != i18n.SOURCE])
+@pytest.mark.parametrize(
+    "code", [c for c in i18n.LANGUAGES if c != i18n.SOURCE]
+)
 def test_every_language_has_its_guide(code):
-    english = (DATA / f"user_guide_{i18n.SOURCE}.md").read_text(encoding="utf-8")
+    english = (DATA / f"user_guide_{i18n.SOURCE}.md").read_text(
+        encoding="utf-8"
+    )
     path = DATA / f"user_guide_{code}.md"
     assert path.is_file()
     assert path.read_text(encoding="utf-8") != english

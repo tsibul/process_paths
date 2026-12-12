@@ -88,7 +88,10 @@ def test_language_without_file_is_english(app, tmp_path):
     empty = tmp_path / "qm"
     empty.mkdir()
     i18n.apply_language(app, "ru", empty)
-    assert QCoreApplication.translate("MainWindow", "Restart now") == "Restart now"
+    assert (
+        QCoreApplication.translate("MainWindow", "Restart now")
+        == "Restart now"
+    )
 
 
 def test_build_without_sources_makes_nothing(tmp_path):
@@ -113,7 +116,8 @@ def test_test_translation_changes_strings_and_dates(app, tmp_path):
     assert "18 Nov 14:32" in project_note(6, UPDATED, NOW)
     i18n.apply_language(app, "ru", out)
     assert (
-        QCoreApplication.translate("MainWindow", "Restart now") == MARK + "Restart now"
+        QCoreApplication.translate("MainWindow", "Restart now")
+        == MARK + "Restart now"
     )
     note = project_note(6, UPDATED, NOW)
     assert "Nov" not in note
@@ -129,7 +133,10 @@ def test_english_back_removes_translation(app, tmp_path):
     i18n.build_qm(src, out)
     i18n.apply_language(app, "ru", out)
     i18n.apply_language(app, "en", out)
-    assert QCoreApplication.translate("MainWindow", "Restart now") == "Restart now"
+    assert (
+        QCoreApplication.translate("MainWindow", "Restart now")
+        == "Restart now"
+    )
     assert "18 Nov 14:32" in project_note(6, UPDATED, NOW)
 
 

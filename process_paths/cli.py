@@ -41,7 +41,8 @@ def cmd_check(model: Model) -> int:
             problems.append(str(exc))
     if not problems:
         problems += [
-            f"same quadruple: {a} = {b}" for a, b in analysis.duplicate_kinds(model)
+            f"same quadruple: {a} = {b}"
+            for a, b in analysis.duplicate_kinds(model)
         ]
         problems += [
             f"decomposable: {k} = {' + '.join(c)}"
@@ -157,7 +158,9 @@ def cmd_cost(model: Model, batch: int) -> int:
         miss = (
             ""
             if cost is not None
-            else " (missing: " + ", ".join(analysis.cost_missing(model, v)) + ")"
+            else " (missing: "
+            + ", ".join(analysis.cost_missing(model, v))
+            + ")"
         )
         print(
             f"{v.code}: cost {'not set' if cost is None else cost}{miss}; "
@@ -208,7 +211,9 @@ def cmd_reach(
     results = []
     for g in goals:
         reaches = reach_all(models, g, batch)
-        results.append((g, reaches, find_base(reaches, base) if base else None))
+        results.append(
+            (g, reaches, find_base(reaches, base) if base else None)
+        )
     if markdown:
         text = reach_markdown(results, batch)
     else:
@@ -221,7 +226,10 @@ def cmd_reach(
 
 
 def cmd_norm(
-    model: Model, norm_path: Path | None, output: Path | None, json_path: Path | None
+    model: Model,
+    norm_path: Path | None,
+    output: Path | None,
+    json_path: Path | None,
 ) -> int:
     """Labour and skips of all variants by a normalization file, in the named slices of the model.
 
@@ -243,7 +251,9 @@ def cmd_norm(
         sys.stdout.write(text)
     if json_path:
         json_path.write_text(
-            json.dumps(norm.to_json(model, nrm, results), ensure_ascii=False, indent=1)
+            json.dumps(
+                norm.to_json(model, nrm, results), ensure_ascii=False, indent=1
+            )
             + "\n",
             encoding="utf-8",
         )
@@ -295,10 +305,13 @@ def main(argv: list[str] | None = None) -> int:
         help="reach: JSON file {name: [[entity, axis, value], ...]} (repeatable)",
     )
     p.add_argument(
-        "--base", help="reach: base variant (code, or file/code for several models)"
+        "--base",
+        help="reach: base variant (code, or file/code for several models)",
     )
     p.add_argument(
-        "--md", action="store_true", help="reach: Markdown tables instead of text"
+        "--md",
+        action="store_true",
+        help="reach: Markdown tables instead of text",
     )
     p.add_argument(
         "-o",
@@ -307,14 +320,21 @@ def main(argv: list[str] | None = None) -> int:
         help="markdown, reach, norm: output file (default: stdout)",
     )
     p.add_argument("--norm", type=Path, help="norm: normalization JSON file")
-    p.add_argument("--json", type=Path, dest="json_out", help="norm: JSON output file")
     p.add_argument(
-        "--batch", type=int, default=analysis.DEFAULT_BATCH, help="cost: batch size"
+        "--json", type=Path, dest="json_out", help="norm: JSON output file"
+    )
+    p.add_argument(
+        "--batch",
+        type=int,
+        default=analysis.DEFAULT_BATCH,
+        help="cost: batch size",
     )
     a = p.parse_args(argv)
     try:
         if a.command == "reach":
-            return cmd_reach(a.model, a.goal, a.goals, a.base, a.batch, a.md, a.output)
+            return cmd_reach(
+                a.model, a.goal, a.goals, a.base, a.batch, a.md, a.output
+            )
         if len(a.model) != 1:
             raise ModelError(f"{a.command} takes one model file")
         model = load_model(a.model[0])

@@ -150,7 +150,9 @@ def task_prompt(task: str, lang: str = SOURCE) -> str:
     return prompts(lang)[0].text.replace(TASK, task)
 
 
-def fit_remarks(remarks: list[str], room: int, lang: str = SOURCE) -> list[str]:
+def fit_remarks(
+    remarks: list[str], room: int, lang: str = SOURCE
+) -> list[str]:
     """Whole remarks in order, as many as fit, and ``and N more`` for the rest.
 
     :param remarks: the remark lines.

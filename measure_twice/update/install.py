@@ -19,7 +19,9 @@ from pathlib import Path, PurePosixPath
 
 from measure_twice.update.errors import UpdateError
 
-PROGRAM_NAME = "measure_twice"  # the program folder in the archive and the program file
+PROGRAM_NAME = (
+    "measure_twice"  # the program folder in the archive and the program file
+)
 NEW_SUFFIX = ".new"
 OLD_SUFFIX = ".old"
 #: File in the program folder of a program installed from the ``.deb`` package
@@ -71,7 +73,9 @@ def _remove_tree(folder: Path) -> None:
         elif folder.exists():
             shutil.rmtree(folder)
     except OSError as error:
-        raise UpdateError("disk", f"cannot remove {folder}: {error}") from error
+        raise UpdateError(
+            "disk", f"cannot remove {folder}: {error}"
+        ) from error
 
 
 def _clean(folder: Path) -> None:
@@ -158,7 +162,9 @@ def swap(folder: Path) -> None:
         try:
             folder.rename(previous)
         except OSError as error:
-            raise UpdateError("swap", f"cannot rename {folder}: {error}") from error
+            raise UpdateError(
+                "swap", f"cannot rename {folder}: {error}"
+            ) from error
         try:
             prepared.rename(folder)
         except OSError as error:
@@ -166,12 +172,16 @@ def swap(folder: Path) -> None:
                 previous.rename(folder)
             except OSError:
                 pass  # the program stays in the folder of the program before
-            raise UpdateError("swap", f"cannot rename {prepared}: {error}") from error
+            raise UpdateError(
+                "swap", f"cannot rename {prepared}: {error}"
+            ) from error
     finally:
         _clean(unpacked)
 
 
-def install(path: Path, folder: Path, platform: str = sys.platform) -> list[str]:
+def install(
+    path: Path, folder: Path, platform: str = sys.platform
+) -> list[str]:
     """Install the downloaded update; the program then closes and starts the command.
 
     :param path: the checked update file.
@@ -197,4 +207,6 @@ def start(command: list[str]) -> None:
 
     :param command: the program and its arguments.
     """
-    subprocess.Popen(command, close_fds=True, start_new_session=sys.platform != "win32")
+    subprocess.Popen(
+        command, close_fds=True, start_new_session=sys.platform != "win32"
+    )

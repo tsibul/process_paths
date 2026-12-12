@@ -36,7 +36,9 @@ class PasteDialog(QDialog):
         self.setModal(True)
         self.resize(640, 420)
         lay = QVBoxLayout(self)
-        lay.addWidget(label(translate("AiScenarioDialog", ANSWER_CAPTION), "aiCaption"))
+        lay.addWidget(
+            label(translate("AiScenarioDialog", ANSWER_CAPTION), "aiCaption")
+        )
         self.answer = QPlainTextEdit()
         self.answer.setObjectName("aiAnswer")
         lay.addWidget(self.answer, 1)
@@ -62,5 +64,7 @@ class PasteDialog(QDialog):
         if ok:
             self.accept()
             return
-        self.error.setText(result if isinstance(result, str) else "\n".join(result))
+        self.error.setText(
+            result if isinstance(result, str) else "\n".join(result)
+        )
         self.error.setVisible(bool(self.error.text()))

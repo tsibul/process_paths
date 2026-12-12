@@ -184,4 +184,8 @@ def test_check_axis_of_absent_entity_is_not_skipped():
     assert finals(p) == {"A": D(0), "B": D(0), "C": D(0)}
     assert start_point(p, "B").skips == [("Part", "check")]
     assert [point.skips for point in series(p, "B")] == [[]]
-    assert [point.skips for point in series(p, "C")] == [[], [("Spare", "check")], []]
+    assert [point.skips for point in series(p, "C")] == [
+        [],
+        [("Spare", "check")],
+        [],
+    ]

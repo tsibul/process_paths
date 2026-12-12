@@ -23,7 +23,15 @@ def _project():
 
 def test_dumps_round_trip_decimal():
     data = {
-        "a": [Decimal("0.1"), Decimal("1E+1"), Decimal("8.40"), 3, True, None, 'я "q"'],
+        "a": [
+            Decimal("0.1"),
+            Decimal("1E+1"),
+            Decimal("8.40"),
+            3,
+            True,
+            None,
+            'я "q"',
+        ],
         "b": {},
         "c": [],
         "d": {"x": {"y": Decimal("-2.50")}},
@@ -41,7 +49,9 @@ def test_dumps_rejects_float():
 
 
 def test_file_store_text_parse_same_data():
-    original = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
+    original = json.loads(
+        LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal
+    )
     with Store(":memory:") as st:
         i = st.add(_project())
         text = st.text(i)
@@ -82,9 +92,9 @@ def test_replace_keeps_id_and_created():
         assert [x.id for x in st.list()] == [i]
         assert st.list()[0].name == "Другая"
         assert (
-            st._db.execute("SELECT created FROM project WHERE id = ?", (i,)).fetchone()[
-                0
-            ]
+            st._db.execute(
+                "SELECT created FROM project WHERE id = ?", (i,)
+            ).fetchone()[0]
             == created
         )
         with pytest.raises(KeyError):

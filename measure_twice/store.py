@@ -84,9 +84,13 @@ def default_path() -> Path:
     :rtype: Path
     """
     if sys.platform.startswith("win"):
-        base = Path(os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming")
+        base = Path(
+            os.environ.get("APPDATA") or Path.home() / "AppData" / "Roaming"
+        )
     else:
-        base = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share")
+        base = Path(
+            os.environ.get("XDG_DATA_HOME") or Path.home() / ".local" / "share"
+        )
     folder = base / "measure_twice"
     path = folder / "measure_twice.db"
     old = base / "procnorm" / "procnorm.db"
@@ -218,7 +222,13 @@ class Store:
         with self._db:
             cur = self._db.execute(
                 "UPDATE project SET name = ?, description = ?, updated = ?, data = ? WHERE id = ?",
-                (data["name"], data.get("description", ""), _now(), dumps(data), id),
+                (
+                    data["name"],
+                    data.get("description", ""),
+                    _now(),
+                    dumps(data),
+                    id,
+                ),
             )
         if cur.rowcount == 0:
             raise KeyError(id)
@@ -233,7 +243,9 @@ class Store:
             "SELECT id, name, description, updated, data FROM project ORDER BY name, id"
         ).fetchall()
         return [
-            ProjectInfo(r[0], r[1], r[2], r[3], len(json.loads(r[4])["variants"]))
+            ProjectInfo(
+                r[0], r[1], r[2], r[3], len(json.loads(r[4])["variants"])
+            )
             for r in rows
         ]
 
@@ -259,7 +271,8 @@ class Store:
         )
         if project is None:
             raise ValueError(
-                "stored project is not valid: " + "; ".join(str(r) for r in remarks)
+                "stored project is not valid: "
+                + "; ".join(str(r) for r in remarks)
             )
         return project
 

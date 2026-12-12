@@ -13,7 +13,9 @@ import pytest
 from measure_twice.edit import set_number
 from measure_twice.project import read_project
 
-TEXT = (Path(__file__).parent / "data" / "laundry.json").read_text(encoding="utf-8")
+TEXT = (Path(__file__).parent / "data" / "laundry.json").read_text(
+    encoding="utf-8"
+)
 
 
 def base() -> dict:
@@ -54,7 +56,9 @@ def test_number_equals_number_in_file(table, key, text, number):
 def test_comma_and_point_both_accepted():
     a, ra = set_number(base(), "kind_costs", "Постирать", "2,5")
     b, rb = set_number(base(), "kind_costs", "Постирать", "2.5")
-    assert ra == rb == [] and a == b == from_file("kind_costs", "Постирать", "2.5")
+    assert ra == rb == [] and a == b == from_file(
+        "kind_costs", "Постирать", "2.5"
+    )
 
 
 def test_spaces_around_are_ignored():
@@ -101,7 +105,17 @@ def test_empty_text_on_absent_key_is_fine():
 
 @pytest.mark.parametrize(
     "text",
-    ["abc", "1.2.3", "1,2,3", "nan", "inf", "-inf", "1e400000000", "--1", "5 kg"],
+    [
+        "abc",
+        "1.2.3",
+        "1,2,3",
+        "nan",
+        "inf",
+        "-inf",
+        "1e400000000",
+        "--1",
+        "5 kg",
+    ],
 )
 def test_not_a_number_refused(text):
     d = base()
@@ -125,7 +139,9 @@ def test_below_zero_refused(table, key):
 
 @pytest.mark.parametrize("text", ["0", "-2", "0,0"])
 def test_price_zero_or_less_refused(text):
-    data, remarks = set_number(base(), "axis_skip_prices", ("Бельё", "цвета"), text)
+    data, remarks = set_number(
+        base(), "axis_skip_prices", ("Бельё", "цвета"), text
+    )
     assert data is None and "above zero" in str(remarks[0])
 
 

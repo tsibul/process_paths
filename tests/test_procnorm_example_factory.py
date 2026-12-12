@@ -72,7 +72,9 @@ def test_factory_names():
     )
     assert example_name("ru", FACTORY) == FACTORY_RU
     assert example_name("el", FACTORY) == FACTORY_EL
-    assert example_file("xx", FACTORY) == FACTORY_FILE  # no file: the English one
+    assert (
+        example_file("xx", FACTORY) == FACTORY_FILE
+    )  # no file: the English one
 
 
 def test_factory_description_is_the_approved_one():
@@ -134,7 +136,9 @@ def test_add_factory_twice_gives_one_project(store):
     assert names(store) == [FACTORY_NAME]
 
 
-def test_factory_item_adds_factory_in_the_window_language(app, store, monkeypatch):
+def test_factory_item_adds_factory_in_the_window_language(
+    app, store, monkeypatch
+):
     monkeypatch.setattr(i18n, "_current", "ru")
     win = MainWindow(store)
     try:

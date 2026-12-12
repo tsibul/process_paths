@@ -24,7 +24,12 @@ from measure_twice import i18n, report
 from measure_twice.project import load_file
 from measure_twice.ui.tables import mono
 
-TS = Path(__file__).parent.parent / "measure_twice" / "i18n" / "measure_twice_el.ts"
+TS = (
+    Path(__file__).parent.parent
+    / "measure_twice"
+    / "i18n"
+    / "measure_twice_el.ts"
+)
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 # {name}, {} and %n, %1: what the code fills in.
 PLACEHOLDER = re.compile(r"\{[A-Za-z_]*\}|%n|%\d")
@@ -48,7 +53,12 @@ def _forms(message: ET.Element) -> list[str]:
 
 
 def _greek_letters() -> set[str]:
-    return {c for m in _messages() for form in _forms(m) for c in GREEK.findall(form)}
+    return {
+        c
+        for m in _messages()
+        for form in _forms(m)
+        for c in GREEK.findall(form)
+    }
 
 
 @pytest.fixture(scope="module")
@@ -88,7 +98,8 @@ def test_every_message_is_finished() -> None:
     unfinished = [
         m.findtext("source")
         for m in _messages()
-        if m.find("translation").get("type") in ("unfinished", "vanished", "obsolete")
+        if m.find("translation").get("type")
+        in ("unfinished", "vanished", "obsolete")
     ]
     assert unfinished == []
 
@@ -98,7 +109,10 @@ def test_translations_keep_the_placeholders() -> None:
     for m in _messages():
         source = Counter(PLACEHOLDER.findall(m.findtext("source")))
         for form in _forms(m):
-            if not form.strip() or Counter(PLACEHOLDER.findall(form)) != source:
+            if (
+                not form.strip()
+                or Counter(PLACEHOLDER.findall(form)) != source
+            ):
                 wrong.append((m.findtext("source"), form))
     assert wrong == []
 
@@ -107,7 +121,8 @@ def test_numerus_messages_have_two_forms() -> None:
     wrong = [
         m.findtext("source")
         for m in _messages()
-        if m.get("numerus") == "yes" and len([f for f in _forms(m) if f.strip()]) != 2
+        if m.get("numerus") == "yes"
+        and len([f for f in _forms(m) if f.strip()]) != 2
     ]
     assert wrong == []
 
@@ -119,7 +134,9 @@ def test_words_are_greek() -> None:
         for m in _messages()
         if LATIN_WORD.search(m.findtext("source"))
         and m.findtext("source") not in LATIN
-        and not all(GREEK.search(f) or f in LATIN_TRANSLATION for f in _forms(m))
+        and not all(
+            GREEK.search(f) or f in LATIN_TRANSLATION for f in _forms(m)
+        )
     ]
     assert latin == []
 
@@ -141,7 +158,9 @@ def test_fonts_draw_every_greek_letter(app) -> None:
             name,
             "Qt has no fonts: the platform plugin found none",
         )
-        missing = sorted(c for c in letters if not raw.supportsCharacter(ord(c)))
+        missing = sorted(
+            c for c in letters if not raw.supportsCharacter(ord(c))
+        )
         assert missing == [], (name, raw.familyName())
 
 

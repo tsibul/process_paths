@@ -3,4 +3,6 @@
 
 """Measure Twice: load a project file, check it and compare the path variants."""
 
-__version__ = "0.1.5"  # the same as in pyproject.toml; a frozen build has no pyproject
+__version__ = (
+    "0.1.5"  # the same as in pyproject.toml; a frozen build has no pyproject
+)

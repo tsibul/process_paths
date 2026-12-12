@@ -98,7 +98,9 @@ def test_norm_cells(win, lang):
     item = win.norm.number_item("scope_coefficients", "вся загрузка")
     shown = "0.1" if lang == "en" else "0,1"
     assert item.text() == shown
-    assert item.data(edit_role()) == shown  # the editor starts from the number as shown
+    assert (
+        item.data(edit_role()) == shown
+    )  # the editor starts from the number as shown
 
 
 def edit_role():
@@ -185,7 +187,9 @@ def test_markdown_follows_window(lang):
 
 
 def test_csv_keeps_point(lang):
-    rows = list(csv.reader(io.StringIO(export.csv_text(project(), i18n.shown))))
+    rows = list(
+        csv.reader(io.StringIO(export.csv_text(project(), i18n.shown)))
+    )
     cells = [c for r in rows[1:] for c in r]
     assert any(POINT.fullmatch(c) for c in cells)
     assert not any(COMMA.search(c) for c in cells), cells
@@ -201,12 +205,16 @@ def test_window_csv_keeps_point(win, tmp_path):
 
 def test_csv_waiting_keeps_point(lang):
     def waiting(d):
-        kind = next(k for k in d["kinds"] if k["name"] == "Дождаться высыхания")
+        kind = next(
+            k for k in d["kinds"] if k["name"] == "Дождаться высыхания"
+        )
         kind["waiting"] = Decimal("1.5")
         kind["waiting_unit"] = "hours"
         d["normalization"]["kind_costs"].pop(kind["name"])
 
-    rows = list(csv.reader(io.StringIO(export.csv_text(project(waiting), i18n.shown))))
+    rows = list(
+        csv.reader(io.StringIO(export.csv_text(project(waiting), i18n.shown)))
+    )
     cells = [c for r in rows[1:] for c in r]
     assert any("1.5" in c for c in cells), cells
     assert not any(COMMA.search(c) for c in cells), cells
@@ -214,7 +222,9 @@ def test_csv_waiting_keeps_point(lang):
 
 @pytest.mark.parametrize("typed", ["8,4", "8.4", " 8,4 "])
 def test_typed_number(lang, typed):
-    data, remarks = edit.set_number(laundry(), "kind_costs", "Постирать", typed)
+    data, remarks = edit.set_number(
+        laundry(), "kind_costs", "Постирать", typed
+    )
     assert remarks == []
     assert data["normalization"]["kind_costs"]["Постирать"] == Decimal("8.4")
 

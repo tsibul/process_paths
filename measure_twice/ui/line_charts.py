@@ -7,7 +7,13 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 
-from PySide6.QtCharts import QChart, QChartView, QLegend, QLineSeries, QValueAxis
+from PySide6.QtCharts import (
+    QChart,
+    QChartView,
+    QLegend,
+    QLineSeries,
+    QValueAxis,
+)
 from PySide6.QtCore import (
     QT_TRANSLATE_NOOP,
     QCoreApplication,
@@ -17,7 +23,13 @@ from PySide6.QtCore import (
     Qt,
     Signal,
 )
-from PySide6.QtGui import QColor, QFontMetricsF, QGuiApplication, QPainter, QPen
+from PySide6.QtGui import (
+    QColor,
+    QFontMetricsF,
+    QGuiApplication,
+    QPainter,
+    QPen,
+)
 from PySide6.QtWidgets import QPushButton, QVBoxLayout, QWidget
 
 from measure_twice import i18n
@@ -26,10 +38,10 @@ from measure_twice.project import Project
 from measure_twice.ui import style
 
 HEIGHT = 260  # least height of a chart, pixels
-LEGEND_ITEM_MARGIN = 4  # Qt puts this margin above and below a legend entry, pixels
-LEGEND_PAD = (
-    10  # room Qt leaves above the first legend entry and below the last, pixels
+LEGEND_ITEM_MARGIN = (
+    4  # Qt puts this margin above and below a legend entry, pixels
 )
+LEGEND_PAD = 10  # room Qt leaves above the first legend entry and below the last, pixels
 
 LABOUR = "labour"
 LABOUR_WAITING = "labour_waiting"
@@ -69,7 +81,8 @@ def drawn(rows: Sequence[Row]) -> list[Row]:
 def points(project: Project, rows: Sequence[Row]) -> dict[str, list[Point]]:
     """The points of each line: point 0 (the initial slice), then the steps of the path."""
     return {
-        r.code: [start_point(project, r.code)] + series(project, r.code) for r in rows
+        r.code: [start_point(project, r.code)] + series(project, r.code)
+        for r in rows
     }
 
 
@@ -81,7 +94,10 @@ def kinds(project: Project) -> list[str]:
 
 
 def chart(
-    kind: str, project: Project, rows: Sequence[Row], pts: dict[str, list[Point]]
+    kind: str,
+    project: Project,
+    rows: Sequence[Row],
+    pts: dict[str, list[Point]],
 ) -> QChartView:
     """One chart as the window shows it, with the lines of ``rows``.
 
@@ -116,7 +132,9 @@ def fit_height(view: QChartView, width: float) -> float:
     return max(HEIGHT, rest + len(c.series()) * entry + 2 * LEGEND_PAD)
 
 
-def render(view: QChartView, painter: QPainter, target: QRectF, size: QSizeF) -> None:
+def render(
+    view: QChartView, painter: QPainter, target: QRectF, size: QSizeF
+) -> None:
     """Paint a chart onto any painter, in vectors when the device takes them.
 
     :param view: the chart.
@@ -264,7 +282,9 @@ class LineCharts(QWidget):
         for r in rows:
             s = QLineSeries()
             s.setName(f"{r.code} · {style.side_name(r.side)}")
-            pen = QPen(QColor(style.SERIES[order.index(r.code) % len(style.SERIES)]))
+            pen = QPen(
+                QColor(style.SERIES[order.index(r.code) % len(style.SERIES)])
+            )
             pen.setWidth(2)
             pen.setStyle(Qt.SolidLine if r.side == "own" else Qt.DashLine)
             s.setPen(pen)

@@ -23,8 +23,14 @@ GARDEN = {
     "existence_axis": {"name": "exists", "absent": "no"},
     "entities": [
         {"name": "Bed", "axes": [{"name": "soil", "values": ["dry", "wet"]}]},
-        {"name": "Can", "axes": [{"name": "water", "values": ["empty", "full"]}]},
-        {"name": "Shed", "axes": [{"name": "door", "values": ["shut", "open"]}]},
+        {
+            "name": "Can",
+            "axes": [{"name": "water", "values": ["empty", "full"]}],
+        },
+        {
+            "name": "Shed",
+            "axes": [{"name": "door", "values": ["shut", "open"]}],
+        },
     ],
     "kinds": [
         {
@@ -34,7 +40,13 @@ GARDEN = {
             "from": "empty",
             "to": "full",
         },
-        {"name": "Water", "entity": "Bed", "axis": "soil", "from": "dry", "to": "wet"},
+        {
+            "name": "Water",
+            "entity": "Bed",
+            "axis": "soil",
+            "from": "dry",
+            "to": "wet",
+        },
     ],
     "executors": ["Gardener"],
     "instruments": ["Hose"],
@@ -110,11 +122,15 @@ def _data(store, pid):
 
 
 def _variant(store, pid, code):
-    return next(v for v in store.get(pid).data["variants"] if v["code"] == code)
+    return next(
+        v for v in store.get(pid).data["variants"] if v["code"] == code
+    )
 
 
 def _ticked(page):
-    return [name for name, box in page.entity_checks.items() if box.isChecked()]
+    return [
+        name for name, box in page.entity_checks.items() if box.isChecked()
+    ]
 
 
 def _items(box):
@@ -168,7 +184,10 @@ def test_path_with_entities_and_deviation(win):
         ("Shed", "door"),
     ]
     assert page.initial_boxes[("Shed", "door")].currentText() == "open"
-    assert page.initial_boxes[("Bed", "soil")].currentText() == "as in dictionary: dry"
+    assert (
+        page.initial_boxes[("Bed", "soil")].currentText()
+        == "as in dictionary: dry"
+    )
 
 
 def test_tick_adds_entity_in_dictionary_order(win, store):
@@ -230,7 +249,9 @@ def test_deviation_written_and_removed(win, store):
     _open(page)
     old = _data(store, pid)
     _choose(page.initial_boxes[("Can", "water")], "full")
-    expected, _ = edit.set_variant(old, "G1", initial={"Can": {"water": "full"}})
+    expected, _ = edit.set_variant(
+        old, "G1", initial={"Can": {"water": "full"}}
+    )
     assert store.get(pid).data == expected
     assert page.current_code() == "G1"
     assert page.initial_boxes[("Can", "water")].currentText() == "full"
@@ -276,7 +297,9 @@ def test_refusal_gives_stored_ticks_back(win):
 
 
 def _cleared(page):
-    return page.cleared_note.text() if not page.cleared_note.isHidden() else None
+    return (
+        page.cleared_note.text() if not page.cleared_note.isHidden() else None
+    )
 
 
 def test_untick_clears_its_deviations_and_says_so(win, store):
@@ -287,7 +310,9 @@ def test_untick_clears_its_deviations_and_says_so(win, store):
     old = _data(store, pid)
     assert _cleared(page) is None
     _click(page.entity_checks["Shed"])
-    expected, _ = edit.set_variant(old, "G2", entities=["Bed", "Can"], initial={})
+    expected, _ = edit.set_variant(
+        old, "G2", entities=["Bed", "Can"], initial={}
+    )
     assert store.get(pid).data == expected
     assert "initial" not in _variant(store, pid, "G2")
     assert _cleared(page) == "Initial-state changes of Shed were cleared."
@@ -303,7 +328,8 @@ def test_retick_starts_from_dictionary(win, store):
     assert _variant(store, pid, "G2")["entities"] == ["Bed", "Can", "Shed"]
     assert "initial" not in _variant(store, pid, "G2")
     assert (
-        page.initial_boxes[("Shed", "door")].currentText() == "as in dictionary: shut"
+        page.initial_boxes[("Shed", "door")].currentText()
+        == "as in dictionary: shut"
     )
 
 

@@ -54,7 +54,12 @@ def _chains_file(tmp_path: Path) -> Path:
     Б has no ``steps``; А has a step with ``calls: 0``."""
     data = json.loads(EXAMPLE.read_text(encoding="utf-8"))
     calls = {v["code"]: v["calls"] for v in data["variants"]}
-    steps = {"А": STEPS_A, "В": STEPS_V, "Г": [("Всё сразу", 5)], "Д": [("Всё", 7)]}
+    steps = {
+        "А": STEPS_A,
+        "В": STEPS_V,
+        "Г": [("Всё сразу", 5)],
+        "Д": [("Всё", 7)],
+    }
     spec = [
         ("А", "А", "own", TASK, None),
         ("Б", "Б", "other", TASK, None),
@@ -125,8 +130,20 @@ def test_path_lines(chains):
 
 def test_own_stripe_and_out_grey(chains):
     page = chains.chains
-    assert [page.path(c).own for c in "АБВГД"] == [True, False, False, True, False]
-    assert [page.path(c).grey for c in "АБВГД"] == [False, False, False, False, True]
+    assert [page.path(c).own for c in "АБВГД"] == [
+        True,
+        False,
+        False,
+        True,
+        False,
+    ]
+    assert [page.path(c).grey for c in "АБВГД"] == [
+        False,
+        False,
+        False,
+        False,
+        True,
+    ]
 
 
 def test_first_path_selected(chains):
@@ -167,9 +184,14 @@ def test_click_selects(chains):
 def test_chain_head(chains):
     page = chains.chains
     assert page.head_title() == "А Вариант А"
-    assert page.head_meta() == f"● Mine · Task: {TASK} · 4 steps · 7 transitions"
+    assert (
+        page.head_meta() == f"● Mine · Task: {TASK} · 4 steps · 7 transitions"
+    )
     page.select_path("Г")
-    assert page.head_meta() == "● Mine · Task: Одна задача · 1 step · 5 transitions"
+    assert (
+        page.head_meta()
+        == "● Mine · Task: Одна задача · 1 step · 5 transitions"
+    )
 
 
 def test_chain_head_without_task(win, tmp_path):
@@ -237,7 +259,14 @@ def test_path_without_steps(chains):
     page = chains.chains
     page.select_path("Б")
     rows = page.rows()
-    assert [r[0] for r in rows] == ["call", "call", "slice", "call", "call", "call"]
+    assert [r[0] for r in rows] == [
+        "call",
+        "call",
+        "slice",
+        "call",
+        "call",
+        "call",
+    ]
     assert [r[1] for r in rows if r[0] == "call"] == ["1", "2", "3", "4", "5"]
     assert (
         page.head_meta()
@@ -250,7 +279,8 @@ def test_reserved_column_empty(chains):
     last = t.columnCount() - 1
     assert t.horizontalHeaderItem(last).text() == ""
     assert all(
-        not t.item(r, last) or not t.item(r, last).text() for r in range(t.rowCount())
+        not t.item(r, last) or not t.item(r, last).text()
+        for r in range(t.rowCount())
     )
 
 
@@ -258,5 +288,9 @@ def test_no_project_empties_tab(chains, store):
     chains.confirm = lambda text: True
     chains.delete_project()
     page = chains.chains
-    assert page.codes() == [] and page.current_code() is None and page.rows() == []
+    assert (
+        page.codes() == []
+        and page.current_code() is None
+        and page.rows() == []
+    )
     assert page.head_title() == "" and page.head_meta() == ""

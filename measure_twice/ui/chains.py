@@ -82,7 +82,9 @@ TIPS = {
     ADD: QT_TRANSLATE_NOOP("ChainsPage", "Add transition below"),
 }
 FIELDS = ("kind", "executor", "instrument", "scope")
-TASK_HINT = QT_TRANSLATE_NOOP("ChainsPage", "variants with the same task are compared")
+TASK_HINT = QT_TRANSLATE_NOOP(
+    "ChainsPage", "variants with the same task are compared"
+)
 SIDES = ("own", "other")
 FOLD_TITLE = QT_TRANSLATE_NOOP("ChainsPage", "Entities and initial state")
 FOLD_NOTE = QT_TRANSLATE_NOOP(
@@ -96,7 +98,9 @@ STATE_HERE = QT_TRANSLATE_NOOP("ChainsPage", "State here:")
 NO_VALUE = "—"  # an axis of an entity that does not exist, or an empty slice
 STATE_GAP = "   "  # between the axes of State here; it wraps only there
 KIND_POPUP = 440  # least width of the open list Kind, px, as the mockup
-REASON_ROLE = Qt.ItemDataRole.UserRole + 1  # the reason of a kind not allowed here
+REASON_ROLE = (
+    Qt.ItemDataRole.UserRole + 1
+)  # the reason of a kind not allowed here
 SEPARATOR_ROLE = Qt.ItemDataRole.UserRole + 2  # the line Not allowed here
 # Why a kind is not allowed, by the cause of calc.Obstacle; never the words of the engine.
 REASONS = {
@@ -145,7 +149,9 @@ def _transitions(n: int) -> str:
 
 
 def _steps(n: int) -> str:
-    return plural(translate("ChainsPage", "%n step", "", n), "%n step", "%n steps", n)
+    return plural(
+        translate("ChainsPage", "%n step", "", n), "%n step", "%n steps", n
+    )
 
 
 def _slice_text(name: str) -> str:
@@ -389,14 +395,18 @@ class KindDelegate(QStyledItemDelegate):
         small_metrics = QFontMetrics(small)
         top = (
             box.top()
-            + (box.height() - name_metrics.height() - small_metrics.height()) // 2
+            + (box.height() - name_metrics.height() - small_metrics.height())
+            // 2
         )
         painter.setFont(option.font)
         name_box = QRect(box.left(), top, box.width(), name_metrics.height())
         painter.drawText(name_box, Qt.AlignmentFlag.AlignVCenter, index.data())
         painter.setFont(small)
         reason_box = QRect(
-            box.left(), name_box.bottom() + 1, box.width(), small_metrics.height()
+            box.left(),
+            name_box.bottom() + 1,
+            box.width(),
+            small_metrics.height(),
         )
         text = small_metrics.elidedText(
             reason, Qt.TextElideMode.ElideRight, box.width()
@@ -438,7 +448,9 @@ class StateHere(QWidget):
         row.addWidget(head, 0, Qt.AlignmentFlag.AlignTop)
         parts = []
         for line in self.lines:
-            parts.append(line.replace(" ", "\u00a0"))  # no break inside one axis
+            parts.append(
+                line.replace(" ", "\u00a0")
+            )  # no break inside one axis
         self.label = QLabel(STATE_GAP.join(parts) or NO_VALUE)
         self.label.setObjectName("stateLines")
         self.label.setFont(mono())
@@ -559,7 +571,9 @@ class InputRow(QWidget):
         for i, box in enumerate(self.lists.values()):
             self.grid.addWidget(box, i // n, i % n)
         for c in range(n):
-            self.grid.setColumnStretch(c, 2 if n == len(FIELDS) and c == 0 else 1)
+            self.grid.setColumnStretch(
+                c, 2 if n == len(FIELDS) and c == 0 else 1
+            )
 
     def hasHeightForWidth(self) -> bool:
         return True
@@ -683,12 +697,15 @@ class ChainTable(Table):
         self.state_label: QLabel | None = None
         self.choices: dict[str, list[str]] = {}
         self.place: (
-            Callable[[int], tuple[dict[str, str | None], list[str] | None]] | None
+            Callable[[int], tuple[dict[str, str | None], list[str] | None]]
+            | None
         ) = None
         self._links: list[Link] = []
         self._error: tuple[int, str] | None = None
         self.setWordWrap(True)
-        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setHorizontalScrollBarPolicy(
+            Qt.ScrollBarPolicy.ScrollBarAlwaysOff
+        )
 
     def set_chain(
         self,
@@ -722,7 +739,9 @@ class ChainTable(Table):
             if link.empty or (link.text is None and not link.calls):
                 rows.append(("none", (k, before, step)))
                 if adding == ("none", k):
-                    rows += self._input_rows(self._defaults(before), before, step)
+                    rows += self._input_rows(
+                        self._defaults(before), before, step
+                    )
             marks = {}
             for number, name in link.slices:
                 marks.setdefault(number, []).append(name)
@@ -764,7 +783,9 @@ class ChainTable(Table):
                 self.setSpan(r, 2, 1, 4)
                 k, after, step = data
                 b = CallButtons(False)
-                b.add.clicked.connect(lambda _=False, k=k: self.open_input(("none", k)))
+                b.add.clicked.connect(
+                    lambda _=False, k=k: self.open_input(("none", k))
+                )
                 self.setCellWidget(r, 6, b)
             elif kind == "input":
                 values, after, step, allowed = data
@@ -774,7 +795,9 @@ class ChainTable(Table):
                         "add", (a, self.input.values(), s)
                     )
                 )
-                self.input.cancel_button.clicked.connect(lambda: self.open_input(None))
+                self.input.cancel_button.clicked.connect(
+                    lambda: self.open_input(None)
+                )
                 self.setSpan(r, 1, 1, 5)
                 self.setCellWidget(r, 1, self.input)
                 self.setCellWidget(r, 6, self.input.actions)
@@ -828,14 +851,18 @@ class ChainTable(Table):
                 self.setSpan(r, 1, 1, 5)
             else:
                 self.setSpan(r, 0, 1, self.columnCount())
-                self.setCellWidget(r, 0, SliceMark(_slice_text(data), self._kind_left))
+                self.setCellWidget(
+                    r, 0, SliceMark(_slice_text(data), self._kind_left)
+                )
         self.fit()
 
     def _input_rows(
         self, values: list[str], after: int, step: int | None
     ) -> list[tuple]:
         """The input row under transition ``after`` and, when there is a slice, ``State here``."""
-        allowed, lines = self.place(after) if self.place is not None else (None, None)
+        allowed, lines = (
+            self.place(after) if self.place is not None else (None, None)
+        )
         rows: list[tuple] = [("input", (values, after, step, allowed))]
         if lines is not None:
             rows.append(("state", lines))
@@ -896,14 +923,20 @@ class ChainTable(Table):
                 it = self.item(r, c)
                 if kind == "call" and it is not None:
                     m = (
-                        nm if c in self.numeric else bm if r in self.failed else fm
+                        nm
+                        if c in self.numeric
+                        else bm
+                        if r in self.failed
+                        else fm
                     )  # the failed one is bold
                     width = max(width, m.horizontalAdvance(it.text()) + pad)
             hh.setSectionResizeMode(c, QHeaderView.ResizeMode.Fixed)
             self.setColumnWidth(c, width)
         buttons = RESERVED
         if "input" in self.kinds:  # Add and Cancel whole, in any language
-            buttons = max(buttons, self.input.actions.sizeHint().width() + 2 * PAD_X)
+            buttons = max(
+                buttons, self.input.actions.sizeHint().width() + 2 * PAD_X
+            )
         for c, w in ((0, STEP_COL), (6, buttons)):
             hh.setSectionResizeMode(c, QHeaderView.ResizeMode.Fixed)
             self.setColumnWidth(c, w)
@@ -933,16 +966,20 @@ class ChainTable(Table):
                 self.setRowHeight(r, SLICE_ROW)
                 continue
             if kind == "input":
-                span = sum(self.columnWidth(c) for c in range(1, 6)) - 2 * PAD_X
-                more = self.input.heightForWidth(span) - self.input.heightForWidth(
-                    OPEN_WIDTH
+                span = (
+                    sum(self.columnWidth(c) for c in range(1, 6)) - 2 * PAD_X
                 )
+                more = self.input.heightForWidth(
+                    span
+                ) - self.input.heightForWidth(OPEN_WIDTH)
                 self.setRowHeight(
                     r, INPUT_ROW + more
                 )  # taller by the lines that wrapped
                 continue
             if kind == "state":
-                span = sum(self.columnWidth(c) for c in range(1, self.columnCount()))
+                span = sum(
+                    self.columnWidth(c) for c in range(1, self.columnCount())
+                )
                 w = self.cellWidget(r, 1)
                 need = w.heightForWidth(span)
                 if need <= 0:
@@ -955,13 +992,16 @@ class ChainTable(Table):
                 if it is None or not it.text():
                     continue
                 span = sum(
-                    self.columnWidth(c + i) for i in range(self.columnSpan(r, c))
+                    self.columnWidth(c + i)
+                    for i in range(self.columnSpan(r, c))
                 )
                 m = bm if kind == "step" else fm
                 box = QRect(0, 0, max(span - pad, 1), 100000)
                 need = max(
                     need,
-                    m.boundingRect(box, Qt.TextFlag.TextWordWrap, it.text()).height(),
+                    m.boundingRect(
+                        box, Qt.TextFlag.TextWordWrap, it.text()
+                    ).height(),
                 )
             self.setRowHeight(r, need + ROW_PAD)
         self._fit_height()
@@ -979,12 +1019,15 @@ class ChainTable(Table):
         out: list[tuple[str, ...]] = []
         for r, kind in enumerate(self.kinds):
             if kind == "step":
-                out.append(("step", self.item(r, 0).text(), self.item(r, 1).text()))
+                out.append(
+                    ("step", self.item(r, 0).text(), self.item(r, 1).text())
+                )
             elif kind == "none":
                 out.append(("none", self.item(r, 2).text()))
             elif kind == "call":
                 out.append(
-                    ("call",) + tuple(self.item(r, c).text() for c in range(1, 6))
+                    ("call",)
+                    + tuple(self.item(r, c).text() for c in range(1, 6))
                 )
             elif kind == "error":
                 out.append(("error", self.item(r, 1).text()))
@@ -992,7 +1035,9 @@ class ChainTable(Table):
                 out.append(("input",) + tuple(self.input.values()))
             elif kind == "state":
                 head = translate("ChainsPage", STATE_HERE)
-                out.append(("state", head) + tuple(self.cellWidget(r, 1).lines))
+                out.append(
+                    ("state", head) + tuple(self.cellWidget(r, 1).lines)
+                )
             else:
                 out.append(("slice", self.cellWidget(r, 0).text))
         return out
@@ -1102,11 +1147,15 @@ class ChainsPage(Page):
         self.new_button.setObjectName("small")
         self.new_button.setProperty("primary", True)
         self.new_button.setToolTip(self.tr("Add a variant"))
-        self.new_button.clicked.connect(lambda: self.edit_requested.emit("new", ()))
+        self.new_button.clicked.connect(
+            lambda: self.edit_requested.emit("new", ())
+        )
         line.addWidget(self.new_button)
         line.addStretch(1)
         column.addLayout(line)
-        self.new_hint = label(translate("ChainsPage", NO_EXECUTOR_HINT), "note")
+        self.new_hint = label(
+            translate("ChainsPage", NO_EXECUTOR_HINT), "note"
+        )
         self.new_hint.hide()
         column.addWidget(self.new_hint)
         return row
@@ -1218,7 +1267,9 @@ class ChainsPage(Page):
 
     def _show_fold(self) -> None:
         mark = FOLD_OPEN if self._fold_open else FOLD_SHUT
-        self.fold_button.setText(f"{mark} {translate('ChainsPage', FOLD_TITLE)}")
+        self.fold_button.setText(
+            f"{mark} {translate('ChainsPage', FOLD_TITLE)}"
+        )
         self.entities_body.setVisible(self._fold_open)
 
     def _fold_clicked(self) -> None:
@@ -1269,7 +1320,9 @@ class ChainsPage(Page):
             self.list_box.addWidget(head)
             for g in groups(compare(p)):
                 if g.kind == "task":
-                    title = translate("ChainsPage", "Task: {task}").format(task=g.task)
+                    title = translate("ChainsPage", "Task: {task}").format(
+                        task=g.task
+                    )
                     grey = False
                 else:
                     name = NO_PAIR if g.kind == "no-pair" else OUT
@@ -1289,7 +1342,9 @@ class ChainsPage(Page):
                     self.list_box.addWidget(it)
                 self._groups.append((title, grey, [r.code for r in g.rows]))
         codes = self.codes()
-        self.select_path(chosen if chosen in codes else codes[0] if codes else None)
+        self.select_path(
+            chosen if chosen in codes else codes[0] if codes else None
+        )
         if keep:
             self.verticalScrollBar().setValue(scroll)
 
@@ -1313,7 +1368,9 @@ class ChainsPage(Page):
         steps = self._project.steps.get(code)
         parts = [style.side_text(r.side)]
         if r.task is not None:
-            parts.append(translate("ChainsPage", "Task: {task}").format(task=r.task))
+            parts.append(
+                translate("ChainsPage", "Task: {task}").format(task=r.task)
+            )
         if steps is None:
             parts.append(translate("ChainsPage", STEPS_NOT_GIVEN))
         else:
@@ -1349,7 +1406,9 @@ class ChainsPage(Page):
             e.setCursorPosition(0)
         bold = QFont(self.code_edit.font())
         bold.setBold(True)
-        self.code_edit.setFixedWidth(QFontMetrics(bold).horizontalAdvance(code) + 28)
+        self.code_edit.setFixedWidth(
+            QFontMetrics(bold).horizontalAdvance(code) + 28
+        )
         for b in (self.copy_button, self.delete_button):
             b.setEnabled(bool(code))
 
@@ -1358,7 +1417,10 @@ class ChainsPage(Page):
         r = self._rows.get(self._current) if self._current else None
         if r is None:
             return
-        code, title = self.code_edit.text().strip(), self.title_edit.text().strip()
+        code, title = (
+            self.code_edit.text().strip(),
+            self.title_edit.text().strip(),
+        )
         if (code, title) != (r.code, r.title):
             self.edit_requested.emit("rename", (r.code, code, title))
 
@@ -1441,7 +1503,9 @@ class ChainsPage(Page):
                 self.axes_grid.addWidget(lab, row, 0)
                 box = QComboBox()
                 box.setObjectName("pick")
-                box.addItem(translate("ChainsPage", AS_DICTIONARY).format(ax.values[0]))
+                box.addItem(
+                    translate("ChainsPage", AS_DICTIONARY).format(ax.values[0])
+                )
                 box.addItems(list(ax.values))
                 value = initial.get(name, {}).get(ax.name)
                 index = box.findText(value) if value is not None else 0
@@ -1449,7 +1513,9 @@ class ChainsPage(Page):
                 box.activated.connect(
                     lambda _=0, e=name, a=ax.name: self._initial_chosen(e, a)
                 )
-                self.axes_grid.addWidget(box, row, 1, Qt.AlignmentFlag.AlignLeft)
+                self.axes_grid.addWidget(
+                    box, row, 1, Qt.AlignmentFlag.AlignLeft
+                )
                 self.initial_boxes[(name, ax.name)] = box
                 row += 1
         self.axes_grid.setColumnStretch(2, 1)
@@ -1478,10 +1544,13 @@ class ChainsPage(Page):
                 initial[name] = axes
         cleared = [name for name in unticked if name in stored]
         if cleared:
-            note = translate("ChainsPage", CLEARED_NOTE).format(", ".join(cleared))
+            note = translate("ChainsPage", CLEARED_NOTE).format(
+                ", ".join(cleared)
+            )
             self._cleared = (self._current, note)
             self.edit_requested.emit(
-                "variant", (self._current, {"entities": names, "initial": initial})
+                "variant",
+                (self._current, {"entities": names, "initial": initial}),
             )
         else:
             self._header("entities", names)

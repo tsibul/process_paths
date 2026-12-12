@@ -17,7 +17,12 @@ import pytest
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QStyleOptionViewItem
 
-from measure_twice.calc import Obstacle, allowed_kinds, kind_obstacles, slice_at
+from measure_twice.calc import (
+    Obstacle,
+    allowed_kinds,
+    kind_obstacles,
+    slice_at,
+)
 from measure_twice.project import read_project
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
@@ -34,7 +39,10 @@ KITCHEN = {
             "name": "Cup",
             "axes": [{"name": "state", "values": ["dirty", "clean", "dry"]}],
         },
-        {"name": "Pot", "axes": [{"name": "water", "values": ["cold", "hot"]}]},
+        {
+            "name": "Pot",
+            "axes": [{"name": "water", "values": ["cold", "hot"]}],
+        },
     ],
     "kinds": [
         {
@@ -44,8 +52,20 @@ KITCHEN = {
             "from": "dirty",
             "to": "clean",
         },
-        {"name": "Dry", "entity": "Cup", "axis": "state", "from": "clean", "to": "dry"},
-        {"name": "Boil", "entity": "Pot", "axis": "water", "from": "cold", "to": "hot"},
+        {
+            "name": "Dry",
+            "entity": "Cup",
+            "axis": "state",
+            "from": "clean",
+            "to": "dry",
+        },
+        {
+            "name": "Boil",
+            "entity": "Pot",
+            "axis": "water",
+            "from": "cold",
+            "to": "hot",
+        },
     ],
     "executors": ["Cook", "Helper"],
     "instruments": ["Hands", "Towel"],
@@ -161,7 +181,11 @@ def _check_place(win, store, t, code, after):
     inp = t.input
     free = [k for k, why in allowed.items() if why is None]
     obstacles = kind_obstacles(_project(store, win.current_id), code, after)
-    grey = {k: obstacle_text(why) for k, why in obstacles.items() if why is not None}
+    grey = {
+        k: obstacle_text(why)
+        for k, why in obstacles.items()
+        if why is not None
+    }
     assert list(grey) == [k for k, why in allowed.items() if why is not None]
     assert inp.allowed() == free
     assert inp.reasons() == grey
@@ -180,7 +204,10 @@ def test_kind_list_equals_allowed_kinds_under_a_call(win, store, number):
 def test_kind_list_equals_allowed_kinds_in_an_empty_variant(win, store):
     t = _open_in_empty(win, "K3")
     _check_place(win, store, t, "K3", 0)
-    assert t.input.allowed() == ["Wash", "Boil"]  # entities come with the transitions
+    assert t.input.allowed() == [
+        "Wash",
+        "Boil",
+    ]  # entities come with the transitions
 
 
 def test_allowed_come_first_then_separator_then_grey(win):
@@ -199,9 +226,9 @@ def test_allowed_come_first_then_separator_then_grey(win):
 def test_grey_kind_shows_its_reason_and_cannot_be_chosen(win, store):
     t = _open_under_call(win, "K1", 1)
     inp = t.input
-    assert kind_obstacles(_project(store, win.current_id), "K1", 1)["Wash"] == Obstacle(
-        "already", "Cup", "state", "clean"
-    )
+    assert kind_obstacles(_project(store, win.current_id), "K1", 1)[
+        "Wash"
+    ] == Obstacle("already", "Cup", "state", "clean")
     box = inp.lists["kind"]
     grey = box.model().item(box.findText("Wash"))
     assert grey.toolTip() == "state is already clean"
@@ -215,7 +242,9 @@ def test_kind_above_not_allowed_gives_the_first_allowed(win):
     assert t.input.values() == ["Dry", "Cook", "Hands", "Cup"]
 
 
-def test_place_after_an_error_allows_all_kinds_without_reasons_or_state(win, store):
+def test_place_after_an_error_allows_all_kinds_without_reasons_or_state(
+    win, store
+):
     pid = win.current_id
     data = copy.deepcopy(store.get(pid).data)
     variant = next(v for v in data["variants"] if v["code"] == "K2")
@@ -270,7 +299,9 @@ def test_state_here_is_monospace_and_wraps(win):
 # ---------- after Add ----------
 
 
-def test_add_moves_the_input_under_the_new_transition_and_recomputes(win, store):
+def test_add_moves_the_input_under_the_new_transition_and_recomputes(
+    win, store
+):
     t = _open_under_call(win, "K1", 1)
     t.input.set_value("kind", "Dry")
     _click(t.input.add_button)
@@ -313,7 +344,9 @@ def _with_condition(store):
     """Kitchen where Boil needs a clean cup, and a variant where the pot is gone."""
     data = copy.deepcopy(KITCHEN)
     data["kinds"][2]["requires"] = [["Cup", "state", "clean"]]
-    data["entities"][1]["axes"].insert(0, {"name": "exists", "values": ["yes", "no"]})
+    data["entities"][1]["axes"].insert(
+        0, {"name": "exists", "values": ["yes", "no"]}
+    )
     data["kinds"].append(
         {
             "name": "Throw away",
@@ -341,14 +374,19 @@ def test_obstacles_name_each_cause(store):
     assert kind_obstacles(project, "K1", 0)["Boil"] == Obstacle(
         "needs", "Cup", "state", "clean"
     )
-    assert kind_obstacles(project, "K4", 1)["Boil"] == Obstacle("absent", "Pot")
+    assert kind_obstacles(project, "K4", 1)["Boil"] == Obstacle(
+        "absent", "Pot"
+    )
     assert kind_obstacles(project, "K1", 1)["Dry"] is None
 
 
 @pytest.mark.parametrize(
     "obstacle,text",
     [
-        (Obstacle("already", "Cup", "state", "clean"), "state is already clean"),
+        (
+            Obstacle("already", "Cup", "state", "clean"),
+            "state is already clean",
+        ),
         (Obstacle("needs", "Cup", "state", "clean"), "needs state clean"),
         (Obstacle("absent", "Pot"), "no Pot here"),
     ],
@@ -364,7 +402,9 @@ def test_reason_never_shows_engine_words(win, store):
             for why in kind_obstacles(project, v.code, after).values():
                 if why is not None:
                     text = obstacle_text(why)
-                    assert "expected" not in text and "condition" not in text, text
+                    assert (
+                        "expected" not in text and "condition" not in text
+                    ), text
 
 
 def test_grey_kind_takes_two_lines(win):
@@ -377,7 +417,9 @@ def test_grey_kind_takes_two_lines(win):
     grey = delegate.sizeHint(
         option, box.model().index(box.findText("Wash"), 0)
     ).height()
-    free = delegate.sizeHint(option, box.model().index(box.findText("Dry"), 0)).height()
+    free = delegate.sizeHint(
+        option, box.model().index(box.findText("Dry"), 0)
+    ).height()
     assert grey >= free + view.fontMetrics().height() // 2
 
 
@@ -385,7 +427,14 @@ def test_grey_kind_takes_two_lines(win):
     "lang,text",
     [
         ("ru", ["state уже clean", "нужно: state clean", "здесь нет: Pot"]),
-        ("el", ["state ήδη clean", "χρειάζεται: state clean", "δεν υπάρχει εδώ: Pot"]),
+        (
+            "el",
+            [
+                "state ήδη clean",
+                "χρειάζεται: state clean",
+                "δεν υπάρχει εδώ: Pot",
+            ],
+        ),
     ],
 )
 def test_reason_in_language_of_window(app, tmp_path, lang, text):

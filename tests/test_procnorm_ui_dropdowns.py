@@ -33,7 +33,8 @@ def lang(app, tmp_path, request):
 def _text_room(box) -> int:
     """Width the closed list needs to show its longest item with the arrow beside it."""
     widest = max(
-        box.fontMetrics().horizontalAdvance(box.itemText(i)) for i in range(box.count())
+        box.fontMetrics().horizontalAdvance(box.itemText(i))
+        for i in range(box.count())
     )
     return widest + ARROW
 
@@ -59,7 +60,10 @@ def test_title_and_buttons_on_their_row_meta_below(app, lang, tmp_path):
         assert code
         title = page.title_edit
         for b in (page.copy_button, page.delete_button):
-            assert abs(b.geometry().center().y() - title.geometry().center().y()) <= 2
+            assert (
+                abs(b.geometry().center().y() - title.geometry().center().y())
+                <= 2
+            )
             assert b.width() >= b.sizeHint().width()
         meta = page.meta
         assert meta.wordWrap()
@@ -67,7 +71,9 @@ def test_title_and_buttons_on_their_row_meta_below(app, lang, tmp_path):
             meta.mapTo(page, meta.rect().topLeft()).y()
             >= title.mapTo(page, title.rect().bottomLeft()).y()
         )
-        assert title.width() >= title.fontMetrics().horizontalAdvance(title.text())
+        assert title.width() >= title.fontMetrics().horizontalAdvance(
+            title.text()
+        )
     finally:
         w.close()
         store.close()
@@ -105,12 +111,15 @@ def test_input_lists_by_longest_item_buttons_whole(app, lang, width, tmp_path):
             )  # inside the row, not cut
             box.showPopup()
             QApplication.processEvents()
-            assert box.view().sizeHintForColumn(0) <= box.view().width(), field_
+            assert box.view().sizeHintForColumn(0) <= box.view().width(), (
+                field_
+            )
             box.hidePopup()
         for b in (row.add_button, row.cancel_button):
             assert b.width() >= b.sizeHint().width(), b.text()
             assert (
-                b.mapTo(table, b.rect().topRight()).x() <= table.viewport().width()
+                b.mapTo(table, b.rect().topRight()).x()
+                <= table.viewport().width()
             ), b.text()
         r = table.kinds.index("input")
         assert table.rowHeight(r) >= row.heightForWidth(
@@ -135,7 +144,9 @@ def _open_add(w: MainWindow, what: str):
 
 
 @pytest.mark.parametrize(
-    "lang,hint", [("en", "name"), ("ru", "имя"), ("el", "όνομα")], indirect=["lang"]
+    "lang,hint",
+    [("en", "name"), ("ru", "имя"), ("el", "όνομα")],
+    indirect=["lang"],
 )
 def test_parameter_hint_short_field_wide(app, lang, hint, tmp_path):
     store = Store(tmp_path / "p.db")
@@ -166,7 +177,9 @@ def test_parameter_hint_short_field_wide(app, lang, hint, tmp_path):
     ],
     indirect=["lang"],
 )
-def test_delete_variant_question_translated(app, lang, text, monkeypatch, tmp_path):
+def test_delete_variant_question_translated(
+    app, lang, text, monkeypatch, tmp_path
+):
     store = Store(tmp_path / "p.db")
     add_example(store, lang)
     w = MainWindow(
@@ -227,10 +240,17 @@ def test_dialog_buttons_translated(app, lang, words):
     assert box.button(QMessageBox.StandardButton.No).text() == words["no"]
     if "ok" in words:
         bb = QDialogButtonBox(
-            QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel
+            QDialogButtonBox.StandardButton.Ok
+            | QDialogButtonBox.StandardButton.Cancel
         )
-        ok = bb.button(QDialogButtonBox.StandardButton.Ok).text().replace("&", "")
+        ok = (
+            bb.button(QDialogButtonBox.StandardButton.Ok)
+            .text()
+            .replace("&", "")
+        )
         cancel = (
-            bb.button(QDialogButtonBox.StandardButton.Cancel).text().replace("&", "")
+            bb.button(QDialogButtonBox.StandardButton.Cancel)
+            .text()
+            .replace("&", "")
         )
         assert ok == words["ok"] and cancel == words["cancel"]

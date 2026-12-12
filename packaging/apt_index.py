@@ -160,7 +160,9 @@ def gpg(key: str, *args: str) -> None:
     :param key: fingerprint or id of the key.
     :param args: the rest of the command.
     """
-    subprocess.run(["gpg", "--batch", "--yes", "--local-user", key, *args], check=True)
+    subprocess.run(
+        ["gpg", "--batch", "--yes", "--local-user", key, *args], check=True
+    )
 
 
 def export_public_key(key: str, path: Path) -> None:

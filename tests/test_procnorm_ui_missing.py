@@ -115,7 +115,9 @@ def test_missing_cells_not_set(win):
     assert c.cell("А", "Labour · total") == NOT_SET
     assert c.cell("А", "Risk left, end") == "0.00"  # prices are all set
     assert c.cell("А", "Title").endswith(f"\nReason: {REASON_A}")
-    assert not c.is_bold("А", "Labour · total") and not c.is_bold("Е", "Labour · total")
+    assert not c.is_bold("А", "Labour · total") and not c.is_bold(
+        "Е", "Labour · total"
+    )
 
 
 def test_error_cells_dash(win):
@@ -186,7 +188,9 @@ def test_steps_of_error_variant_show_all_transitions(win):
 def test_compare_steps_without_such_variants(win):
     c = win.comparison
     [pair] = c.chart_pairs()
-    assert [s.name().split(" · ")[0] for s in pair.charts.labour.chart().series()] == [
+    assert [
+        s.name().split(" · ")[0] for s in pair.charts.labour.chart().series()
+    ] == [
         "Б",
         "В",
     ]
@@ -203,7 +207,10 @@ def test_no_line_and_no_bar(app):
     charts = LineCharts()
     charts.set_rows(p, rows)
     for view in (charts.labour, charts.checks):
-        assert [s.name().split(" · ")[0] for s in view.chart().series()] == ["Б", "В"]
+        assert [s.name().split(" · ")[0] for s in view.chart().series()] == [
+            "Б",
+            "В",
+        ]
     scale = LabourScale(p, rows)
     assert [r.code for r in scale.rows()] == ["Б", "В"]
 
@@ -213,7 +220,10 @@ def test_no_line_without_a_price(app):
     cmp = compare(p)
     charts = LineCharts()
     charts.set_rows(p, cmp.excluded_rows)
-    assert charts.labour.chart().series() == [] and charts.checks.chart().series() == []
+    assert (
+        charts.labour.chart().series() == []
+        and charts.checks.chart().series() == []
+    )
     assert LabourScale(p, cmp.excluded_rows).rows() == []
 
 
@@ -239,7 +249,8 @@ def test_chain_of_error_variant_marks_transition(win):
     assert page.table.failed_rows() == [at]
     it = page.table.item(at, 2)
     assert (
-        it.foreground().color().name().upper() == style.ERR.upper() and it.font().bold()
+        it.foreground().color().name().upper() == style.ERR.upper()
+        and it.font().bold()
     )
     before = rows.index(next(r for r in calls if r[1] == "3"))
     assert page.table.item(before, 2).font().bold() is False
@@ -279,7 +290,9 @@ def test_csv_equals_table_without_a_price(price_win):
 
 def test_markdown_out_table_and_details(win):
     md = export.markdown(lenient(_data()))
-    out = md[md.index("## Out of comparison") : md.index("## Uncounted errors")]
+    out = md[
+        md.index("## Out of comparison") : md.index("## Uncounted errors")
+    ]
     assert (
         f"| А | Аккуратная стирка | Mine | 7 | {NOT_SET} | {NOT_SET} | {DASH} | 0.00 | 0.00 | {REASON_A} |"
         in out
@@ -298,7 +311,10 @@ def test_markdown_out_table_and_details(win):
         ]
         for r, ln in enumerate(lines):
             cells = [x.strip() for x in ln.strip("|").split(" | ")]
-            assert cells[5:9] == [t.item(r, i).text() for i in (5, 6, 7, 8)], (code, r)
+            assert cells[5:9] == [t.item(r, i).text() for i in (5, 6, 7, 8)], (
+                code,
+                r,
+            )
 
 
 def test_not_checked_line_with_one_slice(app, store):

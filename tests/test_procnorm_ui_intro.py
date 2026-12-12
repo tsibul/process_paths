@@ -49,9 +49,15 @@ def test_shows_the_about_text_with_two_buttons(lang, settings):
     dialog = guide.show_intro(settings)
     try:
         assert dialog.isVisible()
-        title = (DATA / f"about_{lang}.md").read_text(encoding="utf-8").splitlines()[0]
+        title = (
+            (DATA / f"about_{lang}.md")
+            .read_text(encoding="utf-8")
+            .splitlines()[0]
+        )
         assert title[2:] in dialog.browser.toMarkdown()
-        assert "---" not in dialog.browser.toMarkdown()  # the text alone, no guide
+        assert (
+            "---" not in dialog.browser.toMarkdown()
+        )  # the text alone, no guide
         got_it, hide = BUTTONS[lang]
         assert dialog.close_button.text() == got_it
         assert dialog.hide_button.text() == hide
@@ -85,7 +91,9 @@ def test_open_example_opens_it_and_closes_the_window(lang, settings):
     dialog.example_button.click()
     assert opened == [True]
     assert not dialog.isVisible()
-    assert settings.value(guide.INTRO_HIDDEN) is None  # it comes again next time
+    assert (
+        settings.value(guide.INTRO_HIDDEN) is None
+    )  # it comes again next time
 
 
 def test_no_open_example_without_an_action(app, settings):

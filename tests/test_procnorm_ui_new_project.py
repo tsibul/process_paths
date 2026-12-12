@@ -81,7 +81,8 @@ def test_new_project_listed_selected_dictionary_open(win, store, monkeypatch):
 def test_new_project_beside_loaded_one(win, store, monkeypatch, tmp_path):
     f = tmp_path / "shipping.json"
     f.write_text(
-        json.dumps(with_spares(), default=float, ensure_ascii=False), encoding="utf-8"
+        json.dumps(with_spares(), default=float, ensure_ascii=False),
+        encoding="utf-8",
     )
     assert win.load_path(f)
     _answer(win, monkeypatch, "  Garden shed  ")

@@ -97,7 +97,9 @@ def _same_skeleton(en, ru, where="") -> None:
     assert type(en) is type(ru), where
     if isinstance(en, dict):
         assert len(en) == len(ru), where
-        for (key_en, item_en), (key_ru, item_ru) in zip(en.items(), ru.items()):
+        for (key_en, item_en), (key_ru, item_ru) in zip(
+            en.items(), ru.items()
+        ):
             if key_en in FORMAT_KEYS:
                 assert key_ru == key_en, where
             else:
@@ -156,7 +158,9 @@ def test_russian_tap_compares_as_the_english_one():
         assert row_ru.total == row_en.total
         assert list(row_ru.labour.values()) == list(row_en.labour.values())
         assert row_ru.waiting == row_en.waiting
-        assert [s.total for s in row_ru.slices] == [s.total for s in row_en.slices]
+        assert [s.total for s in row_ru.slices] == [
+            s.total for s in row_en.slices
+        ]
 
 
 def test_english_example_unchanged():
@@ -187,11 +191,15 @@ def test_first_run_seeds_the_tap_in_the_language(store, tmp_path):
     pid = seed_examples(store, settings, "ru")
     tap, factory = example_name("ru"), example_name("ru", "factory")
     assert len(store.list()) == 6
-    assert sorted(i.name for i in shown(store.list(), "ru")) == sorted([tap, factory])
+    assert sorted(i.name for i in shown(store.list(), "ru")) == sorted(
+        [tap, factory]
+    )
     assert store.get(pid).name == factory
 
 
-def test_example_menu_adds_the_tap_in_the_window_language(app, store, monkeypatch):
+def test_example_menu_adds_the_tap_in_the_window_language(
+    app, store, monkeypatch
+):
     english = add_example(store)
     monkeypatch.setattr(i18n, "_current", "ru")
     win = MainWindow(store)
@@ -203,7 +211,9 @@ def test_example_menu_adds_the_tap_in_the_window_language(app, store, monkeypatc
         assert win.projects.currentText() == example_name("ru")
         win.show_example()
         assert len(store.list()) == 2
-        assert any(i.id == english and i.name == EXAMPLE_NAME for i in store.list())
+        assert any(
+            i.id == english and i.name == EXAMPLE_NAME for i in store.list()
+        )
     finally:
         win.close()
 
@@ -219,7 +229,9 @@ def test_example_menu_in_english_adds_the_english_tap(app, store):
 
 def test_examples_named_before_the_prefix_are_recognised(store):
     old_tap = store.add(replace(load_example("en"), name="Fix a leaking tap"))
-    old_ru = store.add(replace(load_example("ru"), name="Починить подтекающий кран"))
+    old_ru = store.add(
+        replace(load_example("ru"), name="Починить подтекающий кран")
+    )
     assert add_example(store) == old_tap
     assert add_example(store, "ru") == old_ru
     assert len(store.list()) == 2

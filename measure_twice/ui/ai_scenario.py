@@ -26,11 +26,19 @@ from PySide6.QtWidgets import (
 )
 
 from measure_twice import i18n
-from measure_twice.ai import Prompt, prompts, remarks_prompt, task_limit, task_prompt
+from measure_twice.ai import (
+    Prompt,
+    prompts,
+    remarks_prompt,
+    task_limit,
+    task_prompt,
+)
 from measure_twice.ui.tables import label, plural, translate
 
 TITLE = QT_TRANSLATE_NOOP("AiScenarioDialog", "Add a process with AI")
-COPIED = QT_TRANSLATE_NOOP("AiScenarioDialog", "✓ Copied. Paste it into your AI chat.")
+COPIED = QT_TRANSLATE_NOOP(
+    "AiScenarioDialog", "✓ Copied. Paste it into your AI chat."
+)
 PROMPT_COPIED = QT_TRANSLATE_NOOP("AiScenarioDialog", "Prompt copied")
 SHOW_AGAIN = QT_TRANSLATE_NOOP("AiScenarioDialog", "Show prompt again")
 HIDE_AGAIN = QT_TRANSLATE_NOOP("AiScenarioDialog", "Hide prompt")
@@ -46,10 +54,12 @@ NOTES = {
         "AiScenarioDialog", "Use it when you have agreed on the list of ways."
     ),
     3: QT_TRANSLATE_NOOP(
-        "AiScenarioDialog", "Use it when you have agreed on the steps of each way."
+        "AiScenarioDialog",
+        "Use it when you have agreed on the steps of each way.",
     ),
     4: QT_TRANSLATE_NOOP(
-        "AiScenarioDialog", "Use it when you have agreed on the actions and the checks."
+        "AiScenarioDialog",
+        "Use it when you have agreed on the actions and the checks.",
     ),
     5: QT_TRANSLATE_NOOP(
         "AiScenarioDialog",
@@ -83,7 +93,9 @@ class ElidedLabel(QLabel):
 
     def __init__(self, text: str = "") -> None:
         super().__init__(text)
-        self.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.setSizePolicy(
+            QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred
+        )
 
     def paintEvent(self, event) -> None:
         painter = QPainter(self)
@@ -125,13 +137,16 @@ class StepCard(QFrame):
         head.addWidget(self.summary, 1)
         note = NOTES.get(prompt.number)
         self.note = label(
-            translate("AiScenarioDialog", note) if note else prompt.note, "note"
+            translate("AiScenarioDialog", note) if note else prompt.note,
+            "note",
         )
         self.note.setAlignment(
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         )
         head.addWidget(self.note, 1)
-        self.again_button = QPushButton(translate("AiScenarioDialog", SHOW_AGAIN))
+        self.again_button = QPushButton(
+            translate("AiScenarioDialog", SHOW_AGAIN)
+        )
         self.again_button.setObjectName("aiLink")
         self.again_button.setCursor(Qt.CursorShape.PointingHandCursor)
         head.addWidget(self.again_button)
@@ -176,7 +191,9 @@ class AiScenarioDialog(QDialog):
     def __init__(self, load: Loader, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self._load = load
-        self._lang = i18n.current()  # the prompts are in the language of the window
+        self._lang = (
+            i18n.current()
+        )  # the prompts are in the language of the window
         self._prompts = prompts(self._lang)
         self._remarks: list[str] = []
         self.setObjectName("aiScenario")
@@ -191,7 +208,9 @@ class AiScenarioDialog(QDialog):
         top.setObjectName("aiTop")
         top_row = QHBoxLayout(top)
         top_row.setContentsMargins(16, 10, 16, 10)
-        top_row.addWidget(label(translate("AiScenarioDialog", TITLE), "aiTopTitle"))
+        top_row.addWidget(
+            label(translate("AiScenarioDialog", TITLE), "aiTopTitle")
+        )
         top_row.addStretch(1)
         self.close_button = QPushButton(self.tr("Close"))
         self.close_button.setObjectName("aiLink")
@@ -222,8 +241,12 @@ class AiScenarioDialog(QDialog):
         self._build_file()
         self._build_remarks()
         for card in self.cards:
-            card.copy_button.clicked.connect(lambda _=False, c=card: self.copy(c))
-            card.next_button.clicked.connect(lambda _=False, c=card: self.next_step(c))
+            card.copy_button.clicked.connect(
+                lambda _=False, c=card: self.copy(c)
+            )
+            card.next_button.clicked.connect(
+                lambda _=False, c=card: self.next_step(c)
+            )
             card.again_button.clicked.connect(
                 lambda _=False, c=card: self.toggle_again(c)
             )
@@ -263,7 +286,9 @@ class AiScenarioDialog(QDialog):
     def _build_file(self) -> None:
         card = self.cards[FILE_STEP - 1]
         card.forward = None
-        caption = label(translate("AiScenarioDialog", ANSWER_CAPTION), "aiCaption")
+        caption = label(
+            translate("AiScenarioDialog", ANSWER_CAPTION), "aiCaption"
+        )
         self.answer = QPlainTextEdit()
         self.answer.setObjectName("aiAnswer")
         self.answer.setMinimumHeight(150)
@@ -284,7 +309,9 @@ class AiScenarioDialog(QDialog):
 
     def _build_remarks(self) -> None:
         card = self.cards[REMARKS_STEP - 1]
-        self.back_button = QPushButton(self.tr("Back to step {n}").format(n=FILE_STEP))
+        self.back_button = QPushButton(
+            self.tr("Back to step {n}").format(n=FILE_STEP)
+        )
         card.row.addWidget(self.back_button)
         card.forward = self.back_button
         self.back_button.clicked.connect(self.back_to_file)
@@ -308,7 +335,9 @@ class AiScenarioDialog(QDialog):
 
     def current(self) -> int:
         """The number of the open step."""
-        return next(card.number for card in self.cards if card.state == "current")
+        return next(
+            card.number for card in self.cards if card.state == "current"
+        )
 
     # --- showing
 
@@ -320,7 +349,9 @@ class AiScenarioDialog(QDialog):
         card.summary.setText(self._summary(card) if done else "")
         card.again_button.setVisible(done)
         card.again_button.setText(
-            translate("AiScenarioDialog", HIDE_AGAIN if card.expanded else SHOW_AGAIN)
+            translate(
+                "AiScenarioDialog", HIDE_AGAIN if card.expanded else SHOW_AGAIN
+            )
         )
         card.note.setVisible(current)
         card.body.setVisible(current or (done and card.expanded))

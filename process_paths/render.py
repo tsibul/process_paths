@@ -33,7 +33,10 @@ def slice_line(
             keys = [ex_key]
         else:
             keys = [(name, a.name) for a in ent.axes]
-        vals = [f"**{s[k]}**" if changed and k in changed else str(s[k]) for k in keys]
+        vals = [
+            f"**{s[k]}**" if changed and k in changed else str(s[k])
+            for k in keys
+        ]
         parts.append(f"{name}: " + "; ".join(vals))
     return " | ".join(parts)
 
@@ -101,7 +104,8 @@ def _cost_block(model: Model) -> list[str]:
     out.append("")
     if ranking is not None:
         out += [
-            f"- Пачка {n}: " + ", ".join(codes) + "." for n, codes in ranking.items()
+            f"- Пачка {n}: " + ", ".join(codes) + "."
+            for n, codes in ranking.items()
         ]
         orders = {tuple(c) for c in ranking.values()}
         out.append(
@@ -220,8 +224,12 @@ def render_markdown(model: Model) -> str:
         + " |"
         for i, k in enumerate(model.kinds, 1)
     ]
-    L += ["", "### 3.4. Исполнители", ""] + [f"- {x.name}" for x in model.executors]
-    L += ["", "### 3.5. Инструменты", ""] + [f"- {x}" for x in model.instruments]
+    L += ["", "### 3.4. Исполнители", ""] + [
+        f"- {x.name}" for x in model.executors
+    ]
+    L += ["", "### 3.5. Инструменты", ""] + [
+        f"- {x}" for x in model.instruments
+    ]
     L += ["", "### 3.6. Охваты", ""] + [f"- {x}" for x in model.scopes]
     if model.variant_params:
         L += ["", "### 3.7. Параметры варианта", ""] + [

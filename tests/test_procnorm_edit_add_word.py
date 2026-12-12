@@ -80,7 +80,9 @@ def test_entity_equals_file():
 
 def test_axis_with_first_value_equals_file():
     expected = copy.deepcopy(BASE)
-    expected["entities"][0]["axes"].append({"name": "label", "values": ["unchecked"]})
+    expected["entities"][0]["axes"].append(
+        {"name": "label", "values": ["unchecked"]}
+    )
     _same_as_file(
         _edited("axis", ("Order", "label"), first_value="unchecked"), expected
     )
@@ -114,11 +116,13 @@ def test_words_go_to_the_end():
     ]
     assert _edited("scope", "Newcomer")["scopes"][-1] == "Newcomer"
     assert _edited("entity", "Parcel")["entities"][-1]["name"] == "Parcel"
-    axes = _edited("axis", ("Order", "label"), first_value="x")["entities"][0]["axes"]
-    assert [a["name"] for a in axes] == ["status", "label"]
-    values = _edited("value", ("Order", "status", "sent"))["entities"][0]["axes"][0][
-        "values"
+    axes = _edited("axis", ("Order", "label"), first_value="x")["entities"][0][
+        "axes"
     ]
+    assert [a["name"] for a in axes] == ["status", "label"]
+    values = _edited("value", ("Order", "status", "sent"))["entities"][0][
+        "axes"
+    ][0]["values"]
     assert values == ["new", "packed", "sent"]
 
 
@@ -174,7 +178,10 @@ def test_axis_without_first_value_refused(first_value):
 
 
 def test_unknown_owner_refused():
-    assert edit.add_word(BASE, "axis", ("Nobody", "x"), first_value="y")[0] is None
+    assert (
+        edit.add_word(BASE, "axis", ("Nobody", "x"), first_value="y")[0]
+        is None
+    )
     assert edit.add_word(BASE, "value", ("Order", "nothing", "y"))[0] is None
     assert edit.add_word(BASE, "value", ("Nobody", "status", "y"))[0] is None
 
@@ -212,7 +219,9 @@ def test_param_with_variants_without_executor_refused():
 
 
 def test_param_with_variants_and_unknown_executor_refused():
-    new, remarks = edit.add_word(BASE, "variant_param", "Sender", executor="Ghost")
+    new, remarks = edit.add_word(
+        BASE, "variant_param", "Sender", executor="Ghost"
+    )
     assert new is None
     assert remarks
 
@@ -231,7 +240,9 @@ def test_param_with_variants_without_params_key():
     base["variant_params"] = []
     for v in base["variants"]:
         del v["params"]
-    new, remarks = edit.add_word(base, "variant_param", "Sender", executor="Clerk")
+    new, remarks = edit.add_word(
+        base, "variant_param", "Sender", executor="Clerk"
+    )
     assert remarks == []
     assert [v["params"] for v in new["variants"]] == [{"Sender": "Clerk"}] * 2
 

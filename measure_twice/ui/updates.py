@@ -12,7 +12,12 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QSettings, Qt, Signal
-from PySide6.QtWidgets import QApplication, QMessageBox, QProgressDialog, QWidget
+from PySide6.QtWidgets import (
+    QApplication,
+    QMessageBox,
+    QProgressDialog,
+    QWidget,
+)
 
 from measure_twice import __version__, i18n
 from measure_twice.update import install
@@ -100,7 +105,9 @@ class Updater(QObject):
     def _fail(self, error: UpdateError) -> None:
         self.busy = False
         if not self.quiet:
-            self._say(self.tr("The update failed: %1").replace("%1", error.code))
+            self._say(
+                self.tr("The update failed: %1").replace("%1", error.code)
+            )
 
     def _on_checked(self, result: object) -> None:
         if isinstance(result, UpdateError):
@@ -139,7 +146,9 @@ class Updater(QObject):
         self._say(text.replace("%3", PACKAGE_UPDATE))
 
     def _offer(self, offer: UpdateOffer) -> None:
-        notes = offer.notes.get(i18n.current()) or offer.notes.get(i18n.SOURCE, "")
+        notes = offer.notes.get(i18n.current()) or offer.notes.get(
+            i18n.SOURCE, ""
+        )
         text = self.tr("Version %1 is available; you have %2. Download it?")
         text = text.replace("%1", offer.version).replace("%2", __version__)
         if notes:
@@ -207,7 +216,9 @@ class Updater(QObject):
         """
         folder = install.program_dir()
         if folder is None:
-            self._say(self.tr("A program run from the sources is not updated."))
+            self._say(
+                self.tr("A program run from the sources is not updated.")
+            )
             self.busy = False
             return
         try:

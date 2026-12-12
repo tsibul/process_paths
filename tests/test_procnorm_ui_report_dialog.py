@@ -91,12 +91,16 @@ def written(monkeypatch):
 
 
 def _button(dialog, text) -> QPushButton:
-    return next(b for b in dialog.findChildren(QPushButton) if b.text() == text)
+    return next(
+        b for b in dialog.findChildren(QPushButton) if b.text() == text
+    )
 
 
 def _page_box(dialog, kind) -> QCheckBox:
     return next(
-        b for b in dialog.findChildren(QCheckBox) if b.text() == report.HEADINGS[kind]
+        b
+        for b in dialog.findChildren(QCheckBox)
+        if b.text() == report.HEADINGS[kind]
     )
 
 
@@ -162,7 +166,9 @@ def test_unchecked_way_is_on_no_page(win, opened, saved, written):
     laid = report.pages(call["project"], call["chosen"], call["ways"])
     assert {p.kind for p in laid} == set(report.PAGES)
     for kind in report.PAGES:
-        texts = " ".join(t.text for p in laid if p.kind == kind for t in p.texts)
+        texts = " ".join(
+            t.text for p in laid if p.kind == kind for t in p.texts
+        )
         assert DROPPED not in texts, kind
     texts = " ".join(t.text for p in laid for t in p.texts)
     assert KEPT in texts

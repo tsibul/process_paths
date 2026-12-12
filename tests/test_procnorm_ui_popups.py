@@ -70,7 +70,9 @@ def store(tmp_path):
     s.close()
 
 
-def _window(app, store, tmp_path, palette: QPalette | None = None, width: int = 1100):
+def _window(
+    app, store, tmp_path, palette: QPalette | None = None, width: int = 1100
+):
     """The window over a given system palette."""
     if palette is not None:
         app.setPalette(palette)
@@ -122,8 +124,12 @@ def test_menus_and_lists_opaque(system, store, tmp_path):
     w = _window(system, store, tmp_path)
     try:
         for p in _popups(w):
-            assert not p.testAttribute(Qt.WidgetAttribute.WA_TranslucentBackground), p
-            assert not p.testAttribute(Qt.WidgetAttribute.WA_NoSystemBackground), p
+            assert not p.testAttribute(
+                Qt.WidgetAttribute.WA_TranslucentBackground
+            ), p
+            assert not p.testAttribute(
+                Qt.WidgetAttribute.WA_NoSystemBackground
+            ), p
             if isinstance(p, QMenu):
                 _shown(p)
             img = p.grab().toImage()
@@ -160,7 +166,8 @@ def test_menu_background_explicit(system, store, tmp_path):
         for m in (w.new_menu, w.more_menu, w.language_menu):
             img = _shown(m).grab().toImage()
             assert (
-                img.pixelColor(img.width() // 2, 3).name() == style.POPUP_BG.lower()
+                img.pixelColor(img.width() // 2, 3).name()
+                == style.POPUP_BG.lower()
             ), m
     finally:
         w.close()
@@ -172,9 +179,14 @@ def test_every_popup_tinted(system, store, tmp_path, dark):
     try:
         _open_forms(w)
         for m in w.findChildren(QMenu):
-            assert _most_common(_shown(m).grab().toImage()) == style.POPUP_BG.lower(), m
+            assert (
+                _most_common(_shown(m).grab().toImage())
+                == style.POPUP_BG.lower()
+            ), m
         boxes = w.findChildren(QComboBox)
-        assert len(boxes) >= 4  # the projects, the input row and a dictionary form
+        assert (
+            len(boxes) >= 4
+        )  # the projects, the input row and a dictionary form
         for c in boxes:
             c.showPopup()
             QApplication.processEvents()
@@ -227,7 +239,9 @@ def test_top_menus_inside_narrow_window(system, store, tmp_path, lang):
         frame = QRect(w.mapToGlobal(QPoint(0, 0)), w.size())
         for b in (w.new_menu_button, w.more_menu_button, w.language_button):
             got = _open(b)
-            assert frame.left() <= got.left() and got.right() <= frame.right(), (
+            assert (
+                frame.left() <= got.left() and got.right() <= frame.right()
+            ), (
                 b.text(),
                 got,
             )
@@ -243,9 +257,15 @@ def test_export_hint_wraps_to_menu(system, store, tmp_path, lang):
         menu = _shown(w.more_menu)
         hint = w.export_hint.defaultWidget()
         assert hint.wordWrap()
-        items = [a.text() for a in menu.actions() if not a.isSeparator() and a.text()]
+        items = [
+            a.text()
+            for a in menu.actions()
+            if not a.isSeparator() and a.text()
+        ]
         widest = max(menu.fontMetrics().horizontalAdvance(t) for t in items)
         assert hint.width() <= widest + 80
-        assert hint.height() > hint.fontMetrics().height() * 1.5  # two lines at least
+        assert (
+            hint.height() > hint.fontMetrics().height() * 1.5
+        )  # two lines at least
     finally:
         w.close()

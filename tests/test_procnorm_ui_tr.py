@@ -114,7 +114,9 @@ def english_project() -> dict:
         "|".join(re.escape(k) for k in sorted(ENGLISH, key=len, reverse=True))
     )
     data = json.loads(pattern.sub(lambda m: ENGLISH[m.group(0)], text))
-    data["variants"] = [dict(v, code=code) for v, code in zip(data["variants"], "ABC")]
+    data["variants"] = [
+        dict(v, code=code) for v, code in zip(data["variants"], "ABC")
+    ]
     return data
 
 
@@ -157,7 +159,14 @@ def marked(tmp_path_factory) -> Path:
     folder = tmp_path_factory.mktemp("marked")
     ts = folder / "measure_twice_ru.ts"
     done = subprocess.run(
-        [tool, *map(str, SOURCES), "-ts", str(ts), "-target-language", "ru_RU"],
+        [
+            tool,
+            *map(str, SOURCES),
+            "-ts",
+            str(ts),
+            "-target-language",
+            "ru_RU",
+        ],
         capture_output=True,
         text=True,
         cwd=ROOT,
@@ -173,7 +182,9 @@ def marked(tmp_path_factory) -> Path:
             for form in list(translation):
                 translation.remove(form)
             for _ in range(3):
-                ET.SubElement(translation, "numerusform").text = MARK + source + "»"
+                ET.SubElement(translation, "numerusform").text = (
+                    MARK + source + "»"
+                )
         else:
             translation.text = MARK + source + "»"
     tree.write(ts, encoding="utf-8", xml_declaration=True)
@@ -194,7 +205,9 @@ def russian(app, marked):
 def shown(monkeypatch):
     """Windows of the system and modal loops are stubbed; what they were asked is recorded."""
     texts: list[str] = []
-    monkeypatch.setattr(QDialog, "exec", lambda self: QDialog.DialogCode.Rejected)
+    monkeypatch.setattr(
+        QDialog, "exec", lambda self: QDialog.DialogCode.Rejected
+    )
 
     def question(parent, title, text, *args, **kwargs):
         texts.extend([title, text])
@@ -227,7 +240,9 @@ def win(app, russian, shown, tmp_path):
     settings.setValue(i18n.KEY, "ru")
     w = MainWindow(store, settings)
     assert w.load_path(LAUNDRY)
-    w.refresh(store.add(app_module.parse_text(json.dumps(english_project()))[0]))
+    w.refresh(
+        store.add(app_module.parse_text(json.dumps(english_project()))[0])
+    )
     w.show()
     QApplication.processEvents()
     yield w
@@ -253,7 +268,9 @@ def untranslated(text: str, data: list[str]) -> bool:
     """Whether the text has English letters outside the project names and has no mark."""
     if MARK in text or text in outside_the_window():
         return False
-    text = text.replace("\xa0", " ")  # the state lines bind names with no-break spaces
+    text = text.replace(
+        "\xa0", " "
+    )  # the state lines bind names with no-break spaces
     for word in sorted(data + FIXED, key=len, reverse=True):
         text = text.replace(word, " ")
     return bool(LETTERS.search(text))
@@ -275,7 +292,10 @@ def widget_texts(root: QWidget) -> list[tuple[str, str]]:
     def add(widget, kind, text):
         if text:
             found.append(
-                (f"{type(widget).__name__}.{widget.objectName()} {kind}", plain(text))
+                (
+                    f"{type(widget).__name__}.{widget.objectName()} {kind}",
+                    plain(text),
+                )
             )
 
     for w in [root, *root.findChildren(QWidget)]:
@@ -319,7 +339,11 @@ def widget_texts(root: QWidget) -> list[tuple[str, str]]:
         if isinstance(w, QMenu):
             for a in menu_actions(w):
                 add(w, "menu item", a.text())
-                add(w, "menu tip", a.toolTip() if a.text() != a.toolTip() else "")
+                add(
+                    w,
+                    "menu tip",
+                    a.toolTip() if a.text() != a.toolTip() else "",
+                )
         if isinstance(w, QChartView):
             chart = w.chart()
             add(w, "chart title", chart.title())
@@ -429,6 +453,10 @@ def test_every_visible_string_is_marked(win, shown):
     extra += visit(win, shown)
     data = data_words(win)
     bad = sorted(
-        {f"{where}: {text!r}" for where, text in extra if untranslated(text, data)}
+        {
+            f"{where}: {text!r}"
+            for where, text in extra
+            if untranslated(text, data)
+        }
     )
     assert not bad, f"{len(bad)} unmarked strings:\n" + "\n".join(bad)

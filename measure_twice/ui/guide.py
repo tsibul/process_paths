@@ -28,7 +28,9 @@ from measure_twice import i18n
 DATA = Path(__file__).resolve().parent.parent / "data"
 TITLE = QT_TRANSLATE_NOOP("MainWindow", "Help")
 OPEN_EXAMPLE = QT_TRANSLATE_NOOP("GuideDialog", "Open example")
-INTRO_HIDDEN = "intro_hidden"  # QSettings key: the first-run window is not shown again
+INTRO_HIDDEN = (
+    "intro_hidden"  # QSettings key: the first-run window is not shown again
+)
 
 
 def text_file(stem: str, lang: str) -> Path:

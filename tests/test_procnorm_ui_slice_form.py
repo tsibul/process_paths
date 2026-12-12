@@ -122,7 +122,9 @@ def _click_add_slice(w):
     assert it is not None
     t = it.tableWidget()
     rect = t.visualItemRect(it)
-    QTest.mouseClick(t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center())
+    QTest.mouseClick(
+        t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center()
+    )
     _settle()
     form = page.slice_form()
     assert form is not None
@@ -142,7 +144,9 @@ def _click_edit(w, name):
 
 
 def _items(combo):
-    return [combo.itemText(i) for i in range(combo.count()) if combo.itemText(i)]
+    return [
+        combo.itemText(i) for i in range(combo.count()) if combo.itemText(i)
+    ]
 
 
 def _form_row(w):
@@ -243,7 +247,9 @@ def test_one_form_at_a_time(win):
     _click_edit(win, "ready")
     _click_edit(win, "smooth")
     t = win.dictionary.slices
-    widgets = [r for r in range(t.rowCount()) if t.cellWidget(r, 0) is not None]
+    widgets = [
+        r for r in range(t.rowCount()) if t.cellWidget(r, 0) is not None
+    ]
     assert len(widgets) == 1
     assert win.dictionary.slice_form().name.text() == "smooth"
 

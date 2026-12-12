@@ -18,7 +18,9 @@ MODEL = {
     "entities": [
         {
             "name": "Paper",
-            "axes": [{"name": "place", "values": ["supplier", "receiver", "office"]}],
+            "axes": [
+                {"name": "place", "values": ["supplier", "receiver", "office"]}
+            ],
         },
         {
             "name": "Doc",
@@ -28,7 +30,10 @@ MODEL = {
                 {"name": "item", "values": ["none", "chosen"]},
             ],
         },
-        {"name": "Record", "axes": [{"name": "exists", "values": ["no", "yes"]}]},
+        {
+            "name": "Record",
+            "axes": [{"name": "exists", "values": ["no", "yes"]}],
+        },
     ],
     "kinds": [
         {
@@ -77,7 +82,11 @@ MODEL = {
             "to": "yes",
         },
     ],
-    "executors": [{"name": "client"}, {"name": "accountant"}, {"name": "program"}],
+    "executors": [
+        {"name": "client"},
+        {"name": "accountant"},
+        {"name": "program"},
+    ],
     "instruments": ["hand", "pc"],
     "scopes": ["per doc", "per batch"],
     "batch_scope": "per batch",
@@ -193,11 +202,19 @@ def test_named_slice_by_variant_parameter():
 
 def test_named_slice_not_reached():
     handed, final = _by_code(norm.norm_all(*_load()))["V3"].slices
-    assert not handed.reached and handed.index == final.index == 2 and handed.total == 4
+    assert (
+        not handed.reached
+        and handed.index == final.index == 2
+        and handed.total == 4
+    )
     data = copy.deepcopy(NORM)
     del data["unreached_slice"]
-    handed = _by_code(norm.norm_all(*_load(normalization=data)))["V3"].slices[0]
-    assert handed.index is None and handed.skips is None and handed.total is None
+    handed = _by_code(norm.norm_all(*_load(normalization=data)))["V3"].slices[
+        0
+    ]
+    assert (
+        handed.index is None and handed.skips is None and handed.total is None
+    )
 
 
 def test_out_of_comparison_is_counted_and_marked():
@@ -205,8 +222,13 @@ def test_out_of_comparison_is_counted_and_marked():
     results = norm.norm_all(m, n)
     assert _by_code(results)["V3"].total == 10
     text = norm.render_markdown(m, n, results)
-    assert "| V3 client alone | 10 | 0 | 10 | не наступает (= конечный, 2) |" in text
-    assert text.count("| вне сравнения |") == 1 and "- **V3**: only ours" in text
+    assert (
+        "| V3 client alone | 10 | 0 | 10 | не наступает (= конечный, 2) |"
+        in text
+    )
+    assert (
+        text.count("| вне сравнения |") == 1 and "- **V3**: only ours" in text
+    )
     out = norm.to_json(m, n, results)
     assert out["variants"][2]["out_of_comparison"] == "only ours"
     assert out["variants"][0]["slices"][0]["skips"][0] == {
@@ -279,7 +301,10 @@ def test_parameter_changes_the_named_slice():
             ),
             "unknown executor boss",
         ),
-        (lambda d: d["named_slices"].update({"s": {"any": [{}]}}), "empty group"),
+        (
+            lambda d: d["named_slices"].update({"s": {"any": [{}]}}),
+            "empty group",
+        ),
         (
             lambda d: d["variants"][0].pop("params"),
             "variant V1: variant parameter receiver not set",
@@ -312,7 +337,9 @@ def test_cli_writes_markdown_and_json(tmp_path):
     paths = {}
     for name, data in (("m", MODEL), ("n", NORM)):
         paths[name] = tmp_path / f"{name}.json"
-        paths[name].write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        paths[name].write_text(
+            json.dumps(data, ensure_ascii=False), encoding="utf-8"
+        )
     md, js = tmp_path / "out.md", tmp_path / "out.json"
     assert (
         main(

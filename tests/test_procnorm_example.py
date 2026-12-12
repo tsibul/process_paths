@@ -60,11 +60,15 @@ def test_example_file_loads_strictly():
 
 def test_first_run_seeds_empty_store(store, settings):
     pid = seed_examples(store, settings)
-    assert len(names(store)) == 6  # two examples in each of the three languages
+    assert (
+        len(names(store)) == 6
+    )  # two examples in each of the three languages
     assert sorted(i.name for i in shown(store.list())) == sorted(
         [EXAMPLE_NAME, FACTORY_NAME]
     )
-    assert pid == find_example(store, which=FACTORY)  # the main example opens first
+    assert pid == find_example(
+        store, which=FACTORY
+    )  # the main example opens first
 
 
 def test_shown_leaves_out_the_examples_of_other_languages(store, settings):
@@ -102,7 +106,9 @@ def seeded_by_0_1_4(store, settings):
 
 def test_existing_projects_without_marks_get_the_examples(store, settings):
     mine(store)
-    assert seed_examples(store, settings) is None  # the user's project stays open
+    assert (
+        seed_examples(store, settings) is None
+    )  # the user's project stays open
     assert len(names(store)) == 7
     assert {seeded_key(FACTORY), seeded_key(TAP)} <= set(settings.allKeys())
 
@@ -164,7 +170,9 @@ def test_window_opens_on_example_comparison(app, store, settings):
     pid = seed_examples(store, settings)
     window = build_window(store, settings, pid)
     assert window.current_id == pid
-    assert sorted(window.project_names()) == sorted([EXAMPLE_NAME, FACTORY_NAME])
+    assert sorted(window.project_names()) == sorted(
+        [EXAMPLE_NAME, FACTORY_NAME]
+    )
     assert window.projects.currentText() == FACTORY_NAME
     assert window.tabs.currentWidget() is window.comparison
     window.close()
@@ -185,7 +193,10 @@ def test_example_item_adds_example(app, store, settings):
     assert sorted(names(store)) == sorted(["Mine", EXAMPLE_NAME])
     assert window.projects.currentText() == EXAMPLE_NAME
     assert window.tabs.currentWidget() is window.comparison
-    assert window.statusBar().currentMessage() == "Added Example: Fix a leaking tap"
+    assert (
+        window.statusBar().currentMessage()
+        == "Added Example: Fix a leaking tap"
+    )
     window.close()
 
 
@@ -200,5 +211,7 @@ def test_example_item_selects_existing_example(app, store, settings):
     assert sorted(names(store)) == sorted(["Mine", EXAMPLE_NAME])
     assert window.current_id == pid
     assert window.tabs.currentWidget() is window.comparison
-    assert window.statusBar().currentMessage() == "Example is already in the list"
+    assert (
+        window.statusBar().currentMessage() == "Example is already in the list"
+    )
     window.close()

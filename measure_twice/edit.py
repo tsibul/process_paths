@@ -21,9 +21,7 @@ NUMBER_TABLES = (
     "scope_coefficients",
     "axis_skip_prices",
 )
-WAITING_WEIGHT = (
-    "labour_per_waiting_hour"  # a single number of the normalization, not a table
-)
+WAITING_WEIGHT = "labour_per_waiting_hour"  # a single number of the normalization, not a table
 
 _NUMBER = re.compile(r"-?(\d+\.?\d*|\.\d+)")
 
@@ -59,12 +57,16 @@ def set_number(
         return _set_waiting_weight(data, text)
     if table not in NUMBER_TABLES:
         return refuse(
-            QT_TRANSLATE_NOOP("Edit", "unknown table: {table}").format(table=table)
+            QT_TRANSLATE_NOOP("Edit", "unknown table: {table}").format(
+                table=table
+            )
         )
     pair = table == "axis_skip_prices"
     if pair != isinstance(key, tuple) or (pair and len(key) != 2):
         if pair:
-            return refuse(QT_TRANSLATE_NOOP("Edit", "key must be (entity, axis)"))
+            return refuse(
+                QT_TRANSLATE_NOOP("Edit", "key must be (entity, axis)")
+            )
         return refuse(QT_TRANSLATE_NOOP("Edit", "key must be a name"))
     label = " / ".join(key) if pair else key
     if table == "kind_costs" and any(
@@ -90,21 +92,21 @@ def set_number(
         number = _parse(text)
         if number is None:
             return refuse(
-                QT_TRANSLATE_NOOP("Edit", "{name}: not a number: {text}").format(
-                    name=label, text=text.strip()
-                )
+                QT_TRANSLATE_NOOP(
+                    "Edit", "{name}: not a number: {text}"
+                ).format(name=label, text=text.strip())
             )
         if pair and number <= 0:
             return refuse(
-                QT_TRANSLATE_NOOP("Edit", "{name}: price must be above zero").format(
-                    name=label
-                )
+                QT_TRANSLATE_NOOP(
+                    "Edit", "{name}: price must be above zero"
+                ).format(name=label)
             )
         if number < 0:
             return refuse(
-                QT_TRANSLATE_NOOP("Edit", "{name}: must not be below zero").format(
-                    name=label
-                )
+                QT_TRANSLATE_NOOP(
+                    "Edit", "{name}: must not be below zero"
+                ).format(name=label)
             )
 
     new = copy.deepcopy(data)
@@ -129,7 +131,9 @@ def set_number(
     return new, []
 
 
-def _set_waiting_weight(data: dict, text: str) -> tuple[dict | None, list[Remark]]:
+def _set_waiting_weight(
+    data: dict, text: str
+) -> tuple[dict | None, list[Remark]]:
     """Set or clear ``labour_per_waiting_hour``; see :func:`set_number`."""
     where = f"normalization, {WAITING_WEIGHT}"
     new = copy.deepcopy(data)
@@ -162,7 +166,9 @@ def _variant(new: dict, code: str) -> dict | None:
     return next((v for v in new["variants"] if v["code"] == code), None)
 
 
-def _open_variant(data: dict, code: str) -> tuple[str, dict, dict | None, tuple | None]:
+def _open_variant(
+    data: dict, code: str
+) -> tuple[str, dict, dict | None, tuple | None]:
     """Copy the data and find the variant in the copy.
 
     :return: ``(where, new data, variant, refusal)``; the refusal is the result of the edit when
@@ -224,7 +230,8 @@ def add_call(
             Remark(
                 where,
                 QT_TRANSLATE_NOOP(
-                    "Edit", "cannot add after transition {after}, the variant has {n}"
+                    "Edit",
+                    "cannot add after transition {after}, the variant has {n}",
                 ).format(after=after, n=n),
             )
         ]
@@ -233,7 +240,8 @@ def add_call(
             Remark(
                 where,
                 QT_TRANSLATE_NOOP(
-                    "Edit", "a transition is (kind, executor, instrument, scope)"
+                    "Edit",
+                    "a transition is (kind, executor, instrument, scope)",
                 ),
             )
         ]
@@ -245,7 +253,9 @@ def add_call(
             return None, [
                 Remark(
                     where,
-                    QT_TRANSLATE_NOOP("Edit", "no such step: {step}").format(step=step),
+                    QT_TRANSLATE_NOOP("Edit", "no such step: {step}").format(
+                        step=step
+                    ),
                 )
             ]
         else:
@@ -264,7 +274,9 @@ def add_call(
     return _checked(new)
 
 
-def remove_call(data: dict, code: str, number: int) -> tuple[dict | None, list[Remark]]:
+def remove_call(
+    data: dict, code: str, number: int
+) -> tuple[dict | None, list[Remark]]:
     """Remove a transition; its step keeps its place, with one call less.
 
     :param number: 1-based number of the transition.
@@ -276,9 +288,9 @@ def remove_call(data: dict, code: str, number: int) -> tuple[dict | None, list[R
         return None, [
             Remark(
                 where,
-                QT_TRANSLATE_NOOP("Edit", "no such transition: {number}").format(
-                    number=number
-                ),
+                QT_TRANSLATE_NOOP(
+                    "Edit", "no such transition: {number}"
+                ).format(number=number),
             )
         ]
     if "steps" in v:
@@ -306,18 +318,24 @@ def move_call(
         return None, [
             Remark(
                 where,
-                QT_TRANSLATE_NOOP("Edit", "no such transition: {number}").format(
-                    number=number
-                ),
+                QT_TRANSLATE_NOOP(
+                    "Edit", "no such transition: {number}"
+                ).format(number=number),
             )
         ]
     if delta not in (-1, 1):
-        return None, [Remark(where, QT_TRANSLATE_NOOP("Edit", "move by -1 or +1"))]
+        return None, [
+            Remark(where, QT_TRANSLATE_NOOP("Edit", "move by -1 or +1"))
+        ]
     i = number - 1
     if delta < 0:
-        reason = QT_TRANSLATE_NOOP("Edit", "transition {number} cannot move up")
+        reason = QT_TRANSLATE_NOOP(
+            "Edit", "transition {number} cannot move up"
+        )
     else:
-        reason = QT_TRANSLATE_NOOP("Edit", "transition {number} cannot move down")
+        reason = QT_TRANSLATE_NOOP(
+            "Edit", "transition {number} cannot move down"
+        )
     refuse = (None, [Remark(where, reason.format(number=number))])
     if "steps" not in v:
         if not 0 <= i + delta < len(calls):
@@ -353,9 +371,9 @@ def copy_variant(data: dict, code: str) -> tuple[dict | None, list[Remark]]:
         return None, [
             Remark(
                 where,
-                QT_TRANSLATE_NOOP("Edit", "variant code is taken: {name}").format(
-                    name=name
-                ),
+                QT_TRANSLATE_NOOP(
+                    "Edit", "variant code is taken: {name}"
+                ).format(name=name),
             )
         ]
     twin = copy.deepcopy(v)
@@ -383,15 +401,18 @@ def rename_variant(
     new_code, title = new_code.strip(), title.strip()
     if not new_code or not title:
         return None, [
-            Remark(where, QT_TRANSLATE_NOOP("Edit", "code and title must not be empty"))
+            Remark(
+                where,
+                QT_TRANSLATE_NOOP("Edit", "code and title must not be empty"),
+            )
         ]
     if new_code != code and _variant(new, new_code) is not None:
         return None, [
             Remark(
                 where,
-                QT_TRANSLATE_NOOP("Edit", "variant code is taken: {new_code}").format(
-                    new_code=new_code
-                ),
+                QT_TRANSLATE_NOOP(
+                    "Edit", "variant code is taken: {new_code}"
+                ).format(new_code=new_code),
             )
         ]
     v["code"], v["title"] = new_code, title
@@ -417,7 +438,9 @@ def _set_header(new: dict, v: dict, fields: dict) -> str | None:
         if text is _KEEP:
             continue
         if text is not None and not isinstance(text, str):
-            return QT_TRANSLATE_NOOP("Edit", "{key} must be a text").format(key=key)
+            return QT_TRANSLATE_NOOP("Edit", "{key} must be a text").format(
+                key=key
+            )
         text = (text or "").strip()
         if text:
             v[key] = text
@@ -427,7 +450,9 @@ def _set_header(new: dict, v: dict, fields: dict) -> str | None:
     if entities is not _KEEP:
         entities = list(entities or [])
         if not all(isinstance(x, str) for x in entities):
-            return QT_TRANSLATE_NOOP("Edit", "entities must be a list of texts")
+            return QT_TRANSLATE_NOOP(
+                "Edit", "entities must be a list of texts"
+            )
         if entities:
             v["entities"] = entities
         else:
@@ -435,7 +460,9 @@ def _set_header(new: dict, v: dict, fields: dict) -> str | None:
     initial = fields["initial"]
     if initial is not _KEEP:
         initial = {
-            entity: dict(axes) for entity, axes in (initial or {}).items() if axes
+            entity: dict(axes)
+            for entity, axes in (initial or {}).items()
+            if axes
         }
         if initial:
             v["initial"] = initial
@@ -446,7 +473,8 @@ def _set_header(new: dict, v: dict, fields: dict) -> str | None:
         first = new["executors"][0] if new["executors"] else None
         given = dict(params or {})
         result = {
-            name: given.pop(name, first) for name in new.get("variant_params", [])
+            name: given.pop(name, first)
+            for name in new.get("variant_params", [])
         }
         result.update(given)
         if result:
@@ -456,15 +484,26 @@ def _set_header(new: dict, v: dict, fields: dict) -> str | None:
     return None
 
 
-_HEADER_FIELDS = ("side", "task", "params", "entities", "initial", "out_of_comparison")
+_HEADER_FIELDS = (
+    "side",
+    "task",
+    "params",
+    "entities",
+    "initial",
+    "out_of_comparison",
+)
 
 
-def _apply_header(new: dict, v: dict, where: str, values: tuple) -> tuple | None:
+def _apply_header(
+    new: dict, v: dict, where: str, values: tuple
+) -> tuple | None:
     """Write the header values, in the order of ``_HEADER_FIELDS``, into the variant ``v``.
 
     :return: the result of the edit when a field is refused, else ``None``.
     """
-    reason = _set_header(new, v, dict(zip(_HEADER_FIELDS, values, strict=True)))
+    reason = _set_header(
+        new, v, dict(zip(_HEADER_FIELDS, values, strict=True))
+    )
     if reason:
         return None, [Remark(where, reason)]
     return None
@@ -503,25 +542,34 @@ def add_variant(
     new = copy.deepcopy(data)
     if not isinstance(code, str) or not isinstance(title, str):
         return None, [
-            Remark(where, QT_TRANSLATE_NOOP("Edit", "code and title must be texts"))
+            Remark(
+                where,
+                QT_TRANSLATE_NOOP("Edit", "code and title must be texts"),
+            )
         ]
     code, title = code.strip(), title.strip()
     if not code or not title:
         return None, [
-            Remark(where, QT_TRANSLATE_NOOP("Edit", "code and title must not be empty"))
+            Remark(
+                where,
+                QT_TRANSLATE_NOOP("Edit", "code and title must not be empty"),
+            )
         ]
     if _variant(new, code) is not None:
         return None, [
             Remark(
                 where,
-                QT_TRANSLATE_NOOP("Edit", "variant code is taken: {code}").format(
-                    code=code
-                ),
+                QT_TRANSLATE_NOOP(
+                    "Edit", "variant code is taken: {code}"
+                ).format(code=code),
             )
         ]
     v = {"code": code, "title": title}
     refused = _apply_header(
-        new, v, where, (side, task, params, entities, initial, out_of_comparison)
+        new,
+        v,
+        where,
+        (side, task, params, entities, initial, out_of_comparison),
     )
     if refused:
         return refused
@@ -556,7 +604,10 @@ def set_variant(
     if missing:
         return missing
     refused = _apply_header(
-        new, v, where, (side, task, params, entities, initial, out_of_comparison)
+        new,
+        v,
+        where,
+        (side, task, params, entities, initial, out_of_comparison),
     )
     if refused:
         return refused
@@ -605,9 +656,13 @@ NO_SUCH_WORD = {
 TAKEN_WORD = {
     "kind": QT_TRANSLATE_NOOP("Edit", "kind name is taken: {name}"),
     "executor": QT_TRANSLATE_NOOP("Edit", "executor name is taken: {name}"),
-    "instrument": QT_TRANSLATE_NOOP("Edit", "instrument name is taken: {name}"),
+    "instrument": QT_TRANSLATE_NOOP(
+        "Edit", "instrument name is taken: {name}"
+    ),
     "scope": QT_TRANSLATE_NOOP("Edit", "scope name is taken: {name}"),
-    "variant_param": QT_TRANSLATE_NOOP("Edit", "variant param name is taken: {name}"),
+    "variant_param": QT_TRANSLATE_NOOP(
+        "Edit", "variant param name is taken: {name}"
+    ),
 }
 
 ADD_PLACES = {
@@ -662,7 +717,9 @@ def _entity(new: dict, name: str) -> dict | None:
 
 def _axis(new: dict, entity: str, axis: str) -> dict | None:
     e = _entity(new, entity)
-    return next((a for a in e["axes"] if a["name"] == axis), None) if e else None
+    return (
+        next((a for a in e["axes"] if a["name"] == axis), None) if e else None
+    )
 
 
 def _states(new: dict):
@@ -680,9 +737,9 @@ def _rename_entity(new: dict, old: str, name: str) -> str | None:
     if name == old:
         return None
     if _entity(new, name) is not None:
-        return QT_TRANSLATE_NOOP("Edit", "entity name is taken: {name}").format(
-            name=name
-        )
+        return QT_TRANSLATE_NOOP(
+            "Edit", "entity name is taken: {name}"
+        ).format(name=name)
     for e in new["entities"]:
         if e["name"] == old:
             e["name"] = name
@@ -722,16 +779,16 @@ def _rename_axis(new: dict, old: tuple[str, str], name: str) -> str | None:
             if any(a["name"] == axis for a in e["axes"])
         }
         if any(a["name"] == name for e in new["entities"] for a in e["axes"]):
-            return QT_TRANSLATE_NOOP("Edit", "axis name is taken: {name}").format(
-                name=name
-            )
+            return QT_TRANSLATE_NOOP(
+                "Edit", "axis name is taken: {name}"
+            ).format(name=name)
         existence["name"] = name
     else:
         targets = {entity}
         if _axis(new, entity, name) is not None:
-            return QT_TRANSLATE_NOOP("Edit", "axis name is taken: {name}").format(
-                name=name
-            )
+            return QT_TRANSLATE_NOOP(
+                "Edit", "axis name is taken: {name}"
+            ).format(name=name)
         if name == existence["name"]:
             return QT_TRANSLATE_NOOP(
                 "Edit", "the name {name} is the existence axis"
@@ -760,7 +817,9 @@ def _rename_axis(new: dict, old: tuple[str, str], name: str) -> str | None:
     return None
 
 
-def _value_axes(new: dict, entity: str, axis: str, value: str) -> set[tuple[str, str]]:
+def _value_axes(
+    new: dict, entity: str, axis: str, value: str
+) -> set[tuple[str, str]]:
     """The axes where ``value`` is one word with the value of ``entity/axis``.
 
     The value "does not exist" is one for all existence axes; an axis that inherits takes the value
@@ -795,7 +854,9 @@ def _value_axes(new: dict, entity: str, axis: str, value: str) -> set[tuple[str,
     return found
 
 
-def _rename_value(new: dict, old: tuple[str, str, str], name: str) -> str | None:
+def _rename_value(
+    new: dict, old: tuple[str, str, str], name: str
+) -> str | None:
     entity, axis, value = old
     ax = _axis(new, entity, axis)
     if ax is None or value not in ax["values"]:
@@ -805,9 +866,9 @@ def _rename_value(new: dict, old: tuple[str, str, str], name: str) -> str | None
     targets = _value_axes(new, entity, axis, value)
     for e, a in sorted(targets):
         if name in _axis(new, e, a)["values"]:
-            return QT_TRANSLATE_NOOP("Edit", "value is taken: {e}/{a}={name}").format(
-                e=e, a=a, name=name
-            )
+            return QT_TRANSLATE_NOOP(
+                "Edit", "value is taken: {e}/{a}={name}"
+            ).format(e=e, a=a, name=name)
     existence = new["existence_axis"]
     if axis == existence["name"] and value == existence["absent"]:
         existence["absent"] = name
@@ -840,9 +901,9 @@ def _rename_named_slice(new: dict, old: str, name: str) -> str | None:
             "Edit", "the name {final} is reserved for the final slice"
         ).format(final=repr(FINAL))
     if name in slices:
-        return QT_TRANSLATE_NOOP("Edit", "named slice name is taken: {name}").format(
-            name=name
-        )
+        return QT_TRANSLATE_NOOP(
+            "Edit", "named slice name is taken: {name}"
+        ).format(name=name)
     new["named_slices"] = _rekey(slices, old, name)
     return None
 
@@ -893,7 +954,9 @@ def _rename_simple(new: dict, what: str, old: str, name: str) -> str | None:
     if what in _COEFFICIENTS:
         norm = new["normalization"]
         if _COEFFICIENTS[what] in norm:
-            norm[_COEFFICIENTS[what]] = _rekey(norm[_COEFFICIENTS[what]], old, name)
+            norm[_COEFFICIENTS[what]] = _rekey(
+                norm[_COEFFICIENTS[what]], old, name
+            )
     return None
 
 
@@ -932,9 +995,9 @@ def rename(
         return None, [
             Remark(
                 where,
-                QT_TRANSLATE_NOOP("Edit", "unknown kind of word: {what}").format(
-                    what=what
-                ),
+                QT_TRANSLATE_NOOP(
+                    "Edit", "unknown kind of word: {what}"
+                ).format(what=what),
             )
         ]
     if not shaped:
@@ -1009,8 +1072,14 @@ def _places(data: dict, what: str, old) -> list[str]:
                     out.append(place.format(code=v["code"], param=p))
         i = 1 if what == "executor" else 0
         for name, spec in slices.items():
-            if any(pair[i] == old for g in spec["any"] for pair in g.get("params", [])):
-                out.append(QT_TRANSLATE_NOOP("Edit", "slice {name}").format(name=name))
+            if any(
+                pair[i] == old
+                for g in spec["any"]
+                for pair in g.get("params", [])
+            ):
+                out.append(
+                    QT_TRANSLATE_NOOP("Edit", "slice {name}").format(name=name)
+                )
     if what in ("entity", "axis", "value"):
         out += _structure_places(data, what, old)
     return out
@@ -1065,7 +1134,9 @@ def _structure_places(data: dict, what: str, old) -> list[str]:
                 if hit(k["entity"], k["axis"], k[f])
             ]
         elif hit(k["entity"], k["axis"]):
-            out.append(QT_TRANSLATE_NOOP("Edit", "kind {name}").format(name=k["name"]))
+            out.append(
+                QT_TRANSLATE_NOOP("Edit", "kind {name}").format(name=k["name"])
+            )
         if any(hit(*t) for t in k.get("requires", [])):
             out.append(
                 QT_TRANSLATE_NOOP("Edit", "kind {name}, condition").format(
@@ -1074,7 +1145,9 @@ def _structure_places(data: dict, what: str, old) -> list[str]:
             )
     for name, spec in data.get("named_slices", {}).items():
         if any(hit(*t) for g in spec["any"] for t in g.get("states", [])):
-            out.append(QT_TRANSLATE_NOOP("Edit", "slice {name}").format(name=name))
+            out.append(
+                QT_TRANSLATE_NOOP("Edit", "slice {name}").format(name=name)
+            )
     for e in data["entities"]:
         for a in e["axes"]:
             if (
@@ -1085,7 +1158,9 @@ def _structure_places(data: dict, what: str, old) -> list[str]:
                 )
                 and not (what == "entity" and e["name"] == entity)
             ):
-                place = QT_TRANSLATE_NOOP("Edit", "axis {entity}/{axis}, inherit")
+                place = QT_TRANSLATE_NOOP(
+                    "Edit", "axis {entity}/{axis}, inherit"
+                )
                 out.append(place.format(entity=e["name"], axis=a["name"]))
     if what == "value":
         existence = data["existence_axis"]
@@ -1093,7 +1168,9 @@ def _structure_places(data: dict, what: str, old) -> list[str]:
             out.append(QT_TRANSLATE_NOOP("Edit", "existence axis"))
         for e, a in sorted(targets):
             if _axis(data, e, a)["values"][0] == value:
-                place = QT_TRANSLATE_NOOP("Edit", "initial value of {entity}/{axis}")
+                place = QT_TRANSLATE_NOOP(
+                    "Edit", "initial value of {entity}/{axis}"
+                )
                 out.append(place.format(entity=e, axis=a))
     return out
 
@@ -1153,9 +1230,9 @@ def delete(
         return None, [
             Remark(
                 where,
-                QT_TRANSLATE_NOOP("Edit", "unknown kind of word: {what}").format(
-                    what=what
-                ),
+                QT_TRANSLATE_NOOP(
+                    "Edit", "unknown kind of word: {what}"
+                ).format(what=what),
             )
         ]
     if label is None:
@@ -1211,7 +1288,9 @@ def empty_project(name: str) -> tuple[dict | None, list[Remark]]:
     """
     name = name.strip()
     if not name:
-        return None, [Remark("name", QT_TRANSLATE_NOOP("Edit", "name is empty"))]
+        return None, [
+            Remark("name", QT_TRANSLATE_NOOP("Edit", "name is empty"))
+        ]
     data = {
         "format": 1,
         "name": name,
@@ -1243,7 +1322,9 @@ ADDED_WORDS = (
 
 
 def _add_refuse(what: str, reason: str) -> tuple[None, list[Remark]]:
-    place = ADD_PLACES.get(what) or fill("add {what}", what=what.replace("_", " "))
+    place = ADD_PLACES.get(what) or fill(
+        "add {what}", what=what.replace("_", " ")
+    )
     return None, [Remark(place, reason)]
 
 
@@ -1266,8 +1347,12 @@ def _add_name(
             and all(isinstance(x, str) for x in name)
         ):
             if what == "axis":
-                return None, QT_TRANSLATE_NOOP("Edit", "name must be (entity, axis)")
-            return None, QT_TRANSLATE_NOOP("Edit", "name must be (entity, axis, value)")
+                return None, QT_TRANSLATE_NOOP(
+                    "Edit", "name must be (entity, axis)"
+                )
+            return None, QT_TRANSLATE_NOOP(
+                "Edit", "name must be (entity, axis, value)"
+            )
         parts = name
     trimmed = tuple(x.strip() for x in parts)
     if not all(trimmed):
@@ -1275,7 +1360,9 @@ def _add_name(
     return (trimmed if size else trimmed[0]), None
 
 
-def _add_variant_param(new: dict, name: str, executor: str | None) -> str | None:
+def _add_variant_param(
+    new: dict, name: str, executor: str | None
+) -> str | None:
     params = new.setdefault("variant_params", [])
     if name in params:
         return QT_TRANSLATE_NOOP(
@@ -1284,13 +1371,14 @@ def _add_variant_param(new: dict, name: str, executor: str | None) -> str | None
     if new["variants"]:
         if executor is None or not executor.strip():
             return QT_TRANSLATE_NOOP(
-                "Edit", "the variants need an executor for the new variant parameter"
+                "Edit",
+                "the variants need an executor for the new variant parameter",
             )
         executor = executor.strip()
         if executor not in new["executors"]:
-            return QT_TRANSLATE_NOOP("Edit", "no such executor: {executor}").format(
-                executor=executor
-            )
+            return QT_TRANSLATE_NOOP(
+                "Edit", "no such executor: {executor}"
+            ).format(executor=executor)
     params.append(name)
     for v in new["variants"]:
         v.setdefault("params", {})[name] = executor
@@ -1324,9 +1412,9 @@ def add_word(
     if what not in ADDED_WORDS:
         return _add_refuse(
             what,
-            QT_TRANSLATE_NOOP("Edit", "cannot add this kind of word: {what}").format(
-                what=what
-            ),
+            QT_TRANSLATE_NOOP(
+                "Edit", "cannot add this kind of word: {what}"
+            ).format(what=what),
         )
     name, reason = _add_name(what, name)
     if reason:
@@ -1336,9 +1424,9 @@ def add_word(
         if _entity(new, name) is not None:
             return _add_refuse(
                 what,
-                QT_TRANSLATE_NOOP("Edit", "entity name is taken: {name}").format(
-                    name=name
-                ),
+                QT_TRANSLATE_NOOP(
+                    "Edit", "entity name is taken: {name}"
+                ).format(name=name),
             )
         new["entities"].append({"name": name, "axes": []})
     elif what == "axis":
@@ -1354,9 +1442,9 @@ def add_word(
         if _axis(new, entity, axis) is not None:
             return _add_refuse(
                 what,
-                QT_TRANSLATE_NOOP("Edit", "axis name is taken: {entity}/{axis}").format(
-                    entity=entity, axis=axis
-                ),
+                QT_TRANSLATE_NOOP(
+                    "Edit", "axis name is taken: {entity}/{axis}"
+                ).format(entity=entity, axis=axis),
             )
         first = first_value.strip() if isinstance(first_value, str) else ""
         if not first:
@@ -1373,9 +1461,9 @@ def add_word(
         if found is None:
             return _add_refuse(
                 what,
-                QT_TRANSLATE_NOOP("Edit", "no such axis: {entity}/{axis}").format(
-                    entity=entity, axis=axis
-                ),
+                QT_TRANSLATE_NOOP(
+                    "Edit", "no such axis: {entity}/{axis}"
+                ).format(entity=entity, axis=axis),
             )
         if value in found["values"]:
             return _add_refuse(
@@ -1477,12 +1565,19 @@ def move_word(
     label = _shape(what, name)
     where = _word_place(what, label)
     if label is None:
-        reason = QT_TRANSLATE_NOOP("Edit", "unknown kind of word or wrong name: {what}")
+        reason = QT_TRANSLATE_NOOP(
+            "Edit", "unknown kind of word or wrong name: {what}"
+        )
         return None, [
-            Remark(QT_TRANSLATE_NOOP("Edit", "move word"), reason.format(what=what))
+            Remark(
+                QT_TRANSLATE_NOOP("Edit", "move word"),
+                reason.format(what=what),
+            )
         ]
     if delta not in (-1, 1) or isinstance(delta, bool):
-        return None, [Remark(where, QT_TRANSLATE_NOOP("Edit", "move by -1 or +1"))]
+        return None, [
+            Remark(where, QT_TRANSLATE_NOOP("Edit", "move by -1 or +1"))
+        ]
     new = copy.deepcopy(data)
     items, index = _order_list(new, what, name)
     if items is None:
@@ -1498,7 +1593,9 @@ def move_word(
     return _checked(new)
 
 
-def set_batch_scope(data: dict, scope: str) -> tuple[dict | None, list[Remark]]:
+def set_batch_scope(
+    data: dict, scope: str
+) -> tuple[dict | None, list[Remark]]:
     """Choose which scope of the dictionary is the "per batch" scope.
 
     :param data: the parsed project file; not changed.
@@ -1511,7 +1608,9 @@ def set_batch_scope(data: dict, scope: str) -> tuple[dict | None, list[Remark]]:
         return None, [
             Remark(
                 where,
-                QT_TRANSLATE_NOOP("Edit", "no such scope: {scope}").format(scope=scope),
+                QT_TRANSLATE_NOOP("Edit", "no such scope: {scope}").format(
+                    scope=scope
+                ),
             )
         ]
     new = copy.deepcopy(data)
@@ -1541,19 +1640,28 @@ def set_existence_axis(
         return None, [
             Remark(
                 where,
-                QT_TRANSLATE_NOOP("Edit", "name and value must be texts, not empty"),
+                QT_TRANSLATE_NOOP(
+                    "Edit", "name and value must be texts, not empty"
+                ),
             )
         ]
     new = copy.deepcopy(data)
     old = new["existence_axis"]["name"]
     owner = next(
-        (e for e in new["entities"] if any(a["name"] == old for a in e["axes"])), None
+        (
+            e
+            for e in new["entities"]
+            if any(a["name"] == old for a in e["axes"])
+        ),
+        None,
     )
     if owner is not None:
         reason = _rename_axis(new, (owner["name"], old), name)
         if reason is None:
             reason = _rename_value(
-                new, (owner["name"], name, new["existence_axis"]["absent"]), absent
+                new,
+                (owner["name"], name, new["existence_axis"]["absent"]),
+                absent,
             )
         if reason is not None:
             return None, [Remark(where, reason)]
@@ -1579,7 +1687,9 @@ def _kind_refuse(what: str, reason: str) -> tuple[None, list[Remark]]:
     return None, [Remark(what, reason)]
 
 
-def _kind_entry(name: str, structure: object) -> tuple[dict | None, str | None]:
+def _kind_entry(
+    name: str, structure: object
+) -> tuple[dict | None, str | None]:
     """Make the kind of the file from the structure given by the caller.
 
     Optional parts that are empty or false are not written, as in a file made by hand.
@@ -1587,23 +1697,29 @@ def _kind_entry(name: str, structure: object) -> tuple[dict | None, str | None]:
     :return: ``(kind, None)``, or ``(None, reason)`` when the structure has a wrong shape.
     """
     if not isinstance(structure, dict):
-        return None, QT_TRANSLATE_NOOP("Edit", "the structure must be a dictionary")
-    unknown = sorted(str(key) for key in structure if key not in _KIND_STRUCTURE)
-    if unknown:
-        return None, QT_TRANSLATE_NOOP("Edit", "unknown fields: {fields}").format(
-            fields=", ".join(unknown)
+        return None, QT_TRANSLATE_NOOP(
+            "Edit", "the structure must be a dictionary"
         )
+    unknown = sorted(
+        str(key) for key in structure if key not in _KIND_STRUCTURE
+    )
+    if unknown:
+        return None, QT_TRANSLATE_NOOP(
+            "Edit", "unknown fields: {fields}"
+        ).format(fields=", ".join(unknown))
     kind = {"name": name}
     for field in _KIND_REQUIRED:
         value = structure.get(field)
         if not isinstance(value, str):
-            return None, QT_TRANSLATE_NOOP("Edit", "{field} must be a text").format(
-                field=field
-            )
+            return None, QT_TRANSLATE_NOOP(
+                "Edit", "{field} must be a text"
+            ).format(field=field)
         kind[field] = value.strip()
     requires = structure.get("requires") or []
     if not isinstance(requires, (list, tuple)):
-        return None, QT_TRANSLATE_NOOP("Edit", "requires must be a list of triples")
+        return None, QT_TRANSLATE_NOOP(
+            "Edit", "requires must be a list of triples"
+        )
     if requires:
         kind["requires"] = [
             list(triple) if isinstance(triple, (list, tuple)) else triple
@@ -1619,7 +1735,9 @@ def _kind_entry(name: str, structure: object) -> tuple[dict | None, str | None]:
             kind[flag] = True
     note = structure.get("zero_weight_note")
     if note is not None and not isinstance(note, str):
-        return None, QT_TRANSLATE_NOOP("Edit", "zero_weight_note must be a text")
+        return None, QT_TRANSLATE_NOOP(
+            "Edit", "zero_weight_note must be a text"
+        )
     if note and note.strip():
         kind["zero_weight_note"] = note.strip()
     waiting = structure.get("waiting")
@@ -1641,7 +1759,11 @@ def _kind_entry(name: str, structure: object) -> tuple[dict | None, str | None]:
 
 
 def _check_axes_of(new: dict) -> set[tuple[str, str]]:
-    return {(k["entity"], k["axis"]) for k in new["kinds"] if k.get("check") is True}
+    return {
+        (k["entity"], k["axis"])
+        for k in new["kinds"]
+        if k.get("check") is True
+    }
 
 
 def _drop_numbers(
@@ -1664,22 +1786,30 @@ def _put_kind(
 ) -> tuple[dict | None, list[Remark]]:
     if not isinstance(name, str) or not name.strip():
         return _kind_refuse(
-            what, QT_TRANSLATE_NOOP("Edit", "kind name must be a text, not empty")
+            what,
+            QT_TRANSLATE_NOOP("Edit", "kind name must be a text, not empty"),
         )
     name = name.strip()
     kind, reason = _kind_entry(name, structure)
     if reason:
         return _kind_refuse(what, reason)
     new = copy.deepcopy(data)
-    index = next((i for i, k in enumerate(new["kinds"]) if k["name"] == name), None)
+    index = next(
+        (i for i, k in enumerate(new["kinds"]) if k["name"] == name), None
+    )
     if adding and index is not None:
         return _kind_refuse(
             what,
-            QT_TRANSLATE_NOOP("Edit", "kind name is taken: {name}").format(name=name),
+            QT_TRANSLATE_NOOP("Edit", "kind name is taken: {name}").format(
+                name=name
+            ),
         )
     if not adding and index is None:
         return _kind_refuse(
-            what, QT_TRANSLATE_NOOP("Edit", "no such kind: {name}").format(name=name)
+            what,
+            QT_TRANSLATE_NOOP("Edit", "no such kind: {name}").format(
+                name=name
+            ),
         )
     before = _check_axes_of(new)
     if adding:
@@ -1707,7 +1837,9 @@ def add_kind(
         kind, a kind repeating a chain of other kinds).
     :rtype: tuple[dict | None, list[Remark]]
     """
-    return _put_kind(data, QT_TRANSLATE_NOOP("Edit", "add kind"), name, structure, True)
+    return _put_kind(
+        data, QT_TRANSLATE_NOOP("Edit", "add kind"), name, structure, True
+    )
 
 
 def set_kind(
@@ -1748,20 +1880,28 @@ def _slice_group(group: object) -> tuple[dict | None, str | None]:
     :return: ``(group, None)``, or ``(None, reason)`` when the group has a wrong shape or is empty.
     """
     if isinstance(group, dict):
-        unknown = sorted(str(key) for key in group if key not in ("states", "params"))
+        unknown = sorted(
+            str(key) for key in group if key not in ("states", "params")
+        )
         if unknown:
-            return None, QT_TRANSLATE_NOOP("Edit", "unknown fields: {fields}").format(
-                fields=", ".join(unknown)
-            )
-        rows = list(group.get("states") or []) + list(group.get("params") or [])
+            return None, QT_TRANSLATE_NOOP(
+                "Edit", "unknown fields: {fields}"
+            ).format(fields=", ".join(unknown))
+        rows = list(group.get("states") or []) + list(
+            group.get("params") or []
+        )
     elif isinstance(group, (list, tuple)):
         rows = list(group)
     else:
-        return None, QT_TRANSLATE_NOOP("Edit", "a group must be a list of rows")
+        return None, QT_TRANSLATE_NOOP(
+            "Edit", "a group must be a list of rows"
+        )
     states = []
     params = []
     for row in rows:
-        is_row = isinstance(row, (list, tuple)) and all(isinstance(x, str) for x in row)
+        is_row = isinstance(row, (list, tuple)) and all(
+            isinstance(x, str) for x in row
+        )
         if not is_row or len(row) not in (2, 3):
             return None, QT_TRANSLATE_NOOP(
                 "Edit", "a row must be three texts or two texts: {row}"
@@ -1785,7 +1925,8 @@ def _put_slice(
 ) -> tuple[dict | None, list[Remark]]:
     if not isinstance(name, str) or not name.strip():
         return _slice_refuse(
-            what, QT_TRANSLATE_NOOP("Edit", "slice name must be a text, not empty")
+            what,
+            QT_TRANSLATE_NOOP("Edit", "slice name must be a text, not empty"),
         )
     name = name.strip()
     if name == FINAL:
@@ -1810,20 +1951,24 @@ def _put_slice(
     if adding and name in slices:
         return _slice_refuse(
             what,
-            QT_TRANSLATE_NOOP("Edit", "named slice name is taken: {name}").format(
-                name=name
-            ),
+            QT_TRANSLATE_NOOP(
+                "Edit", "named slice name is taken: {name}"
+            ).format(name=name),
         )
     if not adding and name not in slices:
         return _slice_refuse(
             what,
-            QT_TRANSLATE_NOOP("Edit", "no such named slice: {name}").format(name=name),
+            QT_TRANSLATE_NOOP("Edit", "no such named slice: {name}").format(
+                name=name
+            ),
         )
     slices[name] = {"any": entries}
     return _checked(new)
 
 
-def add_slice(data: dict, name: str, groups: list) -> tuple[dict | None, list[Remark]]:
+def add_slice(
+    data: dict, name: str, groups: list
+) -> tuple[dict | None, list[Remark]]:
     """Add a named slice at the end of the named slices.
 
     :param data: the parsed project file; not changed.
@@ -1836,10 +1981,14 @@ def add_slice(data: dict, name: str, groups: list) -> tuple[dict | None, list[Re
         refuses (unknown entity, axis, value, variant parameter or executor).
     :rtype: tuple[dict | None, list[Remark]]
     """
-    return _put_slice(data, QT_TRANSLATE_NOOP("Edit", "add slice"), name, groups, True)
+    return _put_slice(
+        data, QT_TRANSLATE_NOOP("Edit", "add slice"), name, groups, True
+    )
 
 
-def set_slice(data: dict, name: str, groups: list) -> tuple[dict | None, list[Remark]]:
+def set_slice(
+    data: dict, name: str, groups: list
+) -> tuple[dict | None, list[Remark]]:
     """Change all the groups of a named slice; the name and the place stay.
 
     :param data: the parsed project file; not changed.
@@ -1849,4 +1998,6 @@ def set_slice(data: dict, name: str, groups: list) -> tuple[dict | None, list[Re
         refused as in :func:`add_slice`.
     :rtype: tuple[dict | None, list[Remark]]
     """
-    return _put_slice(data, QT_TRANSLATE_NOOP("Edit", "set slice"), name, groups, False)
+    return _put_slice(
+        data, QT_TRANSLATE_NOOP("Edit", "set slice"), name, groups, False
+    )

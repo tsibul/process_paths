@@ -17,12 +17,18 @@ from process_paths.model import ModelError, load_model, parse_model
 from process_paths.render import render_markdown
 
 BASE = {
-    "texts": {"title": "T", "definitions": "- **A** — a.", "split_semantic": "ok."},
+    "texts": {
+        "title": "T",
+        "definitions": "- **A** — a.",
+        "split_semantic": "ok.",
+    },
     "existence_axis": {"name": "exists", "absent": "no"},
     "entities": [
         {
             "name": "Paper",
-            "axes": [{"name": "place", "values": ["supplier", "client", "office"]}],
+            "axes": [
+                {"name": "place", "values": ["supplier", "client", "office"]}
+            ],
         },
         {
             "name": "Image",
@@ -145,7 +151,9 @@ def test_creation_inherits_place_and_one_change_per_call():
 
 def test_wrong_from_value_names_variant_and_call():
     data = copy.deepcopy(BASE)
-    data["variants"][0]["calls"].insert(0, ["hand over", "client", "hand", "per doc"])
+    data["variants"][0]["calls"].insert(
+        0, ["hand over", "client", "hand", "per doc"]
+    )
     m = parse_model(data)
     with pytest.raises(TransitionError, match=r"variant V1, call 1"):
         run_variant(m, m.variants[0])
@@ -154,7 +162,9 @@ def test_wrong_from_value_names_variant_and_call():
 def test_unknown_name_names_variant_and_call():
     data = copy.deepcopy(BASE)
     data["variants"][1]["calls"][2][1] = "nobody"
-    with pytest.raises(ModelError, match=r"variant V2, call 3: unknown executor"):
+    with pytest.raises(
+        ModelError, match=r"variant V2, call 3: unknown executor"
+    ):
         parse_model(data)
 
 
@@ -194,7 +204,9 @@ def test_decomposition_and_duplicates():
         }
     )
     m = parse_model(data)
-    assert analysis.decomposable_kinds(m) == [("direct", ["receive", "hand over"])]
+    assert analysis.decomposable_kinds(m) == [
+        ("direct", ["receive", "hand over"])
+    ]
     assert analysis.duplicate_kinds(m) == [("check", "twin")]
     assert (
         analysis.decomposable_kinds(model()) == []
@@ -204,7 +216,10 @@ def test_decomposition_and_duplicates():
 
 def test_variant_counts_and_unused():
     m = model()
-    assert analysis.variant_counts(m) == [("V1", "one", 4, 4), ("V2", "two", 3, 3)]
+    assert analysis.variant_counts(m) == [
+        ("V1", "one", 4, 4),
+        ("V2", "two", 3, 3),
+    ]
     data = copy.deepcopy(BASE)
     data["variants"].pop(1)
     assert analysis.unused_kinds(parse_model(data)) == ["hand over"]
@@ -283,7 +298,8 @@ def test_condition_allows_and_refuses():
     data["kinds"][3]["requires"] = [["Doc", "checked", "checked"]]
     m = parse_model(data)
     with pytest.raises(
-        TransitionError, match=r"variant V1, call 3 \(send\): condition not met"
+        TransitionError,
+        match=r"variant V1, call 3 \(send\): condition not met",
     ):
         run_variant(m, m.variants[0])
     data["variants"][0]["calls"].append(data["variants"][0]["calls"].pop(2))
@@ -319,7 +335,9 @@ def test_unused_executors(capsys, tmp_path):
 
 def _write(tmp_path, name, data):
     path = tmp_path / name
-    path.write_text(json.dumps(data, ensure_ascii=False, default=str), encoding="utf-8")
+    path.write_text(
+        json.dumps(data, ensure_ascii=False, default=str), encoding="utf-8"
+    )
     return path
 
 
@@ -327,7 +345,10 @@ def test_parse_goal_text():
     from process_paths.reach import parse_goal_text
 
     g = parse_goal_text("Doc/checked=checked; Image/exists=yes")
-    assert g.items == (("Doc", "checked", "checked"), ("Image", "exists", "yes"))
+    assert g.items == (
+        ("Doc", "checked", "checked"),
+        ("Image", "exists", "yes"),
+    )
     with pytest.raises(ModelError):
         parse_goal_text("Doc checked")
 
@@ -353,7 +374,9 @@ def test_reach_shifted_by_value_against_reference():
 
     m = model()
     # Image created at the client: place "client" equals the first axis value, not shifted
-    r = reach_variant(m, m.variants[0], parse_goal_text("Doc/checked=checked"), "V1")
+    r = reach_variant(
+        m, m.variants[0], parse_goal_text("Doc/checked=checked"), "V1"
+    )
     assert r.shifted == {
         ("Paper", "place"): "client",
         ("Image", "exists"): "yes",
@@ -368,7 +391,9 @@ def test_reach_shifted_by_value_against_reference():
         ["check", "program", "pc", "per doc"],
     ]
     m = parse_model(data)
-    r = reach_variant(m, m.variants[0], parse_goal_text("Doc/checked=checked"), "V1")
+    r = reach_variant(
+        m, m.variants[0], parse_goal_text("Doc/checked=checked"), "V1"
+    )
     assert r.shifted[("Image", "place")] == "office"
 
 
@@ -388,7 +413,11 @@ def test_reach_compare_and_cost():
     b = reach_variant(m, m.variants[1], g, "V2", batch=10)
     assert a.cost == Decimal("3.1") and b.cost == Decimal("2.1")
     only_a, only_b, alike, differ = compare(a, b)
-    assert only_a == ["Image/exists", "Image/place"] and only_b == [] and alike == []
+    assert (
+        only_a == ["Image/exists", "Image/place"]
+        and only_b == []
+        and alike == []
+    )
     assert differ == ["Paper/place: client / office"]
 
 
@@ -412,7 +441,9 @@ def test_reach_cli_two_models_and_goal_file(tmp_path, capsys):
     other = copy.deepcopy(BASE)
     other["variants"] = [other["variants"][1]]
     m2 = _write(tmp_path, "two.json", other)
-    goals = _write(tmp_path, "goals.json", {"checked": [["Doc", "checked", "checked"]]})
+    goals = _write(
+        tmp_path, "goals.json", {"checked": [["Doc", "checked", "checked"]]}
+    )
     out = tmp_path / "r.md"
     assert (
         main(
@@ -434,10 +465,15 @@ def test_reach_cli_two_models_and_goal_file(tmp_path, capsys):
         == 0
     )
     text = out.read_text(encoding="utf-8")
-    assert "## 1. Цель: Image/exists=yes" in text and "## 2. Цель: checked" in text
+    assert (
+        "## 1. Цель: Image/exists=yes" in text
+        and "## 2. Цель: checked" in text
+    )
     assert "| two/V2 two | не достигнута |" in text
     assert "Сравнение с опорным вариантом one/V1" in text
-    assert analysis.forbidden_hits(parse_model(copy.deepcopy(BASE)), text) == []
+    assert (
+        analysis.forbidden_hits(parse_model(copy.deepcopy(BASE)), text) == []
+    )
     assert main(["reach", str(m1), "--goal", "Doc/checked=checked"]) == 0
     assert "V1: slice 4" in capsys.readouterr().out
 
@@ -450,7 +486,9 @@ def test_reach_rejects_different_dictionaries(tmp_path, capsys):
         for c in v["calls"]:
             c[2] = "hand"
     m2 = _write(tmp_path, "two.json", other)
-    assert main(["reach", str(m1), str(m2), "--goal", "Doc/checked=checked"]) == 2
+    assert (
+        main(["reach", str(m1), str(m2), "--goal", "Doc/checked=checked"]) == 2
+    )
     assert "dictionaries of two differ" in capsys.readouterr().err
 
 

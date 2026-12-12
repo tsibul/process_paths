@@ -68,7 +68,9 @@ def test_lenient_missing_number_stays_missing():
     "mutate,fragment",
     [
         (
-            lambda d: d["normalization"]["kind_costs"].update({"Развесить": -1}),
+            lambda d: d["normalization"]["kind_costs"].update(
+                {"Развесить": -1}
+            ),
             "cost below zero",
         ),
         (
@@ -186,5 +188,10 @@ def test_transition_error_carries_number():
     with pytest.raises(TransitionError) as info:
         run_variant(project.model, v)
     assert info.value.number == 5
-    assert str(info.value).startswith("variant А, call 5 (Дождаться высыхания): ")
-    assert info.value.reason == "Бельё/состояние is 'постирано', expected 'развешано'"
+    assert str(info.value).startswith(
+        "variant А, call 5 (Дождаться высыхания): "
+    )
+    assert (
+        info.value.reason
+        == "Бельё/состояние is 'постирано', expected 'развешано'"
+    )

@@ -18,7 +18,9 @@ from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
 LAUNDRY = json.loads(
-    (Path(__file__).parent / "data" / "laundry.json").read_text(encoding="utf-8")
+    (Path(__file__).parent / "data" / "laundry.json").read_text(
+        encoding="utf-8"
+    )
 )
 
 DICTIONARY_PARTS = (
@@ -33,7 +35,11 @@ DICTIONARY_PARTS = (
     "named_slices",
 )
 
-LISTS = (("executor", "executors"), ("instrument", "instruments"), ("scope", "scopes"))
+LISTS = (
+    ("executor", "executors"),
+    ("instrument", "instruments"),
+    ("scope", "scopes"),
+)
 
 
 def _dictionary(data):
@@ -71,7 +77,9 @@ def _settle():
 def _click(item):
     t = item.tableWidget()
     rect = t.visualItemRect(item)
-    QTest.mouseClick(t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center())
+    QTest.mouseClick(
+        t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center()
+    )
     _settle()
 
 

@@ -37,6 +37,10 @@ def check(
     :raises UpdateError: when the description cannot be read or trusted.
     """
     raw = fetch(UPDATES_URL + MANIFEST_FILE)
-    signature = fetch(UPDATES_URL + SIGNATURE_FILE).decode("utf-8", errors="replace")
-    key = file_key(system, machine if machine is not None else platform.machine())
+    signature = fetch(UPDATES_URL + SIGNATURE_FILE).decode(
+        "utf-8", errors="replace"
+    )
+    key = file_key(
+        system, machine if machine is not None else platform.machine()
+    )
     return find_update(raw, signature, current, key, keys)

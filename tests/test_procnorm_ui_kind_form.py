@@ -135,7 +135,9 @@ def _click_add_kind(w):
     assert it is not None
     t = it.tableWidget()
     rect = t.visualItemRect(it)
-    QTest.mouseClick(t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center())
+    QTest.mouseClick(
+        t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center()
+    )
     _settle()
     form = page.kind_form()
     assert form is not None
@@ -221,7 +223,9 @@ def test_edit_button_opens_filled_form_under_its_row(win):
     assert form.axis.currentText() == "state"
     assert form.source.currentText() == "kneaded"
     assert form.target.currentText() == "baked"
-    assert [row.values() for row in form.conditions()] == [("Oven", "heat", "hot")]
+    assert [row.values() for row in form.conditions()] == [
+        ("Oven", "heat", "hot")
+    ]
     assert _form_row(win) == _kind_row(win, "Bake") + 1
 
 
@@ -252,7 +256,9 @@ def test_one_form_at_a_time(win):
     _click_edit(win, "Bake")
     _click_edit(win, "Knead")
     t = win.dictionary.kinds
-    widgets = [r for r in range(t.rowCount()) if t.cellWidget(r, 0) is not None]
+    widgets = [
+        r for r in range(t.rowCount()) if t.cellWidget(r, 0) is not None
+    ]
     assert len(widgets) == 1
     assert win.dictionary.kind_form().name.text() == "Knead"
 
@@ -316,7 +322,9 @@ def test_condition_rows_added_and_removed(win):
     assert rows[1].remove_button.text() == "✕"
     rows[1].remove_button.click()
     _settle()
-    assert [row.values() for row in form.conditions()] == [("Oven", "heat", "warm")]
+    assert [row.values() for row in form.conditions()] == [
+        ("Oven", "heat", "warm")
+    ]
 
 
 def test_form_row_grows_with_conditions(win):
@@ -509,9 +517,7 @@ def test_cancel_clears_refusal(win):
 
 # ---------- amber line ----------
 
-AMBER = (
-    "2 paths have errors after this change: B1, B2. Fix them on the Step chains tab."
-)
+AMBER = "2 paths have errors after this change: B1, B2. Fix them on the Step chains tab."
 
 
 def _break_bake(w):

@@ -22,8 +22,14 @@ TEA = {
     "name": "Tea",
     "existence_axis": {"name": "exists", "absent": "no"},
     "entities": [
-        {"name": "Kettle", "axes": [{"name": "water", "values": ["cold", "hot"]}]},
-        {"name": "Cup", "axes": [{"name": "tea", "values": ["empty", "full"]}]},
+        {
+            "name": "Kettle",
+            "axes": [{"name": "water", "values": ["cold", "hot"]}],
+        },
+        {
+            "name": "Cup",
+            "axes": [{"name": "tea", "values": ["empty", "full"]}],
+        },
     ],
     "kinds": [
         {
@@ -33,7 +39,13 @@ TEA = {
             "from": "cold",
             "to": "hot",
         },
-        {"name": "Pour", "entity": "Cup", "axis": "tea", "from": "empty", "to": "full"},
+        {
+            "name": "Pour",
+            "entity": "Cup",
+            "axis": "tea",
+            "from": "empty",
+            "to": "full",
+        },
     ],
     "executors": ["Host", "Guest"],
     "instruments": ["Hands"],
@@ -121,7 +133,9 @@ def _type(field, text):
 
 
 def _variant(store, pid, code):
-    return next(v for v in store.get(pid).data["variants"] if v["code"] == code)
+    return next(
+        v for v in store.get(pid).data["variants"] if v["code"] == code
+    )
 
 
 def test_new_gives_new_1_then_new_2(win, store):
@@ -157,7 +171,9 @@ def test_header_of_new_variant(win):
     assert not page.out_check.isChecked()
     assert not page.reason_edit.isEnabled()
     assert list(page.param_boxes) == ["server"]
-    assert page.param_boxes["server"].currentText() == "Host"  # the first executor
+    assert (
+        page.param_boxes["server"].currentText() == "Host"
+    )  # the first executor
     assert "Steps not given" in page.head_meta()
 
 
@@ -169,7 +185,10 @@ def test_header_of_loaded_variant(win):
     assert page.task_hint.isHidden()
     assert page.param_boxes["server"].currentText() == "Guest"
     items = page.param_boxes["server"]
-    assert [items.itemText(i) for i in range(items.count())] == ["Host", "Guest"]
+    assert [items.itemText(i) for i in range(items.count())] == [
+        "Host",
+        "Guest",
+    ]
 
 
 def test_task_moves_path_to_task_group(win, store):

@@ -104,7 +104,10 @@ def test_details(loaded):
     c.toggle("Б")
     t = c.steps("Б")
     assert t.rowCount() == 5
-    assert t.item(0, t.columnCount() - 1).text() == "Цикл стирки/наличие: нет → есть"
+    assert (
+        t.item(0, t.columnCount() - 1).text()
+        == "Цикл стирки/наличие: нет → есть"
+    )
 
 
 def test_excluded_and_uncounted_listed(loaded):
@@ -254,13 +257,19 @@ HINT = (
     "Rows are grouped by task. My paths come first, then other paths; lower labour is cheaper, "
     "but risk left is counted separately. Click a row to see its steps."
 )
-T_FAST, T_WASH, T_SORT = "Быстро постирать", "Постирать загрузку", "Разобрать бельё"
+T_FAST, T_WASH, T_SORT = (
+    "Быстро постирать",
+    "Постирать загрузку",
+    "Разобрать бельё",
+)
 
 
 def _twelve(tmp_path: Path) -> Path:
     """Twelve variants from the three of laundry.json: three task groups, no pair, out of comparison."""
     data = json.loads(EXAMPLE.read_text(encoding="utf-8"))
-    calls = {v["code"]: v["calls"] for v in data["variants"]}  # А 8.40, Б 3.40, В 5.40
+    calls = {
+        v["code"]: v["calls"] for v in data["variants"]
+    }  # А 8.40, Б 3.40, В 5.40
     long_calls = json.loads(json.dumps(calls["В"]))
     long_calls[0][1] = LONG
     spec = [  # code, from, side, task, out
@@ -311,7 +320,12 @@ DEFAULT = ["Е", "З", "Ж", "Г", "А", "Б", "В", "К", "И", "Л", "М", "Н
 def test_groups_headers_and_marketing_texts(twelve):
     c = twelve.comparison
     heads = [
-        (h.title.text(), h.count.text(), h.note.text() if h.note else None, h.grey)
+        (
+            h.title.text(),
+            h.count.text(),
+            h.note.text() if h.note else None,
+            h.grey,
+        )
         for h in c.group_headers()
     ]
     assert heads == [
@@ -359,7 +373,20 @@ def test_out_of_comparison_row_has_numbers_and_reason(twelve):
 def test_sort_keeps_groups_and_ours_on_top(twelve):
     c = twelve.comparison
     c.sort("Labour · total", Qt.SortOrder.DescendingOrder)
-    assert c.codes() == ["Е", "Ж", "З", "А", "Г", "В", "Б", "И", "К", "Л", "М", "Н"]
+    assert c.codes() == [
+        "Е",
+        "Ж",
+        "З",
+        "А",
+        "Г",
+        "В",
+        "Б",
+        "И",
+        "К",
+        "Л",
+        "М",
+        "Н",
+    ]
     assert [h.title.text() for h in c.group_headers()][:3] == [
         f"Task: {x}" for x in (T_FAST, T_WASH, T_SORT)
     ]
@@ -402,7 +429,9 @@ def test_two_open_at_once_steps_and_skips_left(twelve):
     for code in ("А", "Б"):
         t = c.steps(code)
         assert t.rowCount() == len(details(project, code))
-        heads = [t.horizontalHeaderItem(i).text() for i in range(t.columnCount())]
+        heads = [
+            t.horizontalHeaderItem(i).text() for i in range(t.columnCount())
+        ]
         col = heads.index("Risk left")
         assert [t.item(r, col).text() for r in range(t.rowCount())] == [
             str(p.skips_count) for p in series(project, code)
@@ -460,7 +489,11 @@ def test_long_executor_header_elided(twelve):
     text = c.header_text(key)
     first, second = text.split("\n")
     assert first == "Labour"
-    assert second.endswith("…") and LONG.startswith(second[:-1]) and second != LONG
+    assert (
+        second.endswith("…")
+        and LONG.startswith(second[:-1])
+        and second != LONG
+    )
     assert c.header_tooltip(key) == key
 
 
@@ -500,12 +533,16 @@ def test_compare_button_only_in_task_groups(twelve):
         False,
         False,
     ]
-    assert all(h.compare.text() == "Compare steps" for h in c.group_headers()[:3])
+    assert all(
+        h.compare.text() == "Compare steps" for h in c.group_headers()[:3]
+    )
 
 
 def test_compare_steps_columns_and_rows(twelve):
     c = twelve.comparison
-    c.group_headers()[1].compare.click()  # Постирать загрузку: Г 5, А 7, Б 5, В 6 steps
+    c.group_headers()[
+        1
+    ].compare.click()  # Постирать загрузку: Г 5, А 7, Б 5, В 6 steps
     v = c.steps_view
     assert v is not None and not v.isHidden() and c.tree.isHidden()
     assert v.title.text() == f"Task: {T_WASH}"
@@ -513,7 +550,11 @@ def test_compare_steps_columns_and_rows(twelve):
     assert v.heads()[0] == ("Г", "Вариант Г", "● Mine")
     assert v.heads()[2] == ("Б", "Вариант Б", "○ Another's")
     assert v.step_count() == 7
-    assert v.cell(6, "Г") is None and v.cell(7, "Г") is None and v.cell(7, "В") is None
+    assert (
+        v.cell(6, "Г") is None
+        and v.cell(7, "Г") is None
+        and v.cell(7, "В") is None
+    )
     assert v.cell(7, "А") is not None
 
 
@@ -533,7 +574,9 @@ def test_compare_steps_cells_equal_series(twelve):
                 f"Risk left: {p.skips_count}",
             ]
             assert cell.marker_text() == " ".join(f"{n} ✓" for n in p.slices)
-    assert v.cell(4, "А").marker_text() == "постирано ✓"  # Постирать is step 4 of А
+    assert (
+        v.cell(4, "А").marker_text() == "постирано ✓"
+    )  # Постирать is step 4 of А
     assert v.cell(2, "Б").marker_text() == "постирано ✓"
     assert v.cell(1, "Б").marker_text() == ""
 
@@ -574,10 +617,16 @@ def test_back_to_table_keeps_state(twelve):
     assert not c.tree.isHidden()
     assert c.codes() == before
     assert c.open_codes() == ["Б"]
-    assert c.tree.header().sortIndicatorSection() == c.headers().index("Labour · total")
+    assert c.tree.header().sortIndicatorSection() == c.headers().index(
+        "Labour · total"
+    )
     assert c.tree.header().sortIndicatorOrder() == Qt.SortOrder.DescendingOrder
     assert all(b.isEnabled() for b in c.side_buttons.buttons())
-    assert [b.isChecked() for b in c.side_buttons.buttons()] == [False, False, True]
+    assert [b.isChecked() for b in c.side_buttons.buttons()] == [
+        False,
+        False,
+        True,
+    ]
 
 
 def test_screenshot_compare_steps(twelve):
@@ -617,13 +666,18 @@ def test_steps_table_fits_1100_and_changes_wrap(twelve):
     assert t.horizontalHeaderItem(last).text() == "Changes"
     assert t.horizontalScrollBar().maximum() == 0
     assert not t.horizontalScrollBar().isVisible()
-    assert sum(t.columnWidth(c) for c in range(t.columnCount())) <= t.viewport().width()
+    assert (
+        sum(t.columnWidth(c) for c in range(t.columnCount()))
+        <= t.viewport().width()
+    )
     fm = QFontMetrics(t.font())
     taller = False
     for r in range(t.rowCount()):
         text = t.item(r, last).text()
         need = fm.boundingRect(
-            QRect(0, 0, t.columnWidth(last) - 16, 10000), Qt.TextFlag.TextWordWrap, text
+            QRect(0, 0, t.columnWidth(last) - 16, 10000),
+            Qt.TextFlag.TextWordWrap,
+            text,
         )
         assert need.height() <= t.rowHeight(r), text
         taller = taller or t.rowHeight(r) > fm.lineSpacing() * 1.5
@@ -646,7 +700,9 @@ def test_numeric_headers_right_aligned(twelve):
     c = twelve.comparison
     h = c.tree.headerItem()
     for i, key in enumerate(c.headers()):
-        right = bool(Qt.AlignmentFlag(h.textAlignment(i)) & Qt.AlignmentFlag.AlignRight)
+        right = bool(
+            Qt.AlignmentFlag(h.textAlignment(i)) & Qt.AlignmentFlag.AlignRight
+        )
         assert right == (i >= 3), key
 
 
@@ -655,7 +711,10 @@ def test_out_of_comparison_group_has_numbers_reason_and_steps(twelve):
     assert c.group_headers()[-1].title.text() == "Out of comparison"
     assert c.codes()[-1] == "Н"
     assert c.cell("Н", "Labour · total") == "8.40"
-    assert c.cell("Н", "Title").split("\n") == ["Вариант Н", "Reason: чужая машина"]
+    assert c.cell("Н", "Title").split("\n") == [
+        "Вариант Н",
+        "Reason: чужая машина",
+    ]
     c.toggle("Н")
     assert c.steps("Н").rowCount() == 7
 
@@ -667,11 +726,16 @@ def test_steps_table_cuts_no_word(twelve):
     from measure_twice.ui.comparison import STEP_NUMERIC
 
     t = _shown_at(twelve, 1100, "Ж")  # Ж has the long executor name
-    assert any(len(t.item(r, 2).text().split()) > 3 for r in range(t.rowCount()))
+    assert any(
+        len(t.item(r, 2).text().split()) > 3 for r in range(t.rowCount())
+    )
     from PySide6.QtWidgets import QStyle
 
     fm = QFontMetrics(t.font())
-    margin = t.style().pixelMetric(QStyle.PixelMetric.PM_FocusFrameHMargin, None, t) + 1
+    margin = (
+        t.style().pixelMetric(QStyle.PixelMetric.PM_FocusFrameHMargin, None, t)
+        + 1
+    )
     for c in range(t.columnCount()):
         if c in STEP_NUMERIC:
             continue
@@ -744,7 +808,9 @@ def test_chart_legend_is_code_and_side(twelve):
     rows = {r.code: r for g in c._groups for r in g.rows}
     for p in c.chart_pairs():
         for view in (p.charts.labour, p.charts.checks):
-            assert _lines(view) == [f"{k} · {side[rows[k].side]}" for k in _codes(view)]
+            assert _lines(view) == [
+                f"{k} · {side[rows[k].side]}" for k in _codes(view)
+            ]
 
 
 def test_two_groups_never_share_lines(twelve):
@@ -783,7 +849,9 @@ def test_group_with_no_variant_left_has_no_pair(twelve):
     all_tasks = {g.task for g in c._groups if g.kind == "task"}
     assert theirs != all_tasks  # some task group has no variant of theirs
     c.set_side("other")
-    assert {p.title.text() for p in c.chart_pairs()} == {f"Task: {t}" for t in theirs}
+    assert {p.title.text() for p in c.chart_pairs()} == {
+        f"Task: {t}" for t in theirs
+    }
 
 
 def test_compare_steps_has_no_charts_and_hides_the_table_ones(twelve):
@@ -826,4 +894,7 @@ def test_risk_left_tooltip_and_scale_words(twelve):
         c.header_tooltip("Risk left, end")
         == "Price you gave to each check this way does not do."
     )
-    assert labour_scale.END_NOTE == "Right of bar: Labour · total · Risk left, end"
+    assert (
+        labour_scale.END_NOTE
+        == "Right of bar: Labour · total · Risk left, end"
+    )

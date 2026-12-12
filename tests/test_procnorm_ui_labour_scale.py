@@ -81,7 +81,9 @@ def test_rows_in_given_order(app, project, rows):
 
 def test_accent_bar_only_for_own(scale, rows):
     assert [r.own for r in scale.rows()] == [r.side == "own" for r in rows]
-    assert any(r.own for r in scale.rows()) and not all(r.own for r in scale.rows())
+    assert any(r.own for r in scale.rows()) and not all(
+        r.own for r in scale.rows()
+    )
 
 
 def test_segments_end_at_running_labour(scale, project):
@@ -183,7 +185,9 @@ def test_end_label_is_total_and_skips(scale, project, rows):
         assert r.total == last.labour == row.total
         assert r.skips_total == last.skips_total
         assert r.end_text() == (money(last.labour), money(last.skips_total))
-        assert r.skips_color == (style.OK if last.skips_total == 0 else style.ERR)
+        assert r.skips_color == (
+            style.OK if last.skips_total == 0 else style.ERR
+        )
 
 
 def test_legend_lists_used_executors(scale, project):

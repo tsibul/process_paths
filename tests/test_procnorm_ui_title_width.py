@@ -25,10 +25,10 @@ from measure_twice.ui.app import MainWindow
 from measure_twice.ui.comparison import PAD_X
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
-LONG_TITLE = (
-    "Стирка с проверкой карманов и сушкой на балконе"  # made up, longer than the others
+LONG_TITLE = "Стирка с проверкой карманов и сушкой на балконе"  # made up, longer than the others
+WIDTH = (
+    1000  # a window narrow enough to squeeze the column under the Greek labels
 )
-WIDTH = 1000  # a window narrow enough to squeeze the column under the Greek labels
 
 
 @pytest.fixture(scope="module")
@@ -69,7 +69,10 @@ def win(lang, app, tmp_path):
 
 def _titles(tree) -> list[str]:
     return [
-        line for it in tree.visible_items() for line in it.text(1).split("\n") if line
+        line
+        for it in tree.visible_items()
+        for line in it.text(1).split("\n")
+        if line
     ]
 
 
@@ -126,8 +129,14 @@ def greek_win(app, tmp_path):
 def test_compare_button_stays_in_view_when_scrolled(greek_win, app):
     tree = greek_win.comparison.tree
     bar = tree.horizontalScrollBar()
-    assert bar.maximum() > 0  # the case of the side effect: the table scrolls sideways
-    heads = [h for h in greek_win.comparison.group_headers() if h.compare is not None]
+    assert (
+        bar.maximum() > 0
+    )  # the case of the side effect: the table scrolls sideways
+    heads = [
+        h
+        for h in greek_win.comparison.group_headers()
+        if h.compare is not None
+    ]
     assert heads
     view = tree.viewport()
     for value in (0, bar.maximum() // 2, bar.maximum()):
@@ -184,7 +193,9 @@ def test_compare_button_fits_a_narrow_window(narrow_win, lang):
     win, width = narrow_win
     tree = win.comparison.tree
     view = tree.viewport()
-    heads = [h for h in win.comparison.group_headers() if h.compare is not None]
+    heads = [
+        h for h in win.comparison.group_headers() if h.compare is not None
+    ]
     assert heads
     for head in heads:
         button = head.compare

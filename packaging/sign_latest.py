@@ -71,7 +71,9 @@ def read_key(path: Path) -> tuple[str, Ed25519PrivateKey]:
         if sep:
             values[name.strip()] = value.strip()
     if KEY_LINE not in values or KEY_ID_LINE not in values:
-        raise SignError(f"{path}: needs the lines {KEY_LINE}= and {KEY_ID_LINE}=")
+        raise SignError(
+            f"{path}: needs the lines {KEY_LINE}= and {KEY_ID_LINE}="
+        )
     text = values[KEY_LINE]
     try:
         seed = base64.urlsafe_b64decode(text + "=" * (-len(text) % 4))
@@ -82,7 +84,9 @@ def read_key(path: Path) -> tuple[str, Ed25519PrivateKey]:
     return values[KEY_ID_LINE], Ed25519PrivateKey.from_private_bytes(seed)
 
 
-def sign(manifest: Path, key_path: Path, keys: dict[str, str] | None = None) -> Path:
+def sign(
+    manifest: Path, key_path: Path, keys: dict[str, str] | None = None
+) -> Path:
     """Sign ``latest.json`` and write the signature next to it.
 
     :param manifest: the ``latest.json`` to sign.
@@ -99,9 +103,13 @@ def sign(manifest: Path, key_path: Path, keys: dict[str, str] | None = None) -> 
     signature = f"{key_id}.{_b64(private.sign(raw))}\n"
     try:
         parse_manifest(raw)
-        verify_manifest(raw, signature, RELEASE_PUBLIC_KEYS if keys is None else keys)
+        verify_manifest(
+            raw, signature, RELEASE_PUBLIC_KEYS if keys is None else keys
+        )
     except UpdateError as error:
-        raise SignError(f"{manifest}: the program would refuse it: {error}") from error
+        raise SignError(
+            f"{manifest}: the program would refuse it: {error}"
+        ) from error
     target = manifest.with_name(SIGNATURE_FILE)
     target.write_text(signature, encoding="utf-8", newline="\n")
     return target
@@ -119,7 +127,9 @@ def main(argv: list[str]) -> int:
         return 2
     key_path = os.environ.get(KEY_PATH_VARIABLE)
     if not key_path:
-        print(f"set {KEY_PATH_VARIABLE} to the release key file", file=sys.stderr)
+        print(
+            f"set {KEY_PATH_VARIABLE} to the release key file", file=sys.stderr
+        )
         return 2
     try:
         target = sign(Path(argv[0]), Path(key_path).expanduser())

@@ -19,9 +19,7 @@ from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.pages import CELL_PAD, WORD, WordTable
 
-LONG = (
-    "Kitchen tap with a ceramic cartridge and a long swivel spout over the double sink"
-)
+LONG = "Kitchen tap with a ceramic cartridge and a long swivel spout over the double sink"
 
 
 @pytest.fixture(scope="module")
@@ -67,7 +65,9 @@ def _text_rect(t, r: int, c: int) -> QRect:
 
 def _shown(t) -> list[QWidget]:
     return [
-        w for w in t.viewport().children() if isinstance(w, QWidget) and w.isVisible()
+        w
+        for w in t.viewport().children()
+        if isinstance(w, QWidget) and w.isVisible()
     ]
 
 
@@ -119,7 +119,9 @@ def test_long_name_is_elided_with_full_tooltip(app, store):
         name = _text_rect(t, r, 0)
         last = t.columnCount() - 1
         buttons = [
-            b for b in t.cellWidget(r, last).findChildren(QWidget) if b.isVisible()
+            b
+            for b in t.cellWidget(r, last).findChildren(QWidget)
+            if b.isVisible()
         ]
         assert buttons
         for b in buttons:

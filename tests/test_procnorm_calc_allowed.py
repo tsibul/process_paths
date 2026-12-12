@@ -73,7 +73,9 @@ def test_allowed_kinds_agree_with_add_call_at_every_place(code):
 def test_some_kinds_are_allowed_and_some_are_not(code):
     project = project_of(base())
     count = len(variant_of(project, code).calls)
-    reasons = [allowed_kinds(project, code, after) for after in range(count + 1)]
+    reasons = [
+        allowed_kinds(project, code, after) for after in range(count + 1)
+    ]
     assert any(None in r.values() for r in reasons)
     assert any(any(x is not None for x in r.values()) for r in reasons)
 
@@ -93,7 +95,9 @@ def test_place_after_an_erroneous_transition_allows_all_kinds():
     assert project.errors["А"][0] == 4
     names = [k.name for k in project.model.kinds]
     for after in (4, 5, 7):
-        assert allowed_kinds(project, "А", after) == {name: None for name in names}
+        assert allowed_kinds(project, "А", after) == {
+            name: None for name in names
+        }
         assert slice_at(project, "А", after) is None
     assert slice_at(project, "А", 3) is not None
     assert allowed_kinds(project, "А", 3)["Запустить машину"] is not None
@@ -138,8 +142,14 @@ TEA = {
     "name": "Tea",
     "existence_axis": {"name": "exists", "absent": "no"},
     "entities": [
-        {"name": "Cup", "axes": [{"name": "state", "values": ["dirty", "clean"]}]},
-        {"name": "Pot", "axes": [{"name": "water", "values": ["cold", "hot"]}]},
+        {
+            "name": "Cup",
+            "axes": [{"name": "state", "values": ["dirty", "clean"]}],
+        },
+        {
+            "name": "Pot",
+            "axes": [{"name": "water", "values": ["cold", "hot"]}],
+        },
     ],
     "kinds": [
         {
@@ -149,7 +159,13 @@ TEA = {
             "from": "dirty",
             "to": "clean",
         },
-        {"name": "Boil", "entity": "Pot", "axis": "water", "from": "cold", "to": "hot"},
+        {
+            "name": "Boil",
+            "entity": "Pot",
+            "axis": "water",
+            "from": "cold",
+            "to": "hot",
+        },
     ],
     "executors": ["Host"],
     "instruments": ["Hands"],
@@ -180,7 +196,9 @@ def test_kind_of_an_entity_new_to_the_variant_is_allowed_like_add_call(code):
     count = len(variant_of(project, code).calls)
     result = allowed_kinds(project, code, count)
     for kind in ("Wash", "Boil"):
-        new, remarks = add_call(data, code, count, [kind, "Host", "Hands", "All"])
+        new, remarks = add_call(
+            data, code, count, [kind, "Host", "Hands", "All"]
+        )
         assert remarks == []
         errors = project_of(new).errors.get(code)
         failed = errors is not None and errors[0] == count + 1

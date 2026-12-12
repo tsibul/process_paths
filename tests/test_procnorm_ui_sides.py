@@ -53,7 +53,8 @@ def _split_shown(w: MainWindow) -> list[bool]:
         not c.side_bar.isHidden(),
         all(not side.isHidden() for side in heads),
         all(
-            style.side_text("own") in m or style.side_text("other") in m for m in metas
+            style.side_text("own") in m or style.side_text("other") in m
+            for m in metas
         ),
         not w.norm.variants.isColumnHidden(SIDE_COLUMN),
         any(it.data(0, OWN) for it in c._items.values()),  # the stripe of ours

@@ -26,7 +26,9 @@ USER_AGENT = "MeasureTwice"
 PART_SUFFIX = ".part"
 CHUNK_SIZE = 64 * 1024
 TIMEOUT = 15.0
-SMALL_FILE_LIMIT = 1024 * 1024  # the largest release description or signature taken
+SMALL_FILE_LIMIT = (
+    1024 * 1024
+)  # the largest release description or signature taken
 NETWORK_ERRORS = (urllib.error.URLError, OSError, http.client.HTTPException)
 REDIRECT_LIMIT = 5  # the most redirects of the update file
 ASSET_HOST = "githubusercontent.com"  # where GitHub serves release assets
@@ -71,7 +73,9 @@ class _AssetRedirect(urllib.request.HTTPRedirectHandler):
         """
         if not redirect_allowed(newurl):
             fp.close()
-            raise UpdateError("url", f"redirect to {urlsplit(newurl).hostname!r}")
+            raise UpdateError(
+                "url", f"redirect to {urlsplit(newurl).hostname!r}"
+            )
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
@@ -89,7 +93,12 @@ def _check_request(url: str, name: str) -> None:
     parts = urlsplit(url)
     if parts.scheme not in ("http", "https") or parts.query or parts.fragment:
         raise UpdateError("url", f"not a plain web address {url!r}")
-    if not name or name in (".", "..") or Path(name).name != name or "\\" in name:
+    if (
+        not name
+        or name in (".", "..")
+        or Path(name).name != name
+        or "\\" in name
+    ):
         raise UpdateError("url", f"not a plain file name {name!r}")
 
 
@@ -104,7 +113,9 @@ def _open(url: str, headers: dict[str, str], timeout: float, opener=_OPENER):
     :raises UpdateError: ``http`` for an error answer (its code in the message),
         ``network`` when the site is not reached.
     """
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, **headers})
+    request = urllib.request.Request(
+        url, headers={"User-Agent": USER_AGENT, **headers}
+    )
     try:
         return opener.open(request, timeout=timeout)
     except urllib.error.HTTPError as error:
@@ -183,13 +194,17 @@ def _copy(response, part: Path, have: int, size: int, progress, cancel) -> int:
                 return done
             done += len(chunk)
             if done > size:
-                raise UpdateError("size", "the file is larger than the release says")
+                raise UpdateError(
+                    "size", "the file is larger than the release says"
+                )
             out.write(chunk)
             if progress:
                 progress(done, size)
 
 
-def _fetch(url: str, part: Path, size: int, progress, cancel, timeout: float) -> None:
+def _fetch(
+    url: str, part: Path, size: int, progress, cancel, timeout: float
+) -> None:
     """Add the rest of the file to the part.
 
     :param url: the address of the file.
@@ -208,7 +223,9 @@ def _fetch(url: str, part: Path, size: int, progress, cancel, timeout: float) ->
             if have and response.status == 206:
                 answer_range = response.headers.get("Content-Range") or ""
                 if not answer_range.startswith(f"bytes {have}-"):
-                    raise UpdateError("http", "the answer is not the rest of the file")
+                    raise UpdateError(
+                        "http", "the answer is not the rest of the file"
+                    )
             elif response.status == 200:
                 have = 0
             else:
@@ -219,7 +236,9 @@ def _fetch(url: str, part: Path, size: int, progress, cancel, timeout: float) ->
             part.unlink(missing_ok=True)
         raise
     if done < size:
-        raise UpdateError("network", "the connection ended before the end of the file")
+        raise UpdateError(
+            "network", "the connection ended before the end of the file"
+        )
 
 
 def download(

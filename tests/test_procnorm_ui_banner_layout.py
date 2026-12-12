@@ -21,7 +21,9 @@ from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
-PADDING = 2 * 10 + 2  # QPushButton#small: 10px padding and a 1px border on each side
+PADDING = (
+    2 * 10 + 2
+)  # QPushButton#small: 10px padding and a 1px border on each side
 
 
 @pytest.fixture(scope="module")
@@ -81,7 +83,9 @@ def test_checked_compare_button_fits_bold_text(app, win):
     c.open_steps(group)
     settle(app)
     button = next(
-        b for b in c.steps_view.findChildren(type(c.steps_view.back)) if b.isCheckable()
+        b
+        for b in c.steps_view.findChildren(type(c.steps_view.back))
+        if b.isCheckable()
     )
     assert button.isChecked()
     bold = QFont(button.font())
@@ -96,4 +100,6 @@ def test_side_buttons_fit_bold_text(app, win):
     for b in win.comparison.side_buttons.buttons():
         bold = QFont(b.font())
         bold.setWeight(QFont.Weight.DemiBold)
-        assert b.sizeHint().width() >= QFontMetrics(bold).horizontalAdvance(b.text())
+        assert b.sizeHint().width() >= QFontMetrics(bold).horizontalAdvance(
+            b.text()
+        )

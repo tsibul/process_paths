@@ -7,7 +7,9 @@ the program fills in, is kept within 6,000 characters.
 import re
 from pathlib import Path
 
-PROMPTS_FILE = Path(__file__).resolve().parent.parent / "docs" / "ai_prompts_en.md"
+PROMPTS_FILE = (
+    Path(__file__).resolve().parent.parent / "docs" / "ai_prompts_en.md"
+)
 
 PROMPT_LIMIT = 6000
 FILE_PROMPT_LIMIT = 5000

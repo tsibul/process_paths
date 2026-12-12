@@ -88,7 +88,9 @@ def test_only_number_column_is_editable(win):
         assert t.rowCount() > 0
         for r in range(t.rowCount()):
             for c in range(t.columnCount()):
-                editable = bool(t.item(r, c).flags() & Qt.ItemFlag.ItemIsEditable)
+                editable = bool(
+                    t.item(r, c).flags() & Qt.ItemFlag.ItemIsEditable
+                )
                 zero = (
                     table == "kind_costs"
                     and t.item(r, 0).text() == "Дождаться высыхания"
@@ -143,8 +145,13 @@ def test_comparison_equals_cli_table_of_saved_file(win, tmp_path, capsys):
 
 
 def test_leaving_cell_commits(win, store):
-    _type(win, "executor_coefficients", "Человек", "2", key_press=Qt.Key.Key_Tab)
-    assert str(store.get(win.current_id).norm.executor_coefficients["Человек"]) == "2"
+    _type(
+        win, "executor_coefficients", "Человек", "2", key_press=Qt.Key.Key_Tab
+    )
+    assert (
+        str(store.get(win.current_id).norm.executor_coefficients["Человек"])
+        == "2"
+    )
 
 
 def test_number_kept_after_restart(app, win, db):
@@ -154,7 +161,9 @@ def test_number_kept_after_restart(app, win, db):
         w = MainWindow(again)
         try:
             assert (
-                w.norm.number_item("axis_skip_prices", ("Бельё", "цвета")).text()
+                w.norm.number_item(
+                    "axis_skip_prices", ("Бельё", "цвета")
+                ).text()
                 == "7.5"
             )
         finally:
@@ -257,7 +266,9 @@ def test_side_sort_and_path_kept(win):
     c.toggle("Б")
     win.chains.select_path("Б")
     win.norm.select_variant("В")
-    _type(win, "kind_costs", "Развесить", "10")  # only В hangs out: it stays the larger
+    _type(
+        win, "kind_costs", "Развесить", "10"
+    )  # only В hangs out: it stays the larger
     _type(win, "kind_costs", "Убрать в шкаф", "0")
     assert c.codes() == ["В", "Б"]
     col = c.headers().index("Labour · total")
@@ -265,7 +276,9 @@ def test_side_sort_and_path_kept(win):
     assert c.tree.header().sortIndicatorOrder() == Qt.SortOrder.DescendingOrder
     assert c.open_codes() == ["Б"]
     assert [
-        k for b, (k, _) in zip(c.side_buttons.buttons(), SIDES) if b.isChecked()
+        k
+        for b, (k, _) in zip(c.side_buttons.buttons(), SIDES)
+        if b.isChecked()
     ] == ["other"]
     assert win.chains.current_code() == "Б"
     rows = win.norm.variants.selectionModel().selectedRows()
@@ -279,8 +292,14 @@ def test_sort_follows_new_numbers(win):
     _type(
         win, "kind_costs", "Запустить машину", "40"
     )  # 4 → 40 on the whole load: +3.60 for every one
-    assert [c.cell(x, "Labour · total") for x in c.codes()] == ["12.00", "7.00", "9.00"]
-    assert c.tree.header().sortIndicatorSection() == c.headers().index("Labour · total")
+    assert [c.cell(x, "Labour · total") for x in c.codes()] == [
+        "12.00",
+        "7.00",
+        "9.00",
+    ]
+    assert c.tree.header().sortIndicatorSection() == c.headers().index(
+        "Labour · total"
+    )
 
 
 def test_number_typed_in_cell_kept_on_language_change(

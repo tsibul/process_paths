@@ -65,7 +65,11 @@ def _big_data() -> dict:
     variants = []
     for n in range(WAYS):
         steps = STAGES if n % 3 == 0 else 12 + n
-        calls = [] if n % 2 else [[check["name"], EXECUTORS[0], "почта", "одна заявка"]]
+        calls = (
+            []
+            if n % 2
+            else [[check["name"], EXECUTORS[0], "почта", "одна заявка"]]
+        )
         calls += [
             [k["name"], EXECUTORS[i % 2], "почта", "одна заявка"]
             for i, k in enumerate(kinds[: steps - len(calls)])
@@ -146,7 +150,13 @@ def test_laundry_pages(app, laundry):
         "assumptions",
     ]  # charts: 2nd
     answer = _all_text(pages[0])
-    for word in ("Code", "Risk left, end", "Аккуратная стирка", "Mine", "Another's"):
+    for word in (
+        "Code",
+        "Risk left, end",
+        "Аккуратная стирка",
+        "Mine",
+        "Another's",
+    ):
         assert word in answer
     steps = [t.text for t in pages[2].texts]
     assert "1. Проверить карманы (2.00)" in steps
@@ -180,7 +190,9 @@ def test_steps_pages_follow_chosen_ways(app, big):
 
 
 def test_chosen_pages_only(app, laundry):
-    assert _kinds(report.pages(laundry, chosen=["assumptions"])) == ["assumptions"]
+    assert _kinds(report.pages(laundry, chosen=["assumptions"])) == [
+        "assumptions"
+    ]
     assert _kinds(report.pages(laundry, chosen=["steps", "answer"])) == [
         "answer",
         "answer",
@@ -210,7 +222,9 @@ def test_long_names_wrap_in_answer(app, big, monkeypatch):
     monkeypatch.setattr(report, "CONTENT_WIDTH", report.CONTENT_WIDTH * 0.85)
     answer = report.pages(big)[0]
     texts = [t.text for t in answer.texts]
-    names = [f"Labour · {x}" for x in EXECUTORS] + [v.title for v in big.model.variants]
+    names = [f"Labour · {x}" for x in EXECUTORS] + [
+        v.title for v in big.model.variants
+    ]
     assert any(name not in texts for name in names)
     words = _all_text(answer).split()
     for name in names:
@@ -225,7 +239,8 @@ def test_no_line_past_margin(app, laundry, big, which):
             assert t.x >= report.MARGIN - 0.01
             assert t.x + t.width <= report.PAGE_WIDTH - report.MARGIN + 0.01
             assert (
-                report.text_width(t.text, report.font(t.size, t.bold)) <= t.width + 0.01
+                report.text_width(t.text, report.font(t.size, t.bold))
+                <= t.width + 0.01
             )
             assert t.y >= report.MARGIN - 0.01
             assert t.y + t.height <= report.PAGE_HEIGHT - report.MARGIN + 0.01
@@ -255,7 +270,9 @@ def test_step_heading_above_its_actions(app, laundry):
     assert not first.grey
     second = next(t for t in page.texts if t.text.startswith("5. "))
     assert head.y < first.y < second.y
-    assert texts["Достать порошок"].grey  # a step with 0 calls: a grey line alone
+    assert texts[
+        "Достать порошок"
+    ].grey  # a step with 0 calls: a grey line alone
     assert "1. Проверить карманы (2.00)" in texts
 
 

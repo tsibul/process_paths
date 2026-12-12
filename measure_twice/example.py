@@ -31,7 +31,10 @@ from measure_twice.store import ProjectInfo, Store, dumps
 DATA = Path(__file__).parent / "data"
 TAP = "example"  # the stem of the tap files
 FACTORY = "factory"  # the stem of the manufacturing company files
-EXAMPLES = (FACTORY, TAP)  # the main one first: the order of seeding and of the menu
+EXAMPLES = (
+    FACTORY,
+    TAP,
+)  # the main one first: the order of seeding and of the menu
 
 EXAMPLE_FILE = DATA / f"{TAP}.json"
 EXAMPLE_NAME = "Example: Fix a leaking tap"
@@ -118,7 +121,9 @@ def load_example(lang: str = SOURCE, which: str = TAP) -> Project:
     return project
 
 
-def find_example(store: Store, lang: str = SOURCE, which: str = TAP) -> int | None:
+def find_example(
+    store: Store, lang: str = SOURCE, which: str = TAP
+) -> int | None:
     """An example of a language in the store.
 
     :param store: the project store.
@@ -158,7 +163,11 @@ def shown(infos: list[ProjectInfo], lang: str = SOURCE) -> list[ProjectInfo]:
     """
     own = set().union(*(example_names(lang, which) for which in EXAMPLES))
     others = set().union(
-        *(example_names(code, which) for code in LANGUAGES for which in EXAMPLES)
+        *(
+            example_names(code, which)
+            for code in LANGUAGES
+            for which in EXAMPLES
+        )
     )
     return [i for i in infos if i.name in own or i.name not in others]
 
@@ -192,7 +201,9 @@ def had_example(store: Store, settings: QSettings, which: str) -> bool:
     return which in LEGACY and settings.value(SEEDED) is not None
 
 
-def seed_examples(store: Store, settings: QSettings, lang: str = SOURCE) -> int | None:
+def seed_examples(
+    store: Store, settings: QSettings, lang: str = SOURCE
+) -> int | None:
     """Seed, at every start, the examples this user has never had, in every language.
 
     Each example is offered once: a deleted one does not come back.
@@ -220,7 +231,9 @@ def _content(data: dict) -> str:
     return dumps({k: v for k, v in data.items() if k != "name"})
 
 
-def outdated_example(store: Store, lang: str = SOURCE, which: str = TAP) -> int | None:
+def outdated_example(
+    store: Store, lang: str = SOURCE, which: str = TAP
+) -> int | None:
     """The stored copy of an example that differs from the file of this version.
 
     :param store: the project store.
@@ -232,7 +245,9 @@ def outdated_example(store: Store, lang: str = SOURCE, which: str = TAP) -> int 
     present = find_example(store, lang, which)
     if present is None:
         return None
-    if _content(store.get(present).data) == _content(load_example(lang, which).data):
+    if _content(store.get(present).data) == _content(
+        load_example(lang, which).data
+    ):
         return None
     return present
 
@@ -258,11 +273,15 @@ def ask_updates(
     replaced = False
     for which in EXAMPLES:
         key = UPDATE_ASKED.format(which=which, lang=lang)
-        mark = hashlib.sha256(example_file(lang, which).read_bytes()).hexdigest()
+        mark = hashlib.sha256(
+            example_file(lang, which).read_bytes()
+        ).hexdigest()
         if settings.value(key) == mark:
             continue
         present = outdated_example(store, lang, which)
-        if present is not None and ask(example_name(lang, which).split(": ", 1)[-1]):
+        if present is not None and ask(
+            example_name(lang, which).split(": ", 1)[-1]
+        ):
             store.replace(present, load_example(lang, which))
             replaced = True
         settings.setValue(key, mark)

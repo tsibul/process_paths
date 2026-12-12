@@ -98,7 +98,9 @@ class ScaleRow:
 
     def end_text(self) -> tuple[str, str]:
         """Right of the bar: total labour and the risk left at the end."""
-        return i18n.number(money(self.total)), i18n.number(money(self.skips_total))
+        return i18n.number(money(self.total)), i18n.number(
+            money(self.skips_total)
+        )
 
 
 def _ticks(end: Decimal) -> list[Decimal]:
@@ -112,7 +114,9 @@ def _ticks(end: Decimal) -> list[Decimal]:
     return [i * step for i in range(int(n) + 1)]
 
 
-def _row(project: Project, r: Row, colors: dict[str, tuple[str, str]]) -> ScaleRow:
+def _row(
+    project: Project, r: Row, colors: dict[str, tuple[str, str]]
+) -> ScaleRow:
     pts: list[Point] = [start_point(project, r.code)] + series(project, r.code)
     last = pts[-1]
     out = ScaleRow(
@@ -131,7 +135,16 @@ def _row(project: Project, r: Row, colors: dict[str, tuple[str, str]]) -> ScaleR
         if step:
             fill, ink = colors[b.executor]
             out.segments.append(
-                Segment(b.number, a.labour, b.labour, b.executor, fill, ink, text, tip)
+                Segment(
+                    b.number,
+                    a.labour,
+                    b.labour,
+                    b.executor,
+                    fill,
+                    ink,
+                    text,
+                    tip,
+                )
             )
         else:
             out.zeros.append(Mark(b.number, b.labour, tip=tip))
@@ -162,15 +175,23 @@ class LabourScale(QWidget):
             for i, e in enumerate(names)
         }
         self._rows = [
-            _row(project, r, colors) for r in rows if not (r.missing or r.error)
+            _row(project, r, colors)
+            for r in rows
+            if not (r.missing or r.error)
         ]
         self._end = max((r.total for r in self._rows), default=Decimal(0))
         self._ticks = _ticks(self._end)
         used = {s.executor for r in self._rows for s in r.segments}
-        slice_names = list(dict.fromkeys(m.name for r in self._rows for m in r.slices))
+        slice_names = list(
+            dict.fromkeys(m.name for r in self._rows for m in r.slices)
+        )
         self._legend: list[tuple[str, str, str | None]] = (
             [
-                ("swatch", self.tr("{executor} step").format(executor=e), colors[e][0])
+                (
+                    "swatch",
+                    self.tr("{executor} step").format(executor=e),
+                    colors[e][0],
+                )
                 for e in names
                 if e in used
             ]
@@ -188,7 +209,9 @@ class LabourScale(QWidget):
             ]
         )
         self.setMouseTracking(True)
-        sp = QSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+        sp = QSizePolicy(
+            QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred
+        )
         sp.setHeightForWidth(True)
         self.setSizePolicy(sp)
 
@@ -228,7 +251,9 @@ class LabourScale(QWidget):
 
     def point_at(self, row: int, value: Decimal) -> QPoint:
         """A point on the bar of row ``row`` at a running labour value."""
-        return QPoint(round(self.x_of(value)), self._top(row) + SEG_TOP + SEG_H // 2)
+        return QPoint(
+            round(self.x_of(value)), self._top(row) + SEG_TOP + SEG_H // 2
+        )
 
     def tip_at(self, pos: QPoint) -> str | None:
         """Tooltip of the step under ``pos``: ``<kind>, <executor>: <labour>``; ``None`` elsewhere."""
@@ -247,7 +272,9 @@ class LabourScale(QWidget):
                 return s.tip
         return None
 
-    def _legend_layout(self, width: int) -> tuple[list[tuple[float, float, int]], int]:
+    def _legend_layout(
+        self, width: int
+    ) -> tuple[list[tuple[float, float, int]], int]:
         """Positions of the legend items and of the end note; the legend height."""
         fm = QFontMetrics(style.font(13))
         x, y, out = 0.0, 0.0, []
@@ -275,7 +302,8 @@ class LabourScale(QWidget):
 
     def minimumSizeHint(self) -> QSize:
         return QSize(
-            LABEL_W + END_ROOM + 100, self.heightForWidth(LABEL_W + END_ROOM + 100)
+            LABEL_W + END_ROOM + 100,
+            self.heightForWidth(LABEL_W + END_ROOM + 100),
         )
 
     def event(self, e: QEvent) -> bool:
@@ -319,11 +347,14 @@ class LabourScale(QWidget):
             p.drawLine(QPointF(x, AXIS_H), QPointF(x, body))
             p.setPen(QColor(style.TEXT2))
             p.drawText(
-                QRectF(x + 4, 2, 60, AXIS_H - 2), Qt.AlignmentFlag.AlignLeft, text
+                QRectF(x + 4, 2, 60, AXIS_H - 2),
+                Qt.AlignmentFlag.AlignLeft,
+                text,
             )
         p.setPen(QPen(QColor(style.BORDER), 1))
         p.drawLine(
-            QPointF(LABEL_W, AXIS_H), QPointF(self.x_of(self._ticks[-1]), AXIS_H)
+            QPointF(LABEL_W, AXIS_H),
+            QPointF(self.x_of(self._ticks[-1]), AXIS_H),
         )
         p.drawLine(QPointF(LABEL_W, 0), QPointF(LABEL_W, AXIS_H))
 
@@ -331,14 +362,17 @@ class LabourScale(QWidget):
         top = self._top(i)
         p.setPen(QPen(QColor(style.BORDER), 1))
         p.drawLine(
-            QPointF(0, top + ROW_H - 0.5), QPointF(self.width(), top + ROW_H - 0.5)
+            QPointF(0, top + ROW_H - 0.5),
+            QPointF(self.width(), top + ROW_H - 0.5),
         )
         if r.own:
             p.fillRect(QRectF(0, top, 3, ROW_H), QColor(style.ACCENT_FG))
         # labels
         p.setPen(QColor(style.TEXT))
         p.setFont(style.font(14))
-        head = QStaticText(f"<b>{html.escape(r.code)}</b> {html.escape(r.title)}")
+        head = QStaticText(
+            f"<b>{html.escape(r.code)}</b> {html.escape(r.title)}"
+        )
         head.setTextFormat(Qt.TextFormat.RichText)
         head.setTextWidth(LABEL_W - 24)
         p.drawStaticText(QPointF(12, top + 6), head)
@@ -359,19 +393,26 @@ class LabourScale(QWidget):
             rect = QRectF(x0, seg_y, x1 - x0, SEG_H)
             p.fillRect(rect, QColor(s.color))
             p.setPen(QPen(QColor(style.BG), 1))
-            p.drawLine(QPointF(x1 - 0.5, seg_y), QPointF(x1 - 0.5, seg_y + SEG_H))
+            p.drawLine(
+                QPointF(x1 - 0.5, seg_y), QPointF(x1 - 0.5, seg_y + SEG_H)
+            )
             if fm.horizontalAdvance(s.text) + 6 <= x1 - x0:
                 p.setPen(QColor(s.text_color))
                 p.drawText(rect, Qt.AlignmentFlag.AlignCenter, s.text)
         for z in r.zeros:
-            p.fillRect(QRectF(self.x_of(z.at) - 1, seg_y, 2, SEG_H), QColor(style.TEXT))
+            p.fillRect(
+                QRectF(self.x_of(z.at) - 1, seg_y, 2, SEG_H),
+                QColor(style.TEXT),
+            )
         # status strip
         for s in r.strip:
             if s.end > s.start:
                 x0, x1 = self.x_of(s.start), self.x_of(s.end)
                 p.setPen(Qt.PenStyle.NoPen)
                 p.setBrush(QColor(s.color))
-                p.drawRoundedRect(QRectF(x0, top + STRIP_TOP, x1 - x0, STRIP_H), 3, 3)
+                p.drawRoundedRect(
+                    QRectF(x0, top + STRIP_TOP, x1 - x0, STRIP_H), 3, 3
+                )
         p.setBrush(Qt.BrushStyle.NoBrush)
         # checks
         p.setFont(style.font(12, True))
@@ -446,7 +487,9 @@ class LabourScale(QWidget):
             elif kind == "check":
                 p.setPen(QColor(style.TEXT))
                 p.drawText(
-                    QRectF(bx, by, 16, LEGEND_LINE), Qt.AlignmentFlag.AlignCenter, CHECK
+                    QRectF(bx, by, 16, LEGEND_LINE),
+                    Qt.AlignmentFlag.AlignCenter,
+                    CHECK,
                 )
             else:
                 pen = QPen(QColor(style.TEXT), 1.5)

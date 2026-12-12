@@ -50,7 +50,9 @@ def program(tmp_path_factory):
     data = folder / "_internal" / "measure_twice" / "data"
     data.mkdir(parents=True)
     (data / "icon.svg").write_text("<svg/>\n", encoding="utf-8")
-    (folder / "measure_twice").write_text("#!/bin/sh\necho started\n", encoding="utf-8")
+    (folder / "measure_twice").write_text(
+        "#!/bin/sh\necho started\n", encoding="utf-8"
+    )
     (folder / "measure_twice").chmod(0o755)
     return folder
 
@@ -156,7 +158,9 @@ def keyring(tmp_path_factory):
         text=True,
     ).stdout
     fingerprint = next(
-        line.split(":")[9] for line in colons.splitlines() if line.startswith("fpr")
+        line.split(":")[9]
+        for line in colons.splitlines()
+        if line.startswith("fpr")
     )
     yield env, fingerprint
     subprocess.run(["gpgconf", "--kill", "gpg-agent"], env=env, check=False)
@@ -248,7 +252,9 @@ class _Site(http.server.SimpleHTTPRequestHandler):
 
 
 @pytest.mark.skipif(not shutil.which("apt-get"), reason="apt-get is needed")
-def test_apt_downloads_from_the_index_through_the_redirect(index, deb, tmp_path):
+def test_apt_downloads_from_the_index_through_the_redirect(
+    index, deb, tmp_path
+):
     served = tmp_path / "served"
     shutil.copytree(index, served / SITE_PATH.strip("/"))
     release = served / "releases" / f"v{VERSION}"
@@ -279,7 +285,9 @@ def test_apt_downloads_from_the_index_through_the_redirect(index, deb, tmp_path)
             "-oDebug::NoLocking=1",
             "-oAPT::Architecture=amd64",
         ]
-        subprocess.run(["apt-get", *options, "update"], check=True, capture_output=True)
+        subprocess.run(
+            ["apt-get", *options, "update"], check=True, capture_output=True
+        )
         downloads = tmp_path / "downloads"
         downloads.mkdir()
         subprocess.run(

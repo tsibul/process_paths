@@ -76,7 +76,11 @@ def test_rows(project, code, steps, total, index, skips):
     assert r.total == D(total)
     assert r.labour == {"Человек": D(total)}
     named, final = r.slices
-    assert (named.name, named.reached, named.index) == ("постирано", True, index)
+    assert (named.name, named.reached, named.index) == (
+        "постирано",
+        True,
+        index,
+    )
     assert named.total == D(skips)
     assert (final.name, final.reached, final.index) == ("final", True, steps)
     assert final.total == D(skips)
@@ -129,7 +133,9 @@ def test_unused_executor_not_column():
 
 def test_total_counts_executors_outside_columns():
     d = base()
-    d["normalization"]["executor_coefficients"]["Машина"] = 2  # used, so it is a column
+    d["normalization"]["executor_coefficients"]["Машина"] = (
+        2  # used, so it is a column
+    )
     c = compare(project_of(d))
     assert c.executors == ["Человек", "Машина"]
     b = {r.code: r for r in c.rows}["Б"]
@@ -197,7 +203,9 @@ def grouped_project():
 
 def test_row_task_and_reason(project):
     c = compare(project)
-    assert all(r.task == "Постирать бельё" and r.reason is None for r in c.rows)
+    assert all(
+        r.task == "Постирать бельё" and r.reason is None for r in c.rows
+    )
 
 
 def test_row_task_from_file():
@@ -222,7 +230,9 @@ def test_excluded_rows_have_numbers_and_reason():
 def test_excluded_numbers_equal_unmarked():
     plain = {r.code: r for r in compare(project_of(base())).rows}["Б"]
     d = base()
-    next(v for v in d["variants"] if v["code"] == "Б")["out_of_comparison"] = "x"
+    next(v for v in d["variants"] if v["code"] == "Б")["out_of_comparison"] = (
+        "x"
+    )
     marked = compare(project_of(d)).excluded_rows[0]
     assert (marked.steps, marked.labour, marked.total, marked.slices) == (
         plain.steps,
@@ -320,7 +330,11 @@ def test_start_point_a(project):
     assert p0.number == 0 and p0.kind == "" and p0.executor == ""
     assert p0.labour == D(0) and p0.slices == []
     assert p0.skips == [("Бельё", "карманы"), ("Бельё", "цвета")]
-    assert p0.skips_count == 2 and p0.skips_total == D(8) and p0.done_total == D(0)
+    assert (
+        p0.skips_count == 2
+        and p0.skips_total == D(8)
+        and p0.done_total == D(0)
+    )
 
 
 def test_start_point_before_series(project):
@@ -348,7 +362,9 @@ def test_start_point_without_checks_is_zero():
         k.pop("check", None)
     p0 = start_point(project_of(d), "Б")
     assert p0.number == 0 and p0.skips == [] and p0.skips_count == 0
-    assert p0.skips_total == D(0) and p0.done_total == D(0) and p0.labour == D(0)
+    assert (
+        p0.skips_total == D(0) and p0.done_total == D(0) and p0.labour == D(0)
+    )
 
 
 def test_series_last_point_equals_row(project):
@@ -434,7 +450,9 @@ def with_steps(**by_code):
     d = base()
     for v in d["variants"]:
         if v["code"] in by_code:
-            v["steps"] = [{"text": t, "calls": n} for t, n in by_code[v["code"]]]
+            v["steps"] = [
+                {"text": t, "calls": n} for t, n in by_code[v["code"]]
+            ]
     return project_of(d)
 
 
@@ -452,8 +470,18 @@ def test_chain_transitions_in_order_each_once():
         А=[("Загрузить", 2), ("Ждать", 1), ("Проверить", 3), ("Развесить", 1)]
     )
     links = chain(p, "А")
-    assert [x.text for x in links] == ["Загрузить", "Ждать", "Проверить", "Развесить"]
-    assert [[c.number for c in x.calls] for x in links] == [[1, 2], [3], [4, 5, 6], [7]]
+    assert [x.text for x in links] == [
+        "Загрузить",
+        "Ждать",
+        "Проверить",
+        "Развесить",
+    ]
+    assert [[c.number for c in x.calls] for x in links] == [
+        [1, 2],
+        [3],
+        [4, 5, 6],
+        [7],
+    ]
     assert [c for x in links for c in x.calls] == details(p, "А")
 
 
@@ -486,7 +514,9 @@ def test_chain_unreached_slice_has_no_marker():
 
 def test_chain_markers_match_series(project):
     for code in ("А", "Б", "В"):
-        expected = [(p.number, n) for p in series(project, code) for n in p.slices]
+        expected = [
+            (p.number, n) for p in series(project, code) for n in p.slices
+        ]
         assert [m for x in chain(project, code) for m in x.slices] == expected
 
 

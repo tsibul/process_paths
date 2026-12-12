@@ -73,14 +73,18 @@ def test_csv_rows(project):
         and by["Б"]["Side"] == "Another's"
         and by["А"]["Steps"] == "7"
     )
-    assert all(r[0] == "Task: Постирать бельё" and r[-1] == "" for r in rows[1:])
+    assert all(
+        r[0] == "Task: Постирать бельё" and r[-1] == "" for r in rows[1:]
+    )
 
 
 def test_csv_groups_and_reason():
     p = grouped_project()
     rows = list(csv.reader(io.StringIO(export.csv_text(p))))
     head, body = rows[0], rows[1:]
-    assert [r[1] for r in body] == [r.code for g in groups(compare(p)) for r in g.rows]
+    assert [r[1] for r in body] == [
+        r.code for g in groups(compare(p)) for r in g.rows
+    ]
     assert [r[0] for r in body] == (
         ["Task: Мыть"] * 3
         + ["Task: Сушить"] * 2
@@ -91,7 +95,10 @@ def test_csv_groups_and_reason():
     assert all(r[-1] == "" for r in body[:-1])
     row = compare(p).excluded_rows[0]
     got = dict(zip(head, body[-1]))
-    assert got["Labour · total"] == money(row.total) and got["Side"] == "Another's"
+    assert (
+        got["Labour · total"] == money(row.total)
+        and got["Side"] == "Another's"
+    )
 
 
 def test_markdown(project):
@@ -145,7 +152,9 @@ def test_markdown_groups():
         if ln.startswith("| ") and "Code" not in ln and "---" not in ln
     ]
     assert codes == [r.code for r in groups(compare(p))[0].rows]
-    assert "| а2 | Tа2 | Mine |" in first and "| б2 | Tб2 | Another's |" in first
+    assert (
+        "| а2 | Tа2 | Mine |" in first and "| б2 | Tб2 | Another's |" in first
+    )
     assert "### а4: Tа4" in md
 
 
@@ -159,8 +168,12 @@ def test_markdown_escapes_pipe(project):
 def test_write_by_suffix(project, tmp_path):
     export.write(project, tmp_path / "a.md")
     export.write(project, tmp_path / "a.csv")
-    assert (tmp_path / "a.md").read_text(encoding="utf-8") == export.markdown(project)
-    assert (tmp_path / "a.csv").read_text(encoding="utf-8") == export.csv_text(project)
+    assert (tmp_path / "a.md").read_text(encoding="utf-8") == export.markdown(
+        project
+    )
+    assert (tmp_path / "a.csv").read_text(encoding="utf-8") == export.csv_text(
+        project
+    )
 
 
 def test_write_bad_suffix(project, tmp_path):

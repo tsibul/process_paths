@@ -33,7 +33,13 @@ def numbers(project, code):
         ],
         calc.start_point(project, code),
         [
-            (s.cost, s.scope_coefficient, s.executor_coefficient, s.labour, s.changes)
+            (
+                s.cost,
+                s.scope_coefficient,
+                s.executor_coefficient,
+                s.labour,
+                s.changes,
+            )
             for s in calc.details(project, code)
         ],
     )
@@ -52,7 +58,8 @@ def test_complete_project_numbers_as_before():
         ("В", D("5.4")),
     ]
     assert all(
-        r.missing == [] and r.error is None and r.reason is None for r in cmp.rows
+        r.missing == [] and r.error is None and r.reason is None
+        for r in cmp.rows
     )
     assert cmp.excluded_rows == [] and cmp.excluded == []
     assert [(g.kind, [r.code for r in g.rows]) for g in calc.groups(cmp)] == [
@@ -63,9 +70,9 @@ def test_complete_project_numbers_as_before():
         ("постирано", D(8)),
         ("final", D(8)),
     ]
-    assert [(x.labour, x.skips_total, x.done_total) for x in calc.series(p, "В")][
-        -1
-    ] == (D("5.4"), D(3), D(5))
+    assert [
+        (x.labour, x.skips_total, x.done_total) for x in calc.series(p, "В")
+    ][-1] == (D("5.4"), D(3), D(5))
     assert calc.start_point(p, "В").skips_total == D(8)
     assert [s.labour for s in calc.details(p, "В")] == [
         D(2),
@@ -110,7 +117,11 @@ def test_missing_cost_goes_out_of_comparison():
     assert [r.code for r in cmp.rows] == ["Б", "В"]
     assert [r.code for r in cmp.excluded_rows] == ["А"]
     assert cmp.excluded == [
-        ("А", variant(base(), "А")["title"], "Not set: cost of Разобрать по цветам")
+        (
+            "А",
+            variant(base(), "А")["title"],
+            "Not set: cost of Разобрать по цветам",
+        )
     ]
     gs = calc.groups(cmp)
     assert [(g.kind, [r.code for r in g.rows]) for g in gs] == [
@@ -206,7 +217,8 @@ def test_missing_price_series_and_start():
     p = lenient(no_colour_price())
     s0 = calc.start_point(p, "Б")
     assert (
-        s0.skips == [("Бельё", "карманы"), ("Бельё", "цвета")] and s0.skips_count == 2
+        s0.skips == [("Бельё", "карманы"), ("Бельё", "цвета")]
+        and s0.skips_count == 2
     )
     assert s0.skips_total is None and s0.done_total == D(0)
     pts = calc.series(p, "А")
@@ -225,7 +237,9 @@ def test_missing_price_series_and_start():
 
 def broken():
     d = base()
-    del variant(d, "А")["calls"][4]  # call 5 (drying) finds the linen washed, not hung
+    del variant(d, "А")["calls"][
+        4
+    ]  # call 5 (drying) finds the linen washed, not hung
     return d
 
 
@@ -257,7 +271,9 @@ def test_error_chain_gives_all_transitions_without_numbers():
     links = calc.chain(p, "А")
     calls = [s for link in links for s in link.calls]
     assert [s.number for s in calls] == [1, 2, 3, 4, 5, 6]
-    assert [s.kind for s in calls] == [c[0] for c in variant(broken(), "А")["calls"]]
+    assert [s.kind for s in calls] == [
+        c[0] for c in variant(broken(), "А")["calls"]
+    ]
     assert all(
         s.cost is None
         and s.scope_coefficient is None

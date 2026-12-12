@@ -94,7 +94,9 @@ def test_variant_b_entered_in_the_window_equals_the_file(win, store):
         t = page.table
         inp = t.input
         assert call[0] in inp.allowed(), (number, inp.reasons())
-        for field_, value in zip(("kind", "executor", "instrument", "scope"), call):
+        for field_, value in zip(
+            ("kind", "executor", "instrument", "scope"), call
+        ):
             inp.set_value(field_, value)
         assert inp.values() == call
         _click(inp.add_button)

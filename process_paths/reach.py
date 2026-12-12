@@ -100,7 +100,9 @@ def load_goals(path: Path) -> list[Goal]:
             or not items
             or any(not isinstance(i, list) or len(i) != 3 for i in items)
         ):
-            raise ModelError(f"goal {name!r}: expected [[entity, axis, value], …]")
+            raise ModelError(
+                f"goal {name!r}: expected [[entity, axis, value], …]"
+            )
         goals.append(Goal(name, tuple(tuple(i) for i in items)))
     return goals
 
@@ -153,7 +155,9 @@ def check_same_dictionaries(models: list[tuple[str, Model]]) -> None:
     ref = dictionaries(first)
     for name, m in models[1:]:
         if dictionaries(m) != ref:
-            raise ModelError(f"dictionaries of {name} differ from {first_name}")
+            raise ModelError(
+                f"dictionaries of {name} differ from {first_name}"
+            )
 
 
 def holds(s: Slice, goal: Goal) -> bool:
@@ -213,7 +217,9 @@ def reach_variant(
 
 
 def reach_all(
-    models: list[tuple[str, Model]], goal: Goal, batch: int = analysis.DEFAULT_BATCH
+    models: list[tuple[str, Model]],
+    goal: Goal,
+    batch: int = analysis.DEFAULT_BATCH,
 ) -> list[Reach]:
     """Measure every variant of every model.
 
@@ -278,7 +284,9 @@ def _counts(d: dict[str, int]) -> str:
 
 
 def _values(r: Reach) -> str:
-    return "; ".join(f"{e}/{a} = {v}" for (e, a), v in r.shifted.items()) or "—"
+    return (
+        "; ".join(f"{e}/{a} = {v}" for (e, a), v in r.shifted.items()) or "—"
+    )
 
 
 def render_text(goal: Goal, reaches: list[Reach], base: Reach | None) -> str:
@@ -362,7 +370,11 @@ def render_markdown(
                 f"{_counts(r.by_scope)} | {cost} | {r.rest} |"
             )
         L += ["", "Сделано к моменту цели сверх самой цели:", ""]
-        L += [f"- **{r.label}**: {_values(r)}" for r in reaches if r.index is not None]
+        L += [
+            f"- **{r.label}**: {_values(r)}"
+            for r in reaches
+            if r.index is not None
+        ]
         L.append("")
         if base is not None:
             L += [

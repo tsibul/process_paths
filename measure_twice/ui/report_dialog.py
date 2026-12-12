@@ -100,11 +100,15 @@ class ReportDialog(QDialog):
         """Codes of the checked ways, in the list order."""
         items = [self.ways.item(i) for i in range(self.ways.count())]
         return [
-            i.data(CODE_ROLE) for i in items if i.checkState() == Qt.CheckState.Checked
+            i.data(CODE_ROLE)
+            for i in items
+            if i.checkState() == Qt.CheckState.Checked
         ]
 
     def _update(self, *_args) -> None:
-        self.save_button.setEnabled(bool(self.chosen()) and bool(self.chosen_ways()))
+        self.save_button.setEnabled(
+            bool(self.chosen()) and bool(self.chosen_ways())
+        )
 
     def save(self) -> None:
         """Write the report of the checks; close when it is written."""

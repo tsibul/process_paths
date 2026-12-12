@@ -86,9 +86,13 @@ def _settle():
 
 def test_norm_field_texts(win):
     assert (
-        pages.WAITING_WEIGHT_LABEL == "Labour per hour of waiting (in your cost unit)"
+        pages.WAITING_WEIGHT_LABEL
+        == "Labour per hour of waiting (in your cost unit)"
     )
-    assert pages.WAITING_WEIGHT_HINT == "0 = waiting is shown but not added to labour"
+    assert (
+        pages.WAITING_WEIGHT_HINT
+        == "0 = waiting is shown but not added to labour"
+    )
     text = win.norm.all_text()
     assert pages.WAITING_WEIGHT_LABEL in text
     assert pages.WAITING_WEIGHT_HINT in text
@@ -185,7 +189,9 @@ def test_kind_form_edit_keeps_waiting(win, store):
     form.submit_button.click()
     _settle()
     k = next(
-        x for x in store.get(win.current_id).data["kinds"] if x["name"] == "Settle"
+        x
+        for x in store.get(win.current_id).data["kinds"]
+        if x["name"] == "Settle"
     )
     assert k["waiting"] == 4
     assert k["waiting_unit"] == "hours"

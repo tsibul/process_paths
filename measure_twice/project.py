@@ -120,7 +120,9 @@ LIST_EXPECTED = QT_TRANSLATE_NOOP("Project", "list expected")
 MUST_BE_TEXT = QT_TRANSLATE_NOOP("Project", "{field} must be a text")
 UNKNOWN = QT_TRANSLATE_NOOP("Project", "unknown {entity}/{axis}={value}")
 UNKNOWN_EXECUTOR = QT_TRANSLATE_NOOP("Project", "unknown executor {name}")
-UNKNOWN_PARAMETER = QT_TRANSLATE_NOOP("Project", "unknown variant parameter {name}")
+UNKNOWN_PARAMETER = QT_TRANSLATE_NOOP(
+    "Project", "unknown variant parameter {name}"
+)
 RESERVED = QT_TRANSLATE_NOOP(
     "Project", "the name {name} is reserved for the final slice"
 )
@@ -193,7 +195,9 @@ class Project:
     norm: Normalization
     data: dict
     tasks: dict[str, str | None] = field(default_factory=dict)
-    steps: dict[str, list[tuple[str, int]] | None] = field(default_factory=dict)
+    steps: dict[str, list[tuple[str, int]] | None] = field(
+        default_factory=dict
+    )
     errors: dict[str, tuple[int, str]] = field(default_factory=dict)
     waiting: dict[str, tuple[Decimal, str]] = field(default_factory=dict)
 
@@ -253,7 +257,9 @@ class _Broken:
         """:return: whether the entity cannot take part in a run.
         :rtype: bool
         """
-        return entity in self.entities or any(e == entity for e, _ in self.axes)
+        return entity in self.entities or any(
+            e == entity for e, _ in self.axes
+        )
 
 
 def _is_number(v: object) -> bool:
@@ -271,7 +277,9 @@ def _text_list(r: _Remarks, where: str, v: object) -> bool:
     return True
 
 
-def _unknown_fields(r: _Remarks, where: str, obj: dict, allowed: set[str]) -> None:
+def _unknown_fields(
+    r: _Remarks, where: str, obj: dict, allowed: set[str]
+) -> None:
     for k in obj:
         if k not in allowed:
             r.add(
@@ -289,15 +297,17 @@ def _obj(r: _Remarks, where: str, v: object) -> bool:
     return True
 
 
-def _required(r: _Remarks, where: str, obj: dict, keys: tuple[str, ...]) -> bool:
+def _required(
+    r: _Remarks, where: str, obj: dict, keys: tuple[str, ...]
+) -> bool:
     ok = True
     for k in keys:
         if k not in obj:
             r.add(
                 where,
-                QT_TRANSLATE_NOOP("Project", "field {field} is missing").format(
-                    field=repr(k)
-                ),
+                QT_TRANSLATE_NOOP(
+                    "Project", "field {field} is missing"
+                ).format(field=repr(k)),
             )
             ok = False
     return ok
@@ -332,7 +342,11 @@ def _good_waiting(k: dict) -> bool:
     :rtype: bool
     """
     value = k.get("waiting")
-    return _is_number(value) and value > 0 and k.get("waiting_unit") in WAITING_UNITS
+    return (
+        _is_number(value)
+        and value > 0
+        and k.get("waiting_unit") in WAITING_UNITS
+    )
 
 
 def _waiting(data: dict) -> dict[str, tuple[Decimal, str]]:
@@ -371,12 +385,17 @@ def _check_steps(r: _Remarks, w: str, v: dict) -> None:
             else:
                 r.add(
                     ws,
-                    QT_TRANSLATE_NOOP("Project", "calls must be an integer, 0 or more"),
+                    QT_TRANSLATE_NOOP(
+                        "Project", "calls must be an integer, 0 or more"
+                    ),
                 )
         ok = ok and len(r) == n
     if ok and isinstance(v.get("calls"), list) and total != len(v["calls"]):
         text = translate(
-            "Project", "steps cover %n calls, the variant has {count}", "", total
+            "Project",
+            "steps cover %n calls, the variant has {count}",
+            "",
+            total,
         )
         r.add(w, text.format(count=len(v["calls"])))
 
@@ -407,7 +426,9 @@ def _check_structure(data: object, r: _Remarks) -> None:
     if "format" in data and data["format"] != FORMAT:
         r.add(
             "format",
-            QT_TRANSLATE_NOOP("Project", "must be {format}").format(format=FORMAT),
+            QT_TRANSLATE_NOOP("Project", "must be {format}").format(
+                format=FORMAT
+            ),
             soft=True,
         )
     if "name" in data and not _is_text(data["name"]):
@@ -425,7 +446,10 @@ def _check_structure(data: object, r: _Remarks) -> None:
                 QT_TRANSLATE_NOOP("Project", "name and absent must be texts"),
             )
     for i, e in enumerate(
-        data.get("entities", []) if isinstance(data.get("entities"), list) else [], 1
+        data.get("entities", [])
+        if isinstance(data.get("entities"), list)
+        else [],
+        1,
     ):
         w = ENTITY.format(name=i)
         if not _obj(r, w, e):
@@ -479,13 +503,17 @@ def _check_structure(data: object, r: _Remarks) -> None:
                         ).format(field=f),
                     )
             if "zero_weight_note" in k and (
-                not _is_text(k["zero_weight_note"]) or k.get("zero_weight") is not True
+                not _is_text(k["zero_weight_note"])
+                or k.get("zero_weight") is not True
             ):
                 text = QT_TRANSLATE_NOOP(
-                    "Project", "zero_weight_note needs zero_weight true and a text"
+                    "Project",
+                    "zero_weight_note needs zero_weight true and a text",
                 )
                 r.add(w, text, soft=True)
-            if ("waiting" in k or "waiting_unit" in k) and not _good_waiting(k):
+            if ("waiting" in k or "waiting_unit" in k) and not _good_waiting(
+                k
+            ):
                 r.add(w, BAD_WAITING)
     elif "kinds" in data:
         r.add("kinds", LIST_EXPECTED)
@@ -531,12 +559,18 @@ def _check_structure(data: object, r: _Remarks) -> None:
             if _required(r, w, v, ("code", "title", "calls")):
                 for f in ("code", "title"):
                     if not _is_text(v[f]):
-                        r.add(w, MUST_BE_TEXT.format(field=f), soft=(f == "title"))
+                        r.add(
+                            w,
+                            MUST_BE_TEXT.format(field=f),
+                            soft=(f == "title"),
+                        )
                 _triples(r, field_of(w, "calls"), v["calls"], 4)
             if "side" in v and v["side"] not in SIDES:
                 r.add(
                     w,
-                    QT_TRANSLATE_NOOP("Project", 'side must be "own" or "other"'),
+                    QT_TRANSLATE_NOOP(
+                        "Project", 'side must be "own" or "other"'
+                    ),
                     soft=True,
                 )
             if "params" in v and (
@@ -554,7 +588,8 @@ def _check_structure(data: object, r: _Remarks) -> None:
             if "initial" in v and (
                 not isinstance(v["initial"], dict)
                 or not all(
-                    isinstance(a, dict) and all(isinstance(x, str) for x in a.values())
+                    isinstance(a, dict)
+                    and all(isinstance(x, str) for x in a.values())
                     for a in v["initial"].values()
                 )
             ):
@@ -568,7 +603,9 @@ def _check_structure(data: object, r: _Remarks) -> None:
                 r.add(w, MUST_BE_TEXT.format(field="task"), soft=True)
             if "steps" in v:
                 _softly(r, _check_steps, w, v)
-            if "out_of_comparison" in v and not _is_text(v["out_of_comparison"]):
+            if "out_of_comparison" in v and not _is_text(
+                v["out_of_comparison"]
+            ):
                 r.add(
                     w,
                     QT_TRANSLATE_NOOP(
@@ -703,7 +740,9 @@ def _value_ok(model: Model, e: str, a: str, v: str | None = None) -> bool:
 
 
 def _check_dictionary(
-    model: Model, r: _Remarks, waiting: dict[str, tuple[Decimal, str]] | None = None
+    model: Model,
+    r: _Remarks,
+    waiting: dict[str, tuple[Decimal, str]] | None = None,
 ) -> _Broken:
     """Stage 2a: dictionary names and references.
 
@@ -715,13 +754,21 @@ def _check_dictionary(
     broken = _Broken()
     names = [e.name for e in model.entities]
     _repeats(
-        r, "entities", names, QT_TRANSLATE_NOOP("Project", "entity repeats: {name}")
+        r,
+        "entities",
+        names,
+        QT_TRANSLATE_NOOP("Project", "entity repeats: {name}"),
     )
     broken.entities = _repeated(names)
     for e in model.entities:
         w = ENTITY.format(name=e.name)
         axis_names = [a.name for a in e.axes]
-        _repeats(r, w, axis_names, QT_TRANSLATE_NOOP("Project", "axis repeats: {name}"))
+        _repeats(
+            r,
+            w,
+            axis_names,
+            QT_TRANSLATE_NOOP("Project", "axis repeats: {name}"),
+        )
         broken.axes |= {(e.name, a) for a in _repeated(axis_names)}
         for a in e.axes:
             before = len(r)
@@ -753,7 +800,10 @@ def _check_dictionary(
             broken.axes.add((e.name, ex.name))
     kind_names = [k.name for k in model.kinds]
     _repeats(
-        r, "kinds", kind_names, QT_TRANSLATE_NOOP("Project", "kind repeats: {name}")
+        r,
+        "kinds",
+        kind_names,
+        QT_TRANSLATE_NOOP("Project", "kind repeats: {name}"),
     )
     broken.kinds = _repeated(kind_names)
     _repeats(
@@ -769,7 +819,10 @@ def _check_dictionary(
         QT_TRANSLATE_NOOP("Project", "instrument repeats: {name}"),
     )
     _repeats(
-        r, "scopes", model.scopes, QT_TRANSLATE_NOOP("Project", "scope repeats: {name}")
+        r,
+        "scopes",
+        model.scopes,
+        QT_TRANSLATE_NOOP("Project", "scope repeats: {name}"),
     )
     if model.batch_scope not in model.scopes:
         text = QT_TRANSLATE_NOOP("Project", "{scope} is not among the scopes")
@@ -791,9 +844,9 @@ def _check_dictionary(
         elif ax is None:
             r.add(
                 w,
-                QT_TRANSLATE_NOOP("Project", "unknown axis {entity}/{axis}").format(
-                    entity=k.entity, axis=k.axis
-                ),
+                QT_TRANSLATE_NOOP(
+                    "Project", "unknown axis {entity}/{axis}"
+                ).format(entity=k.entity, axis=k.axis),
             )
         else:
             for v in (k.source, k.target):
@@ -801,7 +854,9 @@ def _check_dictionary(
                     text = QT_TRANSLATE_NOOP(
                         "Project", "unknown value {entity}/{axis}={value}"
                     )
-                    r.add(w, text.format(entity=k.entity, axis=k.axis, value=v))
+                    r.add(
+                        w, text.format(entity=k.entity, axis=k.axis, value=v)
+                    )
         if k.source == k.target:
             r.add(w, QT_TRANSLATE_NOOP("Project", "from equals to"))
         for re_, ra, rv in k.requires:
@@ -813,9 +868,17 @@ def _check_dictionary(
                 )
                 r.add(w, text.format(entity=re_, axis=ra, value=rv))
             if (re_, ra) == (k.entity, k.axis):
-                r.add(w, QT_TRANSLATE_NOOP("Project", "condition on its own axis"))
+                r.add(
+                    w,
+                    QT_TRANSLATE_NOOP("Project", "condition on its own axis"),
+                )
         if k.check and waiting and k.name in waiting:
-            r.add(w, QT_TRANSLATE_NOOP("Project", "a waiting kind cannot be a check"))
+            r.add(
+                w,
+                QT_TRANSLATE_NOOP(
+                    "Project", "a waiting kind cannot be a check"
+                ),
+            )
         if len(r) > before:
             broken.kinds.add(k.name)
     _repeats(
@@ -845,10 +908,14 @@ def _sound(model: Model, broken: _Broken) -> Model:
     """:return: the model without the broken kinds.
     :rtype: Model
     """
-    return replace(model, kinds=[k for k in model.kinds if k.name not in broken.kinds])
+    return replace(
+        model, kinds=[k for k in model.kinds if k.name not in broken.kinds]
+    )
 
 
-def _check_variant_names(model: Model, broken: _Broken, r: _Remarks) -> set[str]:
+def _check_variant_names(
+    model: Model, broken: _Broken, r: _Remarks
+) -> set[str]:
     """Stage 2b: names used by the variants; an initial value on a broken axis is not checked.
 
     :return: codes of variants with a remark.
@@ -884,13 +951,15 @@ def _check_variant_names(model: Model, broken: _Broken, r: _Remarks) -> set[str]
             if model.entity(n) is None:
                 r.add(
                     w,
-                    QT_TRANSLATE_NOOP("Project", "unknown entity {name}").format(
-                        name=n
-                    ),
+                    QT_TRANSLATE_NOOP(
+                        "Project", "unknown entity {name}"
+                    ).format(name=n),
                 )
         for en, axes in v.initial.items():
             for an, val in axes.items():
-                if not broken.axis(en, an) and not _value_ok(model, en, an, val):
+                if not broken.axis(en, an) and not _value_ok(
+                    model, en, an, val
+                ):
                     r.add(
                         field_of(w, "initial"),
                         UNKNOWN.format(entity=en, axis=an, value=val),
@@ -907,14 +976,16 @@ def _check_variant_names(model: Model, broken: _Broken, r: _Remarks) -> set[str]
             if c.executor not in execs:
                 r.add(wc, UNKNOWN_EXECUTOR.format(name=c.executor))
             if c.instrument not in model.instruments:
-                text = QT_TRANSLATE_NOOP("Project", "unknown instrument {name}")
+                text = QT_TRANSLATE_NOOP(
+                    "Project", "unknown instrument {name}"
+                )
                 r.add(wc, text.format(name=c.instrument))
             if c.scope not in model.scopes:
                 r.add(
                     wc,
-                    QT_TRANSLATE_NOOP("Project", "unknown scope {name}").format(
-                        name=c.scope
-                    ),
+                    QT_TRANSLATE_NOOP(
+                        "Project", "unknown scope {name}"
+                    ).format(name=c.scope),
                 )
         if len(r) > before:
             bad.add(v.code)
@@ -977,13 +1048,18 @@ def _check_norm(
             r.add(f"{w}, kind_costs", text.format(name=name))
         elif x == 0 and not kinds[name].zero_weight:
             text = QT_TRANSLATE_NOOP(
-                "Project", "{name} costs 0; a kind without labour needs zero_weight"
+                "Project",
+                "{name} costs 0; a kind without labour needs zero_weight",
             )
             r.add(f"{w}, kind_costs", text.format(name=name))
     executor_texts = (
         QT_TRANSLATE_NOOP("Project", "executor without coefficient: {name}"),
-        QT_TRANSLATE_NOOP("Project", "coefficient of unknown executor: {name}"),
-        QT_TRANSLATE_NOOP("Project", "executor {name}: coefficient below zero"),
+        QT_TRANSLATE_NOOP(
+            "Project", "coefficient of unknown executor: {name}"
+        ),
+        QT_TRANSLATE_NOOP(
+            "Project", "executor {name}: coefficient below zero"
+        ),
     )
     scope_texts = (
         QT_TRANSLATE_NOOP("Project", "scope without coefficient: {name}"),
@@ -1011,14 +1087,20 @@ def _check_norm(
                 "Project", "check axis without check price: {entity}/{axis}"
             )
             r.add(f"{w}, axis_skip_prices", text.format(entity=e, axis=a))
-    broken_checks = [k for k in model.kinds if k.check and k.name in broken.kinds]
+    broken_checks = [
+        k for k in model.kinds if k.check and k.name in broken.kinds
+    ]
     unsure = {k.entity for k in broken_checks}
-    unsure_everywhere = any(model.entity(k.entity) is None for k in broken_checks)
+    unsure_everywhere = any(
+        model.entity(k.entity) is None for k in broken_checks
+    )
     for (e, a), x in prices.items():
         if (e, a) not in axes:
             if unsure_everywhere or e in unsure or broken.axis(e, a):
                 continue
-            text = QT_TRANSLATE_NOOP("Project", "{entity}/{axis} is not a check axis")
+            text = QT_TRANSLATE_NOOP(
+                "Project", "{entity}/{axis} is not a check axis"
+            )
             r.add(f"{w}, axis_skip_prices", text.format(entity=e, axis=a))
         elif x <= 0:
             text = QT_TRANSLATE_NOOP(
@@ -1027,7 +1109,10 @@ def _check_norm(
             r.add(f"{w}, axis_skip_prices", text.format(entity=e, axis=a))
     batch = n.get("batch_size")
     if batch is not None and Decimal(batch) <= 0:
-        r.add(f"{w}, batch_size", QT_TRANSLATE_NOOP("Project", "must be above zero"))
+        r.add(
+            f"{w}, batch_size",
+            QT_TRANSLATE_NOOP("Project", "must be above zero"),
+        )
     weight = Decimal(n.get("labour_per_waiting_hour", 0))
     if weight < 0:
         r.add(
@@ -1082,10 +1167,14 @@ def _check_runs(
                 errors[v.code] = (exc.number, exc.reason)
     sound = _sound(model, broken)
     for a, b in duplicate_kinds(sound):
-        text = QT_TRANSLATE_NOOP("Project", "same change of state: {kind} = {other}")
+        text = QT_TRANSLATE_NOOP(
+            "Project", "same change of state: {kind} = {other}"
+        )
         r.add("kinds", text.format(kind=a, other=b))
     for k, chain in decomposable_kinds(sound):
-        text = QT_TRANSLATE_NOOP("Project", "kind {name} repeats the chain {chain}")
+        text = QT_TRANSLATE_NOOP(
+            "Project", "kind {name} repeats the chain {chain}"
+        )
         r.add("kinds", text.format(name=k, chain=" + ".join(chain)))
 
 
@@ -1095,7 +1184,9 @@ def _require_tasks(data: object, r: _Remarks) -> None:
     A project from the database and an edit are read leniently, so a project saved before the
     task became required still opens and its variants without a task stay without a pair.
     """
-    if not isinstance(data, dict) or not isinstance(data.get("variants"), list):
+    if not isinstance(data, dict) or not isinstance(
+        data.get("variants"), list
+    ):
         return
     for v in data["variants"]:
         if not isinstance(v, dict) or "task" in v:
@@ -1105,7 +1196,9 @@ def _require_tasks(data: object, r: _Remarks) -> None:
             where = VARIANT.format(code=code)
         else:
             where = VARIANT.format(code=data["variants"].index(v) + 1)
-        r.add(where, QT_TRANSLATE_NOOP("Project", "task is required"), soft=True)
+        r.add(
+            where, QT_TRANSLATE_NOOP("Project", "task is required"), soft=True
+        )
 
 
 def read_project(
@@ -1129,7 +1222,9 @@ def read_project(
     waiting = _waiting(data)
     broken = _check_dictionary(model, r, waiting)
     bad = _check_variant_names(model, broken, r)
-    norm = _check_norm(model, data["normalization"], broken, r, strict, waiting)
+    norm = _check_norm(
+        model, data["normalization"], broken, r, strict, waiting
+    )
     errors: dict[str, tuple[int, str]] = {}
     _check_runs(model, bad, broken, r, None if strict else errors)
     if r:
@@ -1171,7 +1266,8 @@ def parse_text(text: str) -> tuple[Project | None, list[Remark]]:
         )
         return None, [
             Remark(
-                "file", text.format(line=exc.lineno, column=exc.colno, reason=exc.msg)
+                "file",
+                text.format(line=exc.lineno, column=exc.colno, reason=exc.msg),
             )
         ]
     return read_project(data)

@@ -268,16 +268,21 @@ def _parse_named_slices(data: object) -> list[NamedSlice]:
             if not isinstance(states, list) or any(
                 not isinstance(s, list) or len(s) != 3 for s in states
             ):
-                raise ModelError(f"{where}: states must be [[entity, axis, value], …]")
+                raise ModelError(
+                    f"{where}: states must be [[entity, axis, value], …]"
+                )
             if not isinstance(params, list) or any(
                 not isinstance(c, list) or len(c) != 2 for c in params
             ):
-                raise ModelError(f"{where}: params must be [[parameter, executor], …]")
+                raise ModelError(
+                    f"{where}: params must be [[parameter, executor], …]"
+                )
             if not states and not params:
                 raise ModelError(f"{where}: empty group")
             groups.append(
                 SliceGroup(
-                    tuple(tuple(s) for s in states), tuple(tuple(c) for c in params)
+                    tuple(tuple(s) for s in states),
+                    tuple(tuple(c) for c in params),
                 )
             )
         result.append(NamedSlice(name, tuple(groups)))
@@ -340,7 +345,8 @@ def parse_model(data: dict) -> Model:
             Executor(x, None)
             if isinstance(x, str)
             else Executor(
-                x["name"], _dec(x.get("factor"), f"executor {x['name']}: factor")
+                x["name"],
+                _dec(x.get("factor"), f"executor {x['name']}: factor"),
             )
             for x in data["executors"]
         ]
@@ -424,13 +430,17 @@ def validate_model(model: Model) -> None:
                     )
         ex = e.axis(model.existence_axis)
         if ex is not None and model.absent_value not in ex.values:
-            raise ModelError(f"existence axis of {e.name} lacks {model.absent_value!r}")
+            raise ModelError(
+                f"existence axis of {e.name} lacks {model.absent_value!r}"
+            )
     _unique([k.name for k in model.kinds], "kind")
     _unique([x.name for x in model.executors], "executor")
     _unique(model.instruments, "instrument")
     _unique(model.scopes, "scope")
     if model.batch_scope not in model.scopes:
-        raise ModelError(f"batch scope {model.batch_scope!r} is not among the scopes")
+        raise ModelError(
+            f"batch scope {model.batch_scope!r} is not among the scopes"
+        )
     for k in model.kinds:
         ent = model.entity(k.entity)
         if ent is None:
@@ -449,7 +459,9 @@ def validate_model(model: Model) -> None:
         if k.check is not None and not isinstance(k.check, bool):
             raise ModelError(f"kind {k.name}: check must be true or false")
         if k.zero_weight is not None and not isinstance(k.zero_weight, bool):
-            raise ModelError(f"kind {k.name}: zero_weight must be true or false")
+            raise ModelError(
+                f"kind {k.name}: zero_weight must be true or false"
+            )
         if k.zero_weight_note is not None and (
             not isinstance(k.zero_weight_note, str)
             or not k.zero_weight_note.strip()
@@ -467,7 +479,9 @@ def validate_model(model: Model) -> None:
             rent = model.entity(re_)
             rax = rent.axis(ra) if rent else None
             if rax is None or rv not in rax.values:
-                raise ModelError(f"kind {k.name}: condition: unknown {re_}/{ra}={rv}")
+                raise ModelError(
+                    f"kind {k.name}: condition: unknown {re_}/{ra}={rv}"
+                )
             if (re_, ra) == (k.entity, k.axis):
                 raise ModelError(f"kind {k.name}: condition on its own axis")
     _unique(model.variant_params, "variant parameter")
@@ -478,28 +492,37 @@ def validate_model(model: Model) -> None:
                 ent = model.entity(e)
                 ax = ent.axis(a) if ent else None
                 if ax is None or val not in ax.values:
-                    raise ModelError(f"named slice {ns.name!r}: unknown {e}/{a}={val}")
+                    raise ModelError(
+                        f"named slice {ns.name!r}: unknown {e}/{a}={val}"
+                    )
             for prm, x in g.params:
                 if prm not in model.variant_params:
                     raise ModelError(
                         f"named slice {ns.name!r}: unknown variant parameter {prm}"
                     )
                 if model.executor(x) is None:
-                    raise ModelError(f"named slice {ns.name!r}: unknown executor {x}")
+                    raise ModelError(
+                        f"named slice {ns.name!r}: unknown executor {x}"
+                    )
     _unique([v.code for v in model.variants], "variant code")
     for v in model.variants:
         for prm in model.variant_params:
             if prm not in v.params:
-                raise ModelError(f"variant {v.code}: variant parameter {prm} not set")
+                raise ModelError(
+                    f"variant {v.code}: variant parameter {prm} not set"
+                )
         for prm, x in v.params.items():
             if prm not in model.variant_params:
-                raise ModelError(f"variant {v.code}: unknown variant parameter {prm}")
+                raise ModelError(
+                    f"variant {v.code}: unknown variant parameter {prm}"
+                )
             if model.executor(x) is None:
                 raise ModelError(
                     f"variant {v.code}: parameter {prm}: unknown executor {x}"
                 )
         if v.out_of_comparison is not None and (
-            not isinstance(v.out_of_comparison, str) or not v.out_of_comparison.strip()
+            not isinstance(v.out_of_comparison, str)
+            or not v.out_of_comparison.strip()
         ):
             raise ModelError(
                 f"variant {v.code}: out_of_comparison must be a reason text"
@@ -510,7 +533,9 @@ def validate_model(model: Model) -> None:
         for en, axes in v.initial.items():
             ent = model.entity(en)
             if ent is None:
-                raise ModelError(f"variant {v.code}: initial: unknown entity {en}")
+                raise ModelError(
+                    f"variant {v.code}: initial: unknown entity {en}"
+                )
             for an, val in axes.items():
                 ax = ent.axis(an)
                 if ax is None or val not in ax.values:

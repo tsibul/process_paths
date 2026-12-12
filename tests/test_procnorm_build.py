@@ -87,7 +87,10 @@ def _run_spec(qm_dir: Path, icon: Path | None = None) -> dict[str, list]:
     os.environ.update(env)
     try:
         # The spec is a script of PyInstaller; running it is the test.
-        exec(compile(SPEC.read_text(encoding="utf-8"), str(SPEC), "exec"), spec_globals)  # noqa: S102
+        exec(
+            compile(SPEC.read_text(encoding="utf-8"), str(SPEC), "exec"),
+            spec_globals,
+        )  # noqa: S102
     finally:
         for key, value in old.items():
             if value is None:
@@ -150,7 +153,9 @@ def test_spec_takes_the_window_icon(qm_dir):
     assert (str(icon.resolve()), "measure_twice/data") in datas
 
 
-def test_spec_gives_the_ico_to_the_windows_program(qm_dir, tmp_path, monkeypatch):
+def test_spec_gives_the_ico_to_the_windows_program(
+    qm_dir, tmp_path, monkeypatch
+):
     ico = tmp_path / "measure_twice.ico"
     ico.write_bytes(b"ico")
     monkeypatch.setattr(sys, "platform", "win32")
@@ -230,7 +235,9 @@ def test_spec_leaves_out_unused_qt_parts(qm_dir):
     finally:
         _Recorder.found = {"binaries": [], "datas": []}
     ((args, _kwargs),) = calls["COLLECT"]
-    collected = [entry[0] for part in args if isinstance(part, list) for entry in part]
+    collected = [
+        entry[0] for part in args if isinstance(part, list) for entry in part
+    ]
     assert collected == KEPT
 
 
@@ -259,7 +266,10 @@ def test_frozen_program_does_not_run_lrelease(tmp_path, monkeypatch):
 
     monkeypatch.setattr(i18n, "_lrelease", no_tool)
     built = i18n.build_qm(tmp_path, tmp_path, frozen=True)
-    assert [p.name for p in built] == ["measure_twice_el.qm", "measure_twice_ru.qm"]
+    assert [p.name for p in built] == [
+        "measure_twice_el.qm",
+        "measure_twice_ru.qm",
+    ]
 
 
 def test_window_icon_comes_from_the_data_folder():

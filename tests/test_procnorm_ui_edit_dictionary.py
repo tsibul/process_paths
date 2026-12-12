@@ -62,7 +62,8 @@ def store(db):
 def win(app, store, tmp_path):
     f = tmp_path / "shipping.json"
     f.write_text(
-        json.dumps(_project(), default=float, ensure_ascii=False), encoding="utf-8"
+        json.dumps(_project(), default=float, ensure_ascii=False),
+        encoding="utf-8",
     )
     w = MainWindow(store)
     assert w.load_path(f)
@@ -110,7 +111,9 @@ def _data(store, pid):
 def _numbers(w):
     """Comparison cells by code and column position (column names hold executor names)."""
     c = w.comparison
-    return {code: [c.cell(code, h) for h in c.headers()[3:]] for code in c.codes()}
+    return {
+        code: [c.cell(code, h) for h in c.headers()[3:]] for code in c.codes()
+    }
 
 
 @pytest.fixture
@@ -128,7 +131,9 @@ def no_confirm(win, monkeypatch):
 def test_every_word_has_editable_cell_and_remove_button(win, what, old):
     page = win.dictionary
     it = page.word_item(what, old)
-    assert it.text().removeprefix("▾ ") == (old[-1] if isinstance(old, tuple) else old)
+    assert it.text().removeprefix("▾ ") == (
+        old[-1] if isinstance(old, tuple) else old
+    )
     assert it.flags() & Qt.ItemFlag.ItemIsEditable
     assert page.remove_button(what, old).text() == "✕"
 
@@ -152,7 +157,9 @@ def test_rename_every_sort_changes_database(win, store, what, old):
     expected, _ = edit.rename(before, what, old, "Zed")
     assert _data(store, pid) == expected
     new = old[:-1] + ("Zed",) if isinstance(old, tuple) else "Zed"
-    assert win.dictionary.word_item(what, new).text().removeprefix("▾ ") == "Zed"
+    assert (
+        win.dictionary.word_item(what, new).text().removeprefix("▾ ") == "Zed"
+    )
 
 
 def test_renamed_kind_shown_on_all_tabs_numbers_unchanged(win):
@@ -251,7 +258,9 @@ def test_long_list_of_places_cut_at_ten(win, store, no_confirm):
     _remove(win, "scope", "Each")
     page = win.dictionary
     assert page.refusal_line() == "Each is used and cannot be deleted:"
-    assert page.refusal_places() == places[:10] + [f"and {len(places) - 10} more"]
+    assert page.refusal_places() == places[:10] + [
+        f"and {len(places) - 10} more"
+    ]
 
 
 def test_refusal_goes_after_next_edit(win, no_confirm):
@@ -334,7 +343,9 @@ def test_click_on_header_row_empty_cell_toggles(win):
     t = page.entities
     it = page.word_item("entity", "Order")
     rect = t.visualRect(t.model().index(it.row(), 1))
-    QTest.mouseClick(t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center())
+    QTest.mouseClick(
+        t.viewport(), Qt.MouseButton.LeftButton, pos=rect.center()
+    )
     _settle()
     assert page.word_item("entity", "Order").text() == "▸ Order"
 
@@ -343,7 +354,10 @@ def test_rename_entity_edits_name_without_arrow(win, store):
     pid = win.current_id
     before = _data(store, pid)
     _rename(win, "entity", "Spare entity", "Zed")
-    assert _data(store, pid) == edit.rename(before, "entity", "Spare entity", "Zed")[0]
+    assert (
+        _data(store, pid)
+        == edit.rename(before, "entity", "Spare entity", "Zed")[0]
+    )
 
 
 def test_collapse_survives_refill_after_edit(win):

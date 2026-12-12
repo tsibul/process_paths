@@ -7,7 +7,12 @@ os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 import json
 
 import pytest
-from PySide6.QtWidgets import QApplication, QDialog, QPlainTextEdit, QPushButton
+from PySide6.QtWidgets import (
+    QApplication,
+    QDialog,
+    QPlainTextEdit,
+    QPushButton,
+)
 
 from measure_twice.store import Store
 from measure_twice.ui import app as app_module
@@ -52,7 +57,9 @@ def opened(monkeypatch):
 
 
 def _button(dialog, text) -> QPushButton:
-    return next(b for b in dialog.findChildren(QPushButton) if b.text() == text)
+    return next(
+        b for b in dialog.findChildren(QPushButton) if b.text() == text
+    )
 
 
 def _good() -> str:

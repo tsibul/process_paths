@@ -117,7 +117,9 @@ def test_edit_of_a_current_copy_asks_nothing(store, settings):
 def test_a_newer_file_asks_again(store, settings):
     older_copy(store)
     ask_updates(store, settings, "ru", Asker(False))
-    settings.setValue(UPDATE_ASKED.format(which=FACTORY, lang="ru"), "an older file")
+    settings.setValue(
+        UPDATE_ASKED.format(which=FACTORY, lang="ru"), "an older file"
+    )
     asker = Asker(False)
     ask_updates(store, settings, "ru", asker)
     assert len(asker.names) == 1
@@ -143,7 +145,9 @@ def test_window_shows_the_updated_example(app, store, settings, monkeypatch):
     w.close()
 
 
-def test_language_switch_asks_for_that_language(app, store, settings, monkeypatch):
+def test_language_switch_asks_for_that_language(
+    app, store, settings, monkeypatch
+):
     id = older_copy(store, "ru")
     asked: list[str] = []
     monkeypatch.setattr(

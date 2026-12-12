@@ -18,7 +18,13 @@ from contextlib import contextmanager
 from pathlib import Path
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QCoreApplication, QSettings, Qt
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPalette
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QFontDatabase,
+    QGuiApplication,
+    QPalette,
+)
 from PySide6.QtWidgets import QToolTip
 
 log = logging.getLogger(__name__)
@@ -164,7 +170,9 @@ SYSTEM = "system"
 
 _dark = False
 _font_loaded = False
-_system: QPalette | None = None  # the palette of the system, as it was before ours
+_system: QPalette | None = (
+    None  # the palette of the system, as it was before ours
+)
 _ours: QPalette | None = None  # the palette this module gave the application
 
 
@@ -187,7 +195,9 @@ def load_font() -> None:
     for path in FONT_FILES:
         if QFontDatabase.addApplicationFont(str(path)) < 0:
             loaded = False
-            log.warning("The font file %s is not loaded; Qt takes a system font", path)
+            log.warning(
+                "The font file %s is not loaded; Qt takes a system font", path
+            )
     # A failure (for example, before the application exists) is tried again on the next call.
     _font_loaded = loaded
 
@@ -314,7 +324,9 @@ def apply(app: QGuiApplication, theme: str) -> bool:
     else:
         dark = theme == "dark"
         # The system then draws its own parts, such as the window frame, in the same scheme.
-        hints.setColorScheme(Qt.ColorScheme.Dark if dark else Qt.ColorScheme.Light)
+        hints.setColorScheme(
+            Qt.ColorScheme.Dark if dark else Qt.ColorScheme.Light
+        )
         _system_palette(app)  # kept for a later return to the system theme
     use(dark)
     load_font()
@@ -356,7 +368,9 @@ def side_tip() -> str:
 
 def side_text(side: str) -> str:
     """The side with its mark: ``● Mine`` or ``○ Another's``."""
-    return f"{SIDE_MARK[side]} {side_name(side)}" if side in SIDE_MARK else side
+    return (
+        f"{SIDE_MARK[side]} {side_name(side)}" if side in SIDE_MARK else side
+    )
 
 
 def stylesheet() -> str:

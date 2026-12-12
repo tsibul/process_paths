@@ -94,7 +94,9 @@ from measure_twice.ui.updates import enabled as updates_enabled
 from measure_twice.update import install
 
 LAST = "last_project"
-_SHOWN: list[MainWindow] = []  # the window built after a language change, kept alive
+_SHOWN: list[
+    MainWindow
+] = []  # the window built after a language change, kept alive
 ICON_FILE = Path(__file__).resolve().parent.parent / "data" / "icon.svg"
 NEW_NAME = QT_TRANSLATE_NOOP("MainWindow", "New project")
 # The standard buttons of dialogs: Qt carries no Greek of its own. GNOME takes the second pair.
@@ -107,9 +109,13 @@ DIALOG_BUTTONS = (
     QT_TRANSLATE_NOOP("QGnomeTheme", "&Cancel"),
 )
 AI_SHORT = "✦ AI"  # the AI button in a cramped row; the same in every language
-LEAST_PROJECTS = 220  # the project list is not made narrower for the full AI label, px
+LEAST_PROJECTS = (
+    220  # the project list is not made narrower for the full AI label, px
+)
 NEW_TITLE = "New variant"  # title of a variant added on Step chains
-JSON_FILTER = QT_TRANSLATE_NOOP("MainWindow", "Project files (*.json);;All files (*)")
+JSON_FILTER = QT_TRANSLATE_NOOP(
+    "MainWindow", "Project files (*.json);;All files (*)"
+)
 NO_JSON = QT_TRANSLATE_NOOP("MainWindow", "No JSON object found in the text.")
 THEME = QT_TRANSLATE_NOOP("MainWindow", "Theme")
 # The items of `Theme ▸`, in the order of ``style.THEMES``.
@@ -258,7 +264,9 @@ class OfferTabs(QTabWidget):
             else 0
         )
         self.strip.setGeometry(0, bar_h, self.width(), h)
-        stack.setGeometry(0, bar_h + h, self.width(), max(0, self.height() - bar_h - h))
+        stack.setGeometry(
+            0, bar_h + h, self.width(), max(0, self.height() - bar_h - h)
+        )
         self.strip.raise_()
 
     def event(self, event) -> bool:
@@ -279,7 +287,10 @@ class MainWindow(QMainWindow):
     """
 
     def __init__(
-        self, store: Store, settings: QSettings | None = None, theme: str | None = None
+        self,
+        store: Store,
+        settings: QSettings | None = None,
+        theme: str | None = None,
     ) -> None:
         super().__init__()
         self.store = store
@@ -288,7 +299,9 @@ class MainWindow(QMainWindow):
         self._choosing = False  # a theme is being applied from the switch
         style.apply(QApplication.instance(), self.theme)
         self.current_id: int | None = None
-        self._amber: list[str] = []  # variants that got errors after a dictionary edit
+        self._amber: list[
+            str
+        ] = []  # variants that got errors after a dictionary edit
         self._scenario: AiScenarioDialog | None = (
             None  # kept between openings until a load
         )
@@ -357,8 +370,12 @@ class MainWindow(QMainWindow):
         self.dictionary.kind_set.connect(self.set_kind)
         self.dictionary.slice_added.connect(self.add_slice)
         self.dictionary.slice_set.connect(self.set_slice)
-        self.comparison.export_md.clicked.connect(lambda: self.on_export(".md"))
-        self.comparison.export_csv.clicked.connect(lambda: self.on_export(".csv"))
+        self.comparison.export_md.clicked.connect(
+            lambda: self.on_export(".md")
+        )
+        self.comparison.export_csv.clicked.connect(
+            lambda: self.on_export(".csv")
+        )
         self.comparison.report_button.clicked.connect(self.on_report)
         self.comparison.copied.connect(self.statusBar().showMessage)
 
@@ -413,9 +430,13 @@ class MainWindow(QMainWindow):
     def _offer_show(self) -> None:
         codes = self.chains.codes()
         project = (
-            self.store.get(self.current_id) if self.current_id is not None else None
+            self.store.get(self.current_id)
+            if self.current_id is not None
+            else None
         )
-        target = next((c for c in codes if project and empty_steps(project, c)), None)
+        target = next(
+            (c for c in codes if project and empty_steps(project, c)), None
+        )
         if target is None and codes:
             target = codes[0]
         if target is not None:
@@ -466,13 +487,17 @@ class MainWindow(QMainWindow):
         self.load_action = self._item(
             self.new_menu, self.tr("From file…"), self.on_load
         )
-        self.new_action = self._item(self.new_menu, self.tr("Empty"), self.on_new)
+        self.new_action = self._item(
+            self.new_menu, self.tr("Empty"), self.on_new
+        )
         self.example_menu = WindowMenu(self)
         self.example_menu.setTitle(self.tr("Example"))
         self.factory_action = self._example_item(FACTORY)
         self.example_action = self._example_item(TAP)
         self.new_menu.addMenu(self.example_menu)
-        self.new_menu_button = self._menu_button(bar, self.tr("+ New ▾"), self.new_menu)
+        self.new_menu_button = self._menu_button(
+            bar, self.tr("+ New ▾"), self.new_menu
+        )
 
         self.more_menu = WindowMenu(self)
         self.save_action = self._item(
@@ -496,7 +521,9 @@ class MainWindow(QMainWindow):
         self.more_menu.addSeparator()
         self._build_theme()
         self.guide_action = self._item(
-            self.more_menu, translate("MainWindow", GUIDE_TITLE), self.show_guide
+            self.more_menu,
+            translate("MainWindow", GUIDE_TITLE),
+            self.show_guide,
         )
         self.updater = None
         self.update_action = None
@@ -552,7 +579,9 @@ class MainWindow(QMainWindow):
             elif widget is not None and widget is not self.projects:
                 others += widget.sizeHint().width()
         others += bar.spacing() * (bar.count() - 1)
-        self.ai_button.set_short(bar.geometry().width() - others < LEAST_PROJECTS)
+        self.ai_button.set_short(
+            bar.geometry().width() - others < LEAST_PROJECTS
+        )
 
     def _build_theme(self) -> None:
         """`Theme ▸` in `More`: as in the system, light, dark; the stored one is checked."""
@@ -562,7 +591,9 @@ class MainWindow(QMainWindow):
             action = self.theme_menu.addAction(translate("MainWindow", text))
             action.setCheckable(True)
             action.setData(key)
-            action.triggered.connect(lambda _=False, k=key: self.choose_theme(k))
+            action.triggered.connect(
+                lambda _=False, k=key: self.choose_theme(k)
+            )
         self.more_menu.addMenu(self.theme_menu)
         self._show_theme(self.theme)
 
@@ -599,7 +630,11 @@ class MainWindow(QMainWindow):
 
     def _system_scheme_changed(self) -> None:
         """The system turned dark or light: a window that follows it is built anew."""
-        if self.theme != style.SYSTEM or self._choosing or not self.isVisible():
+        if (
+            self.theme != style.SYSTEM
+            or self._choosing
+            or not self.isVisible()
+        ):
             return
         if style.system_dark(QApplication.instance()) != style.is_dark():
             self._rebuild()
@@ -607,14 +642,18 @@ class MainWindow(QMainWindow):
     def _build_language(self, bar: QHBoxLayout) -> None:
         """The language switch at the end of the panel row: the code on view, names in the list."""
         chosen = (
-            i18n.read_language(self.settings) if self.settings is not None else None
+            i18n.read_language(self.settings)
+            if self.settings is not None
+            else None
         )
         self.language_menu = WindowMenu(self)
         for code, name in i18n.LANGUAGES.items():
             action = self.language_menu.addAction(f"{code.upper()} {name}")
             action.setCheckable(True)
             action.setData(code)
-            action.triggered.connect(lambda _=False, c=code: self.choose_language(c))
+            action.triggered.connect(
+                lambda _=False, c=code: self.choose_language(c)
+            )
         self.language_button = self._menu_button(bar, "", self.language_menu)
         self._show_language(chosen or i18n.current())
 
@@ -685,7 +724,9 @@ class MainWindow(QMainWindow):
             return
         delegate = view.itemDelegateForIndex(view.currentIndex())
         delegate.commitData.emit(editor)
-        delegate.closeEditor.emit(editor, QAbstractItemDelegate.EndEditHint.NoHint)
+        delegate.closeEditor.emit(
+            editor, QAbstractItemDelegate.EndEditHint.NoHint
+        )
         QApplication.processEvents()  # the tables pass a committed value on by a zero timer
 
     def _example_item(self, which: str) -> QAction:
@@ -696,7 +737,9 @@ class MainWindow(QMainWindow):
         :rtype: QAction
         """
         name = example_name(i18n.current(), which)
-        action = self._item(self.example_menu, name, lambda: self.show_example(which))
+        action = self._item(
+            self.example_menu, name, lambda: self.show_example(which)
+        )
         action.setToolTip(self.tr("Add the {name} example").format(name=name))
         return action
 
@@ -727,9 +770,13 @@ class MainWindow(QMainWindow):
         for i in infos:
             self.projects.addItem(i.name, i.id)
             self.projects.setItemData(
-                self.projects.count() - 1, project_note(i.ways, i.updated), NOTE_ROLE
+                self.projects.count() - 1,
+                project_note(i.ways, i.updated),
+                NOTE_ROLE,
             )
-        self.projects.setCurrentIndex(ids.index(select) if select is not None else -1)
+        self.projects.setCurrentIndex(
+            ids.index(select) if select is not None else -1
+        )
         self.projects.blockSignals(False)
         self.projects.setToolTip(self.projects.currentText())
         self._open(select)
@@ -745,7 +792,9 @@ class MainWindow(QMainWindow):
 
     def project_names(self) -> list[str]:
         """Names in the project list."""
-        return [self.projects.itemText(i) for i in range(self.projects.count())]
+        return [
+            self.projects.itemText(i) for i in range(self.projects.count())
+        ]
 
     def _project_chosen(self, index: int) -> None:
         self._open(self.projects.itemData(index) if index >= 0 else None)
@@ -772,7 +821,9 @@ class MainWindow(QMainWindow):
 
     # --- edits
 
-    def edit_number(self, table: str, key: str | tuple[str, str], text: str) -> bool:
+    def edit_number(
+        self, table: str, key: str | tuple[str, str], text: str
+    ) -> bool:
         """Set, change or clear a normalization number of the selected project.
 
         Accepted: written to the database at once, every tab recalculated with its view kept.
@@ -847,7 +898,9 @@ class MainWindow(QMainWindow):
             "header": edit.set_variant,
             "variant": edit.set_variant,
         }[op]
-        data, remarks = fn(self.store.get(self.current_id).data, *args, **fields)
+        data, remarks = fn(
+            self.store.get(self.current_id).data, *args, **fields
+        )
         if data is None:
             own = f"variant {args[0]}"
             self.chains.show_refusal(
@@ -865,7 +918,9 @@ class MainWindow(QMainWindow):
             codes = self.chains.codes()
             rest = [c for c in codes if c != args[0]]
             at = codes.index(args[0]) if args[0] in codes else 0
-            self.chains.choose_next(rest[min(at, len(rest) - 1)] if rest else None)
+            self.chains.choose_next(
+                rest[min(at, len(rest) - 1)] if rest else None
+            )
         self._save_edit(data)
         return True
 
@@ -969,7 +1024,9 @@ class MainWindow(QMainWindow):
         self._save_edit(new, dictionary=True)
         return True
 
-    def move_word(self, what: str, old: str | tuple[str, ...], delta: int) -> bool:
+    def move_word(
+        self, what: str, old: str | tuple[str, ...], delta: int
+    ) -> bool:
         """Move a dictionary word one place up (-1) or down (+1) in its own list.
 
         :param what: one of ``edit.WORDS``.
@@ -986,7 +1043,9 @@ class MainWindow(QMainWindow):
             shown = old
             if isinstance(old, tuple):
                 shown = "/".join(old)
-            self._refuse_word(what, remarks, f"{what.replace('_', ' ')} {shown}")
+            self._refuse_word(
+                what, remarks, f"{what.replace('_', ' ')} {shown}"
+            )
             return False
         self._save_edit(new, dictionary=True)
         return True
@@ -1168,7 +1227,9 @@ class MainWindow(QMainWindow):
         self.refresh(pid)
         self._offer(project)
         self.statusBar().showMessage(
-            self.tr("Loaded {name} over the project").format(name=Path(path).name)
+            self.tr("Loaded {name} over the project").format(
+                name=Path(path).name
+            )
         )
         return True
 
@@ -1266,7 +1327,9 @@ class MainWindow(QMainWindow):
 
     def save_path(self, path: Path) -> None:
         """Write the selected project's file."""
-        Path(path).write_text(self.store.text(self.current_id), encoding="utf-8")
+        Path(path).write_text(
+            self.store.text(self.current_id), encoding="utf-8"
+        )
         self.statusBar().showMessage(
             self.tr("Saved {name}").format(name=Path(path).name)
         )
@@ -1280,7 +1343,9 @@ class MainWindow(QMainWindow):
         """Delete the selected project after confirmation."""
         if self.current_id is None:
             return
-        question = self.tr("Delete the project “{name}”? This cannot be undone.")
+        question = self.tr(
+            "Delete the project “{name}”? This cannot be undone."
+        )
         if not self.confirm(question.format(name=self.projects.currentText())):
             return
         self.store.delete(self.current_id)
@@ -1321,7 +1386,10 @@ class MainWindow(QMainWindow):
 
     def on_load(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
-            self, self.tr("Load project file"), "", translate("MainWindow", JSON_FILTER)
+            self,
+            self.tr("Load project file"),
+            "",
+            translate("MainWindow", JSON_FILTER),
         )
         if path:
             self.load_path(Path(path))
@@ -1348,10 +1416,16 @@ class MainWindow(QMainWindow):
             try:
                 self.save_path(Path(path))
             except OSError as exc:
-                self.warn(self.tr("Cannot write the file: {error}").format(error=exc))
+                self.warn(
+                    self.tr("Cannot write the file: {error}").format(error=exc)
+                )
 
     def on_export(self, suffix: str) -> None:
-        what = self.tr("Markdown (*.md)") if suffix == ".md" else self.tr("CSV (*.csv)")
+        what = (
+            self.tr("Markdown (*.md)")
+            if suffix == ".md"
+            else self.tr("CSV (*.csv)")
+        )
         name = f"{self.projects.currentText() or 'comparison'}{suffix}"
         path, _ = QFileDialog.getSaveFileName(
             self, self.tr("Export comparison"), name, what
@@ -1363,9 +1437,13 @@ class MainWindow(QMainWindow):
             p = p.with_name(p.name + suffix)
         try:
             self.comparison.export_path(p)
-            self.statusBar().showMessage(self.tr("Exported {name}").format(name=p.name))
+            self.statusBar().showMessage(
+                self.tr("Exported {name}").format(name=p.name)
+            )
         except OSError as exc:
-            self.warn(self.tr("Cannot write the file: {error}").format(error=exc))
+            self.warn(
+                self.tr("Cannot write the file: {error}").format(error=exc)
+            )
 
     def on_report(self) -> None:
         project = self.comparison._project
@@ -1394,9 +1472,13 @@ class MainWindow(QMainWindow):
         try:
             report.write(self.comparison._project, p, chosen=pages, ways=ways)
         except (OSError, ValueError) as exc:
-            self.warn(self.tr("Cannot write the report: {error}").format(error=exc))
+            self.warn(
+                self.tr("Cannot write the report: {error}").format(error=exc)
+            )
             return False
-        self.statusBar().showMessage(self.tr("Saved {name}").format(name=p.name))
+        self.statusBar().showMessage(
+            self.tr("Saved {name}").format(name=p.name)
+        )
         return True
 
 
@@ -1437,10 +1519,14 @@ def main() -> int:
     settings = QSettings("measure_twice", "measure_twice")
     carry_settings(settings, QSettings("procnorm", "procnorm"))
     lang = i18n.read_language(settings)
-    i18n.write_language(settings, lang)  # the first start keeps the language it chose
+    i18n.write_language(
+        settings, lang
+    )  # the first start keeps the language it chose
     i18n.build_qm()
     i18n.apply_language(app, lang)
-    window = build_window(store, settings, seed_examples(store, settings, lang))
+    window = build_window(
+        store, settings, seed_examples(store, settings, lang)
+    )
     window.show()
     window.ask_example_updates()
     window.intro = show_intro(settings, window, window.show_main_example)

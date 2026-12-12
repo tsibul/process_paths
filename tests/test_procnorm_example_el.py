@@ -95,7 +95,9 @@ def _same_skeleton(en, el, where="") -> None:
     assert type(en) is type(el), where
     if isinstance(en, dict):
         assert len(en) == len(el), where
-        for (key_en, item_en), (key_el, item_el) in zip(en.items(), el.items()):
+        for (key_en, item_en), (key_el, item_el) in zip(
+            en.items(), el.items()
+        ):
             if key_en in FORMAT_KEYS:
                 assert key_el == key_en, where
             else:
@@ -152,7 +154,9 @@ def test_greek_tap_compares_as_the_english_one():
         assert row_el.total == row_en.total
         assert list(row_el.labour.values()) == list(row_en.labour.values())
         assert row_el.waiting == row_en.waiting
-        assert [s.total for s in row_el.slices] == [s.total for s in row_en.slices]
+        assert [s.total for s in row_el.slices] == [
+            s.total for s in row_en.slices
+        ]
 
 
 def test_add_greek_example_leaves_the_others(store):
@@ -162,7 +166,9 @@ def test_add_greek_example_leaves_the_others(store):
     assert len({english, russian, greek}) == 3
     assert add_example(store, "el") == greek
     names = sorted(i.name for i in store.list())
-    assert names == sorted([EXAMPLE_NAME, example_name("ru"), example_name("el")])
+    assert names == sorted(
+        [EXAMPLE_NAME, example_name("ru"), example_name("el")]
+    )
 
 
 def test_first_run_seeds_the_greek_tap(store, tmp_path):
@@ -170,7 +176,9 @@ def test_first_run_seeds_the_greek_tap(store, tmp_path):
     pid = seed_examples(store, settings, "el")
     tap, factory = example_name("el"), example_name("el", "factory")
     assert len(store.list()) == 6
-    assert sorted(i.name for i in shown(store.list(), "el")) == sorted([tap, factory])
+    assert sorted(i.name for i in shown(store.list(), "el")) == sorted(
+        [tap, factory]
+    )
     assert store.get(pid).name == factory
 
 
@@ -186,6 +194,8 @@ def test_example_menu_adds_the_tap_in_greek(app, store, monkeypatch):
         assert win.projects.currentText() == example_name("el")
         win.show_example()
         assert len(store.list()) == 2
-        assert any(i.id == english and i.name == EXAMPLE_NAME for i in store.list())
+        assert any(
+            i.id == english and i.name == EXAMPLE_NAME for i in store.list()
+        )
     finally:
         win.close()

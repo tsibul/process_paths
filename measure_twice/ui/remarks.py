@@ -62,7 +62,9 @@ class RemarksPanel(QFrame):
         self._lines = [i18n.remark(r) for r in remarks]
         count = self._count()
         text = self.tr("{count} — {name} was not loaded")
-        self.count_label.setText(text.format(count=count, name=Path(path).name))
+        self.count_label.setText(
+            text.format(count=count, name=Path(path).name)
+        )
         self.text.setPlainText("\n".join(self._lines))
         self.note.setText(translate("RemarksPanel", FILE_NOTE))
         self.show()

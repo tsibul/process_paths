@@ -20,7 +20,9 @@ from measure_twice.store import Store
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
 D = Decimal
-BAD_WAITING = "kind Settle: waiting needs a number above 0 and the unit hours or days"
+BAD_WAITING = (
+    "kind Settle: waiting needs a number above 0 and the unit hours or days"
+)
 
 # Made-up project: a wall is primed, the primer settles, the wall is painted, the paint cures and
 # the wall is inspected. Settle and Cure are waiting; Junior and House have coefficients that
@@ -162,7 +164,9 @@ def test_waiting_kind_marked_check(strict):
     d = data()
     kind(d, "Settle")["check"] = True
     d["normalization"]["axis_skip_prices"]["Wall"]["settled"] = 1
-    assert "kind Settle: a waiting kind cannot be a check" in remarks_of(d, strict)
+    assert "kind Settle: a waiting kind cannot be a check" in remarks_of(
+        d, strict
+    )
 
 
 @pytest.mark.parametrize("strict", [True, False])

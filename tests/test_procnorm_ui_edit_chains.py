@@ -132,10 +132,16 @@ def test_plus_opens_input_row_with_defaults_of_row_above(win, store):
     inp = t.input
     above = _calls(page)[2][2:]
     assert inp.values()[1:] == list(above)[1:]
-    assert inp.values()[0] == inp.allowed()[0]  # the kind above is not allowed again
+    assert (
+        inp.values()[0] == inp.allowed()[0]
+    )  # the kind above is not allowed again
     kinds = [k["name"] for k in store.get(win.current_id).data["kinds"]]
-    assert sorted(inp.choices("kind")) == sorted(kinds)  # every kind of the dictionary
-    assert inp.add_button.text() == "Add" and inp.cancel_button.text() == "Cancel"
+    assert sorted(inp.choices("kind")) == sorted(
+        kinds
+    )  # every kind of the dictionary
+    assert (
+        inp.add_button.text() == "Add" and inp.cancel_button.text() == "Cancel"
+    )
 
 
 def test_one_input_row_at_a_time(win):
@@ -244,7 +250,9 @@ def test_refused_edit_shows_red_line_and_keeps_database(win, store):
         win.edit_chain("move", (V, 1, -1)) is False
     )  # the first transition of the first step
     assert store.text(pid) == before
-    assert not page.refusal.isHidden() and "cannot move up" in page.refusal.text()
+    assert (
+        not page.refusal.isHidden() and "cannot move up" in page.refusal.text()
+    )
     assert page.current_code() == V
     _click(page.table.buttons_at(page.table.call_row(2)).down)
     assert page.refusal.isHidden()

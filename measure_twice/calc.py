@@ -279,7 +279,8 @@ def _skips(
     :func:`process_paths.norm.skipped_axes`."""
     prices = project.norm.skip_prices
     return [
-        (e, a, prices.get((e, a))) for e, a in skipped_axes(project.model, s, outside)
+        (e, a, prices.get((e, a)))
+        for e, a in skipped_axes(project.model, s, outside)
     ]
 
 
@@ -291,10 +292,17 @@ def _sum(prices) -> Decimal | None:
 
 
 def _slice_result(
-    project: Project, name: str, index: int, reached: bool, s: Slice, outside: Slice
+    project: Project,
+    name: str,
+    index: int,
+    reached: bool,
+    s: Slice,
+    outside: Slice,
 ) -> SliceResult:
     found = _skips(project, s, outside)
-    return SliceResult(name, index, reached, found, _sum(p for _, _, p in found))
+    return SliceResult(
+        name, index, reached, found, _sum(p for _, _, p in found)
+    )
 
 
 def _columns(project: Project) -> list[str]:
@@ -303,7 +311,8 @@ def _columns(project: Project) -> list[str]:
     return [
         x.name
         for x in project.model.executors
-        if x.name in used and project.norm.executor_coefficients.get(x.name, ZERO) > 0
+        if x.name in used
+        and project.norm.executor_coefficients.get(x.name, ZERO) > 0
     ]
 
 
@@ -345,7 +354,9 @@ def _missing(project: Project, v: Variant) -> list[str]:
 def _reason(project: Project, v: Variant, missing: list[str]) -> str | None:
     error = project.errors.get(v.code)
     if error is not None:
-        reason = QT_TRANSLATE_NOOP("Calc", "Error at transition {number}: {reason}")
+        reason = QT_TRANSLATE_NOOP(
+            "Calc", "Error at transition {number}: {reason}"
+        )
         return reason.format(number=error[0], reason=error[1])
     if missing:
         return QT_TRANSLATE_NOOP("Calc", "Not set: {items}").format(
@@ -389,9 +400,13 @@ def _row(project: Project, v: Variant, columns: list[str]) -> Row:
         i = find_slice(v, slices, ns)
         idx = last if i is None else i
         results.append(
-            _slice_result(project, ns.name, idx, i is not None, slices[idx], outside)
+            _slice_result(
+                project, ns.name, idx, i is not None, slices[idx], outside
+            )
         )
-    results.append(_slice_result(project, FINAL, last, True, slices[last], outside))
+    results.append(
+        _slice_result(project, FINAL, last, True, slices[last], outside)
+    )
     return Row(
         v.code,
         v.title,
@@ -442,7 +457,13 @@ def compare(project: Project) -> Comparison:
 
 def _ordered(rows: list[Row]) -> list[Row]:
     return sorted(
-        rows, key=lambda r: (r.side != "own", r.total is None, r.total or ZERO, r.code)
+        rows,
+        key=lambda r: (
+            r.side != "own",
+            r.total is None,
+            r.total or ZERO,
+            r.code,
+        ),
     )
 
 
@@ -483,7 +504,11 @@ def details(project: Project, code: str) -> list[Step]:
     """
     v = next(x for x in project.model.variants if x.code == code)
     failed = code in project.errors
-    slices = _run_until_error(project, v) if failed else run_variant(project.model, v)
+    slices = (
+        _run_until_error(project, v)
+        if failed
+        else run_variant(project.model, v)
+    )
     n = project.norm
     out = []
     for i, c in enumerate(v.calls, 1):
@@ -565,7 +590,9 @@ def slice_at(project: Project, code: str, after: int) -> Slice | None:
     return None
 
 
-def allowed_kinds(project: Project, code: str, after: int) -> dict[str, str | None]:
+def allowed_kinds(
+    project: Project, code: str, after: int
+) -> dict[str, str | None]:
     """Which kinds may be added to a variant after transition ``after``.
 
     :param project: the project.
@@ -765,7 +792,9 @@ def chain(project: Project, code: str) -> list[Link]:
     for text, n in sizes:
         part = calls[pos : pos + n]
         pos += n
-        out.append(Link(text, part, [m for m in marks if pos - n < m[0] <= pos]))
+        out.append(
+            Link(text, part, [m for m in marks if pos - n < m[0] <= pos])
+        )
     return out
 
 

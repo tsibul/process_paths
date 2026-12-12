@@ -19,7 +19,11 @@ from measure_twice.store import Store
 from measure_twice.ui import app as app_module
 from measure_twice.ui.app import MainWindow
 
-FULL = {"en": "✦ Add with AI", "ru": "✦ Создать с AI", "el": "✦ Δημιουργία με AI"}
+FULL = {
+    "en": "✦ Add with AI",
+    "ru": "✦ Создать с AI",
+    "el": "✦ Δημιουργία με AI",
+}
 SHORT = "✦ AI"
 LEAST = 220  # the projects list at the window of 1100 px, px
 LONG = {
@@ -50,7 +54,9 @@ def store(tmp_path):
     s.close()
 
 
-def _window(store, tmp_path, width: int, name: str | None = None) -> MainWindow:
+def _window(
+    store, tmp_path, width: int, name: str | None = None
+) -> MainWindow:
     w = MainWindow(
         store, QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
     )
@@ -64,7 +70,9 @@ def _window(store, tmp_path, width: int, name: str | None = None) -> MainWindow:
 
 def _bar(win) -> QHBoxLayout:
     return next(
-        lay for lay in win.findChildren(QHBoxLayout) if lay.indexOf(win.projects) >= 0
+        lay
+        for lay in win.findChildren(QHBoxLayout)
+        if lay.indexOf(win.projects) >= 0
     )
 
 
@@ -76,7 +84,9 @@ def test_button_right_before_new(app, store, tmp_path):
     try:
         bar = _bar(w)
         widgets = [bar.itemAt(i).widget() for i in range(bar.count())]
-        controls = [x for x in widgets if isinstance(x, (QComboBox, QPushButton))]
+        controls = [
+            x for x in widgets if isinstance(x, (QComboBox, QPushButton))
+        ]
         assert controls == [
             w.projects,
             w.ai_button,
@@ -129,7 +139,12 @@ def test_button_opens_scenario(app, store, tmp_path, monkeypatch):
 
 def _row_whole(w: MainWindow) -> None:
     """Every button of the row whole and inside the window."""
-    for b in (w.ai_button, w.new_menu_button, w.more_menu_button, w.language_button):
+    for b in (
+        w.ai_button,
+        w.new_menu_button,
+        w.more_menu_button,
+        w.language_button,
+    ):
         assert b.width() >= b.sizeHint().width(), b.text()
         assert b.mapTo(w, b.rect().topRight()).x() < w.width(), b.text()
 
@@ -159,7 +174,9 @@ def test_short_label_only_when_cramped(app, lang, store, tmp_path, width):
             wider = w.ai_button.fontMetrics().horizontalAdvance(
                 FULL[lang]
             ) - w.ai_button.fontMetrics().horizontalAdvance(SHORT)
-            assert w.projects.width() - wider < LEAST  # the full one would not fit
+            assert (
+                w.projects.width() - wider < LEAST
+            )  # the full one would not fit
     finally:
         w.close()
 

@@ -108,7 +108,9 @@ def _unb64(text: str) -> bytes:
         raise ValueError("not base64url") from error
 
 
-def verify_manifest(raw: bytes, signature_text: str, keys: dict[str, str]) -> None:
+def verify_manifest(
+    raw: bytes, signature_text: str, keys: dict[str, str]
+) -> None:
     """Check that the description is signed by a listed release key.
 
     :param raw: the exact bytes of ``latest.json``.
@@ -238,7 +240,9 @@ def release_file(files: dict, key: str | None) -> ReleaseFile | None:
     if isinstance(size, bool) or not isinstance(size, int) or size <= 0:
         raise UpdateError("format", f"bad size of {key}")
     url = _release_url(entry.get("url"))
-    return ReleaseFile(name=url.rsplit("/", 1)[1], url=url, sha256=sha256, size=size)
+    return ReleaseFile(
+        name=url.rsplit("/", 1)[1], url=url, sha256=sha256, size=size
+    )
 
 
 def find_update(
@@ -259,7 +263,9 @@ def find_update(
     :rtype: UpdateOffer | None
     :raises UpdateError: ``format``, ``unknown_key``, ``signature`` or ``url``.
     """
-    verify_manifest(raw, signature_text, RELEASE_PUBLIC_KEYS if keys is None else keys)
+    verify_manifest(
+        raw, signature_text, RELEASE_PUBLIC_KEYS if keys is None else keys
+    )
     version, notes, files = parse_manifest(raw)
     if parse_version(version) <= parse_version(current):
         return None

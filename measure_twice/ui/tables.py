@@ -105,12 +105,16 @@ def project_note(ways: int, updated: str, now: datetime | None = None) -> str:
     local = datetime.fromisoformat(updated).astimezone(now.tzinfo)
     # The month name and the order come from the locale of the window language.
     stamp = QDateTime(
-        QDate(local.year, local.month, local.day), QTime(local.hour, local.minute)
+        QDate(local.year, local.month, local.day),
+        QTime(local.hour, local.minute),
     )
     shape = "d MMM HH:mm" if local.year == now.year else "d MMM yyyy"
     when = i18n.locale().toString(stamp, shape)
     count = plural(
-        translate("Project list", "%n way", "", ways), "%n way", "%n ways", ways
+        translate("Project list", "%n way", "", ways),
+        "%n way",
+        "%n ways",
+        ways,
     )
     return f"{count} · {when}"
 
@@ -147,7 +151,9 @@ class NoteDelegate(QStyledItemDelegate):
         note = index.data(NOTE_ROLE)
         if note:
             size.setWidth(
-                size.width() + NOTE_GAP + option.fontMetrics.horizontalAdvance(note)
+                size.width()
+                + NOTE_GAP
+                + option.fontMetrics.horizontalAdvance(note)
             )
         return size
 
@@ -164,7 +170,9 @@ def item(text: str, numeric: bool = False) -> QTableWidgetItem:
     it = QTableWidgetItem(text)
     it.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsSelectable)
     if numeric:
-        it.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        it.setTextAlignment(
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
+        )
         it.setFont(mono())
     return it
 
@@ -190,7 +198,9 @@ class Table(QTableWidget):
         self.setShowGrid(False)
         self.setWordWrap(False)
         self.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
-        self.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
+        self.setSelectionBehavior(
+            QAbstractItemView.SelectionBehavior.SelectRows
+        )
         self.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -236,7 +246,10 @@ class Table(QTableWidget):
         fm = QFontMetrics(f)
         extra = 16 + (16 if hh.isSortIndicatorShown() else 0)
         for c in range(self.columnCount()):
-            head = fm.horizontalAdvance(self.horizontalHeaderItem(c).text()) + extra
+            head = (
+                fm.horizontalAdvance(self.horizontalHeaderItem(c).text())
+                + extra
+            )
             self.setColumnWidth(c, max(self.sizeHintForColumn(c), head))
         self.resizeRowsToContents()
         self._content_width = sum(
@@ -247,9 +260,15 @@ class Table(QTableWidget):
 
     def _fit_height(self) -> None:
         rows = sum(
-            self.rowHeight(r) for r in range(self.rowCount()) if not self.isRowHidden(r)
+            self.rowHeight(r)
+            for r in range(self.rowCount())
+            if not self.isRowHidden(r)
         )
-        h = self.horizontalHeader().sizeHint().height() + rows + 2 * self.frameWidth()
+        h = (
+            self.horizontalHeader().sizeHint().height()
+            + rows
+            + 2 * self.frameWidth()
+        )
         if self._content_width > self.width() - 2 * self.frameWidth():
             h += self.horizontalScrollBar().sizeHint().height()
         self.setFixedHeight(h)
@@ -260,7 +279,10 @@ class Table(QTableWidget):
 
     def texts(self) -> list[str]:
         """All header and cell texts, for tests."""
-        out = [self.horizontalHeaderItem(c).text() for c in range(self.columnCount())]
+        out = [
+            self.horizontalHeaderItem(c).text()
+            for c in range(self.columnCount())
+        ]
         out += [
             self.item(r, c).text()
             for r in range(self.rowCount())

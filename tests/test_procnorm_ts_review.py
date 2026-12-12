@@ -50,7 +50,10 @@ TS = """<?xml version="1.0" encoding="utf-8"?>
 def cells(html):
     """Return the rows of the main table as lists of unescaped-free cell texts."""
     rows = re.findall(r"<tr>(.*?)</tr>", html, re.DOTALL)
-    return [re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.DOTALL) for row in rows]
+    return [
+        re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.DOTALL)
+        for row in rows
+    ]
 
 
 def test_parse_keeps_order_and_texts():
@@ -62,7 +65,9 @@ def test_parse_keeps_order_and_texts():
         "Run",
     ]
     assert rows[0]["translation"] == "Открыть <файл> & закрыть"
-    assert rows[1]["translation"] == "%n замечание | %n замечания | %n замечаний"
+    assert (
+        rows[1]["translation"] == "%n замечание | %n замечания | %n замечаний"
+    )
     assert rows[2]["translation"] == ""
     assert rows[3]["comment"] == 'Button, like "Запуск" in other programs'
     assert rows[0]["comment"] == ""
@@ -91,7 +96,11 @@ def test_unfinished_is_marked_empty():
 
 def test_split_paragraphs_by_blank_lines():
     text = "First line\ncontinues\n\n\n  \nSecond\n\nThird\n"
-    assert split_paragraphs(text) == ["First line\ncontinues", "Second", "Third"]
+    assert split_paragraphs(text) == [
+        "First line\ncontinues",
+        "Second",
+        "Third",
+    ]
 
 
 def test_pair_paragraphs_with_comments_and_shortage():

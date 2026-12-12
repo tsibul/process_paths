@@ -99,7 +99,9 @@ def test_files_are_chosen_by_language():
 def test_greek_instructions_keep_the_english_structure():
     english = instructions("en")
     greek = instructions("el")
-    assert greek == (DATA / "ai_instructions_el.md").read_text(encoding="utf-8")
+    assert greek == (DATA / "ai_instructions_el.md").read_text(
+        encoding="utf-8"
+    )
     assert GREEK.search(greek)
     assert _outline(greek) == _outline(english)
     assert len(greek.splitlines()) == len(english.splitlines())
@@ -125,7 +127,11 @@ def test_greek_prompts_have_the_same_steps_and_placeholders():
         assert sorted(PLACEHOLDER.findall(el.text)) == sorted(
             PLACEHOLDER.findall(en.text)
         )
-        assert GREEK.search(el.name) and GREEK.search(el.note) and GREEK.search(el.text)
+        assert (
+            GREEK.search(el.name)
+            and GREEK.search(el.note)
+            and GREEK.search(el.text)
+        )
 
 
 def test_greek_prompts_fit_the_limits():
@@ -190,14 +196,17 @@ def test_step_six_carries_the_remarks_in_greek(app, tmp_path):
         win = MainWindow(store)
         dialog = win.ai_scenario()
         broken = (DOCS / "example_tap.json").read_text(encoding="utf-8")
-        broken = broken.replace('"entity": "Tap"', '"entity": "No such entity"', 1)
+        broken = broken.replace(
+            '"entity": "Tap"', '"entity": "No such entity"', 1
+        )
         dialog.answer.setPlainText(broken)
         dialog.load()
         text = dialog.prompt_text(6)
         assert text.startswith(prompts("el")[5].text.split("{remarks}")[0])
         remark_lines = text.split("\n")
         assert any(
-            "No such entity" in line and GREEK.search(line) for line in remark_lines
+            "No such entity" in line and GREEK.search(line)
+            for line in remark_lines
         )
         dialog.close()
         win.close()

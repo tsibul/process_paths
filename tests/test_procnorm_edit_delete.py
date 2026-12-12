@@ -112,7 +112,10 @@ def with_spares() -> dict:
     order["axes"][0]["values"].append("Spare value")
     order["axes"].append({"name": "Spare axis", "values": ["on", "off"]})
     d["entities"].append(
-        {"name": "Spare entity", "axes": [{"name": "mode", "values": ["a", "b"]}]}
+        {
+            "name": "Spare entity",
+            "axes": [{"name": "mode", "values": ["a", "b"]}],
+        }
     )
     n = d["normalization"]
     n["kind_costs"]["Spare kind"] = 7
@@ -165,7 +168,9 @@ def without_slice(d: dict) -> dict:
 def test_unused_word_is_deleted_and_result_is_the_same(what, old, gone):
     d = with_spares()
     before = copy.deepcopy(d)
-    assert edit.usages(d, what, old) == []  # the number of normalization is no use
+    assert (
+        edit.usages(d, what, old) == []
+    )  # the number of normalization is no use
     new = ok(edit.delete(d, what, old))
     assert d == before
     words = strings(new)

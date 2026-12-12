@@ -125,7 +125,13 @@ def test_add_variant_keeps_given_params_and_header_fields():
 
 def test_add_variant_drops_empty_optional_fields():
     new, remarks = edit.add_variant(
-        BASE, "V2", "Second", task="  ", entities=[], initial={}, out_of_comparison=""
+        BASE,
+        "V2",
+        "Second",
+        task="  ",
+        entities=[],
+        initial={},
+        out_of_comparison="",
     )
     assert remarks == []
     v = _find(new, "V2")
@@ -141,8 +147,12 @@ def test_add_variant_refuses_duplicate_and_empty_code_and_title():
 
 def test_add_variant_refuses_unknown_things():
     assert _refused(edit.add_variant(BASE, "V2", "S", side="mine"))
-    assert _refused(edit.add_variant(BASE, "V2", "S", params={"carrier": "Ghost"}))
-    assert _refused(edit.add_variant(BASE, "V2", "S", params={"speed": "Clerk"}))
+    assert _refused(
+        edit.add_variant(BASE, "V2", "S", params={"carrier": "Ghost"})
+    )
+    assert _refused(
+        edit.add_variant(BASE, "V2", "S", params={"speed": "Clerk"})
+    )
     assert _refused(edit.add_variant(BASE, "V2", "S", entities=["Ghost"]))
     assert _refused(
         edit.add_variant(BASE, "V2", "S", initial={"Ghost": {"lid": "open"}})
@@ -150,7 +160,9 @@ def test_add_variant_refuses_unknown_things():
     assert _refused(
         edit.add_variant(BASE, "V2", "S", initial={"Box": {"ghost": "open"}})
     )
-    assert _refused(edit.add_variant(BASE, "V2", "S", initial={"Box": {"lid": "ajar"}}))
+    assert _refused(
+        edit.add_variant(BASE, "V2", "S", initial={"Box": {"lid": "ajar"}})
+    )
 
 
 def test_set_variant_changes_header_and_keeps_the_rest():
@@ -198,16 +210,24 @@ def test_set_variant_empty_task_and_reason_remove_the_key():
     v = _find(new, "V1")
     for key in ("task", "out_of_comparison", "entities", "initial"):
         assert key not in v
-    new, remarks = edit.set_variant(data, "V1", task=None, out_of_comparison=None)
+    new, remarks = edit.set_variant(
+        data, "V1", task=None, out_of_comparison=None
+    )
     assert remarks == []
     assert "task" not in _find(new, "V1")
     assert "out_of_comparison" not in _find(new, "V1")
 
 
 def test_set_variant_refuses():
-    assert "no such variant" in _refused(edit.set_variant(BASE, "X", side="own"))
+    assert "no such variant" in _refused(
+        edit.set_variant(BASE, "X", side="own")
+    )
     assert _refused(edit.set_variant(BASE, "V1", side="mine"))
     assert _refused(edit.set_variant(BASE, "V1", params={"carrier": "Ghost"}))
     assert _refused(edit.set_variant(BASE, "V1", entities=["Ghost"]))
-    assert _refused(edit.set_variant(BASE, "V1", initial={"Box": {"lid": "ajar"}}))
-    assert _refused(edit.set_variant(BASE, "V1", initial={"Ghost": {"lid": "open"}}))
+    assert _refused(
+        edit.set_variant(BASE, "V1", initial={"Box": {"lid": "ajar"}})
+    )
+    assert _refused(
+        edit.set_variant(BASE, "V1", initial={"Ghost": {"lid": "open"}})
+    )

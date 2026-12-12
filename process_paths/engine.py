@@ -117,7 +117,9 @@ def apply(model: Model, s: Slice, variant: Variant, number: int) -> Slice:
     if key not in s:
         raise fail(f"entity {kind.entity} is not in the variant")
     if s[key] != kind.source:
-        raise fail(f"{kind.entity}/{kind.axis} is {s[key]!r}, expected {kind.source!r}")
+        raise fail(
+            f"{kind.entity}/{kind.axis} is {s[key]!r}, expected {kind.source!r}"
+        )
     for re_, ra, rv in kind.requires:
         if s.get((re_, ra)) != rv:
             raise fail(

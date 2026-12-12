@@ -62,7 +62,9 @@ def test_uploads_the_installer_not_the_zip():
 
 
 def test_installer_script_installs_per_user():
-    text = (ROOT / "packaging" / "measure_twice.iss").read_text(encoding="utf-8")
+    text = (ROOT / "packaging" / "measure_twice.iss").read_text(
+        encoding="utf-8"
+    )
     assert "PrivilegesRequired=lowest" in text
     assert "{autoprograms}" in text
     assert "{autodesktop}" in text

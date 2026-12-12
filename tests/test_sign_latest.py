@@ -15,7 +15,11 @@ from cryptography.hazmat.primitives.serialization import (
 )
 
 from measure_twice.update.errors import UpdateError
-from measure_twice.update.manifest import RELEASES_URL, find_update, verify_manifest
+from measure_twice.update.manifest import (
+    RELEASES_URL,
+    find_update,
+    verify_manifest,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "packaging" / "sign_latest.py"
@@ -38,11 +42,14 @@ def _b64(data: bytes) -> str:
 @pytest.fixture
 def key(tmp_path):
     private = Ed25519PrivateKey.generate()
-    seed = private.private_bytes(Encoding.Raw, PrivateFormat.Raw, NoEncryption())
+    seed = private.private_bytes(
+        Encoding.Raw, PrivateFormat.Raw, NoEncryption()
+    )
     public = private.public_key().public_bytes(Encoding.Raw, PublicFormat.Raw)
     path = tmp_path / "release.env"
     path.write_text(
-        f"MT_UPDATE_SIGNING_KEY={_b64(seed)}\nMT_UPDATE_KEY_ID=t1\n", encoding="utf-8"
+        f"MT_UPDATE_SIGNING_KEY={_b64(seed)}\nMT_UPDATE_KEY_ID=t1\n",
+        encoding="utf-8",
     )
     return path, {"t1": _b64(public)}
 
@@ -62,7 +69,9 @@ def _latest(folder: Path, version: str = "9.0.0") -> Path:
         },
     }
     path = folder / "latest.json"
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n")
+    path.write_text(
+        json.dumps(data, indent=2) + "\n", encoding="utf-8", newline="\n"
+    )
     return path
 
 
@@ -125,7 +134,9 @@ def test_main_needs_the_key_variable(signer, tmp_path, monkeypatch, capsys):
     assert signer.main([]) == 2
 
 
-def test_main_signs_with_the_key_from_the_variable(signer, key, tmp_path, monkeypatch):
+def test_main_signs_with_the_key_from_the_variable(
+    signer, key, tmp_path, monkeypatch
+):
     key_path, keys = key
     monkeypatch.setenv(signer.KEY_PATH_VARIABLE, str(key_path))
     monkeypatch.setattr(signer, "RELEASE_PUBLIC_KEYS", keys)

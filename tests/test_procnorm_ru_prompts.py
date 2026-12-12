@@ -92,7 +92,9 @@ def test_russian_instructions_are_the_russian_format_text():
     assert instructions("ru") == (DOCS / "input_format_ru.md").read_text(
         encoding="utf-8"
     )
-    assert instructions() == (DOCS / "input_format_en.md").read_text(encoding="utf-8")
+    assert instructions() == (DOCS / "input_format_en.md").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_russian_prompts_have_the_same_steps_and_placeholders():
@@ -142,7 +144,9 @@ def test_russian_remarks_are_cut_with_a_russian_tail():
     assert "more" not in text
 
 
-def test_scenario_shows_prompts_of_the_window_language(app, tmp_path, monkeypatch):
+def test_scenario_shows_prompts_of_the_window_language(
+    app, tmp_path, monkeypatch
+):
     monkeypatch.setattr(i18n, "_current", "ru")
     dialog = AiScenarioDialog(lambda text: (False, []))
     try:
@@ -173,7 +177,9 @@ def test_step_six_carries_the_remarks_in_russian(app, tmp_path):
         win = MainWindow(store)
         dialog = win.ai_scenario()
         broken = (DOCS / "example_tap.json").read_text(encoding="utf-8")
-        broken = broken.replace('"entity": "Tap"', '"entity": "No such entity"', 1)
+        broken = broken.replace(
+            '"entity": "Tap"', '"entity": "No such entity"', 1
+        )
         dialog.answer.setPlainText(broken)
         dialog.load()
         text = dialog.prompt_text(6)
@@ -181,7 +187,8 @@ def test_step_six_carries_the_remarks_in_russian(app, tmp_path):
         assert "No such entity" in text
         remark_lines = text.split("\n")
         assert any(
-            "No such entity" in line and CYRILLIC.search(line) for line in remark_lines
+            "No such entity" in line and CYRILLIC.search(line)
+            for line in remark_lines
         )
         dialog.close()
         win.close()

@@ -75,7 +75,9 @@ def numbers(cmp: Comparison, r: Row) -> list[str]:
     """
     extra = waiting_headers(cmp)
     if r.error is not None:
-        return [DASH] * (len(cmp.executors) + 1 + len(extra) + len(cmp.slice_names))
+        return [DASH] * (
+            len(cmp.executors) + 1 + len(extra) + len(cmp.slice_names)
+        )
     out = [number(r.labour[x]) for x in cmp.executors] + [number(r.total)]
     out.append(waiting_text(r.waiting))
     if LABOUR_WAITING in extra:
@@ -109,7 +111,9 @@ def _table(rows: list[list[str]], tr: Tr = str) -> list[str]:
         "| " + " | ".join(_cell(tr(c)) for c in rows[0]) + " |",
         "|" + "|".join(" --- " for _ in rows[0]) + "|",
     ]
-    lines += ["| " + " | ".join(_cell(tr(c)) for c in r) + " |" for r in rows[1:]]
+    lines += [
+        "| " + " | ".join(_cell(tr(c)) for c in r) + " |" for r in rows[1:]
+    ]
     return lines
 
 
@@ -145,7 +149,10 @@ def _header(cmp: Comparison) -> list[str]:
         + [labour.format(executor=x) for x in cmp.executors]
         + [QT_TRANSLATE_NOOP("Export", "Labour · total")]
         + waiting_headers(cmp)
-        + [risk.format(slice=end if n == FINAL else n) for n in cmp.slice_names]
+        + [
+            risk.format(slice=end if n == FINAL else n)
+            for n in cmp.slice_names
+        ]
     )
 
 
@@ -163,7 +170,9 @@ def _group_name(g: Group) -> str:
 def _grid(cmp: Comparison) -> list[list[str]]:
     out = [[GROUP] + _header(cmp) + [REASON]]
     for g in groups(cmp):
-        out += [[_group_name(g)] + _row(cmp, r) + [r.reason or ""] for r in g.rows]
+        out += [
+            [_group_name(g)] + _row(cmp, r) + [r.reason or ""] for r in g.rows
+        ]
     return out
 
 
@@ -204,12 +213,16 @@ def markdown(project: Project, tr: Tr = str) -> str:
     for g in groups(cmp):
         out += [f"## {tr(_group_name(g))}", ""]
         if g.kind == "task":
-            out += [tr(translate("Export", "%n variants", "", len(g.rows))), ""]
+            out += [
+                tr(translate("Export", "%n variants", "", len(g.rows))),
+                "",
+            ]
         elif g.kind == "no-pair":
             out += [tr(NO_PAIR_NOTE), ""]
         head = _header(cmp) + ([REASON] if g.kind == "out" else [])
         body = [
-            _row(cmp, r) + ([r.reason or ""] if g.kind == "out" else []) for r in g.rows
+            _row(cmp, r) + ([r.reason or ""] if g.kind == "out" else [])
+            for r in g.rows
         ]
         out += _table([head] + body, tr) + [""]
     if cmp.uncounted_errors:
@@ -251,7 +264,9 @@ def csv_text(project: Project, tr: Tr = str) -> str:
     :rtype: str
     """
     buf = io.StringIO()
-    rows = [[tr(with_point(c)) for c in line] for line in _grid(compare(project))]
+    rows = [
+        [tr(with_point(c)) for c in line] for line in _grid(compare(project))
+    ]
     csv.writer(buf, lineterminator="\n").writerows(rows)
     return buf.getvalue()
 
@@ -271,5 +286,7 @@ def write(project: Project, path: Path, tr: Tr = str) -> None:
     elif suffix == ".csv":
         text = csv_text(project, tr)
     else:
-        raise ValueError(f"unknown export format: {path.suffix!r}, use .md or .csv")
+        raise ValueError(
+            f"unknown export format: {path.suffix!r}, use .md or .csv"
+        )
     path.write_text(text, encoding="utf-8", newline="")

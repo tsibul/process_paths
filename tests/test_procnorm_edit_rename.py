@@ -156,7 +156,12 @@ CASES = [
     ("entity", "Box", "Crate", ["Box"]),
     ("axis", ("Order", "label"), "tag", ["label"]),
     ("axis", ("Order", "wrap"), "film", ["wrap"]),
-    ("axis", ("Box", "presence"), "exists", ["presence"]),  # the existence axis
+    (
+        "axis",
+        ("Box", "presence"),
+        "exists",
+        ["presence"],
+    ),  # the existence axis
     (
         "value",
         ("Order", "wrap", "wrapped"),
@@ -164,7 +169,12 @@ CASES = [
         ["wrapped"],
     ),  # inherited by Box/cover
     ("value", ("Order", "status", "packed"), "boxed", ["packed"]),
-    ("value", ("Box", "presence", "none"), "missing", ["none"]),  # "does not exist"
+    (
+        "value",
+        ("Box", "presence", "none"),
+        "missing",
+        ["none"],
+    ),  # "does not exist"
     ("kind", "Pack", "Put in", ["Pack"]),
     ("kind", "Make box", "Fold box", ["Make box"]),
     ("executor", "Clerk", "Worker", ["Clerk"]),
@@ -177,7 +187,9 @@ CASES = [
 
 
 @pytest.mark.parametrize("what, old, new_name, gone", CASES)
-def test_rename_changes_every_place_and_keeps_the_result(what, old, new_name, gone):
+def test_rename_changes_every_place_and_keeps_the_result(
+    what, old, new_name, gone
+):
     d = base()
     before = copy.deepcopy(d)
     new = ok(edit.rename(d, what, old, new_name))
@@ -234,14 +246,22 @@ def test_rename_trims_spaces():
 TAKEN = [
     ("entity", "Order", "Box"),
     ("axis", ("Order", "label"), "status"),
-    ("axis", ("Order", "label"), "presence"),  # the existence axis name is taken
+    (
+        "axis",
+        ("Order", "label"),
+        "presence",
+    ),  # the existence axis name is taken
     (
         "axis",
         ("Box", "presence"),
         "label",
     ),  # an axis of another entity would turn existence
     ("value", ("Order", "status", "new"), "sent"),
-    ("value", ("Order", "wrap", "wrapped"), "plain"),  # taken in the inheriting axis
+    (
+        "value",
+        ("Order", "wrap", "wrapped"),
+        "plain",
+    ),  # taken in the inheriting axis
     ("kind", "Pack", "Send"),
     ("executor", "Clerk", "Robot"),
     ("instrument", "Hands", "Tape"),

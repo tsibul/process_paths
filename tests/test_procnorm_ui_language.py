@@ -161,9 +161,13 @@ def test_window_without_settings_changes_language(app, store, qm):
     new.close()
 
 
-def test_right_to_left_language_turns_the_window(app, store, settings, tmp_path):
+def test_right_to_left_language_turns_the_window(
+    app, store, settings, tmp_path
+):
     i18n.apply_language(app, "he", tmp_path)
     w = MainWindow(store, settings)
     assert w.layoutDirection() == Qt.LayoutDirection.RightToLeft
-    assert w.language_button.layoutDirection() == Qt.LayoutDirection.RightToLeft
+    assert (
+        w.language_button.layoutDirection() == Qt.LayoutDirection.RightToLeft
+    )
     w.close()

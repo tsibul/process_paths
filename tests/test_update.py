@@ -83,7 +83,9 @@ def _manifest(version="9.0.0", files=None) -> bytes:
 
 
 def _asset(version: str) -> str:
-    return f"{RELEASES_URL}v{version}/measure_twice-{version}-linux-x86_64.tar.gz"
+    return (
+        f"{RELEASES_URL}v{version}/measure_twice-{version}-linux-x86_64.tar.gz"
+    )
 
 
 def _sign(private, raw: bytes) -> str:
@@ -91,7 +93,9 @@ def _sign(private, raw: bytes) -> str:
 
 
 def test_runtime_version_is_the_project_version():
-    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+    project = tomllib.loads(
+        (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    )
     assert __version__ == project["project"]["version"]
 
 
@@ -110,7 +114,9 @@ def test_file_keys():
 def test_signed_newer_release_is_offered(signer):
     private, keys = signer
     raw = _manifest()
-    offer = find_update(raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys)
+    offer = find_update(
+        raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys
+    )
     assert offer.version == "9.0.0"
     assert offer.notes["ru"] == "Быстрее."
     assert offer.file.url == _asset("9.0.0")
@@ -121,10 +127,14 @@ def test_signed_newer_release_is_offered(signer):
 def test_same_version_or_other_system_offers_nothing(signer):
     private, keys = signer
     raw = _manifest(version="0.1.3")
-    assert find_update(raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys) is None
+    assert (
+        find_update(raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys)
+        is None
+    )
     raw = _manifest()
     assert (
-        find_update(raw, _sign(private, raw), "0.1.3", "windows-x86_64", keys) is None
+        find_update(raw, _sign(private, raw), "0.1.3", "windows-x86_64", keys)
+        is None
     )
     assert find_update(raw, _sign(private, raw), "0.1.3", None, keys) is None
 
@@ -133,7 +143,10 @@ def test_same_version_or_other_system_offers_nothing(signer):
     ("change", "code"),
     [
         (lambda raw, sig: (raw + b" ", sig), "signature"),
-        (lambda raw, sig: (raw, "other." + sig.split(".", 1)[1]), "unknown_key"),
+        (
+            lambda raw, sig: (raw, "other." + sig.split(".", 1)[1]),
+            "unknown_key",
+        ),
         (lambda raw, sig: (raw, "not a signature"), "format"),
     ],
 )
@@ -170,7 +183,9 @@ def test_built_in_keys_refuse_everything_while_empty(signer):
 )
 def test_file_that_is_not_a_release_asset_is_refused(signer, url):
     private, keys = signer
-    raw = _manifest(files={"linux-x86_64": {"url": url, "sha256": "0" * 64, "size": 1}})
+    raw = _manifest(
+        files={"linux-x86_64": {"url": url, "sha256": "0" * 64, "size": 1}}
+    )
     with pytest.raises(UpdateError) as caught:
         find_update(raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys)
     assert caught.value.code == "url"
@@ -200,7 +215,9 @@ class _Handler(http.server.SimpleHTTPRequestHandler):
             # /moved3 is redirected three times before the file.
             left = int(self.path.removeprefix("/moved") or "1") - 1
             self.send_response(302)
-            self.send_header("Location", f"/moved{left}" if left else "/file.bin")
+            self.send_header(
+                "Location", f"/moved{left}" if left else "/file.bin"
+            )
             self.end_headers()
             return
         path = Path(self.translate_path(self.path))
@@ -269,7 +286,9 @@ def test_download_resumes_the_part(server, tmp_path):
 
 def test_download_with_a_wrong_hash_keeps_nothing(server, tmp_path):
     with pytest.raises(UpdateError):
-        download(server + "file.bin", tmp_path, "file.bin", len(CONTENT), "0" * 64)
+        download(
+            server + "file.bin", tmp_path, "file.bin", len(CONTENT), "0" * 64
+        )
     assert not (tmp_path / "file.bin").exists()
 
 
@@ -288,7 +307,10 @@ def test_redirect_is_refused(server):
         ("http://release-assets.githubusercontent.com/a", False),
         ("https://githubusercontent.com.example.org/a", False),
         ("https://evilgithubusercontent.com/a", False),
-        ("https://github.com/tsibul/process_paths/releases/download/v1/x", False),
+        (
+            "https://github.com/tsibul/process_paths/releases/download/v1/x",
+            False,
+        ),
         ("https://user@objects.githubusercontent.com/a", False),
         ("file:///etc/passwd", False),
     ],
@@ -318,11 +340,15 @@ def test_asset_redirect_to_other_host_is_refused(server, tmp_path):
 def local_asset_host(monkeypatch):
     # The test server stands for the asset host: its plain-HTTP address is allowed.
     monkeypatch.setattr(
-        download_module, "redirect_allowed", lambda url: url.startswith("http://127.")
+        download_module,
+        "redirect_allowed",
+        lambda url: url.startswith("http://127."),
     )
 
 
-def test_asset_redirect_is_followed_and_checked(server, tmp_path, local_asset_host):
+def test_asset_redirect_is_followed_and_checked(
+    server, tmp_path, local_asset_host
+):
     target = _download(server + f"moved{REDIRECT_LIMIT}", tmp_path)
     assert target.read_bytes() == CONTENT
     with pytest.raises(UpdateError) as caught:
@@ -337,7 +363,9 @@ def test_asset_redirect_resumes_the_part(server, tmp_path, local_asset_host):
     assert _Handler.ranges == ["bytes=1000-"]
 
 
-def test_too_many_asset_redirects_are_refused(server, tmp_path, local_asset_host):
+def test_too_many_asset_redirects_are_refused(
+    server, tmp_path, local_asset_host
+):
     with pytest.raises(UpdateError) as caught:
         _download(server + f"moved{REDIRECT_LIMIT + 1}", tmp_path)
     assert caught.value.code == "http"
@@ -407,7 +435,9 @@ def test_package_install_is_not_replaced(program, tmp_path):
     assert not install.installed_by_package(None)
     (program / install.PACKAGE_FILE).write_text("deb\n", encoding="utf-8")
     assert install.installed_by_package(program)
-    archive = _archive(tmp_path / "u.tar.gz", {"measure_twice/measure_twice": b"new"})
+    archive = _archive(
+        tmp_path / "u.tar.gz", {"measure_twice/measure_twice": b"new"}
+    )
     with pytest.raises(UpdateError) as caught:
         install.install(archive, program, "linux")
     assert caught.value.code == "package"
@@ -493,7 +523,9 @@ def test_check_by_hand_says_up_to_date(app, tmp_path, monkeypatch):
 def test_offer_shows_version_and_notes(app, signer, tmp_path, monkeypatch):
     private, keys = signer
     raw = _manifest()
-    offer = find_update(raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys)
+    offer = find_update(
+        raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys
+    )
     updater, shown = _updater(tmp_path, monkeypatch)
     updater._on_checked(offer)
     assert "9.0.0" in shown[0] and "Faster." in shown[0]
@@ -509,7 +541,9 @@ def test_package_install_is_told_of_apt(
     monkeypatch.setattr(install, "program_dir", lambda: program)
     private, keys = signer
     raw = _manifest()
-    offer = find_update(raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys)
+    offer = find_update(
+        raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys
+    )
     updater, shown = _updater(tmp_path, monkeypatch)
     updater.quiet = quiet
     updater.busy = True
@@ -556,7 +590,9 @@ def test_failed_download_closes_the_progress_and_is_shown(
 ):
     private, keys = signer
     raw = _manifest()
-    offer = find_update(raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys)
+    offer = find_update(
+        raw, _sign(private, raw), "0.1.3", "linux-x86_64", keys
+    )
     updater, shown = _updater(tmp_path, monkeypatch)
     monkeypatch.setattr(updates.Updater, "_ask", lambda self, text: True)
     monkeypatch.setattr(
@@ -575,7 +611,9 @@ def test_failed_download_closes_the_progress_and_is_shown(
 def test_folder_that_cannot_be_removed_leaves_the_program(
     program, tmp_path, monkeypatch
 ):
-    archive = _archive(tmp_path / "u.tar.gz", {"measure_twice/measure_twice": b"new"})
+    archive = _archive(
+        tmp_path / "u.tar.gz", {"measure_twice/measure_twice": b"new"}
+    )
     install.prepare(archive, program)
     program.with_name("measure_twice.old").mkdir()
 
@@ -590,7 +628,9 @@ def test_folder_that_cannot_be_removed_leaves_the_program(
     install.remove_old(program)  # at start: what cannot be removed stays
 
 
-def test_install_failure_is_shown_not_raised(app, program, tmp_path, monkeypatch):
+def test_install_failure_is_shown_not_raised(
+    app, program, tmp_path, monkeypatch
+):
     updater, shown = _updater(tmp_path, monkeypatch)
     updater.busy = True
     updater.quiet = False  # the user agreed to the download
