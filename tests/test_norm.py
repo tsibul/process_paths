@@ -159,7 +159,10 @@ NORM = {
 
 def _load(model=None, normalization=None):
     """:return: parsed model and normalization."""
-    as_json = lambda d: json.loads(json.dumps(d), parse_float=Decimal)
+
+    def as_json(d):
+        return json.loads(json.dumps(d), parse_float=Decimal)
+
     return parse_model(as_json(model or MODEL)), norm.parse_normalization(
         as_json(normalization or NORM)
     )

@@ -4,7 +4,7 @@
 """Tests of ``missing`` and ``error`` in the calculation of a leniently read
 project."""
 
-from decimal import Decimal as D
+from decimal import Decimal
 
 from measure_twice import calc
 from measure_twice.project import read_project
@@ -54,9 +54,9 @@ def test_complete_project_numbers_as_before():
     cmp = calc.compare(p)
     assert cmp.executors == ["Человек"]
     assert [(r.code, r.total) for r in cmp.rows] == [
-        ("А", D("8.4")),
-        ("Б", D("3.4")),
-        ("В", D("5.4")),
+        ("А", Decimal("8.4")),
+        ("Б", Decimal("3.4")),
+        ("В", Decimal("5.4")),
     ]
     assert all(
         r.missing == [] and r.error is None and r.reason is None
@@ -68,20 +68,20 @@ def test_complete_project_numbers_as_before():
     ]
     b = row(cmp, "Б")
     assert [(s.name, s.total) for s in b.slices] == [
-        ("постирано", D(8)),
-        ("final", D(8)),
+        ("постирано", Decimal(8)),
+        ("final", Decimal(8)),
     ]
     assert [
         (x.labour, x.skips_total, x.done_total) for x in calc.series(p, "В")
-    ][-1] == (D("5.4"), D(3), D(5))
-    assert calc.start_point(p, "В").skips_total == D(8)
+    ][-1] == (Decimal("5.4"), Decimal(3), Decimal(5))
+    assert calc.start_point(p, "В").skips_total == Decimal(8)
     assert [s.labour for s in calc.details(p, "В")] == [
-        D(2),
-        D("0.4"),
-        D("0.0"),
-        D(2),
-        D("0.0"),
-        D(1),
+        Decimal(2),
+        Decimal("0.4"),
+        Decimal("0.0"),
+        Decimal(2),
+        Decimal("0.0"),
+        Decimal(1),
     ]
 
 
@@ -142,8 +142,8 @@ def test_missing_cost_skips_still_computed():
     p = lenient(no_sort_cost())
     a = row(calc.compare(p), "А")
     assert [(s.name, s.skips, s.total) for s in a.slices] == [
-        ("постирано", [], D(0)),
-        ("final", [], D(0)),
+        ("постирано", [], Decimal(0)),
+        ("final", [], Decimal(0)),
     ]
 
 
@@ -152,11 +152,11 @@ def test_missing_cost_details_and_series():
     steps = calc.details(p, "А")
     assert len(steps) == 7
     assert steps[1].cost is None and steps[1].labour is None
-    assert steps[0].cost == D(2) and steps[0].labour == D(2)
+    assert steps[0].cost == Decimal(2) and steps[0].labour == Decimal(2)
     pts = calc.series(p, "А")
-    assert [x.labour for x in pts][:2] == [D(2), None]
+    assert [x.labour for x in pts][:2] == [Decimal(2), None]
     assert all(x.labour is None for x in pts[1:])
-    assert pts[-1].skips_total == D(0)
+    assert pts[-1].skips_total == Decimal(0)
 
 
 def test_zero_weight_kind_without_cost_is_not_missing():
@@ -200,9 +200,14 @@ def test_missing_price_labour_present_sum_not_set_list_present():
     b = row(cmp, "Б")
     assert b.missing == ["check price of Бельё/цвета"]
     assert b.reason == "Not set: check price of Бельё/цвета"
-    assert b.total == D("3.4") and b.labour == {"Человек": D("3.4")}
+    assert b.total == Decimal("3.4") and b.labour == {
+        "Человек": Decimal("3.4")
+    }
     fin = b.slices[-1]
-    assert fin.skips == [("Бельё", "карманы", D(5)), ("Бельё", "цвета", None)]
+    assert fin.skips == [
+        ("Бельё", "карманы", Decimal(5)),
+        ("Бельё", "цвета", None),
+    ]
     assert fin.total is None
 
 
@@ -221,16 +226,16 @@ def test_missing_price_series_and_start():
         s0.skips == [("Бельё", "карманы"), ("Бельё", "цвета")]
         and s0.skips_count == 2
     )
-    assert s0.skips_total is None and s0.done_total == D(0)
+    assert s0.skips_total is None and s0.done_total == Decimal(0)
     pts = calc.series(p, "А")
     assert pts[0].skips == [("Бельё", "цвета")] and pts[0].skips_total is None
-    assert pts[0].done_total == D(5)
+    assert pts[0].done_total == Decimal(5)
     assert (
         pts[-1].skips == []
-        and pts[-1].skips_total == D(0)
+        and pts[-1].skips_total == Decimal(0)
         and pts[-1].done_total is None
     )
-    assert pts[-1].labour == D("8.4")
+    assert pts[-1].labour == Decimal("8.4")
 
 
 # ---------- a variant with a run error ----------
@@ -296,7 +301,11 @@ def test_error_series_empty_start_point_present():
     p = lenient(broken())
     assert calc.series(p, "А") == []
     s0 = calc.start_point(p, "А")
-    assert s0.number == 0 and s0.labour == D(0) and s0.skips_total == D(8)
+    assert (
+        s0.number == 0
+        and s0.labour == Decimal(0)
+        and s0.skips_total == Decimal(8)
+    )
 
 
 def test_error_and_missing_reason_is_error():

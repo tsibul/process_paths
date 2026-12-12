@@ -658,14 +658,14 @@ class _Hints(QObject):
     ``setColorScheme`` returns; so does a return to the system scheme.
     """
 
-    colorSchemeChanged = Signal(Qt.ColorScheme)
+    colorSchemeChanged = Signal(Qt.ColorScheme)  # noqa: N815 (Qt name)
 
     def __init__(self, system: Qt.ColorScheme) -> None:
         super().__init__()
         self.system = system
         self.chosen: Qt.ColorScheme | None = None
 
-    def colorScheme(self) -> Qt.ColorScheme:
+    def colorScheme(self) -> Qt.ColorScheme:  # noqa: N802 (Qt name)
         return self.chosen if self.chosen is not None else self.system
 
     def _set(self, chosen: Qt.ColorScheme | None) -> None:
@@ -674,10 +674,10 @@ class _Hints(QObject):
         if self.colorScheme() != was:
             self.colorSchemeChanged.emit(self.colorScheme())
 
-    def setColorScheme(self, scheme: Qt.ColorScheme) -> None:
+    def setColorScheme(self, scheme: Qt.ColorScheme) -> None:  # noqa: N802 (Qt name)
         self._set(scheme)
 
-    def unsetColorScheme(self) -> None:
+    def unsetColorScheme(self) -> None:  # noqa: N802 (Qt name)
         self._set(None)
 
 
