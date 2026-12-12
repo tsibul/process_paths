@@ -304,7 +304,7 @@ def test_ai_button_before_new_menu(win):
     assert "Paste answer" not in texts
     assert (
         win.example_action.toolTip()
-        == "Add the Example: Fix a leaking tap example"
+        == "Add the Example 2: Fix a leaking tap example"
     )
     assert win.example_action.isEnabled()
 
