@@ -52,8 +52,7 @@ def set_number(
     :param text: the typed number, comma or point; empty text removes the
         number ("not set"; for
         :data:`WAITING_WEIGHT` it means 0).
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     where = f"normalization, {table}"
@@ -228,8 +227,7 @@ def add_call(
     :param call: ``(kind, executor, instrument, scope)``.
     :param step: 0-based step index; ``None`` takes the step of transition
         ``after`` (the first step for ``after`` 0).
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     where, new, v, missing = _open_variant(data, code)
@@ -1003,8 +1001,7 @@ def rename(
     :param old: the name; ``(entity, axis)`` for an axis, ``(entity, axis,
         value)`` for a value.
     :param name: the new name; spaces around it are dropped.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     size = {"axis": 2, "value": 3}.get(what)
@@ -1254,8 +1251,7 @@ def delete(
     :param data: the parsed project file; not changed.
     :param what: one of :data:`WORDS`.
     :param old: the word to delete, in the shape of :func:`rename`.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     label = _shape(what, old)
@@ -1319,8 +1315,7 @@ def empty_project(name: str) -> tuple[dict | None, list[Remark]]:
     is also the batch scope.
 
     :param name: the project name; empty or blank is refused.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     name = name.strip()
@@ -1444,8 +1439,7 @@ def add_word(
     :param first_value: the first value of the new axis; only for ``axis``.
     :param executor: the executor all variants take for the new parameter; only
         for ``variant_param``.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     if what not in ADDED_WORDS:
@@ -1603,8 +1597,7 @@ def move_word(
     :param name: the name; ``(entity, axis)`` for an axis, ``(entity, axis,
         value)`` for a value.
     :param delta: -1 for up, +1 for down.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
-        refused.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     label = _shape(what, name)

@@ -149,6 +149,23 @@ def _variants(n: int) -> str:
     )
 
 
+def cell_pad(table: QWidget) -> int:
+    """Space between a cell's edge and its text: stylesheet padding plus the
+    style's text margin.
+
+    :param table: the table whose style gives the text margin.
+    :return: the space in pixels.
+    :rtype: int
+    """
+    return (
+        PAD_X
+        + table.style().pixelMetric(
+            QStyle.PixelMetric.PM_FocusFrameHMargin, None, table
+        )
+        + 1
+    )
+
+
 class FirstCell(QStyledItemDelegate):
     """First cell of a variant row: the ▸ / ▾ sign and, for ours, the accent
     stripe on the left."""
@@ -393,18 +410,7 @@ class WrapTable(Table):
                     fm.horizontalAdvance(w)
                     for w in (it.text().split() if it else [])
                 ]
-        return max(words, default=0) + 2 * self._pad()
-
-    def _pad(self) -> int:
-        """Space between a cell's edge and its text: stylesheet padding plus
-        the style's text margin."""
-        return (
-            PAD_X
-            + self.style().pixelMetric(
-                QStyle.PixelMetric.PM_FocusFrameHMargin, None, self
-            )
-            + 1
-        )
+        return max(words, default=0) + 2 * cell_pad(self)
 
     def _fit_rows(self) -> None:
         """Rows tall enough for every wrapped line (the stylesheet padding is
@@ -419,7 +425,7 @@ class WrapTable(Table):
                     box = QRect(
                         0,
                         0,
-                        max(self.columnWidth(c) - 2 * self._pad(), 1),
+                        max(self.columnWidth(c) - 2 * cell_pad(self), 1),
                         100000,
                     )
                     need = max(

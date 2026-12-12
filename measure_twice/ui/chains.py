@@ -42,7 +42,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QRadioButton,
-    QStyle,
     QStyledItemDelegate,
     QVBoxLayout,
     QWidget,
@@ -62,7 +61,13 @@ from measure_twice.calc import (
 )
 from measure_twice.project import Project
 from measure_twice.ui import style
-from measure_twice.ui.comparison import NO_PAIR, OUT, PAD_X, GroupHeader
+from measure_twice.ui.comparison import (
+    NO_PAIR,
+    OUT,
+    PAD_X,
+    GroupHeader,
+    cell_pad,
+)
 from measure_twice.ui.pages import Page
 from measure_twice.ui.tables import Table, item, label, mono, plural, translate
 
@@ -942,7 +947,7 @@ class ChainTable(Table):
             QFontMetrics(mono()),
             QFontMetrics(bold),
         )
-        pad = 2 * self._pad() + SLACK
+        pad = 2 * cell_pad(self) + SLACK
         for c in range(1, 6):
             width = hm.horizontalAdvance(_headers()[c]) + pad
             for r, kind in enumerate(self.kinds):
@@ -970,17 +975,6 @@ class ChainTable(Table):
         self._content_width = 0
         self._fit_rows()
 
-    def _pad(self) -> int:
-        """Space between a cell's edge and its text: stylesheet padding plus
-        the style's text margin."""
-        return (
-            PAD_X
-            + self.style().pixelMetric(
-                QStyle.PixelMetric.PM_FocusFrameHMargin, None, self
-            )
-            + 1
-        )
-
     def _fit_rows(self) -> None:
         """Every row tall enough for its wrapped text; slice markers of a fixed
         height."""
@@ -988,7 +982,7 @@ class ChainTable(Table):
         bold = QFont(self.font())
         bold.setBold(True)
         bm = QFontMetrics(bold)
-        pad = 2 * self._pad()
+        pad = 2 * cell_pad(self)
         for r, kind in enumerate(self.kinds):
             if kind == "slice":
                 self.setRowHeight(r, SLICE_ROW)
