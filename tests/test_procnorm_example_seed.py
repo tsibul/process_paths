@@ -11,6 +11,7 @@ from PySide6.QtCore import QSettings
 from measure_twice.example import (
     EXAMPLES,
     FACTORY,
+    INVOICES,
     SEEDED,
     TAP,
     add_example,
@@ -55,15 +56,16 @@ def mine(store):
 
 
 def assert_every_language_complete(store):
-    """Each language shows the factory first and the tap second, once."""
+    """Each language shows the examples first, in their order, once."""
     for lang in LANGUAGES:
         listed = [i.name for i in shown(store.list(), lang)]
-        assert listed[:2] == [
+        assert listed[:3] == [
             example_name(lang, FACTORY),
             example_name(lang, TAP),
+            example_name(lang, INVOICES),
         ]
-        assert listed.count(example_name(lang, TAP)) == 1
-        assert listed.count(example_name(lang, FACTORY)) == 1
+        for which in EXAMPLES:
+            assert listed.count(example_name(lang, which)) == 1
 
 
 def state_of_0_1_5(store, settings):
@@ -101,14 +103,18 @@ def test_upgrade_from_0_1_5_completes_the_tap(store, settings):
     assert len(names(store)) == ALL
 
 
-def test_upgrade_from_0_1_4_adds_nothing(store, settings):
-    for which in EXAMPLES:
+def test_upgrade_from_0_1_4_adds_only_the_new_example(store, settings):
+    for which in (FACTORY, TAP):
         for lang in LANGUAGES:
             add_example(store, lang, which)
     settings.setValue(SEEDED, True)
     before = names(store)
     seed_examples(store, settings)
-    assert names(store) == before
+    invoices = [example_name(lang, INVOICES) for lang in LANGUAGES]
+    assert names(store) == sorted(before + invoices)
+    assert_every_language_complete(store)
+    seed_examples(store, settings)
+    assert len(names(store)) == ALL
 
 
 def test_deleted_copy_does_not_return(store, settings):
@@ -152,7 +158,8 @@ def test_projects_of_the_user_follow_the_examples(store, settings):
     mine(store)
     seed_examples(store, settings)
     for lang in LANGUAGES:
-        assert [i.name for i in shown(store.list(), lang)][2:] == ["Mine"]
+        listed = [i.name for i in shown(store.list(), lang)]
+        assert listed[len(EXAMPLES) :] == ["Mine"]
 
 
 def test_store_of_0_1_5_without_settings_gets_no_duplicates(

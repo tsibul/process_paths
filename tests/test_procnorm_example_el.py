@@ -176,9 +176,10 @@ def test_first_run_seeds_the_greek_tap(store, tmp_path):
     settings = QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
     pid = seed_examples(store, settings, "el")
     tap, factory = example_name("el"), example_name("el", "factory")
-    assert len(store.list()) == 6
+    invoices = example_name("el", "invoices")
+    assert len(store.list()) == 9
     assert sorted(i.name for i in shown(store.list(), "el")) == sorted(
-        [tap, factory]
+        [tap, factory, invoices]
     )
     assert store.get(pid).name == factory
 

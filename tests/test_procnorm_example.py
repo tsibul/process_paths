@@ -13,7 +13,10 @@ from measure_twice.example import (
     EXAMPLE_FILE,
     EXAMPLE_NAME,
     FACTORY,
+    EXAMPLES,
     FACTORY_NAME,
+    INVOICES,
+    INVOICES_NAME,
     SEEDED,
     TAP,
     add_example,
@@ -61,10 +64,10 @@ def test_example_file_loads_strictly():
 def test_first_run_seeds_empty_store(store, settings):
     pid = seed_examples(store, settings)
     assert (
-        len(names(store)) == 6
-    )  # two examples in each of the three languages
+        len(names(store)) == 9
+    )  # three examples in each of the three languages
     assert sorted(i.name for i in shown(store.list())) == sorted(
-        [EXAMPLE_NAME, FACTORY_NAME]
+        [EXAMPLE_NAME, FACTORY_NAME, INVOICES_NAME]
     )
     assert pid == find_example(
         store, which=FACTORY
@@ -77,7 +80,7 @@ def test_shown_leaves_out_the_examples_of_other_languages(store, settings):
     other.name = "Mine"
     store.add(other)
     for lang in ("en", "ru", "el"):
-        own = {example_name(lang, which) for which in (FACTORY, TAP)}
+        own = {example_name(lang, which) for which in EXAMPLES}
         assert {i.name for i in shown(store.list(), lang)} == own | {"Mine"}
 
 
@@ -110,10 +113,10 @@ def test_existing_projects_without_marks_get_the_examples(store, settings):
     assert (
         seed_examples(store, settings) is None
     )  # the user's project stays open
-    assert len(names(store)) == 7
+    assert len(names(store)) == 10
     assert all(
         store.mark(store_key(which, lang)) is not None
-        for which in (FACTORY, TAP)
+        for which in EXAMPLES
         for lang in LANGUAGES
     )
 
@@ -127,9 +130,12 @@ def test_store_of_0_1_3_gets_every_example_once(store, settings):
     assert seed_examples(store, settings, "ru") is None
     factory = {example_name(lang, FACTORY) for lang in LANGUAGES}
     taps = {example_name(lang) for lang in ("en", "el")}
-    assert sorted(names(store)) == sorted([tap.name, "Mine", *factory, *taps])
+    invoices = {example_name(lang, INVOICES) for lang in LANGUAGES}
+    assert sorted(names(store)) == sorted(
+        [tap.name, "Mine", *factory, *taps, *invoices]
+    )
     assert seed_examples(store, settings, "ru") is None
-    assert len(names(store)) == 7
+    assert len(names(store)) == 10
 
 
 def test_tap_deleted_under_0_1_3_does_not_return(store, settings):
@@ -142,9 +148,10 @@ def test_tap_deleted_under_0_1_3_does_not_return(store, settings):
 
 def test_store_of_0_1_4_gets_no_duplicates(store, settings):
     seeded_by_0_1_4(store, settings)
-    before = sorted(names(store))
+    before = names(store)
     assert seed_examples(store, settings) is None
-    assert sorted(names(store)) == before
+    invoices = [example_name(lang, INVOICES) for lang in LANGUAGES]
+    assert sorted(names(store)) == sorted(before + invoices)
 
 
 def test_example_deleted_under_0_1_4_does_not_return(store, settings):
@@ -152,7 +159,7 @@ def test_example_deleted_under_0_1_4_does_not_return(store, settings):
     store.delete(find_example(store, which=FACTORY))
     seed_examples(store, settings)
     assert find_example(store, which=FACTORY) is None
-    assert len(names(store)) == 5
+    assert len(names(store)) == 8
 
 
 def test_the_marks_are_kept(store, settings, tmp_path):
@@ -177,7 +184,7 @@ def test_window_opens_on_example_comparison(app, store, settings):
     window = build_window(store, settings, pid)
     assert window.current_id == pid
     assert sorted(window.project_names()) == sorted(
-        [EXAMPLE_NAME, FACTORY_NAME]
+        [EXAMPLE_NAME, FACTORY_NAME, INVOICES_NAME]
     )
     assert window.projects.currentText() == FACTORY_NAME
     assert window.tabs.currentWidget() is window.comparison

@@ -191,9 +191,10 @@ def test_first_run_seeds_the_tap_in_the_language(store, tmp_path):
     settings = QSettings(str(tmp_path / "s.ini"), QSettings.Format.IniFormat)
     pid = seed_examples(store, settings, "ru")
     tap, factory = example_name("ru"), example_name("ru", "factory")
-    assert len(store.list()) == 6
+    invoices = example_name("ru", "invoices")
+    assert len(store.list()) == 9
     assert sorted(i.name for i in shown(store.list(), "ru")) == sorted(
-        [tap, factory]
+        [tap, factory, invoices]
     )
     assert store.get(pid).name == factory
 

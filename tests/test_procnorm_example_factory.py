@@ -120,12 +120,12 @@ def test_factory_has_no_side_split(lang):
     assert not load_example(lang, FACTORY).both_sides
 
 
-def test_first_run_seeds_both_examples_in_every_language(store, settings):
+def test_first_run_seeds_every_example_in_every_language(store, settings):
     pid = seed_examples(store, settings)
     assert sorted(names(store)) == sorted(
         example_name(lang, which)
         for lang in ("en", "ru", "el")
-        for which in (FACTORY, "example")
+        for which in (FACTORY, "example", "invoices")
     )
     assert pid == find_example(store, which=FACTORY)
     assert EXAMPLE_NAME in names(store)
@@ -159,7 +159,7 @@ PREFIX = {"en": "Example ", "ru": "Пример ", "el": "Παράδειγμα "
 
 
 @pytest.mark.parametrize("lang", ["en", "ru", "el"])
-@pytest.mark.parametrize("which", ["example", FACTORY])
+@pytest.mark.parametrize("which", ["example", FACTORY, "invoices"])
 def test_example_names_start_with_the_word_example(lang, which):
     name = example_name(lang, which)
     assert name.startswith(PREFIX[lang])

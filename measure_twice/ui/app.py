@@ -57,6 +57,7 @@ from measure_twice.edit import (
 )
 from measure_twice.example import (
     FACTORY,
+    INVOICES,
     TAP,
     add_example,
     ask_updates,
@@ -507,6 +508,7 @@ class MainWindow(QMainWindow):
         self.example_menu.setTitle(self.tr("Example"))
         self.factory_action = self._example_item(FACTORY)
         self.example_action = self._example_item(TAP)
+        self.invoices_action = self._example_item(INVOICES)
         self.new_menu.addMenu(self.example_menu)
         self.new_menu_button = self._menu_button(
             bar, self.tr("+ New ▾"), self.new_menu
@@ -762,7 +764,7 @@ class MainWindow(QMainWindow):
         """An item of `+ New ▸ Example`: the name of an example in the window
         language.
 
-        :param which: the example: :data:`FACTORY` or :data:`TAP`.
+        :param which: the example: one of :data:`EXAMPLES`.
         :return: the item; it adds the example or selects it.
         :rtype: QAction
         """
@@ -1313,7 +1315,7 @@ class MainWindow(QMainWindow):
         """Add an example unless it is in the list, select it and open the
         Comparison tab.
 
-        :param which: the example: the manufacturing company or the tap.
+        :param which: the example: one of :data:`EXAMPLES`.
         """
         lang = i18n.current()
         present = find_example(self.store, lang, which)

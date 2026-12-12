@@ -3,10 +3,12 @@
 
 """The built-in example projects: each seeded once, in every window language.
 
-Two examples: the manufacturing company that chooses between a warehouse and an
-import (``factory.json``), the main one, and the tap (``example.json``). Each
-is a file in English and ``<stem>_<lang>.json`` files with the same structure
-and numbers and the texts of another window language.
+Three examples: the manufacturing company that chooses between a warehouse
+and an import (``factory.json``), the main one, the tap (``example.json``) and
+the supplier invoices read by a program or by a person with a language model
+(``invoices.json``). Each is a file in English and ``<stem>_<lang>.json``
+files with the same structure and numbers and the texts of another window
+language.
 
 Every start seeds each example in each window language it was never offered
 in (:func:`seed_examples`), so an example of a new version comes by itself, a
@@ -32,15 +34,21 @@ from measure_twice.store import ProjectInfo, Store, dumps
 DATA = Path(__file__).parent / "data"
 TAP = "example"  # the stem of the tap files
 FACTORY = "factory"  # the stem of the manufacturing company files
+INVOICES = "invoices"  # the stem of the supplier invoice files
 EXAMPLES = (
     FACTORY,
     TAP,
+    INVOICES,
 )  # the main one first: the order of seeding and of the menu
 
 EXAMPLE_FILE = DATA / f"{TAP}.json"
 EXAMPLE_NAME = "Example 2: Fix a leaking tap"
 FACTORY_FILE = DATA / f"{FACTORY}.json"
 FACTORY_NAME = "Example 1: Set up the warehouse or write an import?"
+INVOICES_NAME = (
+    "Example 3: Supplier invoices — by a program, or by hand with a language"
+    " model?"
+)
 SOURCE = "en"  # the language of the English files
 
 # The name of each example in English and in the other languages, as in their
@@ -55,6 +63,13 @@ NAMES = {
         SOURCE: FACTORY_NAME,
         "ru": "Пример 1: Настраивать склад или писать импорт?",
         "el": "Παράδειγμα 1: Να στηθεί η αποθήκη ή να γραφτεί εισαγωγή;",
+    },
+    INVOICES: {
+        SOURCE: INVOICES_NAME,
+        "ru": "Пример 3: Счета поставщиков — программой или вручную с"
+        " языковой моделью?",
+        "el": "Παράδειγμα 3: Τιμολόγια προμηθευτών — με πρόγραμμα ή"
+        " χειροκίνητα με γλωσσικό μοντέλο;",
     },
 }
 
@@ -77,7 +92,7 @@ def example_file(lang: str = SOURCE, which: str = TAP) -> Path:
     """The file of an example in a language.
 
     :param lang: the window language.
-    :param which: the example: :data:`TAP` or :data:`FACTORY`.
+    :param which: the example: one of :data:`EXAMPLES`.
     :return: ``<stem>_<lang>.json``, or the English file when the language has
         none.
     :rtype: Path
