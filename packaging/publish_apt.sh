@@ -16,7 +16,7 @@ RELEASES_REPO=tsibul/process_paths
 PACKAGE=measure-twice
 # The signing key, found by its name in the customer's keyring (the key of the VATelse packages).
 KEY_NAME="VATelse packages"
-SSH_KEY=~/.ssh/vatelse_server
+SSH_KEY=${VATELSE_SSH_KEY:-~/.ssh/vatelse_server}
 # The site host itself; the repository is public, so the host is named, not its address.
 SERVER=root@vatelse.eu
 APT_DIR=/var/www/vatelse/apt-measure-twice
