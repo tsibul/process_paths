@@ -153,3 +153,15 @@ def test_projects_of_the_user_follow_the_examples(store, settings):
     seed_examples(store, settings)
     for lang in LANGUAGES:
         assert [i.name for i in shown(store.list(), lang)][2:] == ["Mine"]
+
+
+def test_store_of_0_1_5_without_settings_gets_no_duplicates(
+    store, settings, tmp_path
+):
+    state_of_0_1_5(store, settings)
+    fresh = ini(tmp_path, "new.ini")
+    seed_examples(store, fresh)
+    seed_examples(store, fresh, "ru")
+    assert len(names(store)) == ALL
+    assert not any("(2)" in name for name in names(store))
+    assert_every_language_complete(store)
