@@ -106,7 +106,7 @@ def test_invoices_show_the_uncounted_errors(lang):
     }
 
 
-def test_invoices_name_no_language_model():
+def test_invoices_name_no_brands():
     for lang in ("en", "ru", "el"):
         text = example_file(lang, INVOICES).read_text(encoding="utf-8")
         for brand in ("GPT", "Claude", "Gemini", "Copilot"):

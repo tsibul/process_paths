@@ -237,7 +237,7 @@
       ]
     },
     {
-      "name": "Upload file",
+      "name": "Import file",
       "axes": [
         {
           "name": "existence",
@@ -403,8 +403,8 @@
       "to": "filed"
     },
     {
-      "name": "building the upload",
-      "entity": "Upload file",
+      "name": "building the import file",
+      "entity": "Import file",
       "axis": "existence",
       "from": "does not exist",
       "to": "exists"
@@ -568,7 +568,7 @@
           "per document"
         ],
         [
-          "building the upload",
+          "building the import file",
           "our program",
           "computer",
           "per batch"
@@ -616,7 +616,7 @@
           "calls": 3
         },
         {
-          "text": "Build the upload, write to the accounting system, mark the transfer",
+          "text": "Build the import file, write to the accounting system, mark the transfer",
           "calls": 3
         }
       ],
@@ -693,7 +693,7 @@
           "per document"
         ],
         [
-          "building the upload",
+          "building the import file",
           "accountant",
           "computer",
           "per batch"
@@ -731,7 +731,7 @@
           "calls": 3
         },
         {
-          "text": "Move the answer into a table and build the upload file",
+          "text": "Move the answer into a table and build the import file",
           "calls": 1
         },
         {
@@ -768,7 +768,7 @@
       "naming": 1,
       "sorting into folders": 1,
       "acceptance": 2,
-      "building the upload": 3,
+      "building the import file": 3,
       "the record appears": 10,
       "marking the transfer": 1
     },
@@ -798,7 +798,7 @@
       "no_state": [
         "the wrong company of the client",
         "wrong joining or splitting",
-        "uploaded, but there is no record",
+        "imported, but there is no record",
         "rejected by mistake"
       ],
       "no_axis": [
