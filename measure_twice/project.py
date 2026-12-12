@@ -9,16 +9,18 @@ The check runs in stages, and the remarks of all stages are given at once:
 2. dictionary, variant names and normalization;
 3. variant runs (step by step) and the split check.
 
-A structure remark on a field the model is built from stops the later stages: without it the
-model cannot be built. A structure remark on a field nothing later reads (name, description,
-format, title, task, steps, side, out_of_comparison, zero_weight_note) does not stop them.
-After the dictionary check a later check is skipped only for the items that depend on a broken
-one (an entity, axis or kind with a remark), so that one mistake does not produce a cascade of
-false remarks.
+A structure remark on a field the model is built from stops the later stages:
+without it the model cannot be built. A structure remark on a field nothing
+later reads (name, description, format, title, task, steps, side,
+out_of_comparison, zero_weight_note) does not stop them. After the dictionary
+check a later check is skipped only for the items that depend on a broken one
+(an entity, axis or kind with a remark), so that one mistake does not produce a
+cascade of false remarks.
 
-The lenient read (``strict=False``) is for a project from the database and after an edit: a missing
-normalization number is no remark, and a variant that fails its run stays, with the error kept in
-``Project.errors``. Every other remark refuses the project in both modes.
+The lenient read (``strict=False``) is for a project from the database and
+after an edit: a missing normalization number is no remark, and a variant that
+fails its run stays, with the error kept in ``Project.errors``. Every other
+remark refuses the project in both modes.
 """
 
 from __future__ import annotations
@@ -129,7 +131,8 @@ RESERVED = QT_TRANSLATE_NOOP(
 
 
 def field_of(where: str, name: str) -> Message:
-    """The place of a field of a place: ``place, field``; the field is a key of the file."""
+    """The place of a field of a place: ``place, field``; the field is a key of
+    the file."""
     return joined(", ", [where, name])
 
 
@@ -137,7 +140,8 @@ def field_of(where: str, name: str) -> Message:
 class Remark:
     """One remark of the check.
 
-    :ivar where: place in the file; a :class:`~measure_twice.message.Message` or a plain key.
+    :ivar where: place in the file; a :class:`~measure_twice.message.Message`
+        or a plain key.
     :ivar text: what is wrong; a :class:`~measure_twice.message.Message`.
     """
 
@@ -152,13 +156,15 @@ class Remark:
 class Normalization:
     """Numbers of the project.
 
-    :ivar kind_costs: ``{kind: cost}``; a zero-weight kind may be missing (its cost is 0).
+    :ivar kind_costs: ``{kind: cost}``; a zero-weight kind may be missing (its
+        cost is 0).
     :ivar executor_coefficients: ``{executor: coefficient}``.
     :ivar scope_coefficients: ``{scope: coefficient}``.
     :ivar skip_prices: ``{(entity, check axis): price}``.
     :ivar uncounted_errors: ``{group: [text]}``, shown, never counted.
     :ivar batch_size: informational batch size, or ``None``.
-    :ivar labour_per_waiting_hour: labour added per hour of waiting; 0 adds none.
+    :ivar labour_per_waiting_hour: labour added per hour of waiting; 0 adds
+        none.
     """
 
     kind_costs: dict[str, Decimal]
@@ -181,11 +187,12 @@ class Project:
     :ivar norm: normalization.
     :ivar data: the parsed file, kept to store and export it unchanged.
     :ivar tasks: ``{variant code: task text as entered, or None}``.
-    :ivar steps: ``{variant code: [(step text as entered, calls count)], or None}``; ``None`` when
-        the variant has no ``steps``.
-    :ivar errors: ``{variant code: (1-based number of the failed call, reason)}``; only a lenient
-        read fills it.
-    :ivar waiting: ``{kind: (waiting, unit)}`` of the waiting kinds; unit ``hours`` or ``days``.
+    :ivar steps: ``{variant code: [(step text as entered, calls count)], or
+        None}``; ``None`` when the variant has no ``steps``.
+    :ivar errors: ``{variant code: (1-based number of the failed call,
+        reason)}``; only a lenient read fills it.
+    :ivar waiting: ``{kind: (waiting, unit)}`` of the waiting kinds; unit
+        ``hours`` or ``days``.
     """
 
     name: str
@@ -203,7 +210,8 @@ class Project:
 
     @property
     def both_sides(self) -> bool:
-        """Whether the variants are of both sides; the own/other split is shown only then."""
+        """Whether the variants are of both sides; the own/other split is shown
+        only then."""
         return len(set(self.sides.values())) > 1
 
 
@@ -338,7 +346,8 @@ def _numbers_map(r: _Remarks, where: str, v: object) -> None:
 
 
 def _good_waiting(k: dict) -> bool:
-    """:return: whether a kind has both waiting fields, a number above 0 and a known unit.
+    """:return: whether a kind has both waiting fields, a number above 0 and a
+    known unit.
     :rtype: bool
     """
     value = k.get("waiting")
@@ -350,7 +359,8 @@ def _good_waiting(k: dict) -> bool:
 
 
 def _waiting(data: dict) -> dict[str, tuple[Decimal, str]]:
-    """The waiting kinds of a file that passed stage 1: ``{kind: (waiting, unit)}``."""
+    """The waiting kinds of a file that passed stage 1: ``{kind: (waiting,
+    unit)}``."""
     return {
         k["name"]: (Decimal(k["waiting"]), k["waiting_unit"])
         for k in data["kinds"]
@@ -746,8 +756,8 @@ def _check_dictionary(
 ) -> _Broken:
     """Stage 2a: dictionary names and references.
 
-    A reference to a broken entity or axis is not checked: the item that makes it is broken too.
-    A waiting kind may not be a check.
+    A reference to a broken entity or axis is not checked: the item that makes
+    it is broken too. A waiting kind may not be a check.
 
     :return: the broken items.
     """
@@ -916,7 +926,8 @@ def _sound(model: Model, broken: _Broken) -> Model:
 def _check_variant_names(
     model: Model, broken: _Broken, r: _Remarks
 ) -> set[str]:
-    """Stage 2b: names used by the variants; an initial value on a broken axis is not checked.
+    """Stage 2b: names used by the variants; an initial value on a broken axis
+    is not checked.
 
     :return: codes of variants with a remark.
     """
@@ -1000,11 +1011,12 @@ def _check_norm(
     strict: bool = True,
     waiting: dict[str, tuple[Decimal, str]] | None = None,
 ) -> Normalization:
-    """Stage 2c: normalization against the dictionary; a strict read needs every number.
+    """Stage 2c: normalization against the dictionary; a strict read needs
+    every number.
 
-    The cost of a broken kind is not checked; a skip price is not called a price of a non-check
-    axis when a broken check kind may have meant that axis. A waiting kind has no labour: its
-    cost is 0 or absent.
+    The cost of a broken kind is not checked; a skip price is not called a
+    price of a non-check axis when a broken check kind may have meant that
+    axis. A waiting kind has no labour: its cost is 0 or absent.
     """
     waiting = waiting or {}
     w = "normalization"
@@ -1024,14 +1036,16 @@ def _check_norm(
             if k.name in costs and costs[k.name] != 0:
                 text = QT_TRANSLATE_NOOP(
                     "Project",
-                    "kind {name} is a waiting kind, its cost must be 0 or absent",
+                    "kind {name} is a waiting kind, its cost must "
+                    "be 0 or absent",
                 )
                 r.add(f"{w}, kind_costs", text.format(name=k.name))
         elif k.zero_weight:
             if k.name in costs and costs[k.name] != 0:
                 text = QT_TRANSLATE_NOOP(
                     "Project",
-                    "kind {name} has zero_weight, its cost must be 0 or absent",
+                    "kind {name} has zero_weight, its cost must be "
+                    "0 or absent",
                 )
                 r.add(f"{w}, kind_costs", text.format(name=k.name))
         elif strict and k.name not in costs:
@@ -1131,8 +1145,8 @@ def _check_norm(
 
 
 def _on_broken(model: Model, v: Variant, broken: _Broken) -> bool:
-    """:return: whether a variant with names all known calls a broken kind or has a broken
-        entity.
+    """:return: whether a variant with names all known calls a broken kind or
+    has a broken entity.
     :rtype: bool
     """
     if any(c.kind in broken.kinds for c in v.calls):
@@ -1149,11 +1163,11 @@ def _check_runs(
 ) -> None:
     """Stage 3: run every variant step by step; the split check.
 
-    A variant with a name remark or on a broken item is not run; the split check leaves the
-    broken kinds out.
+    A variant with a name remark or on a broken item is not run; the split
+    check leaves the broken kinds out.
 
-    :param errors: when given, a run error goes here as ``{code: (call number, reason)}`` instead
-        of a remark.
+    :param errors: when given, a run error goes here as ``{code: (call number,
+        reason)}`` instead of a remark.
     """
     for v in model.variants:
         if v.code in skip or _on_broken(model, v, broken):
@@ -1181,8 +1195,9 @@ def _check_runs(
 def _require_tasks(data: object, r: _Remarks) -> None:
     """Stage 1, strict read only: every variant of a file has a task.
 
-    A project from the database and an edit are read leniently, so a project saved before the
-    task became required still opens and its variants without a task stay without a pair.
+    A project from the database and an edit are read leniently, so a project
+    saved before the task became required still opens and its variants without
+    a task stay without a pair.
     """
     if not isinstance(data, dict) or not isinstance(
         data.get("variants"), list
@@ -1207,8 +1222,8 @@ def read_project(
     """Check a parsed project file and build the project.
 
     :param data: parsed JSON, numbers as ``int`` or ``Decimal``.
-    :param strict: ``False`` for the lenient read: a missing normalization number is no remark,
-        a run error goes to ``Project.errors``.
+    :param strict: ``False`` for the lenient read: a missing normalization
+        number is no remark, a run error goes to ``Project.errors``.
     :return: ``(project, [])`` or ``(None, remarks)``.
     :rtype: tuple[Project | None, list[Remark]]
     """

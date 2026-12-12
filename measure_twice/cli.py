@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Command line: ``check`` and ``table``; without arguments the window opens."""
+"""Command line: ``check`` and ``table``; without arguments the window
+opens."""
 
 from __future__ import annotations
 
@@ -32,7 +33,8 @@ def _parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     """Run the command line.
 
-    :param argv: arguments without the program name; ``None`` takes them from ``sys.argv``.
+    :param argv: arguments without the program name; ``None`` takes them from
+        ``sys.argv``.
     :return: exit code.
     :rtype: int
     """

@@ -1,12 +1,13 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Languages of the window: the stored choice, building and loading `.qm`, the direction.
+"""Languages of the window: the stored choice, building and loading `.qm`, the
+direction.
 
-The sources of translations are ``measure_twice/i18n/measure_twice_<lang>.ts``; the `.qm` files
-are built from them into a temporary folder and never kept in the repository. A frozen program
-(the PyInstaller build) carries the `.qm` files built beforehand next to the sources and never
-runs `lrelease`.
+The sources of translations are ``measure_twice/i18n/measure_twice_<lang>.ts``;
+the `.qm` files are built from them into a temporary folder and never kept in
+the repository. A frozen program (the PyInstaller build) carries the `.qm`
+files built beforehand next to the sources and never runs `lrelease`.
 """
 
 from __future__ import annotations
@@ -46,7 +47,8 @@ def _frozen() -> bool:
 def qm_folder(frozen: bool | None = None) -> Path:
     """The folder of the `.qm` files.
 
-    :param frozen: whether the program runs from the build; the real state when absent.
+    :param frozen: whether the program runs from the build; the real state when
+        absent.
     :return: the folder of the sources in the build, else a temporary folder.
     :rtype: Path
     """
@@ -69,8 +71,10 @@ def read_language(
     """The language of the window.
 
     :param settings: application settings; ``None`` keeps nothing.
-    :param system: the system locale name such as ``ru_RU``; the real one when absent.
-    :return: the stored language; without one, the system language if it is known, else English.
+    :param system: the system locale name such as ``ru_RU``; the real one when
+        absent.
+    :return: the stored language; without one, the system language if it is
+        known, else English.
     :rtype: str
     """
     stored = settings.value(KEY) if settings is not None else None
@@ -102,10 +106,11 @@ def build_qm(
 
     :param sources: the folder with ``measure_twice_<lang>.ts``.
     :param out: the folder for the `.qm` files; made when absent.
-    :param frozen: whether the program runs from the build, where the `.qm` files are ready in
-        ``out`` and nothing is built; the real state when absent.
-    :return: the built files (in the build, the ready ones); none without sources or without
-        `lrelease`.
+    :param frozen: whether the program runs from the build, where the `.qm`
+        files are ready in ``out`` and nothing is built; the real state when
+        absent.
+    :return: the built files (in the build, the ready ones); none without
+        sources or without `lrelease`.
     :rtype: list[Path]
     """
     if frozen is None:
@@ -136,10 +141,11 @@ def build_qm(
 def apply_language(
     app: QCoreApplication, lang: str, qm_dir: Path = BUILD
 ) -> None:
-    """Make ``lang`` the language of the application: translations, locale, direction.
+    """Make ``lang`` the language of the application: translations, locale,
+    direction.
 
-    The only place where the direction of the window is set. A language without its `.qm`
-    shows the English strings of the code.
+    The only place where the direction of the window is set. A language without
+    its `.qm` shows the English strings of the code.
 
     :param app: the application.
     :param lang: the language code.
@@ -171,17 +177,19 @@ def current() -> str:
 
 
 def locale() -> QLocale:
-    """The locale of the window language, for dates and numbers; numbers without group separators,
-    as the core writes them."""
+    """The locale of the window language, for dates and numbers; numbers
+    without group separators, as the core writes them."""
     out = QLocale(_current)
     out.setNumberOptions(QLocale.NumberOption.OmitGroupSeparator)
     return out
 
 
 def number(text: str) -> str:
-    """A number of the core as the window shows it: the decimal separator of the window language.
+    """A number of the core as the window shows it: the decimal separator of
+    the window language.
 
-    :param text: the number written with the point, as :func:`measure_twice.calc.fmt` gives it.
+    :param text: the number written with the point, as
+        :func:`measure_twice.calc.fmt` gives it.
     :return: the text to show.
     :rtype: str
     """
@@ -191,10 +199,11 @@ def number(text: str) -> str:
 def shown(text: object) -> str:
     """A text of the core in the language of the window.
 
-    A :class:`~measure_twice.message.Message` has its template translated and its substitutions
-    filled in, each translated in turn; a :class:`~measure_twice.message.Number` gets the decimal
-    separator of the window language; any other text is shown as it is. A translation that
-    lost a substitution shows the English text.
+    A :class:`~measure_twice.message.Message` has its template translated and
+    its substitutions filled in, each translated in turn; a
+    :class:`~measure_twice.message.Number` gets the decimal separator of the
+    window language; any other text is shown as it is. A translation that lost
+    a substitution shows the English text.
 
     :param text: a message, a plain text or ``None`` (an empty text).
     :return: the text to show.
@@ -225,7 +234,8 @@ def shown(text: object) -> str:
 
 
 def remark(r) -> str:
-    """One remark of the core as a line in the language of the window: ``place: text``."""
+    """One remark of the core as a line in the language of the window: ``place:
+    text``."""
     where = shown(r.where)
     text = shown(r.text)
     return f"{where}: {text}" if where else text

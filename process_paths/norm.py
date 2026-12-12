@@ -3,12 +3,13 @@
 
 """Labour and skips of variants by a normalization file.
 
-The labour of a call is ``kind cost × scope coefficient × executor coefficient``; the labour of
-a variant is the sum over its calls. A skip is a check axis (an axis changed by a kind marked
-``check``) that is still on its initial value (the first value of the axis) in a slice. A path
-counts the priced check axes of every entity that a path of its task touches (see
-:func:`task_axes`); an axis of an absent entity is no skip. Skips are counted in every named
-slice of the model (its condition) and in the final slice.
+The labour of a call is ``kind cost × scope coefficient × executor
+coefficient``; the labour of a variant is the sum over its calls. A skip is a
+check axis (an axis changed by a kind marked ``check``) that is still on its
+initial value (the first value of the axis) in a slice. A path counts the
+priced check axes of every entity that a path of its task touches (see
+:func:`task_axes`); an axis of an absent entity is no skip. Skips are counted
+in every named slice of the model (its condition) and in the final slice.
 """
 
 from __future__ import annotations
@@ -34,9 +35,11 @@ class Normalization:
     :ivar executor_coefficients: coefficient of each executor.
     :ivar scope_coefficients: coefficient of each scope.
     :ivar axis_skip_prices: price of a skip of each check axis, by axis name.
-    :ivar batch_size: batch size the scope coefficients are given for, or ``None``.
+    :ivar batch_size: batch size the scope coefficients are given for, or
+        ``None``.
     :ivar uncounted: errors not counted in the skips, ``{group: [text, …]}``.
-    :ivar unreached_final: a named slice that is not reached is counted on the final slice.
+    :ivar unreached_final: a named slice that is not reached is counted on the
+        final slice.
     """
 
     kind_costs: dict[str, Decimal]
@@ -53,9 +56,11 @@ class SliceSkips:
     """Skips in one slice of a variant.
 
     :ivar name: slice name.
-    :ivar index: slice number (0 is the initial one), or ``None`` when not reached.
+    :ivar index: slice number (0 is the initial one), or ``None`` when not
+        reached.
     :ivar reached: whether the condition holds in some slice.
-    :ivar skips: ``(entity, axis, price)`` in dictionary order, or ``None`` when not counted.
+    :ivar skips: ``(entity, axis, price)`` in dictionary order, or ``None``
+        when not counted.
     :ivar total: sum of the prices, or ``None`` when not counted.
     """
 
@@ -150,7 +155,8 @@ def load_normalization(path: Path) -> Normalization:
 
 
 def check_axes(model: Model) -> list[tuple[str, str]]:
-    """Return the check axes: axes changed by kinds marked ``check``, in dictionary order.
+    """Return the check axes: axes changed by kinds marked ``check``, in
+    dictionary order.
 
     :param model: the model.
     :return: ``[(entity, axis)]``.
@@ -171,12 +177,14 @@ def task_axes(
     tasks: Mapping[str, str | None],
     priced: Collection[tuple[str, str]],
 ) -> Slice:
-    """Initial values of the priced check axes the task of a variant adds to its slices.
+    """Initial values of the priced check axes the task of a variant adds to
+    its slices.
 
-    These are the check axes with a skip price on the entities that another path of the same
-    task touches and this variant does not; the variant leaves them at their initial values. A
-    variant without a task adds none. An entity absent at the start never comes into existence
-    on this variant, so it adds none either.
+    These are the check axes with a skip price on the entities that another
+    path of the same task touches and this variant does not; the variant leaves
+    them at their initial values. A variant without a task adds none. An entity
+    absent at the start never comes into existence on this variant, so it adds
+    none either.
 
     :param model: the model.
     :param variant: the variant.
@@ -206,11 +214,12 @@ def task_axes(
 def skipped_axes(
     model: Model, s: Slice, outside: Slice
 ) -> list[tuple[str, str]]:
-    """Check axes of the slice, or of ``outside`` (see :func:`task_axes`), with no value or on
-    the first value.
+    """Check axes of the slice, or of ``outside`` (see :func:`task_axes`), with
+    no value or on the first value.
 
-    An axis of an entity absent in the slice is not a skip: the entity has left existence or
-    never came into it. An axis in neither the slice nor ``outside`` is not counted.
+    An axis of an entity absent in the slice is not a skip: the entity has left
+    existence or never came into it. An axis in neither the slice nor
+    ``outside`` is not counted.
 
     :param model: the model.
     :param s: the slice.
@@ -322,7 +331,8 @@ def labour(
 def skips(
     model: Model, norm: Normalization, s: Slice, outside: Slice | None = None
 ) -> list[tuple[str, str, Decimal]]:
-    """Check axes still on their initial value in a slice, see :func:`skipped_axes`.
+    """Check axes still on their initial value in a slice, see
+    :func:`skipped_axes`.
 
     :param model: the model.
     :param norm: the normalization.
@@ -336,7 +346,8 @@ def skips(
 
 
 def _holds(variant: Variant, s: Slice, group: SliceGroup) -> bool:
-    """:return: whether all terms of the group hold in the slice of the variant.
+    """:return: whether all terms of the group hold in the slice of the
+    variant.
     :rtype: bool
     """
     return all(variant.params.get(p) == x for p, x in group.params) and all(
@@ -427,7 +438,8 @@ def norm_all(model: Model, norm: Normalization) -> list[VariantNorm]:
 
 
 def _num(d: Decimal | None) -> int | str | None:
-    """:return: an integral number as ``int``, any other as its text, ``None`` unchanged.
+    """:return: an integral number as ``int``, any other as its text, ``None``
+    unchanged.
     :rtype: int | str | None
     """
     if d is None:
@@ -498,7 +510,8 @@ def render_markdown(
 ) -> str:
     """Markdown output in Russian.
 
-    The labour columns are the executors with a non-zero coefficient; «вместе» is all executors.
+    The labour columns are the executors with a non-zero coefficient; «вместе»
+    is all executors.
 
     :param model: the model.
     :param norm: the normalization.
@@ -529,7 +542,8 @@ def render_markdown(
         "",
         (
             f"Труд — в нажатиях на пачку.{batch} Пропуск — ось проверки, оставшаяся на начальном значении; "
-            "сумма — сумма цен пропусков. Срез 0 — начальный. Варианты вне сравнения посчитаны, "
+            "сумма — сумма цен пропусков. Срез 0 — начальный. "
+            "Варианты вне сравнения посчитаны, "
             "но в сравнение не входят."
         ),
         "",

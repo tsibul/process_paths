@@ -1,11 +1,13 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Edits of a loaded project: pure functions over the parsed file (``Project.data``).
+"""Edits of a loaded project: pure functions over the parsed file
+(``Project.data``).
 
-An edit takes ``data`` and returns a new ``data`` or refuses; the argument is never changed. The new
-``data`` is checked by the same lenient read as a file from the database, so an edited variant equals
-the same variant read from a file.
+An edit takes ``data`` and returns a new ``data`` or refuses; the argument is
+never changed. The new ``data`` is checked by the same lenient read as a file
+from the database, so an edited variant equals the same variant read from a
+file.
 """
 
 import copy
@@ -21,13 +23,15 @@ NUMBER_TABLES = (
     "scope_coefficients",
     "axis_skip_prices",
 )
-WAITING_WEIGHT = "labour_per_waiting_hour"  # a single number of the normalization, not a table
+# a single number of the normalization, not a table
+WAITING_WEIGHT = "labour_per_waiting_hour"
 
 _NUMBER = re.compile(r"-?(\d+\.?\d*|\.\d+)")
 
 
 def _parse(text: str) -> int | Decimal | None:
-    """Read a typed number as the file reader does: whole numbers as ``int``, others as ``Decimal``."""
+    """Read a typed number as the file reader does: whole numbers as ``int``,
+    others as ``Decimal``."""
     s = text.strip().replace(",", ".")
     if not _NUMBER.fullmatch(s):
         return None
@@ -40,12 +44,16 @@ def set_number(
     """Set, change or clear one number of the normalization.
 
     :param data: the parsed project file; not changed.
-    :param table: ``kind_costs``, ``executor_coefficients``, ``scope_coefficients``,
-        ``axis_skip_prices``, or :data:`WAITING_WEIGHT` (a single number, ``key`` is ``None``).
-    :param key: the name (kind, executor, scope), or ``(entity, check axis)`` for ``axis_skip_prices``.
-    :param text: the typed number, comma or point; empty text removes the number ("not set"; for
+    :param table: ``kind_costs``, ``executor_coefficients``,
+        ``scope_coefficients``, ``axis_skip_prices``, or :data:`WAITING_WEIGHT`
+        (a single number, ``key`` is ``None``).
+    :param key: the name (kind, executor, scope), or ``(entity, check axis)``
+        for ``axis_skip_prices``.
+    :param text: the typed number, comma or point; empty text removes the
+        number ("not set"; for
         :data:`WAITING_WEIGHT` it means 0).
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is refused.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
+        refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     where = f"normalization, {table}"
@@ -171,8 +179,8 @@ def _open_variant(
 ) -> tuple[str, dict, dict | None, tuple | None]:
     """Copy the data and find the variant in the copy.
 
-    :return: ``(where, new data, variant, refusal)``; the refusal is the result of the edit when
-        there is no such variant, else ``None``.
+    :return: ``(where, new data, variant, refusal)``; the refusal is the result
+        of the edit when there is no such variant, else ``None``.
     """
     where = VARIANT.format(code=code)
     new = copy.deepcopy(data)
@@ -191,7 +199,8 @@ def _checked(new: dict) -> tuple[dict | None, list[Remark]]:
 
 
 def _step_at(steps: list[dict], index: int) -> tuple[int, int]:
-    """The step that holds the call with the 0-based ``index``, and the call's offset in the step."""
+    """The step that holds the call with the 0-based ``index``, and the call's
+    offset in the step."""
     start = 0
     for k, s in enumerate(steps):
         if index < start + s["calls"]:
@@ -209,16 +218,18 @@ def add_call(
 ) -> tuple[dict | None, list[Remark]]:
     """Add a transition to a variant.
 
-    The transition joins the step of the row it is added under; ``step`` names the step explicitly
-    (needed for an empty step, which has no row).
+    The transition joins the step of the row it is added under; ``step`` names
+    the step explicitly (needed for an empty step, which has no row).
 
     :param data: the parsed project file; not changed.
     :param code: the variant code.
-    :param after: 1-based number of the transition the new one goes under; 0 puts it first.
+    :param after: 1-based number of the transition the new one goes under; 0
+        puts it first.
     :param call: ``(kind, executor, instrument, scope)``.
-    :param step: 0-based step index; ``None`` takes the step of transition ``after`` (the first
-        step for ``after`` 0).
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is refused.
+    :param step: 0-based step index; ``None`` takes the step of transition
+        ``after`` (the first step for ``after`` 0).
+    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
+        refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     where, new, v, missing = _open_variant(data, code)
@@ -304,9 +315,9 @@ def move_call(
 ) -> tuple[dict | None, list[Remark]]:
     """Move a transition one place up (``delta`` -1) or down (+1).
 
-    Inside a step the neighbours swap. A first call of a step moved up becomes the last of the
-    previous step, a last call moved down becomes the first of the next step: the order of the
-    transitions stays, the step counts change.
+    Inside a step the neighbours swap. A first call of a step moved up becomes
+    the last of the previous step, a last call moved down becomes the first of
+    the next step: the order of the transitions stays, the step counts change.
 
     :param number: 1-based number of the transition.
     """
@@ -361,8 +372,9 @@ def copy_code(code: str) -> str:
 
 
 def copy_variant(data: dict, code: str) -> tuple[dict | None, list[Remark]]:
-    """Copy a variant under the code ``<code> (copy)``, right after the original; all else is kept
-    (title, side, task, calls, steps). A copy whose code is taken is refused."""
+    """Copy a variant under the code ``<code> (copy)``, right after the
+    original; all else is kept (title, side, task, calls, steps). A copy whose
+    code is taken is refused."""
     where, new, v, missing = _open_variant(data, code)
     if missing:
         return missing
@@ -394,7 +406,8 @@ def delete_variant(data: dict, code: str) -> tuple[dict | None, list[Remark]]:
 def rename_variant(
     data: dict, code: str, new_code: str, title: str
 ) -> tuple[dict | None, list[Remark]]:
-    """Change the code and the title of a variant. Empty text and a taken code are refused."""
+    """Change the code and the title of a variant. Empty text and a taken code
+    are refused."""
     where, new, v, missing = _open_variant(data, code)
     if missing:
         return missing
@@ -424,7 +437,8 @@ _TEXT_FIELDS = ("task", "out_of_comparison")
 
 
 def _set_header(new: dict, v: dict, fields: dict) -> str | None:
-    """Write the header fields given (those that are not ``_KEEP``) into the variant ``v``.
+    """Write the header fields given (those that are not ``_KEEP``) into the
+    variant ``v``.
 
     :return: ``None``, or the reason the shape of a field is wrong.
     """
@@ -497,7 +511,8 @@ _HEADER_FIELDS = (
 def _apply_header(
     new: dict, v: dict, where: str, values: tuple
 ) -> tuple | None:
-    """Write the header values, in the order of ``_HEADER_FIELDS``, into the variant ``v``.
+    """Write the header values, in the order of ``_HEADER_FIELDS``, into the
+    variant ``v``.
 
     :return: the result of the edit when a field is refused, else ``None``.
     """
@@ -527,15 +542,17 @@ def add_variant(
     :param title: the title; spaces around it are dropped.
     :param side: ``"own"`` or ``"other"``.
     :param task: the task; empty or ``None`` writes no key.
-    :param params: ``{variant parameter: executor}``; a parameter not given gets the first
-        executor.
-    :param entities: the entities of the variant; empty or ``None`` writes no key.
-    :param initial: ``{entity: {axis: value}}``, deviations of the initial slice; empty writes no
+    :param params: ``{variant parameter: executor}``; a parameter not given
+        gets the first executor.
+    :param entities: the entities of the variant; empty or ``None`` writes no
         key.
+    :param initial: ``{entity: {axis: value}}``, deviations of the initial
+        slice; empty writes no key.
     :param out_of_comparison: the reason; empty or ``None`` writes no key.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is refused: a taken or empty
-        code, an empty title, a wrong side, or what the lenient read refuses (unknown entity,
-        axis, value, executor or variant parameter).
+    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
+        refused: a taken or empty code, an empty title, a wrong side, or what
+        the lenient read refuses (unknown entity, axis, value, executor or
+        variant parameter).
     :rtype: tuple[dict | None, list[Remark]]
     """
     where = QT_TRANSLATE_NOOP("Edit", "add variant")
@@ -588,16 +605,18 @@ def set_variant(
     initial=_KEEP,
     out_of_comparison=_KEEP,
 ) -> tuple[dict | None, list[Remark]]:
-    """Change the header of a variant; the code, title, transitions and steps stay.
+    """Change the header of a variant; the code, title, transitions and steps
+    stay.
 
-    A field not given stays as it is. ``task`` and ``out_of_comparison`` empty (or ``None``),
-    ``entities`` empty and ``initial`` empty remove the key. ``params`` replaces all parameters;
-    a parameter left out gets the first executor.
+    A field not given stays as it is. ``task`` and ``out_of_comparison`` empty
+    (or ``None``), ``entities`` empty and ``initial`` empty remove the key.
+    ``params`` replaces all parameters; a parameter left out gets the first
+    executor.
 
     :param data: the parsed project file; not changed.
     :param code: the existing variant code.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when there is no such variant or the edit
-        is refused as in :func:`add_variant`.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when there is no such
+        variant or the edit is refused as in :func:`add_variant`.
     :rtype: tuple[dict | None, list[Remark]]
     """
     where, new, v, missing = _open_variant(data, code)
@@ -723,7 +742,8 @@ def _axis(new: dict, entity: str, axis: str) -> dict | None:
 
 
 def _states(new: dict):
-    """Every ``[entity, axis, value]`` triple: kind conditions and named slice conditions."""
+    """Every ``[entity, axis, value]`` triple: kind conditions and named slice
+    conditions."""
     for k in new["kinds"]:
         yield from k.get("requires", [])
     for spec in new.get("named_slices", {}).values():
@@ -822,8 +842,9 @@ def _value_axes(
 ) -> set[tuple[str, str]]:
     """The axes where ``value`` is one word with the value of ``entity/axis``.
 
-    The value "does not exist" is one for all existence axes; an axis that inherits takes the value
-    of its source by name, so the value is one along the inherit links.
+    The value "does not exist" is one for all existence axes; an axis that
+    inherits takes the value of its source by name, so the value is one along
+    the inherit links.
     """
     existence = new["existence_axis"]
     if axis == existence["name"] and value == existence["absent"]:
@@ -965,20 +986,25 @@ def rename(
 ) -> tuple[dict | None, list[Remark]]:
     """Rename a dictionary word everywhere in the project.
 
-    Changes the word in the dictionary, kinds and their conditions, inherit sources, the existence
-    axis and its "does not exist" value, the batch scope, named slice conditions, the variants
-    (calls, params, entities, initial) and the normalization. Human texts (titles, tasks, steps) are
-    not touched. An empty name and a taken name are refused; the same name changes nothing.
+    Changes the word in the dictionary, kinds and their conditions, inherit
+    sources, the existence axis and its "does not exist" value, the batch
+    scope, named slice conditions, the variants (calls, params, entities,
+    initial) and the normalization. Human texts (titles, tasks, steps) are not
+    touched. An empty name and a taken name are refused; the same name changes
+    nothing.
 
-    A value is one word along the inherit links (an inheriting axis takes the value by name), and
-    "does not exist" is one word for all existence axes; the existence axis is one name for all
-    entities. Such a word is renamed in all its axes.
+    A value is one word along the inherit links (an inheriting axis takes the
+    value by name), and "does not exist" is one word for all existence axes;
+    the existence axis is one name for all entities. Such a word is renamed in
+    all its axes.
 
     :param data: the parsed project file; not changed.
     :param what: one of :data:`WORDS`.
-    :param old: the name; ``(entity, axis)`` for an axis, ``(entity, axis, value)`` for a value.
+    :param old: the name; ``(entity, axis)`` for an axis, ``(entity, axis,
+        value)`` for a value.
     :param name: the new name; spaces around it are dropped.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is refused.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
+        refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     size = {"axis": 2, "value": 3}.get(what)
@@ -1047,7 +1073,8 @@ def _exists(data: dict, what: str, old) -> bool:
 
 
 def _places(data: dict, what: str, old) -> list[str]:
-    """Every place where the word is used; the normalization numbers are not among them."""
+    """Every place where the word is used; the normalization numbers are not
+    among them."""
     out: list[str] = []
     variants = data["variants"]
     slices = data.get("named_slices", {})
@@ -1086,7 +1113,8 @@ def _places(data: dict, what: str, old) -> list[str]:
 
 
 def _structure_places(data: dict, what: str, old) -> list[str]:
-    """Places of an entity, an axis or a value (several axes when it is one word along inherit)."""
+    """Places of an entity, an axis or a value (several axes when it is one
+    word along inherit)."""
     entity = old if what == "entity" else old[0]
     axis = old[1] if what != "entity" else None
     value = old[2] if what == "value" else None
@@ -1176,12 +1204,14 @@ def _structure_places(data: dict, what: str, old) -> list[str]:
 
 
 def usages(data: dict, what: str, old: str | tuple[str, ...]) -> list[str]:
-    """The places where a dictionary word is used, one text each, without repeats.
+    """The places where a dictionary word is used, one text each, without
+    repeats.
 
-    The places are: variant calls, parameters, entities and initial states; kinds and their
-    conditions; named slice conditions; inherit sources; the batch scope; the existence axis; the
-    first value of an axis (the initial state when a variant does not set it). A normalization
-    number is not a place. An unknown word, or a name of a wrong shape, has none.
+    The places are: variant calls, parameters, entities and initial states;
+    kinds and their conditions; named slice conditions; inherit sources; the
+    batch scope; the existence axis; the first value of an axis (the initial
+    state when a variant does not set it). A normalization number is not a
+    place. An unknown word, or a name of a wrong shape, has none.
 
     :param data: the parsed project file; not changed.
     :param what, old: the word, as in :func:`rename`.
@@ -1195,7 +1225,8 @@ def usages(data: dict, what: str, old: str | tuple[str, ...]) -> list[str]:
 
 
 def _shape(what: str, old) -> str | None:
-    """The name for messages, or None when ``what`` or the shape of ``old`` is wrong."""
+    """The name for messages, or None when ``what`` or the shape of ``old`` is
+    wrong."""
     if what not in WORDS:
         return None
     size = {"axis": 2, "value": 3}.get(what)
@@ -1212,16 +1243,19 @@ def _shape(what: str, old) -> str | None:
 def delete(
     data: dict, what: str, old: str | tuple[str, ...]
 ) -> tuple[dict | None, list[Remark]]:
-    """Delete a dictionary word that is not used anywhere, with its normalization number.
+    """Delete a dictionary word that is not used anywhere, with its
+    normalization number.
 
-    A used word is refused with the remark ``<name> is used and cannot be deleted:`` and one place
-    per line (all of them, see :func:`usages`). Deleting an entity takes its axes and their skip
-    prices; an axis takes its skip price.
+    A used word is refused with the remark ``<name> is used and cannot be
+    deleted:`` and one place per line (all of them, see :func:`usages`).
+    Deleting an entity takes its axes and their skip prices; an axis takes its
+    skip price.
 
     :param data: the parsed project file; not changed.
     :param what: one of :data:`WORDS`.
     :param old: the word to delete, in the shape of :func:`rename`.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is refused.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
+        refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     label = _shape(what, old)
@@ -1277,13 +1311,16 @@ def delete(
 
 
 def empty_project(name: str) -> tuple[dict | None, list[Remark]]:
-    """Make the data of a project with no variants and no kinds, the start of the manual input.
+    """Make the data of a project with no variants and no kinds, the start of
+    the manual input.
 
-    It holds the three words the file cannot lack: the existence axis ``exists`` with the absent
-    value ``no``, and the one scope ``batch``, which is also the batch scope.
+    It holds the three words the file cannot lack: the existence axis
+    ``exists`` with the absent value ``no``, and the one scope ``batch``, which
+    is also the batch scope.
 
     :param name: the project name; empty or blank is refused.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is refused.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
+        refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     name = name.strip()
@@ -1394,19 +1431,21 @@ def add_word(
 ) -> tuple[dict | None, list[Remark]]:
     """Add a dictionary word at the end of its list.
 
-    An axis comes with its first value (an axis with no values does not exist). A variant parameter
-    of a project that has variants needs an executor: every variant gets it as the parameter value.
-    A repeat and an empty name are refused; so is whatever the lenient read refuses (for example an
-    axis of the existence axis name without the "does not exist" value).
+    An axis comes with its first value (an axis with no values does not exist).
+    A variant parameter of a project that has variants needs an executor: every
+    variant gets it as the parameter value. A repeat and an empty name are
+    refused; so is whatever the lenient read refuses (for example an axis of
+    the existence axis name without the "does not exist" value).
 
     :param data: the parsed project file; not changed.
     :param what: one of :data:`ADDED_WORDS`.
-    :param name: the name; ``(entity, axis)`` for an axis, ``(entity, axis, value)`` for a value.
-        Spaces around it are dropped.
+    :param name: the name; ``(entity, axis)`` for an axis, ``(entity, axis,
+        value)`` for a value. Spaces around it are dropped.
     :param first_value: the first value of the new axis; only for ``axis``.
-    :param executor: the executor all variants take for the new parameter; only for
-        ``variant_param``.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is refused.
+    :param executor: the executor all variants take for the new parameter; only
+        for ``variant_param``.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
+        refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     if what not in ADDED_WORDS:
@@ -1497,7 +1536,8 @@ _ORDER_LISTS = {
 
 
 def _move_in(items: list, index: int, delta: int) -> bool:
-    """Swap the item with its neighbour; False when the neighbour does not exist."""
+    """Swap the item with its neighbour; False when the neighbour does not
+    exist."""
     other = index + delta
     if not 0 <= other < len(items):
         return False
@@ -1508,7 +1548,8 @@ def _move_in(items: list, index: int, delta: int) -> bool:
 def _order_list(
     new: dict, what: str, name: str | tuple[str, ...]
 ) -> tuple[list | None, object]:
-    """The list that holds the word and the word's key in it, or ``(None, None)``."""
+    """The list that holds the word and the word's key in it, or ``(None,
+    None)``."""
     if what == "entity":
         items = new["entities"]
         keys = [e["name"] for e in items]
@@ -1545,21 +1586,25 @@ def _cannot_move(delta: int) -> str:
 def move_word(
     data: dict, what: str, name: str | tuple[str, ...], delta: int
 ) -> tuple[dict | None, list[Remark]]:
-    """Move a dictionary word one place up (``delta`` -1) or down (+1) in its own list.
+    """Move a dictionary word one place up (``delta`` -1) or down (+1) in its
+    own list.
 
-    The lists are the entities, the axes of an entity, the values of an axis, the kinds, the
-    executors, the instruments, the scopes, the variant parameters and the named slices. A word
-    never leaves its list: not to another entity, not to another axis. A move past the edge is
-    refused.
+    The lists are the entities, the axes of an entity, the values of an axis,
+    the kinds, the executors, the instruments, the scopes, the variant
+    parameters and the named slices. A word never leaves its list: not to
+    another entity, not to another axis. A move past the edge is refused.
 
-    The first value of an axis is its initial value: moving it changes the initial slice, and a
-    variant that no longer runs gets an ``error`` (the project still reads).
+    The first value of an axis is its initial value: moving it changes the
+    initial slice, and a variant that no longer runs gets an ``error`` (the
+    project still reads).
 
     :param data: the parsed project file; not changed.
     :param what: one of :data:`WORDS`.
-    :param name: the name; ``(entity, axis)`` for an axis, ``(entity, axis, value)`` for a value.
+    :param name: the name; ``(entity, axis)`` for an axis, ``(entity, axis,
+        value)`` for a value.
     :param delta: -1 for up, +1 for down.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is refused.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
+        refused.
     :rtype: tuple[dict | None, list[Remark]]
     """
     label = _shape(what, name)
@@ -1600,7 +1645,8 @@ def set_batch_scope(
 
     :param data: the parsed project file; not changed.
     :param scope: a scope of the project.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the scope is unknown.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when the scope is
+        unknown.
     :rtype: tuple[dict | None, list[Remark]]
     """
     where = QT_TRANSLATE_NOOP("Edit", "batch scope")
@@ -1623,14 +1669,17 @@ def set_existence_axis(
 ) -> tuple[dict | None, list[Remark]]:
     """Set the name of the existence axis and its "does not exist" value.
 
-    Both words change everywhere they stand: in every entity that has the axis, in the kinds, the
-    conditions, the inherit sources, the initial states and the axis skip prices. The comparison
-    does not change.
+    Both words change everywhere they stand: in every entity that has the axis,
+    in the kinds, the conditions, the inherit sources, the initial states and
+    the axis skip prices. The comparison does not change.
 
     :param data: the parsed project file; not changed.
-    :param name: the new name of the existence axis; spaces around it are dropped.
-    :param absent: the new "does not exist" value; spaces around it are dropped.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when a word is empty or taken.
+    :param name: the new name of the existence axis; spaces around it are
+        dropped.
+    :param absent: the new "does not exist" value; spaces around it are
+        dropped.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when a word is empty or
+        taken.
     :rtype: tuple[dict | None, list[Remark]]
     """
     where = QT_TRANSLATE_NOOP("Edit", "existence axis")
@@ -1692,9 +1741,11 @@ def _kind_entry(
 ) -> tuple[dict | None, str | None]:
     """Make the kind of the file from the structure given by the caller.
 
-    Optional parts that are empty or false are not written, as in a file made by hand.
+    Optional parts that are empty or false are not written, as in a file made
+    by hand.
 
-    :return: ``(kind, None)``, or ``(None, reason)`` when the structure has a wrong shape.
+    :return: ``(kind, None)``, or ``(None, reason)`` when the structure has a
+        wrong shape.
     """
     if not isinstance(structure, dict):
         return None, QT_TRANSLATE_NOOP(
@@ -1742,8 +1793,9 @@ def _kind_entry(
         kind["zero_weight_note"] = note.strip()
     waiting = structure.get("waiting")
     if isinstance(waiting, str):
-        # a typed number is read as the file reader does; empty text is no waiting; other text
-        # goes to the read, which refuses it with the remark of a bad waiting
+        # a typed number is read as the file reader does; empty text is no
+        # waiting; other text goes to the read, which refuses it with the
+        # remark of a bad waiting
         typed = waiting.strip()
         parsed = _parse(typed)
         if parsed is not None:
@@ -1827,14 +1879,16 @@ def add_kind(
 
     :param data: the parsed project file; not changed.
     :param name: the new name of the kind; spaces around it are dropped.
-    :param structure: everything but the name: ``entity``, ``axis``, ``from``, ``to``
-        (required), ``requires`` (list of ``[entity, axis, value]``), ``check``, ``zero_weight``,
-        ``zero_weight_note``, ``waiting`` (a number or typed text) with ``waiting_unit``
-        (``hours`` or ``days``). A missing or empty optional part is not written.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is refused: a taken or
-        empty name, a wrong shape, or what the lenient read refuses (unknown names, "from" equal
-        to "to", a condition on the own axis, the same entity, axis, "from" and "to" as another
-        kind, a kind repeating a chain of other kinds).
+    :param structure: everything but the name: ``entity``, ``axis``, ``from``,
+        ``to`` (required), ``requires`` (list of ``[entity, axis, value]``),
+        ``check``, ``zero_weight``, ``zero_weight_note``, ``waiting`` (a number
+        or typed text) with ``waiting_unit`` (``hours`` or ``days``). A missing
+        or empty optional part is not written.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
+        refused: a taken or empty name, a wrong shape, or what the lenient read
+        refuses (unknown names, "from" equal to "to", a condition on the own
+        axis, the same entity, axis, "from" and "to" as another kind, a kind
+        repeating a chain of other kinds).
     :rtype: tuple[dict | None, list[Remark]]
     """
     return _put_kind(
@@ -1845,18 +1899,19 @@ def add_kind(
 def set_kind(
     data: dict, name: str, structure: dict
 ) -> tuple[dict | None, list[Remark]]:
-    """Change the whole structure of a kind in one edit; the name and the place stay.
+    """Change the whole structure of a kind in one edit; the name and the place
+    stay.
 
-    The structure is the same as in :func:`add_kind`. A number that is no longer needed goes:
-    the cost of a kind that became zero-weight or waiting, the skip price of an axis that is
-    no longer a check axis. A variant that no longer runs is not refused: the lenient read puts it to
-    ``Project.errors``.
+    The structure is the same as in :func:`add_kind`. A number that is no
+    longer needed goes: the cost of a kind that became zero-weight or waiting,
+    the skip price of an axis that is no longer a check axis. A variant that no
+    longer runs is not refused: the lenient read puts it to ``Project.errors``.
 
     :param data: the parsed project file; not changed.
     :param name: the existing kind.
     :param structure: see :func:`add_kind`.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when there is no such kind or the edit
-        is refused as in :func:`add_kind`.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when there is no such
+        kind or the edit is refused as in :func:`add_kind`.
     :rtype: tuple[dict | None, list[Remark]]
     """
     return _put_kind(
@@ -1875,9 +1930,11 @@ def _slice_group(group: object) -> tuple[dict | None, str | None]:
     """Make the group of the file from the group given by the caller.
 
     The group is a list of rows (a triple ``(entity, axis, value)`` or a pair
-    ``(variant parameter, executor)``), or a dictionary with the keys ``states`` and ``params``.
+    ``(variant parameter, executor)``), or a dictionary with the keys
+    ``states`` and ``params``.
 
-    :return: ``(group, None)``, or ``(None, reason)`` when the group has a wrong shape or is empty.
+    :return: ``(group, None)``, or ``(None, reason)`` when the group has a
+        wrong shape or is empty.
     """
     if isinstance(group, dict):
         unknown = sorted(
@@ -1972,13 +2029,16 @@ def add_slice(
     """Add a named slice at the end of the named slices.
 
     :param data: the parsed project file; not changed.
-    :param name: the new name; spaces around it are dropped. ``final`` is reserved.
-    :param groups: the groups "or"; each group is a list of rows "and": a triple
-        ``(entity, axis, value)`` or a pair ``(variant parameter, executor)``. A group may also
-        be a dictionary ``{"states": [...], "params": [...]}`` as in the file.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is refused: a taken, empty
-        or reserved name, no groups, an empty group, a wrong row, or what the lenient read
-        refuses (unknown entity, axis, value, variant parameter or executor).
+    :param name: the new name; spaces around it are dropped. ``final`` is
+        reserved.
+    :param groups: the groups "or"; each group is a list of rows "and": a
+        triple ``(entity, axis, value)`` or a pair ``(variant parameter,
+        executor)``. A group may also be a dictionary ``{"states": [...],
+        "params": [...]}`` as in the file.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when the edit is
+        refused: a taken, empty or reserved name, no groups, an empty group, a
+        wrong row, or what the lenient read refuses (unknown entity, axis,
+        value, variant parameter or executor).
     :rtype: tuple[dict | None, list[Remark]]
     """
     return _put_slice(
@@ -1994,8 +2054,8 @@ def set_slice(
     :param data: the parsed project file; not changed.
     :param name: the existing named slice.
     :param groups: see :func:`add_slice`.
-    :return: ``(new data, [])``, or ``(None, remarks)`` when there is no such slice or the edit is
-        refused as in :func:`add_slice`.
+    :return: ``(new data, [])``, or ``(None, remarks)`` when there is no such
+        slice or the edit is refused as in :func:`add_slice`.
     :rtype: tuple[dict | None, list[Remark]]
     """
     return _put_slice(

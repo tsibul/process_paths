@@ -42,10 +42,11 @@ class Reach:
     :ivar calls: calls up to the goal slice.
     :ivar by_executor: calls per executor, in dictionary order.
     :ivar by_scope: calls per scope, in dictionary order.
-    :ivar cost: cost per document of the stretch, or ``None`` if a number is missing.
-    :ivar shifted: ``{(entity, axis): value}`` that differ in the goal slice from the reference
-        (the initial slice value, or the first axis value for an entity created on the stretch),
-        except the goal axes.
+    :ivar cost: cost per document of the stretch, or ``None`` if a number is
+        missing.
+    :ivar shifted: ``{(entity, axis): value}`` that differ in the goal slice
+        from the reference (the initial slice value, or the first axis value
+        for an entity created on the stretch), except the goal axes.
     :ivar rest: calls after the goal slice.
     """
 
@@ -62,7 +63,8 @@ class Reach:
 
 
 def parse_goal_text(text: str) -> Goal:
-    """Parse ``Entity/axis=value; Entity/axis=value`` into a goal named by the text.
+    """Parse ``Entity/axis=value; Entity/axis=value`` into a goal named by the
+    text.
 
     :param text: goal text.
     :return: the goal.
@@ -161,7 +163,8 @@ def check_same_dictionaries(models: list[tuple[str, Model]]) -> None:
 
 
 def holds(s: Slice, goal: Goal) -> bool:
-    """:return: whether all goal values hold in the slice (absent axes do not hold).
+    """:return: whether all goal values hold in the slice (absent axes do not
+    hold).
     :rtype: bool
     """
     return all(s.get((e, a)) == v for e, a, v in goal.items)
@@ -196,7 +199,8 @@ def reach_variant(
             k = (ent.name, ax.name)
             if k in goal_axes or k not in last or last[k] is None:
                 continue
-            # reference: the initial slice value, or the first dictionary value for a created entity
+            # reference: the initial slice value, or the first dictionary value
+            # for a created entity
             ref = first[k] if first.get(k) is not None else ax.values[0]
             if last[k] != ref:
                 shifted[k] = last[k]
@@ -241,7 +245,8 @@ def reach_all(
 def compare(
     base: Reach, other: Reach
 ) -> tuple[list[str], list[str], list[str], list[str]]:
-    """Axes moved by the goal: only in the base, only in the other, in both alike, in both differently.
+    """Axes moved by the goal: only in the base, only in the other, in both
+    alike, in both differently.
 
     :param base: the base stretch.
     :param other: the other stretch.
@@ -342,7 +347,8 @@ def render_markdown(
         "# Участки вариантов до цели",
         "",
         (
-            "Цель достигнута в срезе, если все её оси имеют указанные значения. Срез 0 — начальный. "
+            "Цель достигнута в срезе, если все её оси имеют "
+            "указанные значения. Срез 0 — начальный. "
             f"Стоимость — на один документ, размер пачки {batch}; если числа не заданы, указано «не задана»."
         ),
         "",
@@ -355,7 +361,8 @@ def render_markdown(
             + "; ".join(f"{e}/{a} = {v}" for e, a, v in goal.items)
             + ".",
             "",
-            "| Вариант | Срез цели | Переходов до цели | По исполнителям | По охватам | Стоимость | Остаток |",
+            "| Вариант | Срез цели | Переходов до цели | По "
+            "исполнителям | По охватам | Стоимость | Остаток |",
             "|---|---|---|---|---|---|---|",
         ]
         for r in reaches:

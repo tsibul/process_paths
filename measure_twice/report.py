@@ -1,19 +1,21 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""PDF report of the comparison: answer, steps and assumptions pages, A4 landscape.
+"""PDF report of the comparison: answer, steps and assumptions pages, A4
+landscape.
 
-The report is built in two passes. :func:`pages` lays every page out as plain data: positioned
-lines of text and rules, in points, already wrapped to their boxes, and the boxes of the charts.
-:func:`write` draws that list into a PDF file with ``QPdfWriter`` and ``QPainter``. Only Qt is
-used. The charts are painted by the code of the window, in vectors, laid out as on a screen and
-scaled to their boxes.
+The report is built in two passes. :func:`pages` lays every page out as plain
+data: positioned lines of text and rules, in points, already wrapped to their
+boxes, and the boxes of the charts.
+:func:`write` draws that list into a PDF file with ``QPdfWriter`` and
+``QPainter``. Only Qt is used. The charts are painted by the code of the
+window, in vectors, laid out as on a screen and scaled to their boxes.
 
-Fonts are sized in pixels and the writer runs at 72 dots per inch, so a pixel is a point both
-when the text is measured and when it is drawn.
+Fonts are sized in pixels and the writer runs at 72 dots per inch, so a pixel
+is a point both when the text is measured and when it is drawn.
 
-The texts are written in the language of the window: each line and cell is translated when
-it is laid out.
+The texts are written in the language of the window: each line and cell is
+translated when it is laid out.
 """
 
 from __future__ import annotations
@@ -102,7 +104,8 @@ WAITING_WEIGHT = QT_TRANSLATE_NOOP(
 
 @dataclass
 class Text:
-    """One line of text in its box, points from the top left corner of the page.
+    """One line of text in its box, points from the top left corner of the
+    page.
 
     :ivar x: left edge of the box.
     :ivar y: top edge of the box.
@@ -135,16 +138,19 @@ class Rule:
 
 @dataclass
 class Chart:
-    """A chart of the ``Comparison`` tab in its box, points from the top left corner of the page.
+    """A chart of the ``Comparison`` tab in its box, points from the top left
+    corner of the page.
 
     :ivar x: left edge of the box.
     :ivar y: top edge of the box.
     :ivar width: width of the box.
     :ivar height: height of the box; the chart keeps its proportions.
-    :ivar kind: a kind of line chart of :mod:`measure_twice.ui.line_charts`, or ``"scale"``.
+    :ivar kind: a kind of line chart of :mod:`measure_twice.ui.line_charts`, or
+        ``"scale"``.
     :ivar task: the task of the group of ways.
     :ivar rows: the ways drawn, in the order of the table.
-    :ivar points: points of each way: point 0, then the steps from :func:`series`.
+    :ivar points: points of each way: point 0, then the steps from
+        :func:`series`.
     :ivar size: width and height the chart is laid out at, screen pixels.
     :ivar project: the project the chart is drawn from.
     """
@@ -219,7 +225,8 @@ def _split_word(word: str, f: QFont, width: float) -> list[str]:
 
 
 def wrap(text: str, f: QFont, width: float) -> list[str]:
-    """Lines of a text that fit a width: cut between words, a too long word cut inside.
+    """Lines of a text that fit a width: cut between words, a too long word cut
+    inside.
 
     :param text: the text; line breaks in it start new lines.
     :param f: the font.
@@ -245,7 +252,8 @@ def wrap(text: str, f: QFont, width: float) -> list[str]:
 
 
 def _fit(natural: list[float], width: float) -> list[float]:
-    """Column widths: the natural ones when they fit, else the widest ones cut to one cap."""
+    """Column widths: the natural ones when they fit, else the widest ones cut
+    to one cap."""
     if sum(natural) <= width:
         return natural
     rest, count = width, len(natural)
@@ -259,7 +267,8 @@ def _fit(natural: list[float], width: float) -> list[float]:
 
 
 class _Flow:
-    """Pages of one kind filled from the top down; a new page starts when one is full."""
+    """Pages of one kind filled from the top down; a new page starts when one
+    is full."""
 
     def __init__(self, kind: str, heading: str) -> None:
         self.kind = kind
@@ -285,7 +294,8 @@ class _Flow:
         return self.y + height <= BOTTOM
 
     def lines(self, text: str, size: int = BODY, bold: bool = False) -> None:
-        """A wrapped paragraph over the whole width, in the language of the window."""
+        """A wrapped paragraph over the whole width, in the language of the
+        window."""
         text = shown(text)
         f = font(size, bold)
         h = line_height(f)
@@ -305,11 +315,12 @@ class _Flow:
         rules: bool = True,
         grey: list[set[int]] | None = None,
     ) -> None:
-        """A table in the language of the window; the header is repeated on every page it
-        takes.
+        """A table in the language of the window; the header is repeated on
+        every page it takes.
 
         :param header: column names, bold.
-        :param body: rows: a list of cells, or ``(text, bold)`` for a line over all columns.
+        :param body: rows: a list of cells, or ``(text, bold)`` for a line over
+            all columns.
         :param widths: column widths; by default they follow the texts.
         :param rules: thin lines under the header and between rows.
         :param grey: for each body row, the columns written in grey.
@@ -398,7 +409,8 @@ def _heading(project: Project, kind: str) -> str:
 
 
 def _chosen_groups(cmp: Comparison, ways: set[str]):
-    """The groups of the table with the chosen ways only; empty groups are dropped."""
+    """The groups of the table with the chosen ways only; empty groups are
+    dropped."""
     out = []
     for g in groups(cmp):
         rows = [r for r in g.rows if r.code in ways]
@@ -424,10 +436,12 @@ def _answer(project: Project, cmp: Comparison, ways: set[str]) -> list[Page]:
 def _charts(
     flow: _Flow, project: Project, cmp: Comparison, ways: set[str]
 ) -> None:
-    """Charts of each task group under the table, as on the tab: line charts, then the scale.
+    """Charts of each task group under the table, as on the tab: line charts,
+    then the scale.
 
-    The task name stays on a page with the first chart. A chart that does not fit below goes on
-    the next page; one taller than a page is made smaller, keeping its proportions.
+    The task name stays on a page with the first chart. A chart that does not
+    fit below goes on the next page; one taller than a page is made smaller,
+    keeping its proportions.
     """
     head = font(SECTION, True)
     for g, rows in _chosen_groups(cmp, ways):
@@ -472,8 +486,8 @@ def _charts(
 
 
 def _way_lines(project: Project, r: Row) -> list[tuple[str, bool]]:
-    """Lines of one way: number, kind and the labour so far in brackets; a grey step text
-    above the actions of the step when the way has ``steps``."""
+    """Lines of one way: number, kind and the labour so far in brackets; a grey
+    step text above the actions of the step when the way has ``steps``."""
     if r.error is not None:
         return [(r.reason or "", False)]
     points = [
@@ -577,7 +591,8 @@ def pages(
     chosen: Iterable[str] = PAGES,
     ways: Iterable[str] | None = None,
 ) -> list[Page]:
-    """The pages of the report, laid out, in the order answer, steps, assumptions.
+    """The pages of the report, laid out, in the order answer, steps,
+    assumptions.
 
     :param project: a checked project.
     :param chosen: the kinds of pages to put in.
@@ -601,7 +616,8 @@ def pages(
 
 
 def _draw(painter: QPainter, page: Page) -> None:
-    # Paper is white: the light set of colours, whatever theme the window shows.
+    # Paper is white: the light set of colours, whatever theme the window
+    # shows.
     with style.light():
         pen = QPen(QColor(style.TEXT2))
         pen.setWidthF(RULE_WIDTH)
@@ -624,7 +640,8 @@ def _draw(painter: QPainter, page: Page) -> None:
 
 
 def _draw_chart(painter: QPainter, c: Chart) -> None:
-    """A chart painted by the code of the window, scaled from its size to its box.
+    """A chart painted by the code of the window, scaled from its size to its
+    box.
 
     :func:`_draw` holds the light colours, since the paper is white.
     """

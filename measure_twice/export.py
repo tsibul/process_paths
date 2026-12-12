@@ -3,9 +3,10 @@
 
 """Export of the comparison to Markdown and CSV.
 
-The texts are English; ``tr`` (the window gives its translation, ``measure_twice.i18n.shown``)
-turns each heading and cell into the language shown, a number with the decimal separator of
-that language (a :class:`~measure_twice.message.Number`). The numbers of the CSV keep the point.
+The texts are English; ``tr`` (the window gives its translation,
+``measure_twice.i18n.shown``) turns each heading and cell into the language
+shown, a number with the decimal separator of that language (a
+:class:`~measure_twice.message.Number`). The numbers of the CSV keep the point.
 """
 
 from __future__ import annotations
@@ -42,7 +43,8 @@ Tr = Callable[[str], str]
 
 
 def number(d: Decimal | None, form=money) -> str:
-    """A number as shown and exported: ``form(d)``, or ``not set`` for ``None``.
+    """A number as shown and exported: ``form(d)``, or ``not set`` for
+    ``None``.
 
     :param d: the number, ``None`` when not set.
     :param form: :func:`money` or :func:`fmt`.
@@ -53,8 +55,8 @@ def number(d: Decimal | None, form=money) -> str:
 
 
 def waiting_headers(cmp: Comparison) -> list[str]:
-    """The waiting columns after the labour total: ``Waiting``, and ``Labour + waiting`` when
-    ``labour_per_waiting_hour`` is above 0.
+    """The waiting columns after the labour total: ``Waiting``, and ``Labour +
+    waiting`` when ``labour_per_waiting_hour`` is above 0.
 
     :param cmp: the table.
     :return: the column names.
@@ -64,13 +66,15 @@ def waiting_headers(cmp: Comparison) -> list[str]:
 
 
 def numbers(cmp: Comparison, r: Row) -> list[str]:
-    """Labour, total, waiting and skipped checks of a comparison row, as shown and exported.
+    """Labour, total, waiting and skipped checks of a comparison row, as shown
+    and exported.
 
     A variant with a run error has no numbers: every cell is ``—``.
 
     :param cmp: the table.
     :param r: one of its rows.
-    :return: one text per labour column, the total, the waiting columns, then one per slice.
+    :return: one text per labour column, the total, the waiting columns, then
+        one per slice.
     :rtype: list[str]
     """
     extra = waiting_headers(cmp)
@@ -179,12 +183,15 @@ def _grid(cmp: Comparison) -> list[list[str]]:
 def shown_table(
     cmp: Comparison, shown: list[tuple[Group, list[Row]]], tr: Tr = str
 ) -> list[list[str]]:
-    """The comparison table as the window shows it: a header line and a line per shown row.
+    """The comparison table as the window shows it: a header line and a line
+    per shown row.
 
     :param cmp: the table.
-    :param shown: groups with the rows of each that the window shows, in its order.
+    :param shown: groups with the rows of each that the window shows, in its
+        order.
     :param tr: turns a text into the language shown.
-    :return: lines of cells; the first cell is the group name, then the columns of the window.
+    :return: lines of cells; the first cell is the group name, then the columns
+        of the window.
     :rtype: list[list[str]]
     """
     out = [[GROUP] + _header(cmp)]
@@ -256,7 +263,8 @@ def markdown(project: Project, tr: Tr = str) -> str:
 
 
 def csv_text(project: Project, tr: Tr = str) -> str:
-    """CSV export of the comparison table; the numbers keep the point in any language.
+    """CSV export of the comparison table; the numbers keep the point in any
+    language.
 
     :param project: a checked project.
     :param tr: turns a text into the language shown.

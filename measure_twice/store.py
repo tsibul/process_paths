@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""SQLite storage of projects: one table of projects, the project file text kept as it is."""
+"""SQLite storage of projects: one table of projects, the project file text
+kept as it is."""
 
 from __future__ import annotations
 
@@ -76,9 +77,9 @@ def dumps(data: object) -> str:
 def default_path() -> Path:
     """Path of the database; the folder is created.
 
-    When the new database does not exist yet but the one of the old program name
-    (``procnorm/procnorm.db``) does, the old one is used in place: nothing is copied or moved,
-    and the new folder is not created.
+    When the new database does not exist yet but the one of the old program
+    name (``procnorm/procnorm.db``) does, the old one is used in place: nothing
+    is copied or moved, and the new folder is not created.
 
     :return: the path.
     :rtype: Path
@@ -133,26 +134,31 @@ class Store:
         self._db = sqlite3.connect(str(path))
         with self._db:
             self._db.execute(
-                "CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT)"
+                "CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY "
+                "KEY, value TEXT)"
             )
             self._db.execute(
                 "CREATE TABLE IF NOT EXISTS project(id INTEGER PRIMARY KEY, "
-                "name TEXT NOT NULL, description TEXT NOT NULL, created TEXT NOT NULL, "
+                "name TEXT NOT NULL, description TEXT NOT NULL, "
+                "created TEXT NOT NULL, "
                 "updated TEXT NOT NULL, data TEXT NOT NULL)"
             )
             self._db.execute(
-                "INSERT OR IGNORE INTO meta(key, value) VALUES('schema_version', ?)",
+                "INSERT OR IGNORE INTO meta(key, value) "
+                "VALUES('schema_version', ?)",
                 (SCHEMA_VERSION,),
             )
 
     def _free_name(self, name: str, own_id: int | None = None) -> str:
-        """The name itself when no other project has it, else ``"<name> (2)"``, ``(3)``, ...
+        """The name itself when no other project has it, else ``"<name> (2)"``,
+        ``(3)``, ...
 
-        A name ending in `` (n)`` whose base name is another project is numbered from the base,
-        so the name does not grow.
+        A name ending in `` (n)`` whose base name is another project is
+        numbered from the base, so the name does not grow.
 
         :param name: wanted name.
-        :param own_id: id of the project being written, its own name is not taken.
+        :param own_id: id of the project being written, its own name is not
+            taken.
         :return: the first free name.
         :rtype: str
         """
@@ -174,7 +180,8 @@ class Store:
     def add(self, project: Project) -> int:
         """Add a project.
 
-        A name taken by another project gets the number ``" (2)"``, ``" (3)"``, ...
+        A name taken by another project gets the number ``" (2)"``, ``" (3)"``,
+        ...
 
         :param project: a checked project.
         :return: its id.
@@ -185,7 +192,8 @@ class Store:
         data = {**project.data, "name": name}
         with self._db:
             cur = self._db.execute(
-                "INSERT INTO project(name, description, created, updated, data) VALUES(?, ?, ?, ?, ?)",
+                "INSERT INTO project(name, description, created, "
+                "updated, data) VALUES(?, ?, ?, ?, ?)",
                 (name, project.description, now, now, dumps(data)),
             )
         return int(cur.lastrowid)
@@ -193,7 +201,8 @@ class Store:
     def replace(self, id: int, project: Project) -> None:
         """Load a project over a stored one: the id and the creation time stay.
 
-        A name taken by another project gets a number; its own name stays as it is.
+        A name taken by another project gets a number; its own name stays as it
+        is.
 
         :param id: project id.
         :param project: a checked project.
@@ -203,7 +212,8 @@ class Store:
         data = {**project.data, "name": name}
         with self._db:
             cur = self._db.execute(
-                "UPDATE project SET name = ?, description = ?, updated = ?, data = ? WHERE id = ?",
+                "UPDATE project SET name = ?, description = ?, "
+                "updated = ?, data = ? WHERE id = ?",
                 (name, project.description, _now(), dumps(data), id),
             )
         if cur.rowcount == 0:
@@ -212,8 +222,8 @@ class Store:
     def save(self, id: int, data: dict) -> None:
         """Write edited project data over a stored project, one UPDATE.
 
-        The list columns ``name`` and ``description`` follow the data; the id and the
-        creation time stay.
+        The list columns ``name`` and ``description`` follow the data; the id
+        and the creation time stay.
 
         :param id: project id.
         :param data: the whole project file as parsed JSON.
@@ -221,7 +231,8 @@ class Store:
         """
         with self._db:
             cur = self._db.execute(
-                "UPDATE project SET name = ?, description = ?, updated = ?, data = ? WHERE id = ?",
+                "UPDATE project SET name = ?, description = ?, "
+                "updated = ?, data = ? WHERE id = ?",
                 (
                     data["name"],
                     data.get("description", ""),
@@ -240,7 +251,8 @@ class Store:
         :rtype: list[ProjectInfo]
         """
         rows = self._db.execute(
-            "SELECT id, name, description, updated, data FROM project ORDER BY name, id"
+            "SELECT id, name, description, updated, data FROM "
+            "project ORDER BY name, id"
         ).fetchall()
         return [
             ProjectInfo(
@@ -261,8 +273,8 @@ class Store:
         """Read a project.
 
         :param id: project id.
-        :return: the project, checked again leniently: a missing number or a broken variant
-            does not refuse the project.
+        :return: the project, checked again leniently: a missing number or a
+            broken variant does not refuse the project.
         :rtype: Project
         :raises KeyError: no such id.
         """
@@ -287,7 +299,8 @@ class Store:
         return dumps(json.loads(self._data_text(id), parse_float=Decimal))
 
     def copy(self, id: int) -> int:
-        """Copy a project under the first free name ``"<name> (2)"``, ``(3)``, ...
+        """Copy a project under the first free name ``"<name> (2)"``, ``(3)``,
+        ...
 
         :param id: project id.
         :return: id of the copy.
@@ -300,7 +313,8 @@ class Store:
         desc = data.get("description", "")
         with self._db:
             cur = self._db.execute(
-                "INSERT INTO project(name, description, created, updated, data) VALUES(?, ?, ?, ?, ?)",
+                "INSERT INTO project(name, description, created, "
+                "updated, data) VALUES(?, ?, ?, ?, ?)",
                 (data["name"], desc, now, now, dumps(data)),
             )
         return int(cur.lastrowid)

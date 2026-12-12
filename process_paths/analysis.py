@@ -55,7 +55,8 @@ def duplicate_kinds(model: Model) -> list[tuple[str, str]]:
 
 
 def decomposable_kinds(model: Model) -> list[tuple[str, list[str]]]:
-    """Find kinds repeated by a chain of two or more other kinds on the same axis.
+    """Find kinds repeated by a chain of two or more other kinds on the same
+    axis.
 
     :param model: the model.
     :return: ``(kind, chain of kind names)`` for each violation.
@@ -122,7 +123,8 @@ def identical_slices(model: Model) -> list[dict[str, object]]:
     """Find equal slices between pairs of variants.
 
     Slices are numbered from 0 (initial). ``full`` compares whole slices (only
-    possible with the same axes); ``common`` compares the axes both variants have.
+    possible with the same axes); ``common`` compares the axes both variants
+    have.
 
     :param model: the model.
     :return: rows ``{a, b, common_axes, full: [(i, j)], common: [(i, j)]}``.
@@ -159,7 +161,8 @@ def path_cost(
     """Cost of a variant per one document.
 
     Each call costs the kind's cost for its instrument (or the kind's own cost)
-    times the executor factor; a call once per batch is divided by the batch size.
+    times the executor factor; a call once per batch is divided by the batch
+    size.
 
     :param model: the model.
     :param variant: the variant.
@@ -173,7 +176,8 @@ def path_cost(
 def calls_cost(
     model: Model, calls: tuple[Call, ...], batch: int = DEFAULT_BATCH
 ) -> Decimal | None:
-    """Cost of a sequence of calls per one document, by the rules of :func:`path_cost`.
+    """Cost of a sequence of calls per one document, by the rules of
+    :func:`path_cost`.
 
     :param model: the model.
     :param calls: the calls.
@@ -218,7 +222,8 @@ def path_safety(model: Model, variant: Variant) -> int | None:
 
     :param model: the model.
     :param variant: the variant.
-    :return: the number, or ``None`` if a kind of the variant has no check flag.
+    :return: the number, or ``None`` if a kind of the variant has no check
+        flag.
     :rtype: int | None
     """
     flags = [model.kind(c.kind).check for c in variant.calls]
@@ -234,7 +239,8 @@ def cost_ranking(
 
     :param model: the model.
     :param sizes: batch sizes.
-    :return: ``{size: [codes, cheapest first]}``, or ``None`` if a cost is missing.
+    :return: ``{size: [codes, cheapest first]}``, or ``None`` if a cost is
+        missing.
     :rtype: dict[int, list[str]] | None
     """
     out = {}

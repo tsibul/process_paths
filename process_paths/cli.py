@@ -231,7 +231,8 @@ def cmd_norm(
     output: Path | None,
     json_path: Path | None,
 ) -> int:
-    """Labour and skips of all variants by a normalization file, in the named slices of the model.
+    """Labour and skips of all variants by a normalization file, in the named
+    slices of the model.
 
     :param model: the model.
     :param norm_path: normalization JSON file.
@@ -289,7 +290,8 @@ def main(argv: list[str] | None = None) -> int:
         "model",
         type=Path,
         nargs="+",
-        help="model JSON file; reach accepts several with the same dictionaries",
+        help="model JSON file; reach accepts several with the same "
+        "dictionaries",
     )
     p.add_argument(
         "--goal",
@@ -302,7 +304,8 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         action="append",
         default=[],
-        help="reach: JSON file {name: [[entity, axis, value], ...]} (repeatable)",
+        help="reach: JSON file {name: [[entity, axis, value], ...]} "
+        "(repeatable)",
     )
     p.add_argument(
         "--base",

@@ -21,8 +21,8 @@ class Axis:
 
     :ivar name: axis name, unique within the entity.
     :ivar values: allowed values; the first one is the initial value.
-    :ivar inherit: ``(entity, axis)`` sources; when the entity is created, the axis
-        takes the value of the first source that has a value in the slice.
+    :ivar inherit: ``(entity, axis)`` sources; when the entity is created, the
+        axis takes the value of the first source that has a value in the slice.
     """
 
     name: str
@@ -53,7 +53,8 @@ class Entity:
 
 @dataclass(frozen=True)
 class Kind:
-    """A transition kind: a change of one axis of one entity from one value to another.
+    """A transition kind: a change of one axis of one entity from one value to
+    another.
 
     :ivar name: kind name.
     :ivar entity: entity name.
@@ -63,10 +64,10 @@ class Kind:
     :ivar cost: optional cost of the kind.
     :ivar instrument_costs: optional cost of the kind per instrument.
     :ivar check: optional flag: the kind is a check.
-    :ivar requires: condition: ``(entity, axis, value)`` triples that must all hold
-        in the current slice for the transition to be allowed.
-    :ivar zero_weight: optional flag: the transition stays in the path but does not
-        count in the labour estimate.
+    :ivar requires: condition: ``(entity, axis, value)`` triples that must all
+        hold in the current slice for the transition to be allowed.
+    :ivar zero_weight: optional flag: the transition stays in the path but does
+        not count in the labour estimate.
     :ivar zero_weight_note: optional note to the zero weight.
     """
 
@@ -104,7 +105,8 @@ class Executor:
 
 @dataclass(frozen=True)
 class Call:
-    """A transition in a variant: a kind with an executor, an instrument and a scope.
+    """A transition in a variant: a kind with an executor, an instrument and a
+    scope.
 
     :ivar kind: kind name.
     :ivar executor: executor name.
@@ -125,12 +127,14 @@ class Variant:
     :ivar code: short code, unique.
     :ivar title: title.
     :ivar calls: transitions in order.
-    :ivar entities: entities of the variant; empty means the entities touched by the calls.
+    :ivar entities: entities of the variant; empty means the entities touched
+        by the calls.
     :ivar initial: initial slice deviations, ``{entity: {axis: value}}``.
-    :ivar out_of_comparison: optional reason why the variant is not compared with
-        the competitors.
+    :ivar out_of_comparison: optional reason why the variant is not compared
+        with the competitors.
     :ivar params: variant parameters, ``{parameter: executor}``.
-    :ivar task: the task the variant solves, or ``None``; paths of one task are compared.
+    :ivar task: the task the variant solves, or ``None``; paths of one task are
+        compared.
     """
 
     code: str
@@ -157,7 +161,8 @@ class SliceGroup:
 
 @dataclass(frozen=True)
 class NamedSlice:
-    """A named slice given by a condition: the first slice of a variant where any group holds.
+    """A named slice given by a condition: the first slice of a variant where
+    any group holds.
 
     :ivar name: slice name.
     :ivar groups: the groups ("or" between them).
@@ -182,8 +187,10 @@ class Model:
     :ivar variants: variants in order.
     :ivar texts: free texts used by the Markdown output.
     :ivar forbidden: forbidden word stems.
-    :ivar forbidden_exceptions: phrases removed before the forbidden word search.
-    :ivar variant_params: names of the variant parameters; each variant sets every one.
+    :ivar forbidden_exceptions: phrases removed before the forbidden word
+        search.
+    :ivar variant_params: names of the variant parameters; each variant sets
+        every one.
     :ivar named_slices: named slices given by a condition, in file order.
     """
 
@@ -243,7 +250,8 @@ def _parse_named_slices(data: object) -> list[NamedSlice]:
     """Build named slices from parsed JSON.
 
     Format: ``{name: {"any": [{"states": [[entity, axis, value], …],
-    "params": [[parameter, executor], …]}, …]}}``; a group needs at least one term.
+    "params": [[parameter, executor], …]}, …]}}``; a group needs at least one
+    term.
 
     :param data: parsed JSON.
     :return: the named slices in file order.

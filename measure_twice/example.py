@@ -3,17 +3,18 @@
 
 """The built-in example projects: each seeded once, in every window language.
 
-Two examples: the manufacturing company that chooses between a warehouse and an import
-(``factory.json``), the main one, and the tap (``example.json``). Each is a file in English
-and ``<stem>_<lang>.json`` files with the same structure and numbers and the texts of another
-window language.
+Two examples: the manufacturing company that chooses between a warehouse and an
+import (``factory.json``), the main one, and the tap (``example.json``). Each
+is a file in English and ``<stem>_<lang>.json`` files with the same structure
+and numbers and the texts of another window language.
 
-Every start seeds the examples this user has never had, in every window language
-(:func:`seed_examples`), so an example of a new version comes by itself and a deleted one does
-not come back; the list shows only those of the window language (:func:`shown`).
+Every start seeds the examples this user has never had, in every window
+language (:func:`seed_examples`), so an example of a new version comes by
+itself and a deleted one does not come back; the list shows only those of the
+window language (:func:`shown`).
 
-A copy of an example older than the file of this version is never overwritten silently: the
-user is asked once for each new file (:func:`ask_updates`).
+A copy of an example older than the file of this version is never overwritten
+silently: the user is asked once for each new file (:func:`ask_updates`).
 """
 
 from __future__ import annotations
@@ -42,7 +43,8 @@ FACTORY_FILE = DATA / f"{FACTORY}.json"
 FACTORY_NAME = "Example: Set up the warehouse or write an import?"
 SOURCE = "en"  # the language of the English files
 
-# The name of each example in English and in the other languages, as in their files.
+# The name of each example in English and in the other languages, as in their
+# files.
 NAMES = {
     TAP: {
         SOURCE: EXAMPLE_NAME,
@@ -56,14 +58,16 @@ NAMES = {
     },
 }
 
-# QSettings key of 0.1.3 and 0.1.4: the examples have been offered already. 0.1.3 seeded the
-# tap in the window language only; 0.1.4 seeded every example in every language.
+# QSettings key of 0.1.3 and 0.1.4: the examples have been offered already.
+# 0.1.3 seeded the tap in the window language only; 0.1.4 seeded every example
+# in every language.
 SEEDED = "example_seeded"
 LEGACY = (TAP,)  # the examples the key of 0.1.3 stands for
 SEEDED_EXAMPLE = (
     "examples_seeded/{which}"  # QSettings key: this example has been offered
 )
-# QSettings key: the hash of the example file the user has, or was asked to update to.
+# QSettings key: the hash of the example file the user has, or was asked to
+# update to.
 UPDATE_ASKED = "examples_update_asked/{which}_{lang}"
 
 
@@ -72,7 +76,8 @@ def example_file(lang: str = SOURCE, which: str = TAP) -> Path:
 
     :param lang: the window language.
     :param which: the example: :data:`TAP` or :data:`FACTORY`.
-    :return: ``<stem>_<lang>.json``, or the English file when the language has none.
+    :return: ``<stem>_<lang>.json``, or the English file when the language has
+        none.
     :rtype: Path
     """
     english = DATA / f"{which}.json"
@@ -98,8 +103,8 @@ def example_names(lang: str = SOURCE, which: str = TAP) -> set[str]:
 
     :param lang: the window language.
     :param which: the example.
-    :return: the name of :func:`example_name` and the same name without its first word
-        ("Example: "), which the examples had before.
+    :return: the name of :func:`example_name` and the same name without its
+        first word ("Example: "), which the examples had before.
     :rtype: set[str]
     """
     name = example_name(lang, which)
@@ -129,7 +134,8 @@ def find_example(
     :param store: the project store.
     :param lang: the window language.
     :param which: the example.
-    :return: id of the project named as the example, now or before, or ``None``.
+    :return: id of the project named as the example, now or before, or
+        ``None``.
     :rtype: int | None
     """
     names = example_names(lang, which)
@@ -154,7 +160,8 @@ def add_example(store: Store, lang: str = SOURCE, which: str = TAP) -> int:
 
 
 def shown(infos: list[ProjectInfo], lang: str = SOURCE) -> list[ProjectInfo]:
-    """The projects to show in a window language: the examples of the others are left out.
+    """The projects to show in a window language: the examples of the others
+    are left out.
 
     :param infos: the projects of the store.
     :param lang: the window language.
@@ -183,10 +190,11 @@ def seeded_key(which: str) -> str:
 
 
 def had_example(store: Store, settings: QSettings, which: str) -> bool:
-    """Whether this user has had an example: offered, in the store or seeded by 0.1.3.
+    """Whether this user has had an example: offered, in the store or seeded by
+    0.1.3.
 
-    0.1.4 seeded every language, and the copies of the other languages stay hidden in the store
-    when the user deletes the one of the window language.
+    0.1.4 seeded every language, and the copies of the other languages stay
+    hidden in the store when the user deletes the one of the window language.
 
     :param store: the project store.
     :param settings: application settings.
@@ -204,14 +212,17 @@ def had_example(store: Store, settings: QSettings, which: str) -> bool:
 def seed_examples(
     store: Store, settings: QSettings, lang: str = SOURCE
 ) -> int | None:
-    """Seed, at every start, the examples this user has never had, in every language.
+    """Seed, at every start, the examples this user has never had, in every
+    language.
 
     Each example is offered once: a deleted one does not come back.
 
     :param store: the project store.
-    :param settings: application settings holding the marks of :func:`seeded_key`.
+    :param settings: application settings holding the marks of
+        :func:`seeded_key`.
     :param lang: the window language: its main example is opened.
-    :return: id of the main example of ``lang`` when the store was empty, or ``None``.
+    :return: id of the main example of ``lang`` when the store was empty, or
+        ``None``.
     :rtype: int | None
     """
     empty = not store.list()
@@ -227,19 +238,22 @@ def seed_examples(
 
 
 def _content(data: dict) -> str:
-    """The project data without its name: a name may have got a number in the store."""
+    """The project data without its name: a name may have got a number in the
+    store."""
     return dumps({k: v for k, v in data.items() if k != "name"})
 
 
 def outdated_example(
     store: Store, lang: str = SOURCE, which: str = TAP
 ) -> int | None:
-    """The stored copy of an example that differs from the file of this version.
+    """The stored copy of an example that differs from the file of this
+    version.
 
     :param store: the project store.
     :param lang: the window language.
     :param which: the example.
-    :return: id of the copy, or ``None`` when there is none or it is the same as the file.
+    :return: id of the copy, or ``None`` when there is none or it is the same
+        as the file.
     :rtype: int | None
     """
     present = find_example(store, lang, which)
@@ -258,13 +272,16 @@ def ask_updates(
     lang: str,
     ask: Callable[[str], bool],
 ) -> bool:
-    """Ask once for each example file of this version whether to update an older copy.
+    """Ask once for each example file of this version whether to update an
+    older copy.
 
-    A copy the same as the file, or no copy, marks the file as had, so a later edit of the copy
-    asks nothing until a newer file comes. Yes replaces the copy, keeping its id; no keeps it.
+    A copy the same as the file, or no copy, marks the file as had, so a later
+    edit of the copy asks nothing until a newer file comes. Yes replaces the
+    copy, keeping its id; no keeps it.
 
     :param store: the project store.
-    :param settings: application settings holding the marks of :data:`UPDATE_ASKED`.
+    :param settings: application settings holding the marks of
+        :data:`UPDATE_ASKED`.
     :param lang: the window language: only its copies are looked at.
     :param ask: asks the user with the name of the example; ``True`` means yes.
     :return: ``True`` if a copy was replaced.

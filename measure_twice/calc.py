@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Comparison of the variants of a checked project: labour, waiting and skipped checks."""
+"""Comparison of the variants of a checked project: labour, waiting and skipped
+checks."""
 
 from __future__ import annotations
 
@@ -32,8 +33,10 @@ class SliceResult:
 
     :ivar name: named slice, or ``"final"``.
     :ivar index: slice number (0 is the initial slice).
-    :ivar reached: whether the named slice condition held; an unreached slice is the final one.
-    :ivar skips: ``[(entity, axis, price)]``; ``price`` is ``None`` when not set.
+    :ivar reached: whether the named slice condition held; an unreached slice
+        is the final one.
+    :ivar skips: ``[(entity, axis, price)]``; ``price`` is ``None`` when not
+        set.
     :ivar total: sum of the prices; ``None`` when a price of a skip is not set.
     """
 
@@ -52,21 +55,23 @@ class Row:
     :ivar title: variant title.
     :ivar side: ``"own"`` or ``"other"``.
     :ivar steps: number of calls.
-    :ivar labour: ``{executor: labour}`` for the table columns; ``None`` when not set (a number
-        is missing, or the run failed).
+    :ivar labour: ``{executor: labour}`` for the table columns; ``None`` when
+        not set (a number is missing, or the run failed).
     :ivar total: total labour; ``None`` when not set.
-    :ivar slices: named slices in dictionary order, then the final slice; empty when the run failed.
+    :ivar slices: named slices in dictionary order, then the final slice; empty
+        when the run failed.
     :ivar task: task of the variant, ``None`` when absent.
-    :ivar reason: why the variant is out of comparison: the run error (``Error at transition N:
-        …``), else the missing numbers (``Not set: …``), else its ``out_of_comparison``; ``None``
-        for a compared variant.
-    :ivar missing: normalization numbers this variant needs and the project lacks, e.g.
-        ``cost of Wash``, ``coefficient of executor X``, ``coefficient of scope Y``,
-        ``check price of E/a``.
-    :ivar error: ``(call number, reason)`` of the run error, ``None`` when the run passes.
+    :ivar reason: why the variant is out of comparison: the run error (``Error
+        at transition N: …``), else the missing numbers (``Not set: …``), else
+        its ``out_of_comparison``; ``None`` for a compared variant.
+    :ivar missing: normalization numbers this variant needs and the project
+        lacks, e.g. ``cost of Wash``, ``coefficient of executor X``,
+        ``coefficient of scope Y``, ``check price of E/a``.
+    :ivar error: ``(call number, reason)`` of the run error, ``None`` when the
+        run passes.
     :ivar waiting: hours of waiting over the calls.
-    :ivar labour_waiting: total labour plus waiting hours × ``labour_per_waiting_hour``; ``None``
-        when the total is not set.
+    :ivar labour_waiting: total labour plus waiting hours ×
+        ``labour_per_waiting_hour``; ``None`` when the total is not set.
     """
 
     code: str
@@ -93,10 +98,12 @@ class Comparison:
     :ivar rows: compared variants, in file order.
     :ivar excluded: ``[(code, title, reason)]`` of variants out of comparison.
     :ivar uncounted_errors: ``{group: [text]}``.
-    :ivar excluded_rows: the variants out of comparison, computed, with ``reason``; file order.
-    :ivar waiting_weight: ``labour_per_waiting_hour``; above 0 the table has ``Labour + waiting``.
-    :ivar both_sides: the project has variants of both sides; the own/other split is shown only
-        then (:attr:`Project.both_sides`).
+    :ivar excluded_rows: the variants out of comparison, computed, with
+        ``reason``; file order.
+    :ivar waiting_weight: ``labour_per_waiting_hour``; above 0 the table has
+        ``Labour + waiting``.
+    :ivar both_sides: the project has variants of both sides; the own/other
+        split is shown only then (:attr:`Project.both_sides`).
     """
 
     executors: list[str]
@@ -130,17 +137,19 @@ class Point:
     :ivar number: call number from 1.
     :ivar kind: kind of transition.
     :ivar executor: executor.
-    :ivar labour: cumulative labour after the step; ``None`` from the first step whose labour is
-        not set.
-    :ivar skips: ``[(entity, axis)]`` of the skipped checks on the slice after the step.
+    :ivar labour: cumulative labour after the step; ``None`` from the first
+        step whose labour is not set.
+    :ivar skips: ``[(entity, axis)]`` of the skipped checks on the slice after
+        the step.
     :ivar skips_count: ``len(skips)``.
-    :ivar skips_total: sum of the prices of the skips; ``None`` when a price is not set.
-    :ivar done_total: sum of the prices of the done checks (axis in the slice, with a value,
-        not the first one); ``None`` when a price is not set.
+    :ivar skips_total: sum of the prices of the skips; ``None`` when a price is
+        not set.
+    :ivar done_total: sum of the prices of the done checks (axis in the slice,
+        with a value, not the first one); ``None`` when a price is not set.
     :ivar slices: names of the named slices reached at this step.
     :ivar waiting: cumulative hours of waiting after the step.
-    :ivar labour_waiting: cumulative labour plus waiting hours × ``labour_per_waiting_hour``;
-        ``None`` when the labour is not set.
+    :ivar labour_waiting: cumulative labour plus waiting hours ×
+        ``labour_per_waiting_hour``; ``None`` when the labour is not set.
     """
 
     number: int
@@ -169,9 +178,11 @@ class Step:
     :ivar scope_coefficient: coefficient of the scope.
     :ivar executor_coefficient: coefficient of the executor.
     :ivar labour: cost × scope coefficient × executor coefficient.
-    :ivar changes: ``[(entity, axis, before, after)]``; empty from the failed call on.
+    :ivar changes: ``[(entity, axis, before, after)]``; empty from the failed
+        call on.
 
-    A number that is not set is ``None``; in a variant with a run error every number is ``None``.
+    A number that is not set is ``None``; in a variant with a run error every
+    number is ``None``.
     """
 
     number: int
@@ -190,11 +201,11 @@ class Step:
 class Link:
     """One human step of a variant with its transitions.
 
-    :ivar text: the step as the human said it; ``None`` for the single link of a variant
-        without ``steps``.
+    :ivar text: the step as the human said it; ``None`` for the single link of
+        a variant without ``steps``.
     :ivar calls: the transitions of the step, in order.
-    :ivar slices: ``[(call number, slice name)]``: the named slices reached at calls of this link
-        (a marker goes after that call).
+    :ivar slices: ``[(call number, slice name)]``: the named slices reached at
+        calls of this link (a marker goes after that call).
     """
 
     text: str | None
@@ -208,7 +219,8 @@ class Link:
 
 
 def _cost(project: Project, kind: str) -> Decimal | None:
-    """Cost of a kind; 0 for an absent zero-weight or waiting kind, ``None`` when not set."""
+    """Cost of a kind; 0 for an absent zero-weight or waiting kind, ``None``
+    when not set."""
     cost = project.norm.kind_costs.get(kind)
     if cost is None and (
         project.model.kind(kind).zero_weight or kind in project.waiting
@@ -218,7 +230,8 @@ def _cost(project: Project, kind: str) -> Decimal | None:
 
 
 def waiting_hours(project: Project, kind: str) -> Decimal:
-    """Hours of waiting of one call of a kind; 0 for a kind that is not waiting.
+    """Hours of waiting of one call of a kind; 0 for a kind that is not
+    waiting.
 
     No coefficient applies: waiting is not tied to an executor or a scope.
 
@@ -267,7 +280,8 @@ def _step_labour(project: Project, call) -> Decimal | None:
 
 
 def _task_axes(project: Project, v: Variant) -> Slice:
-    """Initial values of the priced check axes the task of a variant adds to its slices; see
+    """Initial values of the priced check axes the task of a variant adds to
+    its slices; see
     :func:`process_paths.norm.task_axes`."""
     return task_axes(project.model, v, project.tasks, project.norm.skip_prices)
 
@@ -306,7 +320,8 @@ def _slice_result(
 
 
 def _columns(project: Project) -> list[str]:
-    """Executors with a set coefficient above zero used in at least one call, in dictionary order."""
+    """Executors with a set coefficient above zero used in at least one call,
+    in dictionary order."""
     used = {c.executor for v in project.model.variants for c in v.calls}
     return [
         x.name
@@ -317,7 +332,8 @@ def _columns(project: Project) -> list[str]:
 
 
 def _missing(project: Project, v: Variant) -> list[str]:
-    """Normalization numbers the variant needs and the project lacks, in dictionary order."""
+    """Normalization numbers the variant needs and the project lacks, in
+    dictionary order."""
     m, n = project.model, project.norm
     labour_calls = [c for c in v.calls if c.kind not in project.waiting]
     kinds = {c.kind for c in labour_calls}
@@ -427,7 +443,8 @@ def _row(project: Project, v: Variant, columns: list[str]) -> Row:
 def compare(project: Project) -> Comparison:
     """Build the comparison table.
 
-    A variant with a run error or a missing number goes out of comparison with that reason.
+    A variant with a run error or a missing number goes out of comparison with
+    that reason.
 
     :param project: a checked project (strict or lenient).
     :return: the table.
@@ -470,8 +487,9 @@ def _ordered(rows: list[Row]) -> list[Row]:
 def groups(comparison: Comparison) -> list[Group]:
     """Split the rows into groups, in the default order.
 
-    Groups with a pair (a task of two or more compared variants) go alphabetically by task,
-    then variants without a pair, then variants out of comparison. Empty groups are absent.
+    Groups with a pair (a task of two or more compared variants) go
+    alphabetically by task, then variants without a pair, then variants out of
+    comparison. Empty groups are absent.
 
     :param comparison: the table.
     :return: the groups.
@@ -572,12 +590,14 @@ def _variant(project: Project, code: str) -> Variant:
 
 
 def slice_at(project: Project, code: str, after: int) -> Slice | None:
-    """The slice of a variant after transition ``after`` (0 is the initial slice).
+    """The slice of a variant after transition ``after`` (0 is the initial
+    slice).
 
     :param project: the project.
     :param code: the variant code.
     :param after: number of transitions done, ``0`` to ``len(calls)``.
-    :return: the slice; ``None`` when the run fails at or before transition ``after``.
+    :return: the slice; ``None`` when the run fails at or before transition
+        ``after``.
     :raises KeyError: no such variant.
     :raises IndexError: ``after`` is outside the variant.
     """
@@ -597,10 +617,12 @@ def allowed_kinds(
 
     :param project: the project.
     :param code: the variant code.
-    :param after: number of the transition the new one goes under; ``0`` puts it first.
-    :return: ``{kind name: None when allowed, else the reason of the run}`` in dictionary order;
-        every kind is allowed, with no reason, when the run fails at or before transition
-        ``after`` (there is no slice to check against).
+    :param after: number of the transition the new one goes under; ``0`` puts
+        it first.
+    :return: ``{kind name: None when allowed, else the reason of the run}`` in
+        dictionary order; every kind is allowed, with no reason, when the run
+        fails at or before transition ``after`` (there is no slice to check
+        against).
     :raises KeyError: no such variant.
     :raises IndexError: ``after`` is outside the variant.
     """
@@ -613,8 +635,8 @@ def allowed_kinds(
     result: dict[str, str | None] = {}
     for k in kinds:
         added = (replace(template, kind=k.name),)
-        # the whole variant with the call added, as add_call makes it: a kind of an entity new
-        # to the variant brings that entity into the slices
+        # the whole variant with the call added, as add_call makes it: a kind
+        # of an entity new to the variant brings that entity into the slices
         probe = replace(v, calls=v.calls[:after] + added + v.calls[after:])
         result[k.name] = _reason_at(project, probe, after + 1)
     return result
@@ -622,14 +644,15 @@ def allowed_kinds(
 
 @dataclass(frozen=True)
 class Obstacle:
-    """Why a kind cannot be added at a place, in parts a window can word in its language.
+    """Why a kind cannot be added at a place, in parts a window can word in its
+    language.
 
-    :ivar cause: ``absent`` (the entity is not there), ``already`` (the axis has another value),
-        ``needs`` (a condition of the kind does not hold).
+    :ivar cause: ``absent`` (the entity is not there), ``already`` (the axis
+        has another value), ``needs`` (a condition of the kind does not hold).
     :ivar entity: the entity concerned.
     :ivar axis: the axis concerned; empty for ``absent``.
-    :ivar value: the value the axis has (``already``) or must have (``needs``); empty for
-        ``absent``.
+    :ivar value: the value the axis has (``already``) or must have (``needs``);
+        empty for ``absent``.
     """
 
     cause: str
@@ -641,12 +664,14 @@ class Obstacle:
 def kind_obstacles(
     project: Project, code: str, after: int
 ) -> dict[str, Obstacle | None]:
-    """The kinds of :func:`allowed_kinds` with the obstacle of each one not allowed.
+    """The kinds of :func:`allowed_kinds` with the obstacle of each one not
+    allowed.
 
     :param project: the project.
     :param code: the variant code.
     :param after: number of the transition the new one goes under.
-    :return: ``{kind name: None when allowed, else its obstacle}`` in dictionary order.
+    :return: ``{kind name: None when allowed, else its obstacle}`` in
+        dictionary order.
     :raises KeyError: no such variant.
     :raises IndexError: ``after`` is outside the variant.
     """
@@ -668,7 +693,8 @@ def kind_obstacles(
 
 
 def _obstacle(project: Project, s: Slice, name: str) -> Obstacle:
-    """The obstacle of kind ``name`` on slice ``s``, checked in the order of the engine."""
+    """The obstacle of kind ``name`` on slice ``s``, checked in the order of
+    the engine."""
     kind = project.model.kind(name)
     key = (kind.entity, kind.axis)
     if s.get(key) is None:
@@ -682,7 +708,8 @@ def _obstacle(project: Project, s: Slice, name: str) -> Obstacle:
 
 
 def _reason_at(project: Project, v: Variant, number: int) -> str | None:
-    """Why the run of a variant fails at transition ``number``; ``None`` when it does not."""
+    """Why the run of a variant fails at transition ``number``; ``None`` when
+    it does not."""
     s = initial_slice(project.model, v)
     try:
         for i in range(1, number + 1):
@@ -749,13 +776,15 @@ def series(project: Project, code: str) -> list[Point]:
 
 
 def start_point(project: Project, code: str) -> Point:
-    """The point before the first step of one variant: the initial slice, no labour.
+    """The point before the first step of one variant: the initial slice, no
+    labour.
 
     :param project: a checked project.
     :param code: variant code.
-    :return: a point with ``number`` 0, empty ``kind`` and ``executor``, zero labour and no
-        reached slices; it goes before the points of :func:`series`. A variant with a run error
-        has it too: the initial slice does not depend on the calls.
+    :return: a point with ``number`` 0, empty ``kind`` and ``executor``, zero
+        labour and no reached slices; it goes before the points of
+        :func:`series`. A variant with a run error has it too: the initial
+        slice does not depend on the calls.
     :rtype: Point
     """
     v = next(x for x in project.model.variants if x.code == code)
@@ -780,8 +809,8 @@ def chain(project: Project, code: str) -> list[Link]:
 
     :param project: a checked project.
     :param code: variant code.
-    :return: the links; one link with ``text`` ``None`` and all calls if the variant has no
-        ``steps``.
+    :return: the links; one link with ``text`` ``None`` and all calls if the
+        variant has no ``steps``.
     :rtype: list[Link]
     """
     calls = details(project, code)
@@ -810,7 +839,8 @@ def empty_steps(project: Project, code: str) -> int:
 
 
 def project_empty_steps(project: Project) -> int:
-    """Number of human steps without transitions over all variants of the project.
+    """Number of human steps without transitions over all variants of the
+    project.
 
     :param project: a checked project.
     :return: the count.
@@ -830,8 +860,8 @@ def money(d: Decimal) -> Number:
 
 
 def waiting_text(hours: Decimal) -> str:
-    """Waiting as shown: ``N d`` for a whole number of days (24 h or more), else ``N h``;
-    ``—`` for no waiting.
+    """Waiting as shown: ``N d`` for a whole number of days (24 h or more),
+    else ``N h``; ``—`` for no waiting.
 
     :param hours: hours of waiting.
     :return: text.

@@ -7,7 +7,8 @@ from __future__ import annotations
 
 from .model import Model, ModelError, Variant
 
-#: A slice: ``{(entity, axis): value}``; ``None`` for an axis of a non-existing entity.
+# : A slice: ``{(entity, axis): value}``; ``None`` for an axis of a
+# non-existing entity.
 Slice = dict[tuple[str, str], str | None]
 
 
@@ -154,7 +155,8 @@ def run_variant(model: Model, variant: Variant) -> list[Slice]:
 def changed_keys(before: Slice, after: Slice) -> set[tuple[str, str]]:
     """Return the axes whose value differs between two slices.
 
-    On a creation these are the existence axis and every axis that got its initial value.
+    On a creation these are the existence axis and every axis that got its
+    initial value.
 
     :param before: slice before.
     :param after: slice after.
