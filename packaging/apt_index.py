@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Signed apt index of the Measure Twice package, built on the customer's machine.
+"""Signed apt index of the Measure Twice package, built on the customer's
+machine.
 
 Usage::
 

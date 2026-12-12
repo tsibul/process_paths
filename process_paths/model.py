@@ -434,7 +434,8 @@ def validate_model(model: Model) -> None:
                 src = model.entity(se)
                 if src is None or src.axis(sa) is None:
                     raise ModelError(
-                        f"axis {e.name}/{a.name}: unknown inherit source {se}/{sa}"
+                        f"axis {e.name}/{a.name}: unknown inherit "
+                        f"source {se}/{sa}"
                     )
         ex = e.axis(model.existence_axis)
         if ex is not None and model.absent_value not in ex.values:
@@ -476,7 +477,8 @@ def validate_model(model: Model) -> None:
             or k.zero_weight is not True
         ):
             raise ModelError(
-                f"kind {k.name}: zero_weight_note needs zero_weight true and text"
+                f"kind {k.name}: zero_weight_note needs zero_weight "
+                "true and text"
             )
         for r in k.requires:
             if len(r) != 3:
@@ -506,7 +508,8 @@ def validate_model(model: Model) -> None:
             for prm, x in g.params:
                 if prm not in model.variant_params:
                     raise ModelError(
-                        f"named slice {ns.name!r}: unknown variant parameter {prm}"
+                        f"named slice {ns.name!r}: unknown variant "
+                        f"parameter {prm}"
                     )
                 if model.executor(x) is None:
                     raise ModelError(

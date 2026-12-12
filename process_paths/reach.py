@@ -311,7 +311,8 @@ def render_text(goal: Goal, reaches: list[Reach], base: Reach | None) -> str:
         cost = "not set" if r.cost is None else str(r.cost)
         L += [
             (
-                f"  {r.label}: slice {r.index}; calls {r.calls} (executors: {_counts(r.by_executor)}; "
+                f"  {r.label}: slice {r.index}; calls {r.calls} "
+                f"(executors: {_counts(r.by_executor)}; "
                 f"scopes: {_counts(r.by_scope)}); cost {cost}; rest {r.rest}"
             ),
             f"    moved: {_values(r)}",
@@ -349,7 +350,8 @@ def render_markdown(
         (
             "Цель достигнута в срезе, если все её оси имеют "
             "указанные значения. Срез 0 — начальный. "
-            f"Стоимость — на один документ, размер пачки {batch}; если числа не заданы, указано «не задана»."
+            f"Стоимость — на один документ, размер пачки {batch}; "
+            "если числа не заданы, указано «не задана»."
         ),
         "",
     ]
@@ -368,12 +370,14 @@ def render_markdown(
         for r in reaches:
             if r.index is None:
                 L.append(
-                    f"| {r.label} {r.variant.title} | не достигнута | — | — | — | — | — |"
+                    f"| {r.label} {r.variant.title} | не достигнута "
+                    "| — | — | — | — | — |"
                 )
                 continue
             cost = "не задана" if r.cost is None else str(r.cost)
             L.append(
-                f"| {r.label} {r.variant.title} | {r.index} | {r.calls} | {_counts(r.by_executor)} | "
+                f"| {r.label} {r.variant.title} | {r.index} | "
+                f"{r.calls} | {_counts(r.by_executor)} | "
                 f"{_counts(r.by_scope)} | {cost} | {r.rest} |"
             )
         L += ["", "Сделано к моменту цели сверх самой цели:", ""]
@@ -385,10 +389,12 @@ def render_markdown(
         L.append("")
         if base is not None:
             L += [
-                f"Сравнение с опорным вариантом {base.label} (оси, сдвинутые к моменту цели):",
+                f"Сравнение с опорным вариантом {base.label} (оси, "
+                "сдвинутые к моменту цели):",
                 "",
                 (
-                    f"| Вариант | Только у {base.label} | Только у варианта | У обоих одинаково | "
+                    f"| Вариант | Только у {base.label} | Только у "
+                    "варианта | У обоих одинаково | "
                     f"У обоих по-разному ({base.label} / вариант) |"
                 ),
                 "|---|---|---|---|---|",
@@ -401,7 +407,8 @@ def render_markdown(
                     continue
                 a, b, alike, differ = compare(base, r)
                 L.append(
-                    f"| {r.label} | {', '.join(a) or '—'} | {', '.join(b) or '—'} | "
+                    f"| {r.label} | {', '.join(a) or '—'} | "
+                    f"{', '.join(b) or '—'} | "
                     f"{', '.join(alike) or '—'} | {'; '.join(differ) or '—'} |"
                 )
             L.append("")

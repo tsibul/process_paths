@@ -202,7 +202,10 @@ def shown_table(
 
 def _change(c: tuple[str, str, str | None, str | None]) -> str:
     e, a, before, after = c
-    return f"{e}/{a}: {before if before is not None else DASH} {ARROW} {after if after is not None else DASH}"
+    return (
+        f"{e}/{a}: {before if before is not None else DASH} {ARROW} "
+        f"{after if after is not None else DASH}"
+    )
 
 
 def markdown(project: Project, tr: Tr = str) -> str:

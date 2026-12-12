@@ -1,9 +1,11 @@
 """Cut the static weights of Inter out of the variable file.
 
-Qt does not choose a weight inside a variable font, so the program ships three static files.
-Run it once, with fonttools taken for the run only (it is not a dependency of the project)::
+Qt does not choose a weight inside a variable font, so the program ships three
+static files. Run it once, with fonttools taken for the run only (it is not a
+dependency of the project)::
 
-    uvx --with brotli --from fonttools python tools/inter_instances.py <InterVariable-subset.woff2>
+    uvx --with brotli --from fonttools python tools/inter_instances.py \\
+        <InterVariable-subset.woff2>
 
 The files are written to ``measure_twice/data/``.
 """

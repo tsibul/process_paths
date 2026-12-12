@@ -190,7 +190,8 @@ def render_html(rows, title):
         "<body>\n"
         f"<h1>{escape(title)}</h1>\n"
         '<div class="box">\n'
-        f"<table>\n<thead><tr>{head}</tr></thead>\n<tbody>\n{body}\n</tbody>\n</table>\n"
+        f"<table>\n<thead><tr>{head}</tr></thead>\n<tbody>\n"
+        f"{body}\n</tbody>\n</table>\n"
         "</div>\n"
         "</body>\n"
         "</html>\n"

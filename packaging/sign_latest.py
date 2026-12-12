@@ -1,20 +1,23 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Sign the release description ``latest.json``: write ``latest.json.sig`` next to it.
+"""Sign the release description ``latest.json``: write ``latest.json.sig`` next
+to it.
 
-The private key is never in the repository. It is the env file made once for the
-release key, with the lines ``MT_UPDATE_SIGNING_KEY=<raw Ed25519 seed, base64url>``
-and ``MT_UPDATE_KEY_ID=<key id>``; its path is given in the variable
+The private key is never in the repository. It is the env file made once for
+the release key, with the lines
+``MT_UPDATE_SIGNING_KEY=<raw Ed25519 seed, base64url>`` and
+``MT_UPDATE_KEY_ID=<key id>``; its path is given in the variable
 ``MEASURE_TWICE_RELEASE_KEY``::
 
     MEASURE_TWICE_RELEASE_KEY=~/.config/measure-twice-release/release.env \\
         .venv/bin/python packaging/sign_latest.py path/to/latest.json
 
 The signature is over the exact bytes of the file, as the program checks it:
-``<key id>.<signature, base64url without padding>``. Before writing, the description
-is read as the program reads it and the signature is checked against the keys built
-into the program, so a wrong key or a broken file is caught here, not by the users.
+``<key id>.<signature, base64url without padding>``. Before writing, the
+description is read as the program reads it and the signature is checked
+against the keys built into the program, so a wrong key or a broken file is
+caught here, not by the users.
 """
 
 from __future__ import annotations

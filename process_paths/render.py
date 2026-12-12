@@ -88,7 +88,8 @@ def _cost_block(model: Model) -> list[str]:
     out = [
         "### 2.4. Стоимость и безопасность",
         "",
-        f"Стоимость — на один документ, размер пачки {analysis.DEFAULT_BATCH}.",
+        "Стоимость — на один документ, размер пачки "
+        f"{analysis.DEFAULT_BATCH}.",
         "",
         "| Вариант | Стоимость | Безопасность |",
         "|---|---|---|",
@@ -150,7 +151,8 @@ def render_markdown(model: Model) -> str:
         f"- Значений: {n['values']}; по сущностям: "
         + "; ".join(f"{e} — {c}" for e, c in n["values_by_entity"].items())
         + ".",
-        f"- Видов переходов: {n['kinds']}; не задействованы ни в одном варианте: {len(unused)}"
+        f"- Видов переходов: {n['kinds']}; не задействованы ни в "
+        f"одном варианте: {len(unused)}"
         + (" (" + ", ".join(unused) + ")" if unused else "")
         + ".",
         f"- Исполнителей: {n['executors']}"
@@ -218,7 +220,8 @@ def render_markdown(model: Model) -> str:
         "|---|---|---|---|---|---|---|---|",
     ]
     L += [
-        f"| {i} | {k.name} | {k.entity} | {k.axis} | {k.source} | {k.target} | "
+        f"| {i} | {k.name} | {k.entity} | {k.axis} | {k.source} | "
+        f"{k.target} | "
         + ("; ".join(f"{e}: {a} = {v}" for e, a, v in k.requires) or "—")
         + " | "
         + (

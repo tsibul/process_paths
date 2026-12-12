@@ -76,7 +76,8 @@ def cmd_counts(model: Model) -> int:
         print(f"{key}: {n[key]}")
     for e in model.entities:
         print(
-            f"  {e.name}: axes {n['axes_by_entity'][e.name]}, values {n['values_by_entity'][e.name]}"
+            f"  {e.name}: axes {n['axes_by_entity'][e.name]}, "
+            f"values {n['values_by_entity'][e.name]}"
         )
     return 0
 

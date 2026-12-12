@@ -12,7 +12,8 @@ The package puts the program folder to ``/opt/measure-twice``, the command to
 file :data:`PACKAGE_FILE` in the program folder tells the program that the
 package manager installs and updates it. The data of the user is not in the
 package: removing the package leaves it. The result is
-``measure-twice_<version>_amd64.deb`` in the output folder; its path is printed.
+``measure-twice_<version>_amd64.deb`` in the output folder; its path is
+printed.
 """
 
 from __future__ import annotations
