@@ -83,3 +83,10 @@ def test_main_stops_before_anything_when_tree_is_not_fit(
     assert maker.main(args) == 1
     assert "STOP: the branch is 'develop'" in capsys.readouterr().err
     assert not out.exists()
+
+
+def test_asset_without_digest_is_named(maker):
+    release = _release(maker)
+    release["assets"][0]["digest"] = None
+    with pytest.raises(KeyError, match="no digest"):
+        maker.build_latest("1.2.3", release, {}, datetime.date(2026, 12, 12))

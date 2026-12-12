@@ -78,7 +78,8 @@ refused.
 ## Release sequence
 
 Every command runs in the main folder of the repository, on `main` equal to `origin/main` and
-clean; the scripts below stop with `STOP: <reason>` otherwise (`packaging/release_guard.py`).
+clean, so `notes.json`, `latest.json` and `latest.json.sig` live in a folder outside the
+repository (an untracked file stops the guard). The scripts below stop with `STOP: <reason>` otherwise (`packaging/release_guard.py`).
 
 1. Merge `develop` into `main` after the full test run on `develop`, then push `main`.
 2. Tag and push the tag: `git tag v<version>` and `git push origin v<version>`. The Build

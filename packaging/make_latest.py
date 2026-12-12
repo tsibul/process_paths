@@ -88,6 +88,8 @@ def build_latest(
         if name not in assets:
             raise KeyError(f"no {name} in the release {tag}")
         asset = assets[name]
+        if not asset.get("digest"):
+            raise KeyError(f"{name} of the release {tag} has no digest")
         files[key] = {
             "url": f"https://github.com/{REPO}/releases/download/{tag}/{name}",
             "sha256": asset["digest"].removeprefix("sha256:"),
@@ -129,8 +131,11 @@ def main(argv: list[str]) -> int:
         )
         text = json.dumps(latest, ensure_ascii=False, indent=2) + "\n"
         args.out.write_text(text, encoding="utf-8")
-    except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as e:
-        print(f"STOP: {e}", file=sys.stderr)
+    except KeyError as error:
+        print(f"STOP: {error.args[0]}", file=sys.stderr)
+        return 1
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        print(f"STOP: {error}", file=sys.stderr)
         return 1
     print(f"written {args.out} for v{args.version}")
     return 0
