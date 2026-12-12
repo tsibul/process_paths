@@ -327,6 +327,30 @@ class Store:
         with self._db:
             self._db.execute("DELETE FROM project WHERE id = ?", (id,))
 
+    def mark(self, key: str) -> str | None:
+        """A value kept in the database beside the projects.
+
+        :param key: the key.
+        :return: the value, or ``None`` when there is none.
+        :rtype: str | None
+        """
+        row = self._db.execute(
+            "SELECT value FROM meta WHERE key = ?", (key,)
+        ).fetchone()
+        return None if row is None else row[0]
+
+    def set_mark(self, key: str, value: str) -> None:
+        """Keep a value in the database beside the projects.
+
+        :param key: the key.
+        :param value: the value.
+        """
+        with self._db:
+            self._db.execute(
+                "INSERT OR REPLACE INTO meta(key, value) VALUES(?, ?)",
+                (key, value),
+            )
+
     def close(self) -> None:
         """Close the database."""
         self._db.close()
