@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of moving dictionary words, the batch scope and the existence axis words."""
+"""Tests of moving dictionary words, the batch scope and the existence axis
+words."""
 
 import copy
 import json
@@ -12,7 +13,8 @@ from measure_twice import edit
 from measure_twice.calc import compare
 from measure_twice.project import read_project
 
-# Made-up project: two entities with the existence axis, two kinds, two variants.
+# Made-up project: two entities with the existence axis, two kinds, two
+# variants.
 BASE = json.loads("""
 {
   "format": 1,

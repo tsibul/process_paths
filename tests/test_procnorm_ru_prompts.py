@@ -1,8 +1,8 @@
 """Tests of the Russian prompts and instructions for the AI chat (piece 31).
 
-The file is chosen by the window language; a language without its file gets the English one.
-The Russian prompts keep the steps and the placeholders of the English ones, and the keys of the
-file format stay English.
+The file is chosen by the window language; a language without its file gets the
+English one. The Russian prompts keep the steps and the placeholders of the
+English ones, and the keys of the file format stay English.
 """
 
 import os
@@ -52,7 +52,8 @@ def _example(text: str) -> dict:
 
 
 def _keys(value, path="") -> set[str]:
-    """The keys of the format in an example: object keys under the format's own fields."""
+    """The keys of the format in an example: object keys under the format's own
+    fields."""
     out = set()
     if isinstance(value, dict):
         for key, item in value.items():
@@ -199,7 +200,8 @@ def test_step_six_carries_the_remarks_in_russian(app, tmp_path):
 
 @pytest.mark.parametrize("lang", ["en", "ru"])
 def test_file_prompt_marks_code_as_required(lang):
-    """The loader refuses a variant without a code, so prompt 5 says the field is required."""
+    """The loader refuses a variant without a code, so prompt 5 says the field
+    is required."""
     text = prompts(lang)[4].text
     assert 'variants: {"code"*' in text
     assert len(text) <= FILE_PROMPT_LIMIT

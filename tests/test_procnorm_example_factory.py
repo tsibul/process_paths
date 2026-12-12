@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the second built-in example: a manufacturing company, warehouse or import."""
+"""Tests of the second built-in example: a manufacturing company, warehouse or
+import."""
 
 import os
 

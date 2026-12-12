@@ -1,8 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""End-to-end test: a chain of edits from an empty project gives the dictionary of the example
-file tests/data/laundry.json."""
+"""End-to-end test: a chain of edits from an empty project gives the dictionary
+of the example file tests/data/laundry.json."""
 
 import json
 from pathlib import Path
@@ -72,7 +72,8 @@ def _build():
     ):
         for name in LAUNDRY[key]:
             chain.do(edit.add_word, what, name)
-    # The empty project already has the scope "batch"; the file has its own scopes.
+    # The empty project already has the scope "batch"; the file has its own
+    # scopes.
     return chain
 
 

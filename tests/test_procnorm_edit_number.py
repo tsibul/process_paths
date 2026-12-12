@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of ``edit.set_number``: a number of the normalization set, changed or cleared."""
+"""Tests of ``edit.set_number``: a number of the normalization set, changed or
+cleared."""
 
 import copy
 import json

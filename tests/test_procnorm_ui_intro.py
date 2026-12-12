@@ -1,4 +1,5 @@
-"""Tests of the first-run window: what the program is, `Got it` and `Don't show again`."""
+"""Tests of the first-run window: what the program is, `Got it` and `Don't show
+again`."""
 
 import os
 

@@ -373,7 +373,8 @@ def test_reach_shifted_by_value_against_reference():
     from process_paths.reach import parse_goal_text, reach_variant
 
     m = model()
-    # Image created at the client: place "client" equals the first axis value, not shifted
+    # Image created at the client: place "client" equals the first axis value,
+    # not shifted
     r = reach_variant(
         m, m.variants[0], parse_goal_text("Doc/checked=checked"), "V1"
     )
@@ -382,7 +383,8 @@ def test_reach_shifted_by_value_against_reference():
         ("Image", "exists"): "yes",
         ("Image", "place"): "office",
     }
-    # Image created at the office by inheritance: shifted although no call moved it
+    # Image created at the office by inheritance: shifted although no call
+    # moved it
     data = copy.deepcopy(BASE)
     data["variants"][0]["calls"] = [
         ["receive", "client", "hand", "per doc"],

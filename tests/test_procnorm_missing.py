@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of ``missing`` and ``error`` in the calculation of a leniently read project."""
+"""Tests of ``missing`` and ``error`` in the calculation of a leniently read
+project."""
 
 from decimal import Decimal as D
 
@@ -179,8 +180,8 @@ def test_missing_coefficients_named():
             "coefficient of scope вся загрузка",
         ]
         assert (
-            r.reason
-            == "Not set: coefficient of executor Машина, coefficient of scope вся загрузка"
+            r.reason == "Not set: coefficient of executor Машина, coefficient "
+            "of scope вся загрузка"
         )
         assert r.total is None
 

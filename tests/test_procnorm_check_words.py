@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the wording of piece 24a: "check price" instead of "skip price" in visible texts."""
+"""Tests of the wording of piece 24a: "check price" instead of "skip price" in
+visible texts."""
 
 import os
 

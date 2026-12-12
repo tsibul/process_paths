@@ -1,8 +1,9 @@
-"""Test of the width of the title column of the comparison table under every language.
+"""Test of the width of the title column of the comparison table under every
+language.
 
-The title column takes its width from the titles, the header being the least; the wider labels
-of another language never squeeze it below its content. A spare width of the window still
-goes to the titles.
+The title column takes its width from the titles, the header being the least;
+the wider labels of another language never squeeze it below its content. A
+spare width of the window still goes to the titles.
 """
 
 import os
@@ -25,7 +26,8 @@ from measure_twice.ui.app import MainWindow
 from measure_twice.ui.comparison import PAD_X
 
 LAUNDRY = Path(__file__).parent / "data" / "laundry.json"
-LONG_TITLE = "Стирка с проверкой карманов и сушкой на балконе"  # made up, longer than the others
+# made up, longer than the others
+LONG_TITLE = "Стирка с проверкой карманов и сушкой на балконе"
 WIDTH = (
     1000  # a window narrow enough to squeeze the column under the Greek labels
 )
@@ -107,7 +109,8 @@ def test_spare_width_goes_to_the_titles(win, lang, app):
 
 @pytest.fixture
 def greek_win(app, tmp_path):
-    """The window in Greek, 1000 px wide: the columns are wider than the viewport."""
+    """The window in Greek, 1000 px wide: the columns are wider than the
+    viewport."""
     if i18n._lrelease() is None:
         pytest.skip("pyside6-lrelease is not installed")
     assert i18n.build_qm(out=tmp_path)
@@ -161,13 +164,15 @@ def test_compare_button_stays_in_view_when_scrolled(greek_win, app):
 
 
 LONG_TASK = (  # made up, wider than a narrow window
-    "Постирать, высушить, погладить и разложить по полкам бельё всей большой семьи за неделю"
+    "Постирать, высушить, погладить и разложить по полкам бельё "
+    "всей большой семьи за неделю"
 )
 
 
 @pytest.fixture(params=[(900, False), (760, False), (760, True)])
 def narrow_win(request, lang, app, tmp_path):
-    """The window at a narrow width, in each language; with a long task name too."""
+    """The window at a narrow width, in each language; with a long task name
+    too."""
     width, long_task = request.param
     path = LAUNDRY
     if long_task:

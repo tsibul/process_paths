@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the edits of transitions and variants: add, remove, move, copy, delete, rename."""
+"""Tests of the edits of transitions and variants: add, remove, move, copy,
+delete, rename."""
 
 import copy
 import json

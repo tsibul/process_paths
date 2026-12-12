@@ -1,5 +1,5 @@
-"""Tests of adding and reordering dictionary words on the Dictionary tab, and of the row with the
-existence axis and the batch scope above its tables."""
+"""Tests of adding and reordering dictionary words on the Dictionary tab, and
+of the row with the existence axis and the batch scope above its tables."""
 
 import os
 
@@ -92,7 +92,8 @@ def _type_enter(editor, name, first=None):
     _settle()
 
 
-# what, owner of the add row, typed name, first value, name as add_word takes it
+# what, owner of the add row, typed name, first value, name as add_word takes
+# it
 ADDS = [
     ("entity", (), "Pallet", None, "Pallet"),
     ("axis", ("Order",), "seal", "open", ("Order", "seal")),

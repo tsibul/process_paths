@@ -1,8 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the renaming of dictionary words: every place of the old name changes, the result
-does not."""
+"""Tests of the renaming of dictionary words: every place of the old name
+changes, the result does not."""
 
 import copy
 import json
@@ -14,9 +14,10 @@ from measure_twice import edit
 from measure_twice.calc import compare
 from measure_twice.project import read_project
 
-# Made-up project; every word is written once in the dictionary and spelled unlike any other
-# string of the file, so "the old name is nowhere" is a plain search. The value "wrapped" is one
-# word of two axes: Box/cover takes it from Order/wrap by name (inherit).
+# Made-up project; every word is written once in the dictionary and spelled
+# unlike any other string of the file, so "the old name is nowhere" is a plain
+# search. The value "wrapped" is one word of two axes: Box/cover takes it from
+# Order/wrap by name (inherit).
 TEXT = """
 {
   "format": 1,
@@ -126,7 +127,8 @@ def strings(obj) -> list[str]:
 
 
 def numbers(d: dict) -> list:
-    """The comparison without names: per variant labour by column, total, slices."""
+    """The comparison without names: per variant labour by column, total,
+    slices."""
     project, remarks = read_project(d)
     assert remarks == [] and project is not None
     c = compare(project)
@@ -146,7 +148,8 @@ def test_base_is_complete_and_uses_inheritance():
     c = compare(read_project(base())[0])
     assert c.excluded == [] and len(c.rows) == 3
     v1 = c.rows[0]
-    # V1 wraps the order, so the new box inherits "wrapped" and its cover is no skip
+    # V1 wraps the order, so the new box inherits "wrapped" and its cover is no
+    # skip
     assert [(e, a) for e, a, _ in v1.slices[-1].skips] == []
 
 

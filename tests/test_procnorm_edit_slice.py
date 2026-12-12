@@ -1,8 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of adding and changing named slices: a slice made by an edit equals the same slice read
-from a file, the refusals are the refusals of the read."""
+"""Tests of adding and changing named slices: a slice made by an edit equals
+the same slice read from a file, the refusals are the refusals of the read."""
 
 import copy
 import json
@@ -10,7 +10,8 @@ import json
 from measure_twice import edit
 from measure_twice.project import read_project
 
-# Made-up project: an order with a status and a flag, a variant parameter with two executors.
+# Made-up project: an order with a status and a flag, a variant parameter with
+# two executors.
 BASE = json.loads("""
 {
   "format": 1,

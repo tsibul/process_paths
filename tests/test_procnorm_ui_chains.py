@@ -49,7 +49,8 @@ def win(app, store):
 
 
 def _chains_file(tmp_path: Path) -> Path:
-    """laundry.json with invented steps: a task group А, Б, В; Г without a pair; Д out of comparison.
+    """laundry.json with invented steps: a task group А, Б, В; Г without a
+    pair; Д out of comparison.
 
     Б has no ``steps``; А has a step with ``calls: 0``."""
     data = json.loads(EXAMPLE.read_text(encoding="utf-8"))
@@ -195,7 +196,8 @@ def test_chain_head(chains):
 
 
 def test_chain_head_without_task(win, tmp_path):
-    # a file without a task is refused now; a project from the database may still lack one
+    # a file without a task is refused now; a project from the database may
+    # still lack one
     text = _chains_file(tmp_path).read_text(encoding="utf-8")
     data = json.loads(text, parse_float=Decimal)
     del data["variants"][3]["task"]

@@ -1,5 +1,6 @@
-"""Tests of the kind form on the Dictionary tab, of the amber line about variants that got errors
-after a dictionary edit, and of the start hint of a project without variants."""
+"""Tests of the kind form on the Dictionary tab, of the amber line about
+variants that got errors after a dictionary edit, and of the start hint of a
+project without variants."""
 
 import os
 
@@ -16,7 +17,8 @@ from PySide6.QtWidgets import QApplication
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
-# Made-up project: dough is kneaded, rested and baked in an oven that is heated first.
+# Made-up project: dough is kneaded, rested and baked in an oven that is heated
+# first.
 BAKERY = json.loads("""
 {
   "format": 1,
@@ -71,7 +73,8 @@ BAKERY = json.loads("""
 
 ZERO_NOTE = "Zero weight clears the cost of this kind."
 START_HINT = (
-    "Start with entities, their axes and values. Then add kinds, executors, instruments "
+    "Start with entities, their axes and values. Then add kinds, "
+    "executors, instruments "
     "and scopes. Add variants on the Step chains tab."
 )
 
@@ -517,7 +520,10 @@ def test_cancel_clears_refusal(win):
 
 # ---------- amber line ----------
 
-AMBER = "2 paths have errors after this change: B1, B2. Fix them on the Step chains tab."
+AMBER = (
+    "2 paths have errors after this change: B1, B2. Fix them on the "
+    "Step chains tab."
+)
 
 
 def _break_bake(w):
@@ -563,7 +569,8 @@ def test_amber_line_one_path(win):
     form.submit_button.click()
     _settle()
     assert win.dictionary.amber_text() == (
-        "1 path has errors after this change: B2. Fix them on the Step chains tab."
+        "1 path has errors after this change: B2. Fix them on the "
+        "Step chains tab."
     )
 
 
@@ -572,7 +579,8 @@ def test_amber_line_after_moving_first_value(win, store):
     _settle()
     assert set(store.get(win.current_id).errors) == {"B1", "B2", "B3"}
     assert win.dictionary.amber_text() == (
-        "3 paths have errors after this change: B1, B2, B3. Fix them on the Step chains tab."
+        "3 paths have errors after this change: B1, B2, B3. Fix "
+        "them on the Step chains tab."
     )
 
 

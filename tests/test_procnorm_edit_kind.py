@@ -1,9 +1,9 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of adding and changing transition kinds: a kind made by an edit equals the same kind
-read from a file, a number that is no longer needed goes away, the refusals are the refusals of
-the read."""
+"""Tests of adding and changing transition kinds: a kind made by an edit equals
+the same kind read from a file, a number that is no longer needed goes away,
+the refusals are the refusals of the read."""
 
 import copy
 import json
@@ -13,7 +13,8 @@ import pytest
 from measure_twice import edit
 from measure_twice.project import read_project
 
-# Made-up project: an order with a status and a check axis, a box with the existence axis.
+# Made-up project: an order with a status and a check axis, a box with the
+# existence axis.
 BASE = json.loads("""
 {
   "format": 1,
@@ -298,7 +299,8 @@ def test_set_kind_refusals_leave_argument_unchanged():
 
 
 def test_set_kind_refuses_chain_repeat_and_own_axis_condition():
-    # Pack new -> packed and Send packed -> sent exist; a new -> sent kind repeats them.
+    # Pack new -> packed and Send packed -> sent exist; a new -> sent kind
+    # repeats them.
     structure = _structure(axis="status", **{"from": "new", "to": "sent"})
     assert _refused(edit.set_kind(BASE, "Weigh", structure))
     structure = _structure(

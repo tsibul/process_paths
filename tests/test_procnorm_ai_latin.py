@@ -1,4 +1,5 @@
-"""The customer's decision: the abbreviation for artificial intelligence is «AI» in Latin."""
+"""The customer's decision: the abbreviation for artificial intelligence is
+«AI» in Latin."""
 
 import re
 import xml.etree.ElementTree as ET
@@ -11,7 +12,8 @@ I18N = ROOT / "measure_twice" / "i18n"
 DATA = ROOT / "measure_twice" / "data"
 LANGUAGES = ("ru", "el")
 
-# The abbreviation as a whole word: Cyrillic ИИ, Greek ΤΝ, also «Τ.Ν.» and «Τ. Ν.».
+# The abbreviation as a whole word: Cyrillic ИИ, Greek ΤΝ, also «Τ.Ν.» and «Τ.
+# Ν.».
 ABBREVIATION = re.compile(
     r"(?<!\w)(?:ИИ|ии|ΤΝ|Τ\.\s?Ν\.?)(?!\w)", re.IGNORECASE
 )

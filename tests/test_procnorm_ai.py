@@ -1,4 +1,5 @@
-"""Tests of the AI request text, the six prompts, the JSON extraction and the AI scenario screen."""
+"""Tests of the AI request text, the six prompts, the JSON extraction and the
+AI scenario screen."""
 
 import os
 
@@ -259,7 +260,10 @@ def test_extract_bare_object():
 
 
 def test_extract_json_fence_with_chat_around():
-    text = 'Here is your file:\n```json\n{"a": {"b": 2}}\n```\nTell me if it loads.'
+    text = (
+        'Here is your file:\n```json\n{"a": {"b": 2}}\n```\nTell me if '
+        "it loads."
+    )
     assert extract_json(text) == '{"a": {"b": 2}}'
 
 
@@ -332,12 +336,14 @@ def test_load_text_adds_project(win, store):
 
 
 NOTES = [
-    "Describe the job in one or two sentences, then copy the prompt into your AI chat.",
+    "Describe the job in one or two sentences, then copy the "
+    "prompt into your AI chat.",
     "Use it when you have agreed on the list of ways.",
     "Use it when you have agreed on the steps of each way.",
     "Use it when you have agreed on the actions and the checks.",
     "Use it when you have agreed who does what and how long it takes.",
-    "The program found problems in the file. Copy this prompt into the same chat.",
+    "The program found problems in the file. Copy this prompt into "
+    "the same chat.",
 ]
 TASK = "We change a bike tyre: patch the tube, fit a new tube, ask a shop."
 

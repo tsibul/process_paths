@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the two line charts of the comparison: labour and checks done by step."""
+"""Tests of the two line charts of the comparison: labour and checks done by
+step."""
 
 import os
 

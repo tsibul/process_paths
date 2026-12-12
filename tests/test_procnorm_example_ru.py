@@ -1,8 +1,8 @@
 """Tests of the tap example in the window language (procnorm-119).
 
-The tap is one: the Russian file has the same structure and numbers as the English one, only
-its texts differ. `New ▾ → Example` adds the tap in the window language; an example already in
-the store stays as it is.
+The tap is one: the Russian file has the same structure and numbers as the
+English one, only its texts differ. `New ▾ → Example` adds the tap in the
+window language; an example already in the store stays as it is.
 """
 
 import os
@@ -93,7 +93,8 @@ def store(tmp_path):
 
 
 def _same_skeleton(en, ru, where="") -> None:
-    """The two files differ only in their texts; the format keys and the numbers are equal."""
+    """The two files differ only in their texts; the format keys and the
+    numbers are equal."""
     assert type(en) is type(ru), where
     if isinstance(en, dict):
         assert len(en) == len(ru), where

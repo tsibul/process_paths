@@ -1,4 +1,5 @@
-"""The `✦ Create with AI` button of the top row: before `+ New`, bright, short in a cramped window."""
+"""The `✦ Create with AI` button of the top row: before `+ New`, bright, short
+in a cramped window."""
 
 import os
 
@@ -27,9 +28,12 @@ FULL = {
 SHORT = "✦ AI"
 LEAST = 220  # the projects list at the window of 1100 px, px
 LONG = {
-    "en": "Fix a leaking kitchen tap in the flat on the fourth floor before the guests come",
-    "ru": "Починить подтекающий кран на кухне в квартире на четвёртом этаже до прихода гостей",
-    "el": "Επισκευή σταγόνας βρύσης κουζίνας στο διαμέρισμα του τέταρτου ορόφου πριν τους καλεσμένους",
+    "en": "Fix a leaking kitchen tap in the flat on the fourth floor "
+    "before the guests come",
+    "ru": "Починить подтекающий кран на кухне в квартире на четвёртом "
+    "этаже до прихода гостей",
+    "el": "Επισκευή σταγόνας βρύσης κουζίνας στο διαμέρισμα του τέταρτου "
+    "ορόφου πριν τους καλεσμένους",
 }
 
 
@@ -40,7 +44,8 @@ def app():
 
 @pytest.fixture
 def lang(app, tmp_path, request):
-    """The language of the test, its `.qm` built from the sources; English again after."""
+    """The language of the test, its `.qm` built from the sources; English
+    again after."""
     i18n.build_qm(out=tmp_path)
     i18n.apply_language(app, request.param, tmp_path)
     yield request.param

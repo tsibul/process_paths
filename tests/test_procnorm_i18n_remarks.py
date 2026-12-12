@@ -1,10 +1,12 @@
 """Test of the remarks and the export in the window language (piece 27).
 
-The core does not know Qt: a remark keeps its English template and its substitutions, and the
-window translates it when it shows it. A test translation puts every source string of the
-program in guillemets, so a translated template is seen with its substitutions filled in. The
-command line stays in English; the Markdown and CSV export and the PDF report follow the window,
-and the numbers of the CSV keep the point under a language with a decimal comma.
+The core does not know Qt: a remark keeps its English template and its
+substitutions, and the window translates it when it shows it. A test
+translation puts every source string of the program in guillemets, so a
+translated template is seen with its substitutions filled in. The command line
+stays in English; the Markdown and CSV export and the PDF report follow the
+window, and the numbers of the CSV keep the point under a language with a
+decimal comma.
 """
 
 import os
@@ -78,7 +80,8 @@ def app():
 
 @pytest.fixture(scope="module")
 def marked(tmp_path_factory) -> Path:
-    """The folder with the `.qm` where every source string is translated to «string»."""
+    """The folder with the `.qm` where every source string is translated to
+    «string»."""
     if i18n._lrelease() is None:
         pytest.skip("pyside6-lrelease is needed")
     folder = tmp_path_factory.mktemp("marked")

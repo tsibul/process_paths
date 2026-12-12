@@ -1,4 +1,5 @@
-"""The own/other split is shown only when the project has variants of both sides."""
+"""The own/other split is shown only when the project has variants of both
+sides."""
 
 import os
 

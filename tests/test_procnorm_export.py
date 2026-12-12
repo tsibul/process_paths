@@ -27,7 +27,8 @@ def project():
 
 
 def grouped_project():
-    """Invented data: laundry copies with tasks, a lone task and an out-of-comparison variant."""
+    """Invented data: laundry copies with tasks, a lone task and an
+    out-of-comparison variant."""
     d = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     for v in d["variants"]:
         v.pop(
@@ -108,8 +109,9 @@ def test_markdown(project):
     assert "| 8.40 |" in md
     assert "| Б | Быстрая стирка | Another's | 5 |" in md
     assert (
-        "| Code | Title | Side | Steps | Labour · Человек | Labour · total | Waiting | Risk left, постирано | Risk left, end |"
-        in md
+        "| Code | Title | Side | Steps | Labour · Человек | Labour "
+        "· total | Waiting | Risk left, постирано | Risk left, end "
+        "|" in md
     )
     assert "## Task: Постирать бельё" in md and "\n3 variants\n" in md
     assert "## No comparable variant" not in md
@@ -122,8 +124,8 @@ def test_markdown(project):
     assert "## Details" in md
     assert "### А: Аккуратная стирка" in md
     assert (
-        "| # | Kind | Executor | Instrument | Scope | Cost | Scope coef. | Executor coef. | Labour | Change |"
-        in md
+        "| # | Kind | Executor | Instrument | Scope | Cost | Scope "
+        "coef. | Executor coef. | Labour | Change |" in md
     )
     assert "Бельё/карманы: не проверены → проверены" in md
 

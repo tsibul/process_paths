@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of waiting kinds: reading, calculation, display, export, editing and storage."""
+"""Tests of waiting kinds: reading, calculation, display, export, editing and
+storage."""
 
 import copy
 import csv
@@ -24,9 +25,9 @@ BAD_WAITING = (
     "kind Settle: waiting needs a number above 0 and the unit hours or days"
 )
 
-# Made-up project: a wall is primed, the primer settles, the wall is painted, the paint cures and
-# the wall is inspected. Settle and Cure are waiting; Junior and House have coefficients that
-# must not touch the waiting.
+# Made-up project: a wall is primed, the primer settles, the wall is painted,
+# the paint cures and the wall is inspected. Settle and Cure are waiting;
+# Junior and House have coefficients that must not touch the waiting.
 PAINT = json.loads(
     """
 {
@@ -174,7 +175,8 @@ def test_waiting_kind_with_cost(strict):
     d = data()
     d["normalization"]["kind_costs"]["Settle"] = 5
     assert remarks_of(d, strict) == [
-        "normalization, kind_costs: kind Settle is a waiting kind, its cost must be 0 or absent"
+        "normalization, kind_costs: kind Settle is a waiting kind, "
+        "its cost must be 0 or absent"
     ]
 
 
@@ -332,7 +334,8 @@ def test_add_kind_bad_waiting_refused():
     )
     assert new is None
     assert [str(r) for r in remarks] == [
-        "kind Settle2: waiting needs a number above 0 and the unit hours or days"
+        "kind Settle2: waiting needs a number above 0 and the unit "
+        "hours or days"
     ]
 
 

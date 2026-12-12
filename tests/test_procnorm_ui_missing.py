@@ -1,4 +1,5 @@
-"""Tests of the window and the export for numbers not set and variants with a run error."""
+"""Tests of the window and the export for numbers not set and variants with a
+run error."""
 
 import os
 
@@ -28,12 +29,16 @@ TASK = "Постирать бельё"
 NOT_SET = "not set"
 DASH = "—"
 REASON_A = "Not set: cost of Разобрать по цветам"
-REASON_E = "Error at transition 4: Бельё/состояние is 'постирано', expected 'развешано'"
+REASON_E = (
+    "Error at transition 4: Бельё/состояние is 'постирано', expected "
+    "'развешано'"
+)
 
 
 def _data() -> dict:
-    """Invented data: laundry.json without the cost of sorting (only А uses it) and a copy of В,
-    code Е, without hanging out: its call 4 (drying) finds the linen washed, not hung."""
+    """Invented data: laundry.json without the cost of sorting (only А uses it)
+    and a copy of В, code Е, without hanging out: its call 4 (drying) finds the
+    linen washed, not hung."""
     d = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     v = copy.deepcopy(next(x for x in d["variants"] if x["code"] == "В"))
     v["code"], v["title"] = "Е", "Без развешивания"
@@ -45,7 +50,8 @@ def _data() -> dict:
 
 
 def _no_price() -> dict:
-    """laundry.json without the skip price of Бельё/цвета: every variant lacks it."""
+    """laundry.json without the skip price of Бельё/цвета: every variant lacks
+    it."""
     d = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     del d["normalization"]["axis_skip_prices"]["Бельё"]["цвета"]
     return d
@@ -70,7 +76,8 @@ def store(tmp_path):
 
 
 def _window(store, data):
-    """A window on a project stored as laundry.json, then saved over by an edit with ``data``."""
+    """A window on a project stored as laundry.json, then saved over by an edit
+    with ``data``."""
     w = MainWindow(store)
     assert w.load_path(LAUNDRY)
     store.save(w.current_id, data)
@@ -318,7 +325,8 @@ def test_markdown_out_table_and_details(win):
 
 
 def test_not_checked_line_with_one_slice(app, store):
-    """Invented data: laundry.json without named slices keeps only the final one."""
+    """Invented data: laundry.json without named slices keeps only the final
+    one."""
     d = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     d["named_slices"] = {}
     w = _window(store, d)

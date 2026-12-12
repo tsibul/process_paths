@@ -1,4 +1,5 @@
-"""Tests of the panel: the project list, the `+ New ▾` menu and the `More ▾` menu."""
+"""Tests of the panel: the project list, the `+ New ▾` menu and the `More ▾`
+menu."""
 
 import os
 
@@ -35,7 +36,10 @@ MORE_ITEMS = [
     "Theme",
     "Help",
 ]
-HINT = "The program keeps your projects by itself. This makes a file to send or archive."
+HINT = (
+    "The program keeps your projects by itself. This makes a file to "
+    "send or archive."
+)
 OLD_TEXTS = {
     "New",
     "Load",

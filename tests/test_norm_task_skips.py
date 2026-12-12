@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Skips in the norm report count the check axes of every entity the task of a path touches."""
+"""Skips in the norm report count the check axes of every entity the task of a
+path touches."""
 
 import json
 from decimal import Decimal
@@ -15,9 +16,11 @@ D = Decimal
 
 
 def tap():
-    """:return: the model and the normalization of the tap example, in the norm file format.
+    """:return: the model and the normalization of the tap example, in the norm
+    file format.
 
-    The skip prices go by axis name; a zero-weight or waiting kind without a cost costs 0, as in the app.
+    The skip prices go by axis name; a zero-weight or waiting kind without a
+    cost costs 0, as in the app.
     """
     data = json.loads(TAP.read_text(encoding="utf-8"), parse_float=Decimal)
     n = data["normalization"]
@@ -48,7 +51,8 @@ def test_tap_example_final_skips_match_the_app():
 
 
 def tea() -> dict:
-    """A kettle and a cup that the paths of one task check, and a teabag with no check."""
+    """A kettle and a cup that the paths of one task check, and a teabag with
+    no check."""
     return {
         "existence_axis": {"name": "exists", "absent": "no"},
         "entities": [

@@ -1,7 +1,7 @@
 """Tests of the Greek tap example (piece 34, as procnorm-119 for Russian).
 
-The Greek file has the same structure and numbers as the English one, only its texts differ;
-the path codes stay T1-T4.
+The Greek file has the same structure and numbers as the English one, only its
+texts differ; the path codes stay T1-T4.
 """
 
 import os
@@ -91,7 +91,8 @@ def store(tmp_path):
 
 
 def _same_skeleton(en, el, where="") -> None:
-    """The two files differ only in their texts; the format keys and the numbers are equal."""
+    """The two files differ only in their texts; the format keys and the
+    numbers are equal."""
     assert type(en) is type(el), where
     if isinstance(en, dict):
         assert len(en) == len(el), where

@@ -1,8 +1,10 @@
-"""Test of two layout faults: the side filter under the load banner, a checked button's width.
+"""Test of two layout faults: the side filter under the load banner, a checked
+button's width.
 
-The banner of a load sits between the tab bar and the pages and pushes the pages down; the tab
-widget lays its pages out again on its own (a new tab icon, a style change), and the pages must
-stay under the banner. A checked button is drawn in bold; it must be wide enough for that text.
+The banner of a load sits between the tab bar and the pages and pushes the
+pages down; the tab widget lays its pages out again on its own (a new tab icon,
+a style change), and the pages must stay under the banner. A checked button is
+drawn in bold; it must be wide enough for that text.
 """
 
 import os

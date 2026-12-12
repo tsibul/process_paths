@@ -1,8 +1,9 @@
 """Tests of the Greek prompts and instructions for the AI chat (piece 34).
 
-The file is chosen by the window language, as for Russian. The Greek prompts keep the steps and
-the placeholders of the English ones, the Greek instructions keep the structure of the English
-ones, and the keys of the file format stay English.
+The file is chosen by the window language, as for Russian. The Greek prompts
+keep the steps and the placeholders of the English ones, the Greek instructions
+keep the structure of the English ones, and the keys of the file format stay
+English.
 """
 
 import os
@@ -53,7 +54,8 @@ def _example(text: str) -> dict:
 
 
 def _keys(value, path="") -> set[str]:
-    """The keys of the format in an example: object keys under the format's own fields."""
+    """The keys of the format in an example: object keys under the format's own
+    fields."""
     out = set()
     if isinstance(value, dict):
         for key, item in value.items():
@@ -78,7 +80,8 @@ def _keys(value, path="") -> set[str]:
 
 
 def _outline(text: str) -> list[str]:
-    """The skeleton of a Markdown text: heading levels and numbers, table rows, code fences."""
+    """The skeleton of a Markdown text: heading levels and numbers, table rows,
+    code fences."""
     out = []
     for line in text.splitlines():
         heading = re.match(r"^(#+) ([\d.]*)", line)
@@ -152,7 +155,8 @@ def test_greek_example_keeps_the_english_keys_and_loads():
 
 
 def test_greek_file_prompt_marks_code_as_required():
-    """The loader refuses a variant without a code, so prompt 5 says the field is required."""
+    """The loader refuses a variant without a code, so prompt 5 says the field
+    is required."""
     text = prompts("el")[4].text
     assert 'variants: {"code"*' in text
     assert len(text) <= FILE_PROMPT_LIMIT

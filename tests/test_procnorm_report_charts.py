@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the charts in the PDF report (piece 22): charts on the answer page, then the file."""
+"""Tests of the charts in the PDF report (piece 22): charts on the answer page,
+then the file."""
 
 import os
 

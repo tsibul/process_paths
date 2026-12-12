@@ -1,4 +1,5 @@
-"""Tests of the customer review table built from a Qt `.ts` file or from two texts."""
+"""Tests of the customer review table built from a Qt `.ts` file or from two
+texts."""
 
 import re
 
@@ -48,7 +49,8 @@ TS = """<?xml version="1.0" encoding="utf-8"?>
 
 
 def cells(html):
-    """Return the rows of the main table as lists of unescaped-free cell texts."""
+    """Return the rows of the main table as lists of unescaped-free cell
+    texts."""
     rows = re.findall(r"<tr>(.*?)</tr>", html, re.DOTALL)
     return [
         re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", row, re.DOTALL)

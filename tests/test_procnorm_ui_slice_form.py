@@ -1,5 +1,6 @@
-"""Tests of the named slice form on the Dictionary tab: groups "or", rows "and", a row is a state
-(entity, axis, value) or a parameter (variant parameter, executor)."""
+"""Tests of the named slice form on the Dictionary tab: groups "or", rows
+"and", a row is a state (entity, axis, value) or a parameter (variant
+parameter, executor)."""
 
 import os
 
@@ -16,7 +17,8 @@ from PySide6.QtWidgets import QApplication
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
-# Made-up project: a chair is primed, painted and its legs fixed; a table is sanded.
+# Made-up project: a chair is primed, painted and its legs fixed; a table is
+# sanded.
 WORKSHOP = json.loads("""
 {
   "format": 1,
@@ -64,7 +66,10 @@ WORKSHOP = json.loads("""
 }
 """)
 
-ROW_NOTE = "A row is either a state (entity, axis, value) or a parameter (parameter, executor)."
+ROW_NOTE = (
+    "A row is either a state (entity, axis, value) or a parameter "
+    "(parameter, executor)."
+)
 
 
 @pytest.fixture(scope="module")
@@ -400,8 +405,8 @@ def test_add_writes_slice_and_table(win, store):
     assert win.dictionary.refusal_line() == ""
     cells = win.dictionary.slices.texts()
     assert (
-        "Chair/paint = painted and finisher = Painter or Table/surface = smooth"
-        in cells
+        "Chair/paint = painted and finisher = Painter or "
+        "Table/surface = smooth" in cells
     )
 
 

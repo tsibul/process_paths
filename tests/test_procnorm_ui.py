@@ -254,7 +254,8 @@ def test_export_buttons_named_as_table_exports(loaded):
 
 LONG = "Очень длинное имя исполнителя для проверки обрезки"
 HINT = (
-    "Rows are grouped by task. My paths come first, then other paths; lower labour is cheaper, "
+    "Rows are grouped by task. My paths come first, then other "
+    "paths; lower labour is cheaper, "
     "but risk left is counted separately. Click a row to see its steps."
 )
 T_FAST, T_WASH, T_SORT = (
@@ -265,7 +266,8 @@ T_FAST, T_WASH, T_SORT = (
 
 
 def _twelve(tmp_path: Path) -> Path:
-    """Twelve variants from the three of laundry.json: three task groups, no pair, out of comparison."""
+    """Twelve variants from the three of laundry.json: three task groups, no
+    pair, out of comparison."""
     data = json.loads(EXAMPLE.read_text(encoding="utf-8"))
     calls = {
         v["code"]: v["calls"] for v in data["variants"]
@@ -475,7 +477,8 @@ def _bold(c):
 
 def test_lowest_total_bold(twelve):
     c = twelve.comparison
-    # Быстро: З; Постирать: Г and Б equal; Разобрать: К; none in no pair and out
+    # Быстро: З; Постирать: Г and Б equal; Разобрать: К; none in no pair and
+    # out
     assert _bold(c) == ["З", "Г", "Б", "К"]
     c.set_side("own")
     assert _bold(c) == ["Е", "Г", "К"]
@@ -770,7 +773,8 @@ def _codes(view):
 
 
 def _task_groups(c):
-    """Title and shown codes of each group with a Compare steps button, top to bottom."""
+    """Title and shown codes of each group with a Compare steps button, top to
+    bottom."""
     t = c.tree
     out = []
     for i in range(t.topLevelItemCount()):

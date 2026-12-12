@@ -1,4 +1,5 @@
-"""The dark theme (piece 43): tokens, contrast, opaque popups, the switch ``More → Theme``."""
+"""The dark theme (piece 43): tokens, contrast, opaque popups, the switch
+``More → Theme``."""
 
 import os
 import re
@@ -99,7 +100,8 @@ def app():
 
 @pytest.fixture
 def system(app):
-    """Puts back the palette, the language and the light tokens after a test."""
+    """Puts back the palette, the language and the light tokens after a
+    test."""
     palette = QPalette(app.palette())
     yield app
     app.setPalette(palette)
@@ -262,7 +264,8 @@ def test_dark_scale_labels_readable():
 
 
 def _ground(w: QWidget) -> QColor:
-    """The colour a widget stands on: its own ground, else the first opaque one above it."""
+    """The colour a widget stands on: its own ground, else the first opaque one
+    above it."""
     while w is not None:
         c = w.palette().color(w.backgroundRole())
         if c.alpha() == 255:
@@ -315,7 +318,8 @@ def _bad_pairs(root: QWidget) -> list[str]:
 
 
 def _item_pairs(view: QAbstractItemView) -> list[tuple[QColor, QColor]]:
-    """The colours set on items: their text and ground, the view's where an item sets none."""
+    """The colours set on items: their text and ground, the view's where an
+    item sets none."""
     model = view.model()
     if model is None:
         return []
@@ -649,8 +653,8 @@ def test_same_look_keeps_the_window(system, store, tmp_path):
 class _Hints(QObject):
     """Style hints of a system that knows its colour scheme, as Windows does.
 
-    A scheme the application sets takes effect at once and signals, before ``setColorScheme``
-    returns; so does a return to the system scheme.
+    A scheme the application sets takes effect at once and signals, before
+    ``setColorScheme`` returns; so does a return to the system scheme.
     """
 
     colorSchemeChanged = Signal(Qt.ColorScheme)

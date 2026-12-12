@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of waiting on the screen: the norm field, the kind form, the table and the charts."""
+"""Tests of waiting on the screen: the norm field, the kind form, the table and
+the charts."""
 
 import os
 
@@ -62,7 +63,8 @@ def weighted(app, store, tmp_path):
 
 @pytest.fixture
 def forms(app):
-    """Make kind forms without a window and delete them before the next test."""
+    """Make kind forms without a window and delete them before the next
+    test."""
     made = []
 
     def make(*args):

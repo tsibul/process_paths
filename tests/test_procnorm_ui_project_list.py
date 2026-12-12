@@ -1,4 +1,5 @@
-"""Tests of the project row: the label Comparing and the grey column of the project list."""
+"""Tests of the project row: the label Comparing and the grey column of the
+project list."""
 
 import os
 
@@ -79,7 +80,8 @@ MOSCOW = timezone(timedelta(hours=3))  # no summer time
 
 
 class _MoscowDatetime(datetime):
-    """``datetime`` whose local zone is Moscow; ``time.tzset`` is absent on Windows."""
+    """``datetime`` whose local zone is Moscow; ``time.tzset`` is absent on
+    Windows."""
 
     @classmethod
     def now(cls, tz=None):
@@ -91,7 +93,8 @@ class _MoscowDatetime(datetime):
 
 @pytest.fixture
 def moscow(monkeypatch):
-    """Local time UTC+3 without summer time, for the code of the project list."""
+    """Local time UTC+3 without summer time, for the code of the project
+    list."""
     monkeypatch.setattr(tables, "datetime", _MoscowDatetime)
     yield
 

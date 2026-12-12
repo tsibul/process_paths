@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the PDF report without charts (piece 21): the list of pages, then the file."""
+"""Tests of the PDF report without charts (piece 21): the list of pages, then
+the file."""
 
 import os
 
@@ -42,7 +43,8 @@ def laundry():
 
 
 def _big_data() -> dict:
-    """Invented large example: 11 ways, up to 22 steps, 9 table columns, names up to 31 chars."""
+    """Invented large example: 11 ways, up to 22 steps, 9 table columns, names
+    up to 31 chars."""
     stages = [f"этап {i:02d}" for i in range(STAGES + 1)]
     kinds = [
         {
@@ -217,8 +219,9 @@ def test_wrap_splits_long_text(app):
 
 
 def test_long_names_wrap_in_answer(app, big, monkeypatch):
-    # The table only squeezes columns that do not fit; with Arial metrics (Windows) the big
-    # example just fits 770 pt, so a narrower page makes the wrap independent of the font.
+    # The table only squeezes columns that do not fit; with Arial metrics
+    # (Windows) the big example just fits 770 pt, so a narrower page makes the
+    # wrap independent of the font.
     monkeypatch.setattr(report, "CONTENT_WIDTH", report.CONTENT_WIDTH * 0.85)
     answer = report.pages(big)[0]
     texts = [t.text for t in answer.texts]

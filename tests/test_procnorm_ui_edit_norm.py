@@ -1,4 +1,5 @@
-"""Tests of editing the normalization numbers on the second tab and of the recalculation after it."""
+"""Tests of editing the normalization numbers on the second tab and of the
+recalculation after it."""
 
 import os
 
@@ -53,7 +54,8 @@ def win(app, store):
 
 
 def _type(w, table: str, key, text: str, key_press=Qt.Key.Key_Return) -> None:
-    """Open the editor of a number cell, type, then Enter (or another key that leaves the cell)."""
+    """Open the editor of a number cell, type, then Enter (or another key that
+    leaves the cell)."""
     t = w.norm.number_table(table)
     it = w.norm.number_item(table, key)
     t.setCurrentItem(it)
@@ -305,7 +307,8 @@ def test_sort_follows_new_numbers(win):
 def test_number_typed_in_cell_kept_on_language_change(
     win, store, monkeypatch, tmp_path
 ):
-    # The editor is still open with a typed number when another language is chosen.
+    # The editor is still open with a typed number when another language is
+    # chosen.
     from measure_twice import i18n
 
     monkeypatch.setattr(i18n, "BUILD", tmp_path)

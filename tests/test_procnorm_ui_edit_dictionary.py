@@ -18,7 +18,8 @@ from measure_twice.ui.app import MainWindow
 from measure_twice.ui.pages import WORD
 from tests.test_procnorm_edit_delete import with_spares
 
-# Every sort of word, by a name the made-up project has (see tests.test_procnorm_edit_rename).
+# Every sort of word, by a name the made-up project has (see
+# tests.test_procnorm_edit_rename).
 WORDS = [
     ("entity", "Box"),
     ("axis", ("Order", "label")),
@@ -33,8 +34,8 @@ WORDS = [
 
 
 def _project() -> dict:
-    """The made-up project with spare words and two more copies of V3, so that the scope
-    ``Each`` is used in more than ten places."""
+    """The made-up project with spare words and two more copies of V3, so that
+    the scope ``Each`` is used in more than ten places."""
     d = with_spares()
     for _ in range(2):
         d, _r = edit.copy_variant(d, d["variants"][-1]["code"])
@@ -109,7 +110,8 @@ def _data(store, pid):
 
 
 def _numbers(w):
-    """Comparison cells by code and column position (column names hold executor names)."""
+    """Comparison cells by code and column position (column names hold executor
+    names)."""
     c = w.comparison
     return {
         code: [c.cell(code, h) for h in c.headers()[3:]] for code in c.codes()
@@ -270,13 +272,15 @@ def test_refusal_goes_after_next_edit(win, no_confirm):
     assert win.dictionary.refusal_text() == ""
 
 
-# ---------- hint, collapsing entities, inherit column, refusal in view ----------
+# ---------- hint, collapsing entities, inherit column, refusal in view
+# ----------
 
 HINT = "Double-click a name to rename it."
 
 
 def _entity_rows(w, name):
-    """Rows of the entity table that belong to an entity: its header row, then the rest."""
+    """Rows of the entity table that belong to an entity: its header row, then
+    the rest."""
     t = w.dictionary.entities
     head = w.dictionary.word_item("entity", name).row()
     rows = [head]

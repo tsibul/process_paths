@@ -17,7 +17,8 @@ TEXT = LAUNDRY.read_text(encoding="utf-8")
 
 
 def base() -> dict:
-    """The example without its ``steps``: most tests start from a variant without them."""
+    """The example without its ``steps``: most tests start from a variant
+    without them."""
     d = copy.deepcopy(json.loads(TEXT, parse_float=Decimal))
     for v in d["variants"]:
         v.pop("steps", None)
@@ -704,7 +705,8 @@ def test_dictionary_mistake_keeps_norm_of_other_kinds():
 
 
 def _broken_entity(d):
-    """Add an entity no variant touches, its existence axis without the absent value."""
+    """Add an entity no variant touches, its existence axis without the absent
+    value."""
     d["entities"].append(
         {"name": "Таз", "axes": [{"name": "наличие", "values": ["есть"]}]}
     )
@@ -795,7 +797,10 @@ def test_cost_zero_without_zero_weight_is_remark():
     d = base()
     d["normalization"]["kind_costs"]["Развесить"] = 0
     r = remarks_of(d)
-    text = "normalization, kind_costs: Развесить costs 0; a kind without labour needs zero_weight"
+    text = (
+        "normalization, kind_costs: Развесить costs 0; a kind without "
+        "labour needs zero_weight"
+    )
     assert [str(x) for x in r] == [text]
 
 

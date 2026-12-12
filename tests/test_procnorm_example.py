@@ -97,7 +97,8 @@ def mine(store):
 
 
 def seeded_by_0_1_4(store, settings):
-    """The state 0.1.4 left: every example in every language and the one mark."""
+    """The state 0.1.4 left: every example in every language and the one
+    mark."""
     for which in (FACTORY, TAP):
         for lang in LANGUAGES:
             add_example(store, lang, which)

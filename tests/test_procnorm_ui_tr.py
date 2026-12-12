@@ -1,9 +1,11 @@
-"""Test of the strings of the window (piece 26): every visible English text goes through `tr()`.
+"""Test of the strings of the window (piece 26): every visible English text
+goes through `tr()`.
 
-A test translation puts every source string of ``measure_twice/ui`` in guillemets. The window
-is opened on invented projects, every tab, panel and window is built, and every text a person can
-see is collected; a text with English letters and no mark is a string the code did not wrap.
-Names from the project are not translated and are not counted.
+A test translation puts every source string of ``measure_twice/ui`` in
+guillemets. The window is opened on invented projects, every tab, panel and
+window is built, and every text a person can see is collected; a text with
+English letters and no mark is a string the code did not wrap. Names from the
+project are not translated and are not counted.
 """
 
 import os
@@ -131,7 +133,8 @@ def leaves(value) -> list[str]:
     return []
 
 
-# What is not translated although it is Latin: the name of the program, the language switch.
+# What is not translated although it is Latin: the name of the program, the
+# language switch.
 FIXED = [
     "Measure Twice",
     "English",
@@ -152,7 +155,8 @@ def app():
 
 @pytest.fixture(scope="module")
 def marked(tmp_path_factory) -> Path:
-    """The folder with the `.qm` where every source string is translated to «string»."""
+    """The folder with the `.qm` where every source string is translated to
+    «string»."""
     tool = lupdate()
     if tool is None or i18n._lrelease() is None:
         pytest.skip("pyside6-lupdate and pyside6-lrelease are needed")
@@ -203,7 +207,8 @@ def russian(app, marked):
 
 @pytest.fixture
 def shown(monkeypatch):
-    """Windows of the system and modal loops are stubbed; what they were asked is recorded."""
+    """Windows of the system and modal loops are stubbed; what they were asked
+    is recorded."""
     texts: list[str] = []
     monkeypatch.setattr(
         QDialog, "exec", lambda self: QDialog.DialogCode.Rejected
@@ -256,8 +261,8 @@ def plain(text: str) -> str:
 
 
 def outside_the_window() -> set[str]:
-    """Whole texts that come from files outside ``ui``: the report headings (piece 27) and the
-    step names and notes of the prompts file."""
+    """Whole texts that come from files outside ``ui``: the report headings
+    (piece 27) and the step names and notes of the prompts file."""
     texts = set(report.HEADINGS.values())
     for prompt in ai.prompts():
         texts |= {prompt.name, f"{prompt.number}. {prompt.name}", prompt.note}
@@ -265,7 +270,8 @@ def outside_the_window() -> set[str]:
 
 
 def untranslated(text: str, data: list[str]) -> bool:
-    """Whether the text has English letters outside the project names and has no mark."""
+    """Whether the text has English letters outside the project names and has
+    no mark."""
     if MARK in text or text in outside_the_window():
         return False
     text = text.replace(
@@ -286,7 +292,8 @@ def menu_actions(menu: QMenu) -> list[QAction]:
 
 
 def widget_texts(root: QWidget) -> list[tuple[str, str]]:
-    """Every text a person can see in the widget and below it: ``(where, text)``."""
+    """Every text a person can see in the widget and below it: ``(where,
+    text)``."""
     found: list[tuple[str, str]] = []
 
     def add(widget, kind, text):
@@ -379,8 +386,8 @@ def visit(win: MainWindow, shown: list[str]) -> list[tuple[str, str]]:
 
 
 def open_inputs(win: MainWindow) -> list[tuple[str, str]]:
-    """Open the add rows, the forms of kinds and slices and the input and state rows of the chain
-    of the current project, and gather the texts of each."""
+    """Open the add rows, the forms of kinds and slices and the input and state
+    rows of the chain of the current project, and gather the texts of each."""
     found: list[tuple[str, str]] = []
     page = win.dictionary
     for table in page.tables():

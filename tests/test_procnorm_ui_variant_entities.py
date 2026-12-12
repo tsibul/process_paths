@@ -1,6 +1,7 @@
-"""Tests of the block «Entities and initial state» on the Step chains tab: a tick per entity of
-the dictionary and a list per axis to deviate the initial value; each change goes to the
-database, and a path that lost the entity of a transition shows the error on that row."""
+"""Tests of the block «Entities and initial state» on the Step chains tab: a
+tick per entity of the dictionary and a list per axis to deviate the initial
+value; each change goes to the database, and a path that lost the entity of a
+transition shows the error on that row."""
 
 import os
 
@@ -16,7 +17,8 @@ from measure_twice import edit
 from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 
-# Made-up project: three entities; G1 has no entities of its own, G2 lists them.
+# Made-up project: three entities; G1 has no entities of its own, G2 lists
+# them.
 GARDEN = {
     "format": 1,
     "name": "Garden",

@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the places where a dictionary word is used and of the deletion of unused words."""
+"""Tests of the places where a dictionary word is used and of the deletion of
+unused words."""
 
 import copy
 
@@ -10,7 +11,8 @@ import pytest
 from measure_twice import edit
 from tests.test_procnorm_edit_rename import base, numbers, ok, refused, strings
 
-# Every place where a word of the base project is used (a set: the order is not part of the rule).
+# Every place where a word of the base project is used (a set: the order is not
+# part of the rule).
 USED = [
     (
         "kind",
@@ -91,7 +93,8 @@ USED = [
 
 
 def with_spares() -> dict:
-    """The base project plus one unused word of every sort, each with its normalization number."""
+    """The base project plus one unused word of every sort, each with its
+    normalization number."""
     d = base()
     d["executors"].append("Spare executor")
     d["instruments"].append("Spare instrument")
@@ -176,7 +179,8 @@ def test_unused_word_is_deleted_and_result_is_the_same(what, old, gone):
     words = strings(new)
     for w in gone:
         assert w not in words  # also not as a key of normalization
-    # the other spares change no number; a named slice is one more row of the comparison
+    # the other spares change no number; a named slice is one more row of the
+    # comparison
     assert numbers(without_slice(new)) == numbers(base())
 
 
@@ -239,7 +243,8 @@ def test_unknown_word_is_refused():
     ],
 )
 def test_rename_keeps_the_number_of_places(what, old):
-    """Rename and usages agree on the places: a renamed word has as many places as before."""
+    """Rename and usages agree on the places: a renamed word has as many places
+    as before."""
     d = base()
     n = len(edit.usages(d, what, old))
     assert n >= 0

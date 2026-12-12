@@ -1,10 +1,11 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the input row of a new transition on the Step chains tab: the list ``Kind`` offers the
-kinds allowed at that place first, then under ``Not allowed here`` the others in grey with their
-reason; ``State here`` under the input row shows the slice at that place; after ``Add`` the input
-row moves under the new transition with the list and the state of the next place."""
+"""Tests of the input row of a new transition on the Step chains tab: the list
+``Kind`` offers the kinds allowed at that place first, then under ``Not allowed
+here`` the others in grey with their reason; ``State here`` under the input row
+shows the slice at that place; after ``Add`` the input row moves under the new
+transition with the list and the state of the next place."""
 
 import os
 
@@ -29,7 +30,8 @@ from measure_twice.ui.app import MainWindow
 from measure_twice.ui.chains import obstacle_text
 from measure_twice.ui.tables import mono
 
-# Made-up project: K1 and K2 run, K3 has no transitions; a test breaks K2 at its first transition.
+# Made-up project: K1 and K2 run, K3 has no transitions; a test breaks K2 at
+# its first transition.
 KITCHEN = {
     "format": 1,
     "name": "Kitchen",
@@ -341,7 +343,8 @@ def test_other_path_does_not_keep_the_input_open(win):
 
 
 def _with_condition(store):
-    """Kitchen where Boil needs a clean cup, and a variant where the pot is gone."""
+    """Kitchen where Boil needs a clean cup, and a variant where the pot is
+    gone."""
     data = copy.deepcopy(KITCHEN)
     data["kinds"][2]["requires"] = [["Cup", "state", "clean"]]
     data["entities"][1]["axes"].insert(

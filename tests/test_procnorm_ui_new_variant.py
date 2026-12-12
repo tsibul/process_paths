@@ -1,5 +1,6 @@
-"""Tests of a new variant on the Step chains tab and of its header: side, task, out of
-comparison and parameters; each change goes to the database and moves the path between groups."""
+"""Tests of a new variant on the Step chains tab and of its header: side, task,
+out of comparison and parameters; each change goes to the database and moves
+the path between groups."""
 
 import os
 
@@ -16,7 +17,8 @@ from measure_twice.store import Store
 from measure_twice.ui.app import MainWindow
 from measure_twice.ui.comparison import NO_PAIR, OUT
 
-# Made-up project: two variants of one task, a variant parameter, two executors.
+# Made-up project: two variants of one task, a variant parameter, two
+# executors.
 TEA = {
     "format": 1,
     "name": "Tea",

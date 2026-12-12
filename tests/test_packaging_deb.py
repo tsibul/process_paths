@@ -34,7 +34,8 @@ pytestmark = [
 
 @pytest.fixture(scope="module")
 def build_deb():
-    # Loaded by path: the name `packaging` is taken by the library of the same name.
+    # Loaded by path: the name `packaging` is taken by the library of the same
+    # name.
     spec = importlib.util.spec_from_file_location(
         "measure_twice_build_deb", PACKAGING / "build_deb.py"
     )
@@ -236,7 +237,8 @@ SITE_PATH = "/apt/measure-twice/"
 
 class _Site(http.server.SimpleHTTPRequestHandler):
     """The site and GitHub in one: the index under :data:`SITE_PATH`, its
-    ``pool/`` redirected to ``/releases/<tag>/<file>``, which gives the package."""
+    ``pool/`` redirected to ``/releases/<tag>/<file>``, which gives the
+    package."""
 
     def do_GET(self):
         pool = SITE_PATH + "pool/"

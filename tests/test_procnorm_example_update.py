@@ -57,7 +57,8 @@ class Asker:
 
 
 def older_copy(store: Store, lang: str = "ru") -> int:
-    """A copy of the factory example as an older version left it: one more variant."""
+    """A copy of the factory example as an older version left it: one more
+    variant."""
     id = add_example(store, lang, FACTORY)
     data = json.loads(store.text(id), parse_float=Decimal)
     extra = copy.deepcopy(data["variants"][0])

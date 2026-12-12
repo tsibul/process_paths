@@ -30,7 +30,8 @@ D = Decimal
 
 
 def base() -> dict:
-    """The example without its ``steps``: most tests start from a variant without them."""
+    """The example without its ``steps``: most tests start from a variant
+    without them."""
     d = copy.deepcopy(
         json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     )
@@ -182,7 +183,8 @@ def clone(d, src, code, side, task=None, out=None):
 
 
 def grouped_project():
-    """А 8.4 own, Б 3.4 other, В 5.4 other (all without task); more are cloned."""
+    """А 8.4 own, Б 3.4 other, В 5.4 other (all without task); more are
+    cloned."""
     d = base()
     for v in d["variants"]:
         v.pop(

@@ -102,7 +102,8 @@ def test_no_restart_controls(win):
 
 @pytest.fixture
 def qm(tmp_path, monkeypatch):
-    """A test translation into Russian in the folder the window takes translations from."""
+    """A test translation into Russian in the folder the window takes
+    translations from."""
     src = tmp_path / "src"
     src.mkdir()
     (src / "measure_twice_ru.ts").write_text(TEST_TS, encoding="utf-8")

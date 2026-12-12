@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the labour scale of the Compare steps view: what it draws, checked against series()."""
+"""Tests of the labour scale of the Compare steps view: what it draws, checked
+against series()."""
 
 import os
 
@@ -31,7 +32,8 @@ def app():
 
 @pytest.fixture(scope="module")
 def project():
-    """The example with a working machine: its steps get labour, so two executors colour the bars."""
+    """The example with a working machine: its steps get labour, so two
+    executors colour the bars."""
     d = json.loads(LAUNDRY.read_text(encoding="utf-8"), parse_float=Decimal)
     d["normalization"]["executor_coefficients"]["Машина"] = D("0.5")
     p, remarks = read_project(d)

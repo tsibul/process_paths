@@ -1,4 +1,5 @@
-"""Tests of the update: the signed description, the download, the install, the setting."""
+"""Tests of the update: the signed description, the download, the install, the
+setting."""
 
 import os
 
@@ -338,7 +339,8 @@ def test_asset_redirect_to_other_host_is_refused(server, tmp_path):
 
 @pytest.fixture
 def local_asset_host(monkeypatch):
-    # The test server stands for the asset host: its plain-HTTP address is allowed.
+    # The test server stands for the asset host: its plain-HTTP address is
+    # allowed.
     monkeypatch.setattr(
         download_module,
         "redirect_allowed",

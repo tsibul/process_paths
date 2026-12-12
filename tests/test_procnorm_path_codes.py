@@ -1,6 +1,7 @@
 """Path codes in the AI prompts and instructions (piece 41).
 
-Codes given in the task are kept; new paths continue the series; codes are Latin everywhere.
+Codes given in the task are kept; new paths continue the series; codes are
+Latin everywhere.
 """
 
 import re

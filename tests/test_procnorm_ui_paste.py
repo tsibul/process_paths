@@ -43,7 +43,8 @@ def win(app, store):
 
 @pytest.fixture
 def opened(monkeypatch):
-    """Replace the modal exec by a stub that records the window and runs a given action."""
+    """Replace the modal exec by a stub that records the window and runs a
+    given action."""
     log = {"dialogs": [], "act": None}
 
     def exec_(dialog):

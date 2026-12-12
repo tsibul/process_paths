@@ -1,4 +1,5 @@
-"""Tests of the translation mechanism: the language key, loading `.qm`, dates, direction."""
+"""Tests of the translation mechanism: the language key, loading `.qm`, dates,
+direction."""
 
 import os
 
@@ -147,7 +148,8 @@ def test_left_to_right_languages(app, tmp_path):
 
 
 def test_right_to_left_language_turns_the_window(app, tmp_path):
-    # No Hebrew translation is needed: the direction comes from the locale alone.
+    # No Hebrew translation is needed: the direction comes from the locale
+    # alone.
     i18n.apply_language(app, "he", tmp_path)
     assert app.layoutDirection() == Qt.LayoutDirection.RightToLeft
     i18n.apply_language(app, "en", tmp_path)

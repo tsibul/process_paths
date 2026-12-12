@@ -171,7 +171,8 @@ def _by_code(results):
 
 def test_labour_per_executor_and_total():
     r = _by_code(norm.norm_all(*_load()))
-    # V1: choose item 1*10*1 + hand over 3*1*1 = 13 (client); check sums 2*10*2 = 40 (accountant)
+    # V1: choose item 1*10*1 + hand over 3*1*1 = 13 (client); check sums 2*10*2
+    # = 40 (accountant)
     assert r["V1"].labour == {
         "client": Decimal(13),
         "accountant": Decimal(40),

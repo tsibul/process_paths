@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the lenient project read (``strict=False``) and the transition number of run errors."""
+"""Tests of the lenient project read (``strict=False``) and the transition
+number of run errors."""
 
 import pytest
 

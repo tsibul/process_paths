@@ -1,4 +1,5 @@
-"""Tests of the user guide: the `More` menu item, the window, the files, the names in the text."""
+"""Tests of the user guide: the `More` menu item, the window, the files, the
+names in the text."""
 
 import os
 
@@ -26,7 +27,8 @@ OPEN_EXAMPLE = {
     "ru": "Открыть пример",
     "el": "Άνοιγμα παραδείγματος",
 }
-# The title of the text "what it is and how it works", which Help shows before the guide.
+# The title of the text "what it is and how it works", which Help shows before
+# the guide.
 ABOUT = {
     lang: (DATA / f"about_{lang}.md")
     .read_text(encoding="utf-8")
@@ -34,7 +36,8 @@ ABOUT = {
     for lang in ("en", "ru", "el")
 }
 HEADING = {"en": "user guide", "ru": "руководство", "el": "οδηγός χρήσης"}
-# The names of buttons, tabs and menu items the guide mentions, as the program has them.
+# The names of buttons, tabs and menu items the guide mentions, as the program
+# has them.
 NAMES = (
     "✦ Add with AI",
     "+ New ▾",
@@ -95,7 +98,8 @@ def _window(store, tmp_path) -> MainWindow:
 
 
 def _translations(code: str) -> dict[str, set[str]]:
-    """Source text to its shown texts: the source itself for English, else the `.ts` ones."""
+    """Source text to its shown texts: the source itself for English, else the
+    `.ts` ones."""
     if code == "en":
         return {}
     out: dict[str, set[str]] = {}
@@ -195,7 +199,8 @@ def test_every_language_has_its_guide(code):
     assert guide.guide_file(code) == path
 
 
-# The sentences of the Language section that said Greek shows the English guide.
+# The sentences of the Language section that said Greek shows the English
+# guide.
 FALLBACK = ("for Greek", "для греческого", "only in English", "английское")
 
 

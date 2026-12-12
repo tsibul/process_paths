@@ -28,7 +28,8 @@ SHA = "0" * 64
 
 @pytest.fixture(scope="module")
 def signer():
-    # Loaded by path: the name `packaging` is taken by the library of the same name.
+    # Loaded by path: the name `packaging` is taken by the library of the same
+    # name.
     spec = importlib.util.spec_from_file_location("measure_twice_sign", SCRIPT)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

@@ -1,4 +1,5 @@
-"""Tests of `packaging/build.py`: the `.qm` files, the archive, the tools of each system."""
+"""Tests of `packaging/build.py`: the `.qm` files, the archive, the tools of
+each system."""
 
 import importlib.util
 import os
@@ -17,7 +18,8 @@ SCRIPT = ROOT / "packaging" / "build.py"
 
 @pytest.fixture(scope="module")
 def build():
-    # Loaded by path: the name `packaging` is taken by the library of the same name.
+    # Loaded by path: the name `packaging` is taken by the library of the same
+    # name.
     spec = importlib.util.spec_from_file_location(
         "measure_twice_build", SCRIPT
     )

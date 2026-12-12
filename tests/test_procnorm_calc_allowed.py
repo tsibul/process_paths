@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Tests of the kinds allowed at a place of a variant and of the slice there."""
+"""Tests of the kinds allowed at a place of a variant and of the slice
+there."""
 
 import json
 from decimal import Decimal
@@ -33,7 +34,8 @@ def variant_of(project, code: str):
 
 
 def broken() -> dict:
-    """The example whose variant А fails at transition 4 (the machine is started twice)."""
+    """The example whose variant А fails at transition 4 (the machine is
+    started twice)."""
     data = base()
     variant = next(v for v in data["variants"] if v["code"] == "А")
     variant["calls"][3] = list(variant["calls"][2])
@@ -41,7 +43,8 @@ def broken() -> dict:
 
 
 def add_result(data: dict, code: str, after: int, kind: str):
-    """What ``add_call`` says to adding ``kind``: ``(error at the new transition, reason)``."""
+    """What ``add_call`` says to adding ``kind``: ``(error at the new
+    transition, reason)``."""
     variant = next(v for v in data["variants"] if v["code"] == code)
     template = variant["calls"][0]
     new, remarks = add_call(data, code, after, [kind, *template[1:]])
@@ -136,7 +139,8 @@ def test_unknown_variant_or_place_is_refused():
         slice_at(project, "А", -1)
 
 
-# Made-up project: two entities; the variant names none, so its entities are those of its calls.
+# Made-up project: two entities; the variant names none, so its entities are
+# those of its calls.
 TEA = {
     "format": 1,
     "name": "Tea",

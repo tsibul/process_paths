@@ -1,7 +1,8 @@
 # Copyright (C) 2026 Ilia Tsigelnitskii
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-"""Skipped checks of a path count the check axes of every entity its task touches."""
+"""Skipped checks of a path count the check axes of every entity its task
+touches."""
 
 import json
 from decimal import Decimal
@@ -80,7 +81,8 @@ def test_variant_without_task_counts_its_own_entities_only():
 
 
 def absent_project() -> dict:
-    """A part that one path checks and another throws away; a spare that only one path fits."""
+    """A part that one path checks and another throws away; a spare that only
+    one path fits."""
     return {
         "format": 1,
         "name": "Absent parts",

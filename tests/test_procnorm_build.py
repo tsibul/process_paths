@@ -1,4 +1,5 @@
-"""Tests of the build: dependencies, the PyInstaller spec, the `.qm` files of a frozen program."""
+"""Tests of the build: dependencies, the PyInstaller spec, the `.qm` files of a
+frozen program."""
 
 import os
 
@@ -47,7 +48,8 @@ class _Recorder:
     """Stands for a class of PyInstaller: keeps the arguments of every call."""
 
     calls: ClassVar[dict[str, list]] = {}
-    # What the analysis finds: (name in the build, source, type), as PyInstaller lists them.
+    # What the analysis finds: (name in the build, source, type), as
+    # PyInstaller lists them.
     found: ClassVar[dict[str, list]] = {"binaries": [], "datas": []}
 
     def __init__(self, name: str):
@@ -69,7 +71,8 @@ def _stub_ico(folder: Path) -> Path:
 
 
 def _run_spec(qm_dir: Path, icon: Path | None = None) -> dict[str, list]:
-    """Execute the spec with the PyInstaller classes replaced; the calls by class name.
+    """Execute the spec with the PyInstaller classes replaced; the calls by
+    class name.
 
     :param qm_dir: the folder of the `.qm` files.
     :param icon: the `.ico` file; a missing one when absent.

@@ -1,4 +1,5 @@
-"""Lists, their buttons and the head of a variant: nothing cut or squeezed in any language."""
+"""Lists, their buttons and the head of a variant: nothing cut or squeezed in
+any language."""
 
 import os
 
@@ -23,7 +24,8 @@ def app():
 
 @pytest.fixture
 def lang(app, tmp_path, request):
-    """The language of the test, its `.qm` built from the sources; English again after."""
+    """The language of the test, its `.qm` built from the sources; English
+    again after."""
     i18n.build_qm(out=tmp_path)
     i18n.apply_language(app, request.param, tmp_path)
     yield request.param
@@ -31,7 +33,8 @@ def lang(app, tmp_path, request):
 
 
 def _text_room(box) -> int:
-    """Width the closed list needs to show its longest item with the arrow beside it."""
+    """Width the closed list needs to show its longest item with the arrow
+    beside it."""
     widest = max(
         box.fontMetrics().horizontalAdvance(box.itemText(i))
         for i in range(box.count())

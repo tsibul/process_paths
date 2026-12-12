@@ -1,4 +1,5 @@
-"""Menus and popup lists: opaque, framed, with their own colours, inside the window."""
+"""Menus and popup lists: opaque, framed, with their own colours, inside the
+window."""
 
 import os
 from collections import Counter
@@ -86,7 +87,8 @@ def _window(
 
 
 def _open_forms(w: MainWindow) -> None:
-    """Open the lists that live in cells and forms: the input row and the dictionary editors."""
+    """Open the lists that live in cells and forms: the input row and the
+    dictionary editors."""
     w.tabs.setCurrentWidget(w.chains)
     w.chains.table.open_input(("call", 1))
     QApplication.processEvents()
@@ -144,7 +146,8 @@ def test_menus_and_lists_opaque(system, store, tmp_path):
 
 
 def _most_common(img) -> str:
-    """The ground of a popup: its commonest colour, the tint of the chosen item aside."""
+    """The ground of a popup: its commonest colour, the tint of the chosen item
+    aside."""
     seen = Counter(
         img.pixelColor(x, y).name()
         for y in range(0, img.height(), 2)
@@ -220,7 +223,8 @@ def test_every_popup_has_border(system, store, tmp_path):
 def _open(button) -> QRect:
     """Open the menu of a button as a press does and read where it opened.
 
-    Without a display the menu closes at once, keeping the place it was shown at.
+    Without a display the menu closes at once, keeping the place it was shown
+    at.
     """
     menu = button.menu()
     menu.move(-9999, -9999)

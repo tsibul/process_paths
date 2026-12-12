@@ -1,4 +1,5 @@
-"""Tests of the Empty item of the New menu: an empty project made in the window."""
+"""Tests of the Empty item of the New menu: an empty project made in the
+window."""
 
 import os
 
@@ -41,8 +42,8 @@ def win(app, store):
 
 
 def _answer(win, monkeypatch, name):
-    """Stub the name prompt: it answers ``name`` (``None`` is a cancel) and records the
-    prefilled text it was shown."""
+    """Stub the name prompt: it answers ``name`` (``None`` is a cancel) and
+    records the prefilled text it was shown."""
     asked = []
 
     def ask(text):
