@@ -10,7 +10,8 @@
 #    renames) and compares what the site gives with the local files.
 # 5. Publishes the apt index (publish_apt.sh; gpg asks for its password itself).
 # 6. Loads both installers to the cabinet of the site (manage.py load_installers).
-# It stops at the first failure with "STOP: <reason>"; nothing is repeated behind its back.
+# It stops at the first failure with "STOP: <reason>"; nothing is repeated behind its back. After
+# step 4 the new latest.json is live, so a later failure says so and what is left to do.
 set -euo pipefail
 
 RELEASES_REPO=tsibul/process_paths
@@ -25,11 +26,13 @@ SITE_ENV=/etc/vatsite/vatsite.env
 SITE_PYTHON=/srv/vatsite/venv/bin/python
 PRODUCT=procnorm
 KEY_FILE=${MEASURE_TWICE_RELEASE_KEY:-~/.config/measure-twice-release/release.env}
+KEY_FILE=${KEY_FILE/#\~/$HOME}
 WAIT_SECONDS=${RELEASE_WAIT_SECONDS:-1800}
 POLL_SECONDS=30
 
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 root=$(dirname "$here")
+root=$(cd "$root" && pwd -P)
 
 fail() {
     echo "STOP: $*" >&2
@@ -50,7 +53,7 @@ case "$notes" in
     "$root"/*) fail "the notes file is inside the repository; keep it outside." ;;
     *) ;;
 esac
-[[ -f "${KEY_FILE/#\~/$HOME}" ]] || fail "no release key file $KEY_FILE."
+[[ -f "$KEY_FILE" ]] || fail "no release key file $KEY_FILE."
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -65,14 +68,14 @@ mapfile -t assets < <(python3 -I "$here/make_latest.py" "$version" --assets)
 echo "Waiting for the release $tag with its assets (up to $WAIT_SECONDS s)..."
 waited=0
 while true; do
-    have=$(gh api "repos/$RELEASES_REPO/releases/tags/$tag" --jq '.assets[].name' 2>/dev/null || true)
+    have=$(gh api "repos/$RELEASES_REPO/releases/tags/$tag" --jq '.assets[].name' 2>&1 || true)
     missing=0
     for line in "${assets[@]}"; do
         grep -qxF "${line#* }" <<<"$have" || missing=1
     done
     [[ $missing -eq 0 ]] && break
     if (( waited >= WAIT_SECONDS )); then
-        fail "the release $tag has not got its assets in $WAIT_SECONDS s; see the Build workflow."
+        fail "the release $tag has not got its assets in $WAIT_SECONDS s; see the Build workflow. Last answer of gh: ${have:-none}"
     fi
     sleep "$POLL_SECONDS"
     waited=$((waited + POLL_SECONDS))
@@ -95,12 +98,12 @@ ssh_run "set -e
     mv latest.json.sig.new latest.json.sig" \
     || fail "the renames on the server failed."
 for name in latest.json latest.json.sig; do
-    curl -fsS "$UPDATES_URL/$name" | cmp -s - "$work/$name" \
+    curl -fsS -H 'Cache-Control: no-cache' "$UPDATES_URL/$name?check=$version" | cmp -s - "$work/$name" \
         || fail "the site gives another $name than the one made."
 done
 echo "Check: the site gives the new latest.json and its signature."
 
-"$here/publish_apt.sh" "$version" || fail "the apt index is not published."
+"$here/publish_apt.sh" "$version" || fail "the apt index is not published; latest.json is ALREADY live, fix and run publish_apt.sh $version, then load the installers."
 
 for line in "${assets[@]}"; do
     platform=${line%%-*}
@@ -108,7 +111,7 @@ for line in "${assets[@]}"; do
     url="https://github.com/$RELEASES_REPO/releases/download/$tag/$name"
     ssh_run "cd $SITE_DIR && sudo -u $SITE_USER env VATSITE_ENV_FILE=$SITE_ENV \
 $SITE_PYTHON manage.py load_installers --url $url --platform $platform $PRODUCT '$version'" \
-        || fail "$name is not loaded to the cabinet of the site."
+        || fail "$name is not loaded to the cabinet of the site; latest.json and the apt index are ALREADY live, repeat only the load_installers calls."
     echo "Loaded to the cabinet: $name ($platform)."
 done
 
