@@ -86,6 +86,9 @@ refused.
    fast-forward, pushes `main` and the tag `v<version>` (the Build workflow makes the GitHub
    release) and runs `packaging/release.sh`.
 
+Until `main` itself has `ship.sh` (the first release with it), run once in the main folder
+`git merge --ff-only develop && git push origin main`, then step 3.
+
 `release.sh` waits for the assets of the release, makes and signs `latest.json` (in a temporary
 folder outside the repository), publishes the apt index (`publish_apt.sh`; gpg asks its
 password), loads both installers to the cabinet of the site and only then puts `latest.json`

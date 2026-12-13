@@ -21,7 +21,7 @@ repo() {
 }
 
 develop_version() {
-    repo show develop:pyproject.toml \
+    repo show "$head:pyproject.toml" \
         | python3 -I -c 'import sys, tomllib
 print(tomllib.loads(sys.stdin.read())["project"]["version"])'
 }
@@ -30,23 +30,24 @@ check() {
     python3 -I "$here/release_guard.py" || exit 1
     repo fetch --quiet origin || fail "git fetch failed."
     repo rev-parse --verify --quiet refs/heads/develop >/dev/null || fail "no branch develop."
-    repo merge-base --is-ancestor main develop \
+    # The commit is fixed here: what is checked is what goes out, even if develop moves later.
+    head=$(repo rev-parse refs/heads/develop)
+    repo merge-base --is-ancestor main "$head" \
         || fail "develop is not a descendant of main; merge main into develop first."
     if repo rev-parse --verify --quiet refs/remotes/origin/develop >/dev/null; then
-        repo merge-base --is-ancestor origin/develop develop \
+        repo merge-base --is-ancestor origin/develop "$head" \
             || fail "develop is behind origin/develop; pull it first."
     fi
     [[ "$(develop_version)" == "$version" ]] \
         || fail "the version in pyproject.toml of develop is $(develop_version), not $version."
-    repo show develop:measure_twice/__init__.py | grep -qF "\"$version\"" \
+    repo show "$head:measure_twice/__init__.py" | grep -qF "\"$version\"" \
         || fail "measure_twice/__init__.py of develop does not have the version $version."
     ! repo rev-parse --verify --quiet "refs/tags/$tag" >/dev/null \
         || fail "the tag $tag exists already."
     local remote_tag
     remote_tag=$(repo ls-remote --tags origin "refs/tags/$tag") || fail "git ls-remote failed."
     [[ -z "$remote_tag" ]] || fail "the tag $tag is on origin already."
-    local head tested=""
-    head=$(repo rev-parse develop)
+    local tested=""
     if [[ -f "$STATE_DIR/tested-develop" ]]; then
         tested=$(<"$STATE_DIR/tested-develop")
     fi
@@ -70,17 +71,19 @@ main() {
     check
 
     local count answer=""
-    count=$(repo rev-list --count main..develop)
+    count=$(repo rev-list --count main.."$head")
     echo "Version $version: $count commits from develop to main."
-    repo log --oneline main..develop
+    repo log --oneline main.."$head"
     read -r -p "Release it? [y/N] " answer || true
     [[ "$answer" == [yY] ]] || fail "not confirmed; nothing is changed."
 
-    repo push origin develop || fail "develop is not pushed."
-    repo merge --ff-only develop || fail "main cannot be fast-forwarded to develop."
+    repo push origin "$head:refs/heads/develop" || fail "develop is not pushed."
+    repo merge --ff-only "$head" || fail "main cannot be fast-forwarded to develop."
     repo push origin main \
-        || fail "main is not pushed; push it, then tag $tag, push the tag and run release.sh."
-    repo tag "$tag" || fail "the tag $tag is not made; main is pushed."
+        || fail "main is not pushed; run: git fetch && git reset --keep origin/main," \
+            "then run ship.sh again."
+    repo tag "$tag" "$head" \
+        || fail "the tag $tag is not made; main is pushed, run ship.sh again."
     repo push origin "$tag" \
         || fail "the tag $tag is not pushed; push it, then run release.sh $version $notes."
     "$here/release.sh" "$version" "$notes" \
