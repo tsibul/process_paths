@@ -77,20 +77,18 @@ refused.
 
 ## Release sequence
 
-Every command runs in the main folder of the repository, on `main` equal to `origin/main` and
-clean (`packaging/release_guard.py`; the scripts stop with `STOP: <reason>` otherwise). The
-notes file `notes.json` (release notes by language, an input file) lives outside the
-repository: an untracked file stops the guard.
+1. In the develop folder: `packaging/full_test.sh`. A passed run records the tested commit in
+   `~/.local/state/measure-twice/tested-develop`.
+2. Put the release notes by language in `~/.local/state/measure-twice/notes-<version>.json`
+   (or anywhere outside the repository and give the path as the second argument).
+3. In the main folder: `packaging/ship.sh <version> [notes.json]`. It checks everything first
+   and stops with `STOP: <reason>`, asks `y/N`, pushes `develop`, merges it into `main` by
+   fast-forward, pushes `main` and the tag `v<version>` (the Build workflow makes the GitHub
+   release) and runs `packaging/release.sh`.
 
-1. Merge `develop` into `main` after the full test run on `develop`, then push `main`.
-2. Tag and push the tag: `git tag v<version>` and `git push origin v<version>`. The Build
-   workflow makes the GitHub release `v<version>` with the `.deb` and the Windows installer.
-3. One command: `packaging/release.sh <version> <path to notes.json>`. It waits for the assets
-   of the release, makes and signs `latest.json` (in a temporary folder outside the
-   repository), publishes the apt index (`publish_apt.sh`; gpg asks its password), loads both
-   installers to the cabinet of the site and only then puts `latest.json` and
-   `latest.json.sig` on the server, comparing them with what the site gives. It stops at the
-   first failure. The ssh key is `~/.ssh/vatelse_server`, or the path in `VATELSE_SSH_KEY`.
-
-The single steps stay available: `packaging/make_latest.py`, `packaging/sign_latest.py`,
-`packaging/publish_apt.sh`.
+`release.sh` waits for the assets of the release, makes and signs `latest.json` (in a temporary
+folder outside the repository), publishes the apt index (`publish_apt.sh`; gpg asks its
+password), loads both installers to the cabinet of the site and only then puts `latest.json`
+and `latest.json.sig` on the server. It stops at the first failure and can be run alone:
+`packaging/release.sh <version> <notes.json>`. The ssh key is `~/.ssh/vatelse_server`, or the
+path in `VATELSE_SSH_KEY`.

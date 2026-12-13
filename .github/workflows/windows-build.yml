@@ -73,6 +73,7 @@ jobs:
           name: measure_twice-windows
           path: dist/measure_twice-*-windows-*-setup.exe
           if-no-files-found: error
+          retention-days: 1
 
   linux:
     runs-on: ubuntu-latest
@@ -119,6 +120,7 @@ jobs:
           name: measure_twice-linux-deb
           path: dist/deb/measure-twice_*_amd64.deb
           if-no-files-found: error
+          retention-days: 1
           # The package is packed already; zipping it again only takes time.
           compression-level: 0
 
