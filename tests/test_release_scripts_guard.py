@@ -2,11 +2,15 @@
 
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 
 PACKAGING = Path(__file__).resolve().parent.parent / "packaging"
+pytestmark = pytest.mark.skipif(
+    sys.platform == "win32", reason="the release scripts are Linux only"
+)
 
 
 @pytest.fixture
