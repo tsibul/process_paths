@@ -125,6 +125,16 @@ def test_ship_pushes_merges_tags_and_releases(release):
     assert args == [VERSION, str(release.state / f"notes-{VERSION}.json")]
 
 
+def test_ships_when_develop_is_merged_already(release):
+    _git(release.work, "merge", "--ff-only", "develop")
+    _git(release.work, "push", "origin", "main", "develop")
+    result = release.ship()
+    assert result.returncode == 0, result.stderr
+    assert "0 commits" in result.stdout
+    assert f"refs/tags/v{VERSION}" in release.origin_refs()
+    assert release.log.exists()
+
+
 def test_no_answer_changes_nothing(release):
     before = _git(release.work, "rev-parse", "main")
     _stops(release, release.ship(answer="\n"), "not confirmed")
